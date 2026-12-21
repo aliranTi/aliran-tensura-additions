@@ -1,0 +1,23 @@
+# Gradle & Build outputs
+.gradle/
+build/
+run/
+out/
+bin/
+
+# IDE & local tooling
+.idea/
+*.iml
+.vscode/
+.github/modernize/
+
+# Third-party mod jars and reference datapacks (never commit upstream binaries)
+libs/
+datapack/
+
+# Local secrets, logs, and personal assets
+.env
+*.env
+local.properties
+*.log
+docs/aliran_avatar*

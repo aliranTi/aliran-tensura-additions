@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.usurping_possession.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.usurping_possession.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

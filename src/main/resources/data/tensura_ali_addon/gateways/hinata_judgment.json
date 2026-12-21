@@ -1,0 +1,215 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#FFFFAA",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:undine",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_elemental"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/buried_treasure",
+                                          "rolls":  1,
+                                          "desc":  "Buried Treasure Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1200,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:sylphide",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_elemental"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/jungle_temple",
+                                          "rolls":  1,
+                                          "desc":  "Jungle Temple Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  220
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:war_gnome",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_elemental"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/desert_pyramid",
+                                          "rolls":  1,
+                                          "desc":  "Desert Pyramid Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  240
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:ifrit",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_elemental"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/nether_bridge",
+                                          "rolls":  1,
+                                          "desc":  "Nether Bridge Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  260
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:akash",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_elemental"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/end_city_treasure",
+                                          "rolls":  1,
+                                          "desc":  "End City Treasure Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  2000,
+                      "setup_time":  280
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:hinata_sakaguchi",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/trial_chambers/reward_ominous",
+                                          "rolls":  2,
+                                          "desc":  "Trial Chambers Ominous Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  6000,
+                      "setup_time":  400
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:stellar_gold_coin",
+                                      "count":  3
+                                  }
+                    },
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:gold_coin",
+                                      "count":  25
+                                  }
+                    },
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  1395
+                    }
+                ],
+    "failures":  [
+                     {
+                         "type":  "gateways:explosion",
+                         "strength":  5,
+                         "fire":  true,
+                         "block_damage":  true
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:confusion",
+                         "duration":  100,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:fatal_poison",
+                         "duration":  100,
+                         "amplifier":  5
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:curse",
+                         "duration":  200,
+                         "amplifier":  0
+                     }
+                 ]
+}

@@ -1,0 +1,389 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#FF8C42",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:folgen",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:low_potion",
+                                                        "count":  2
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:low_arcane_potion",
+                                                        "count":  2
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  1200,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:kirara_mizutani",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:low_potion",
+                                                        "count":  3
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:low_arcane_potion",
+                                                        "count":  3
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  1300,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:kyoya_tachibana",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_potion",
+                                                        "count":  2
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:medium_arcane_potion",
+                                                        "count":  2
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  220
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:mai_furuki",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_potion",
+                                                        "count":  3
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:medium_arcane_potion",
+                                                        "count":  3
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  240
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:mark_lauren",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:full_potion",
+                                                        "count":  1
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_arcane_potion",
+                                                        "count":  2
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  260
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:shinji_tanimura",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_6",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:full_potion",
+                                                        "count":  2
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_arcane_potion",
+                                                        "count":  3
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  2000,
+                      "setup_time":  280
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:shin_ryusei",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_6",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:full_potion",
+                                                        "count":  2
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_arcane_potion",
+                                                        "count":  4
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  2200,
+                      "setup_time":  300
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:shogo_taguchi",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_6",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:full_potion",
+                                                        "count":  3
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_arcane_potion",
+                                                        "count":  5
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  2500,
+                      "setup_time":  340
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:shizu",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:revival_elixir",
+                                                        "count":  2
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:full_potion",
+                                                        "count":  4
+                                                    }
+                                      },
+                                      {
+                                          "type":  "gateways:stack",
+                                          "stack":  {
+                                                        "id":  "tensura:high_arcane_potion",
+                                                        "count":  6
+                                                    }
+                                      }
+                                  ],
+                      "max_wave_time":  3000,
+                      "setup_time":  400
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:ifrit",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_otherworlder"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "max_wave_time":  3200,
+                      "setup_time":  450
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:gold_coin",
+                                      "count":  4
+                                  }
+                    },
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:silver_coin",
+                                      "count":  50
+                                  }
+                    },
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  1395
+                    }
+                ],
+    "failures":  [
+                     {
+                         "type":  "gateways:explosion",
+                         "strength":  4,
+                         "fire":  true,
+                         "block_damage":  false
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:confusion",
+                         "duration":  100,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:fatal_poison",
+                         "duration":  100,
+                         "amplifier":  5
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:paralysis",
+                         "duration":  100,
+                         "amplifier":  2
+                     }
+                 ]
+}

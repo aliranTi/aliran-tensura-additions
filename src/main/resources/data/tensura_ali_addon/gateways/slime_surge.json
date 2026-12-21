@@ -1,0 +1,269 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#4BB3A7",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:slime",
+                                           "count":  6,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.25
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.1
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:entities/slime",
+                                          "rolls":  2,
+                                          "desc":  "Slime Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1200,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:slime",
+                                           "count":  8,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.25
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.1
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:entities/slime",
+                                          "rolls":  3,
+                                          "desc":  "Slime Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:slime",
+                                           "count":  6,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:metal_slime",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.25
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.1
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:entities/slime",
+                                          "rolls":  3,
+                                          "desc":  "Slime Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  240
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:slime",
+                                           "count":  4,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:metal_slime",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.25
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.1
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:entities/slime",
+                                          "rolls":  2,
+                                          "desc":  "Slime Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1900,
+                      "setup_time":  280
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:supermassive_slime",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_slime"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  3600,
+                      "setup_time":  200
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rules":  {
+                  "allow_discarding":  true
+              },
+    "rewards":  [
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  300
+                    }
+                ],
+    "failures":  [
+
+                 ]
+}

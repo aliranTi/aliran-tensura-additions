@@ -1,0 +1,84 @@
+package com.ali.tensuraaliaddon;
+
+import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
+import com.ali.tensuraaliaddon.command.AliAddonCommands;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
+import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
+import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
+import com.ali.tensuraaliaddon.skill.command.CommandEvolutionHelper;
+import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
+import dev.architectury.event.EventResult;
+import io.github.manasmods.manascore.skill.api.EntityEvents;
+import io.github.manasmods.tensura.event.TensuraEntityEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Mod(TensuraAliAddon.MOD_ID)
+public final class TensuraAliAddon {
+    public static final String MOD_ID = "tensura_ali_addon";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public TensuraAliAddon(IEventBus modEventBus, ModContainer modContainer) {
+        ModSkills.register(modEventBus);
+        modContainer.registerConfig(ModConfig.Type.COMMON, AliAddonConfig.SPEC);
+
+        // Hook before ResistSkill.onBeingDamaged so already-unlocked resistances
+        // still receive adaptation hits toward Nullification even when damage is blocked.
+        EntityEvents.LIVING_PRE_DAMAGED.register((entity, source, amount) -> {
+            if (entity != null && !entity.level().isClientSide() && amount > 0.0F) {
+                ResistanceAdaptationHelper.handleIncomingDamage(entity, source, amount);
+            }
+            return EventResult.pass();
+        });
+
+        // Hook at HIGH priority before ResistSkill blocks immune effects so status effects
+        // also unlock resistances and evolve them into Nullifications.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, this::onEffectApplicable);
+
+        // Register natural acquisition triggers for Adaptive Resistance
+        AdaptationTriggerHandler.register(NeoForge.EVENT_BUS);
+
+        // Register evolution triggers for Lord of Possession (mastered Possession + Great Sage + Gluttony)
+        PossessionEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
+
+        // Register evolution triggers for Lord of Command (mastered Commander + Spearhead)
+        CommandEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
+
+        // Mark Unique-monster gateway finales cleanly when Tensura: Unique Monsters is installed
+        GatewayUniqueMarkerHandler.register(NeoForge.EVENT_BUS);
+
+        // Register /aliran progress command and mod Advancements sync
+        AliAddonCommands.register(NeoForge.EVENT_BUS);
+        AliAdvancementHelper.register(NeoForge.EVENT_BUS);
+
+        // Automatically evolve mastered Adaptive Resistance during Awakening if configured.
+        TensuraEntityEvents.AWAKENING_EVENT.register((entity, canAwaken) -> {
+            if (entity != null && !entity.level().isClientSide() && AliAddonConfig.UNIQUE_EVOLVE_ON_AWAKENING.get()) {
+                ResistanceAdaptationHelper.tryEvolveOnAwakening(entity);
+            }
+            return EventResult.pass();
+        });
+
+        LOGGER.info("Aliran Tensura Additions initialized.");
+    }
+
+    private void onEffectApplicable(MobEffectEvent.Applicable event) {
+        LivingEntity entity = event.getEntity();
+        if (entity == null || entity.level().isClientSide() || !AliAddonConfig.ADAPT_FROM_STATUS_EFFECTS.get()) {
+            return;
+        }
+        if (event.getEffectInstance() != null) {
+            ResistanceAdaptationHelper.handleIncomingEffect(entity, event.getEffectInstance().getEffect());
+        }
+    }
+}

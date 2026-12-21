@@ -1,0 +1,40 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                },
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "tensura_neb"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "GRG",
+                    "BEB",
+                    "GAG"
+                ],
+    "key":  {
+                "G":  {
+                          "item":  "minecraft:gold_block"
+                      },
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "R":  {
+                          "item":  "tensura:royal_blood"
+                      },
+                "B":  {
+                          "item":  "minecraft:blaze_rod"
+                      },
+                "A":  {
+                          "item":  "tensura:serpent_scale"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:carrion_hunt"
+}

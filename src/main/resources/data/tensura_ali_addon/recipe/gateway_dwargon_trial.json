@@ -1,0 +1,33 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "IMI",
+                    "SES",
+                    "III"
+                ],
+    "key":  {
+                "I":  {
+                          "item":  "minecraft:iron_block"
+                      },
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "S":  {
+                          "item":  "tensura:silver_ingot"
+                      },
+                "M":  {
+                          "item":  "tensura:pure_magisteel_ingot"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:dwargon_trial"
+}

@@ -1,0 +1,61 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "weight":  0,
+    "quality":  0,
+    "mainhands":  [
+                      {
+                          "weight":  1,
+                          "stack":  {
+                                        "id":  "tensura:goblin_club"
+                                    },
+                          "drop_chance":  0.05
+                      }
+                  ],
+    "offhands":  [
+
+                 ],
+    "boots":  [
+                  {
+                      "weight":  1,
+                      "stack":  {
+                                    "id":  "tensura:monster_leather_boots_b"
+                                },
+                      "drop_chance":  0.05
+                  }
+              ],
+    "leggings":  [
+                     {
+                         "weight":  1,
+                         "stack":  {
+                                       "id":  "tensura:monster_leather_leggings_b"
+                                   },
+                         "drop_chance":  0.05
+                     }
+                 ],
+    "chestplates":  [
+                        {
+                            "weight":  1,
+                            "stack":  {
+                                          "id":  "tensura:monster_leather_chestplate_b"
+                                      },
+                            "drop_chance":  0.05
+                        }
+                    ],
+    "helmets":  [
+                    {
+                        "weight":  1,
+                        "stack":  {
+                                      "id":  "tensura:monster_leather_helmet_b"
+                                  },
+                        "drop_chance":  0.05
+                    }
+                ],
+    "tags":  [
+
+             ]
+}

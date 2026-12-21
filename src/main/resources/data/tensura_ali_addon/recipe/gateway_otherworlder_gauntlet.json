@@ -1,0 +1,36 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "CUC",
+                    "SES",
+                    "PSP"
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "P":  {
+                          "item":  "tensura:pure_magisteel_ingot"
+                      },
+                "S":  {
+                          "item":  "tensura:elemental_essence"
+                      },
+                "U":  {
+                          "item":  "tensura:unicorn_horn"
+                      },
+                "C":  {
+                          "item":  "tensura:high_quality_magic_crystal"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:otherworlder_gauntlet"
+}

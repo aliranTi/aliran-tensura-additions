@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:adaptive_resistance",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.lord_of_adaptation.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.lord_of_adaptation.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

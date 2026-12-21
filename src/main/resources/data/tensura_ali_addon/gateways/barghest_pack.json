@@ -1,0 +1,121 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#483D45",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:barghest",
+                                           "count":  3,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:barghest",
+                                           "count":  4,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:barghest",
+                                           "count":  5,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:barghest",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "tr_unique_monster",
+                                                                    "ali_gateway_unique",
+                                                                    "ali_gateway_mob",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "attribute":  "minecraft:generic.scale",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.25
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  2400,
+                      "setup_time":  200
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rules":  {
+                  "allow_discarding":  true
+              },
+    "rewards":  [
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  350
+                    }
+                ],
+    "failures":  [
+
+                 ]
+}

@@ -1,0 +1,336 @@
+package com.ali.tensuraaliaddon.command;
+
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
+import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
+import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
+import com.mojang.brigadier.CommandDispatcher;
+import io.github.manasmods.manascore.skill.api.ManasSkill;
+import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
+import io.github.manasmods.manascore.skill.api.SkillAPI;
+import io.github.manasmods.manascore.skill.impl.SkillStorage;
+import io.github.manasmods.tensura.ability.SkillUtils;
+import io.github.manasmods.tensura.registry.skill.IntrinsicSkills;
+import io.github.manasmods.tensura.registry.skill.UniqueSkills;
+import io.github.manasmods.tensura.storage.TensuraStorages;
+import io.github.manasmods.tensura.storage.ep.IExistence;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+public final class AliAddonCommands {
+    private AliAddonCommands() {
+    }
+
+    public static void register(IEventBus forgeBus) {
+        forgeBus.addListener(AliAddonCommands::onRegisterCommands);
+    }
+
+    private static void onRegisterCommands(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        dispatcher.register(
+                Commands.literal("aliran")
+                        .then(Commands.literal("progress")
+                                .executes(ctx -> showAllProgress(ctx.getSource().getPlayerOrException()))
+                                .then(Commands.literal("all")
+                                        .executes(ctx -> showAllProgress(ctx.getSource().getPlayerOrException())))
+                                .then(Commands.literal("adaptation")
+                                        .executes(ctx -> showAdaptationProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("possession")
+                                        .executes(ctx -> showPossessionProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("command")
+                                        .executes(ctx -> showCommandProgress(ctx.getSource().getPlayerOrException(), true)))
+                        )
+        );
+    }
+
+    private static int showAllProgress(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        showAdaptationProgress(player, false);
+        showPossessionProgress(player, false);
+        showCommandProgress(player, false);
+        return 1;
+    }
+
+    private static int showAdaptationProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.adaptation")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        Optional<ManasSkillInstance> ultimateOpt = storage.getSkill(ModSkills.LORD_OF_ADAPTATION.get());
+        if (ultimateOpt.isPresent() && ultimateOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance ultInst = ultimateOpt.get();
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.completed_mastery",
+                    ModSkills.LORD_OF_ADAPTATION.get().getName(),
+                    (int) Math.max(0.0D, ultInst.getMastery()),
+                    ultInst.getMaxMastery()
+            ));
+            ResistanceAdaptationHelper.sendAdaptationStatus(player, ultInst, true);
+            return 1;
+        }
+
+        Optional<ManasSkillInstance> uniqueOpt = storage.getSkill(ModSkills.ADAPTIVE_RESISTANCE.get());
+        if (uniqueOpt.isPresent() && uniqueOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance uniqueInst = uniqueOpt.get();
+            IExistence existence = TensuraStorages.getExistenceFrom(player);
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            boolean mastered = uniqueInst.isMastered(player);
+            boolean eitherAllowed = AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get();
+
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal",
+                    ModSkills.LORD_OF_ADAPTATION.get().getName()
+            ).withStyle(ChatFormatting.YELLOW));
+
+            sendChecklistLine(player, mastered, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.skill_mastery",
+                    ModSkills.ADAPTIVE_RESISTANCE.get().getName(),
+                    (int) Math.max(0.0D, uniqueInst.getMastery()),
+                    uniqueInst.getMaxMastery()
+            ));
+            sendChecklistLine(player, awakened, Component.translatable(
+                    eitherAllowed
+                            ? "command.tensura_ali_addon.progress.req.awakened_or"
+                            : "command.tensura_ali_addon.progress.req.awakened"
+            ));
+
+            ResistanceAdaptationHelper.sendAdaptationStatus(player, uniqueInst, false);
+            return 1;
+        }
+
+        // Neither Adaptive Resistance nor Lord of Adaptation yet: show natural triggers
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.next_goal_any_trigger",
+                ModSkills.ADAPTIVE_RESISTANCE.get().getName()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        if (!AliAddonConfig.TRIGGERS_ENABLED.get()) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.triggers_disabled")
+                    .withStyle(ChatFormatting.RED));
+            return 1;
+        }
+
+        if (AliAddonConfig.TRIGGER_RESISTANCE_COUNT_ENABLED.get()) {
+            int current = AdaptationTriggerHandler.getUnlockedResistanceCount(player);
+            int required = AliAddonConfig.TRIGGER_RESISTANCE_COUNT_REQUIRED.get();
+            sendChecklistLine(player, current >= required, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.trigger_resistances", current, required
+            ));
+        }
+        if (AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_ENABLED.get()) {
+            int current = AdaptationTriggerHandler.getSurvivedDamageTypeCount(player);
+            int required = AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get();
+            sendChecklistLine(player, current >= required, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.trigger_damage_types", current, required
+            ));
+        }
+        if (AliAddonConfig.TRIGGER_NEAR_DEATH_ENABLED.get()) {
+            int current = AdaptationTriggerHandler.getNearDeathCount(player);
+            int required = AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get();
+            int hpPct = (int) Math.round(AliAddonConfig.TRIGGER_NEAR_DEATH_HP_THRESHOLD.get() * 100.0D);
+            sendChecklistLine(player, current >= required, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.trigger_near_death", current, required, hpPct
+            ));
+        }
+        if (AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED.get()) {
+            int current = AdaptationTriggerHandler.getCurrentHarmfulDebuffCount(player);
+            int required = AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get();
+            sendChecklistLine(player, current >= required, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.trigger_debuffs", current, required
+            ));
+        }
+
+        return 1;
+    }
+
+    private static int showPossessionProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.possession")
+                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        Optional<ManasSkillInstance> ultimateOpt = storage.getSkill(ModSkills.LORD_OF_POSSESSION.get());
+        if (ultimateOpt.isPresent() && ultimateOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance ultInst = ultimateOpt.get();
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.completed_mastery",
+                    ModSkills.LORD_OF_POSSESSION.get().getName(),
+                    (int) Math.max(0.0D, ultInst.getMastery()),
+                    ultInst.getMaxMastery()
+            ));
+            return 1;
+        }
+
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+
+        Optional<ManasSkillInstance> uniqueOpt = storage.getSkill(ModSkills.USURPING_POSSESSION.get());
+        if (uniqueOpt.isPresent() && uniqueOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance uniqueInst = uniqueOpt.get();
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal",
+                    ModSkills.LORD_OF_POSSESSION.get().getName()
+            ).withStyle(ChatFormatting.YELLOW));
+
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, awakened, Component.translatable("message.tensura_ali_addon.possession_req_awakened"));
+
+            if (AliAddonConfig.POSSESSION_EVO_REQUIRE_UNIQUE_MASTERED.get()) {
+                sendChecklistLine(player, uniqueInst.isMastered(player), Component.translatable(
+                        "message.tensura_ali_addon.possession_req_mastery",
+                        (int) Math.max(0.0D, uniqueInst.getMastery()),
+                        uniqueInst.getMaxMastery()
+                ));
+            }
+
+            double minEp = AliAddonConfig.POSSESSION_EVO_MIN_EP.get();
+            if (minEp > 0.0D) {
+                sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                        "message.tensura_ali_addon.possession_req_ep",
+                        formatNumber((long) currentEp),
+                        formatNumber((long) minEp)
+                ));
+            }
+
+            int minAbsorbed = AliAddonConfig.POSSESSION_EVO_MIN_ABSORBED_SKILLS.get();
+            if (minAbsorbed > 0) {
+                int absorbed = PossessionEvolutionHelper.getAbsorbedSkillsCount(player);
+                sendChecklistLine(player, absorbed >= minAbsorbed, Component.translatable(
+                        "message.tensura_ali_addon.possession_req_absorbed", absorbed, minAbsorbed
+                ));
+            }
+
+            List<ManasSkill> reqSkills = PossessionEvolutionHelper.resolveConfiguredSkills(
+                    AliAddonConfig.POSSESSION_EVO_REQUIRED_SKILLS.get()
+            );
+            for (ManasSkill req : reqSkills) {
+                sendChecklistLine(player, SkillUtils.hasSkillFully(player, req), Component.translatable(
+                        "message.tensura_ali_addon.possession_req_skill", req.getName()
+                ));
+            }
+            return 1;
+        }
+
+        // Neither Usurping Possession nor Lord of Possession: show Unique requirements
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.next_goal",
+                ModSkills.USURPING_POSSESSION.get().getName()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        sendSkillMasteryLine(player, storage, IntrinsicSkills.POSSESSION.get(), true);
+        sendSkillMasteryLine(player, storage, IntrinsicSkills.ABSORB_DISSOLVE.get(),
+                AliAddonConfig.USURPING_POSSESSION_REQUIRE_ABSORB_MASTERED.get());
+
+        if (AliAddonConfig.USURPING_POSSESSION_REQUIRE_SEED_OR_EGG.get()) {
+            boolean hasSeedOrEgg = existence.isDemonLordSeed()
+                    || existence.isHeroEgg()
+                    || existence.isTrueDemonLord()
+                    || existence.isTrueHero();
+            sendChecklistLine(player, hasSeedOrEgg,
+                    Component.translatable("command.tensura_ali_addon.progress.req.seed_or_egg"));
+        }
+
+        double minEp = AliAddonConfig.USURPING_POSSESSION_MIN_EP.get();
+        if (minEp > 0.0D) {
+            sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep",
+                    formatNumber((long) currentEp),
+                    formatNumber((long) minEp)
+            ));
+        }
+
+        List<ManasSkill> reqSkills = PossessionEvolutionHelper.resolveConfiguredSkills(
+                AliAddonConfig.USURPING_POSSESSION_REQUIRED_SKILLS.get()
+        );
+        for (ManasSkill req : reqSkills) {
+            sendChecklistLine(player, SkillUtils.hasSkillFully(player, req), Component.translatable(
+                    "message.tensura_ali_addon.possession_req_skill", req.getName()
+            ));
+        }
+
+        return 1;
+    }
+
+    private static int showCommandProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.command")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        Optional<ManasSkillInstance> ultimateOpt = storage.getSkill(ModSkills.LORD_OF_COMMAND.get());
+        if (ultimateOpt.isPresent() && ultimateOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance ultInst = ultimateOpt.get();
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.completed_mastery",
+                    ModSkills.LORD_OF_COMMAND.get().getName(),
+                    (int) Math.max(0.0D, ultInst.getMastery()),
+                    ultInst.getMaxMastery()
+            ));
+            return 1;
+        }
+
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.next_goal",
+                ModSkills.LORD_OF_COMMAND.get().getName()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        sendSkillMasteryLine(player, storage, UniqueSkills.COMMANDER.get(), true);
+        sendSkillMasteryLine(player, storage, UniqueSkills.SPEARHEAD.get(), false);
+        return 1;
+    }
+
+    private static void sendSkillMasteryLine(ServerPlayer player, SkillStorage storage, ManasSkill skill, boolean requireMastery) {
+        Optional<ManasSkillInstance> opt = storage.getSkill(skill);
+        boolean unlocked = opt.isPresent() && opt.get().getMastery() >= 0.0D;
+        if (requireMastery) {
+            boolean mastered = unlocked && opt.get().isMastered(player);
+            int cur = unlocked ? (int) Math.max(0.0D, opt.get().getMastery()) : 0;
+            int max = opt.map(ManasSkillInstance::getMaxMastery).orElse(100);
+            sendChecklistLine(player, mastered, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.skill_mastery",
+                    skill.getName(), cur, max
+            ));
+        } else {
+            sendChecklistLine(player, unlocked, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.skill_unlocked",
+                    skill.getName()
+            ));
+        }
+    }
+
+    private static void sendChecklistLine(ServerPlayer player, boolean done, MutableComponent label) {
+        MutableComponent prefix = Component.literal(done ? " [✔] " : " [✘] ")
+                .withStyle(done ? ChatFormatting.GREEN : ChatFormatting.RED);
+        player.sendSystemMessage(prefix.append(label.withStyle(done ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
+    }
+
+    private static String formatNumber(long value) {
+        return NumberFormat.getIntegerInstance(Locale.US).format(value);
+    }
+}

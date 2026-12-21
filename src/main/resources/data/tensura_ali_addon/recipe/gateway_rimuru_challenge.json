@@ -1,0 +1,37 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                },
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "tensura_neb"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "DCD",
+                    "SES",
+                    "DSD"
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "C":  {
+                          "item":  "tensura:slime_core"
+                      },
+                "S":  {
+                          "item":  "tensura:slime_chunk"
+                      },
+                "D":  {
+                          "item":  "tensura:daemon_essence"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:rimuru_challenge"
+}

@@ -1,0 +1,160 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#4CAF50",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:giant_ant",
+                                           "count":  4,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:evil_centipede",
+                                           "count":  2,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:evil_centipede",
+                                           "count":  4,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:knight_spider",
+                                           "count":  2,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:tempest_serpent",
+                                           "count":  3,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:evil_centipede",
+                                           "count":  3,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  2200,
+                      "setup_time":  220
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:tempest_serpent",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "tr_unique_monster",
+                                                                    "ali_gateway_unique",
+                                                                    "ali_gateway_mob",
+                                                                    "ali_theme_venom"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "attribute":  "minecraft:generic.scale",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.25
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  2600,
+                      "setup_time":  200
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rules":  {
+                  "allow_discarding":  true
+              },
+    "rewards":  [
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  450
+                    }
+                ],
+    "failures":  [
+
+                 ]
+}

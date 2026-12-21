@@ -1,0 +1,560 @@
+package com.ali.tensuraaliaddon.config;
+
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
+
+public final class AliAddonConfig {
+    public static final ModConfigSpec SPEC;
+
+    // General adaptation behavior
+    public static final ModConfigSpec.IntValue ADAPTATION_COOLDOWN_TICKS;
+    public static final ModConfigSpec.BooleanValue ADAPT_FROM_STATUS_EFFECTS;
+    public static final ModConfigSpec.BooleanValue INCLUDE_PAIN_RESISTANCE;
+    public static final ModConfigSpec.BooleanValue AUTO_TOGGLE_ON_LEARN;
+    public static final ModConfigSpec.BooleanValue SEND_PROGRESS_ACTIONBAR;
+
+    // Unique Skill: Adaptive Resistance (Resistances only — Nullifications require Lord of Adaptation)
+    public static final ModConfigSpec.IntValue UNIQUE_HITS_TO_UNLOCK_RESISTANCE;
+    public static final ModConfigSpec.DoubleValue UNIQUE_ADAPTING_HIT_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue UNIQUE_MP_COST_PER_ADAPTATION;
+    public static final ModConfigSpec.IntValue UNIQUE_MAX_MASTERY;
+    public static final ModConfigSpec.BooleanValue UNIQUE_EVOLVE_ON_AWAKENING;
+    public static final ModConfigSpec.BooleanValue UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE;
+
+    // Ultimate Skill: Lord of Adaptation
+    public static final ModConfigSpec.IntValue ULTIMATE_HITS_TO_UNLOCK_RESISTANCE;
+    public static final ModConfigSpec.IntValue ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION;
+    public static final ModConfigSpec.DoubleValue ULTIMATE_ADAPTING_HIT_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue ULTIMATE_HEAL_ON_COMPLETE_PERCENT;
+    public static final ModConfigSpec.DoubleValue ULTIMATE_MP_COST_PER_ADAPTATION;
+    public static final ModConfigSpec.DoubleValue ULTIMATE_SURGE_MP_COST;
+    public static final ModConfigSpec.IntValue ULTIMATE_SURGE_COOLDOWN_SECONDS;
+
+    // Unique Skill: Usurping Possession (pre-evolution of Lord of Possession)
+    public static final ModConfigSpec.BooleanValue USURPING_POSSESSION_REPLACE_BASE;
+    public static final ModConfigSpec.BooleanValue USURPING_POSSESSION_REQUIRE_ABSORB_MASTERED;
+    public static final ModConfigSpec.BooleanValue USURPING_POSSESSION_REQUIRE_SEED_OR_EGG;
+    public static final ModConfigSpec.DoubleValue USURPING_POSSESSION_MIN_EP;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> USURPING_POSSESSION_REQUIRED_SKILLS;
+    public static final ModConfigSpec.DoubleValue USURPING_POSSESSION_RANGE;
+    public static final ModConfigSpec.DoubleValue USURPING_POSSESSION_MAX_HEALTH_CAP;
+    public static final ModConfigSpec.DoubleValue USURPING_POSSESSION_MAX_ATTACK_CAP;
+    public static final ModConfigSpec.DoubleValue USURPING_POSSESSION_MP_COST;
+    public static final ModConfigSpec.IntValue USURPING_POSSESSION_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue USURPING_POSSESSION_BODY_DESPAWN_SECONDS;
+    public static final ModConfigSpec.BooleanValue USURPING_POSSESSION_ABSORB_RESISTANCES;
+
+    // Ultimate Skill: Lord of Possession
+    public static final ModConfigSpec.BooleanValue POSSESSION_EVO_REQUIRE_UNIQUE_MASTERED;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_MIN_EP;
+    public static final ModConfigSpec.IntValue POSSESSION_EVO_MIN_ABSORBED_SKILLS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> POSSESSION_EVO_REQUIRED_SKILLS;
+    public static final ModConfigSpec.BooleanValue POSSESSION_EVO_REPLACE_BASE_SKILL;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_RANGE;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_HP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_SHP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_EP_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue POSSESSION_EVO_BYPASS_SPIRITUAL_NULLIFICATION;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_NULLIFICATION_PENALTY;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_MAX_HEALTH_CAP;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_MAX_ATTACK_CAP;
+    public static final ModConfigSpec.DoubleValue POSSESSION_EVO_MP_COST;
+    public static final ModConfigSpec.IntValue POSSESSION_EVO_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue POSSESSION_EVO_BODY_DESPAWN_SECONDS;
+    public static final ModConfigSpec.BooleanValue POSSESSION_EVO_RESPECT_NO_PLUNDERING_TAG;
+    public static final ModConfigSpec.BooleanValue POSSESSION_EVO_PRESERVE_TARGET_MASTERY;
+
+    // Ultimate Skill: Lord of Command (Commander + Spearhead)
+    public static final ModConfigSpec.BooleanValue COMMAND_EVO_REPLACE_BASE_SKILLS;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_AURA_RADIUS;
+    public static final ModConfigSpec.BooleanValue COMMAND_EVO_INSPIRE_ALL_ALLIES;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_CHANT_SPEED;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_RESISTANCE_DEGRADATION;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_MELEE_DODGE;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_PROJECTILE_DODGE;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_DODGE_NEGATION;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_FALLEN_RANGE;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_RALLY_MP_COST;
+    public static final ModConfigSpec.IntValue COMMAND_EVO_RALLY_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_RALLY_HEAL_PERCENT;
+    public static final ModConfigSpec.IntValue COMMAND_EVO_RALLY_DURATION_SECONDS;
+
+    // Acquisition Triggers for Unique Skill: Adaptive Resistance
+    public static final ModConfigSpec.BooleanValue TRIGGERS_ENABLED;
+    public static final ModConfigSpec.BooleanValue TRIGGERS_ALLOW_CREATIVE;
+    public static final ModConfigSpec.BooleanValue TRIGGER_RESISTANCE_COUNT_ENABLED;
+    public static final ModConfigSpec.IntValue TRIGGER_RESISTANCE_COUNT_REQUIRED;
+    public static final ModConfigSpec.BooleanValue TRIGGER_DISTINCT_DAMAGE_ENABLED;
+    public static final ModConfigSpec.IntValue TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED;
+    public static final ModConfigSpec.BooleanValue TRIGGER_NEAR_DEATH_ENABLED;
+    public static final ModConfigSpec.IntValue TRIGGER_NEAR_DEATH_COUNT_REQUIRED;
+    public static final ModConfigSpec.DoubleValue TRIGGER_NEAR_DEATH_HP_THRESHOLD;
+    public static final ModConfigSpec.IntValue TRIGGER_NEAR_DEATH_COOLDOWN_TICKS;
+    public static final ModConfigSpec.BooleanValue TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED;
+    public static final ModConfigSpec.IntValue TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED;
+
+    // Gateway Mob & Unique / Boss Scaling
+    public static final ModConfigSpec.BooleanValue GATEWAY_SCALING_ENABLED;
+    public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_RESISTANCES;
+    public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_COMBAT_SKILLS;
+    public static final ModConfigSpec.DoubleValue GATEWAY_COMMON_HP_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_COMMON_ATK_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_COMMON_EP_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_COMMON_ARMOR_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_HP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_ATK_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_EP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_ARMOR_BONUS;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_TOUGHNESS_BONUS;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_KNOCKBACK_RESIST;
+    public static final ModConfigSpec.DoubleValue GATEWAY_UNIQUE_SPEED_BONUS;
+    public static final ModConfigSpec.DoubleValue GATEWAY_MID_HP_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_MID_ATK_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_MID_EP_BONUS_PER_WAVE;
+    public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_HP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_ATK_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_EP_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_ARMOR_BONUS;
+    public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_TOUGHNESS_BONUS;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.comment("General settings for Tensura Ali Addon (Adaptive Resistance & Lord of Adaptation)")
+                .push("general");
+
+        ADAPTATION_COOLDOWN_TICKS = builder
+                .comment("Minimum ticks between adaptation triggers for the same resistance type (20 ticks = 1 second).")
+                .defineInRange("adaptationCooldownTicks", 40, 0, 400);
+
+        ADAPT_FROM_STATUS_EFFECTS = builder
+                .comment("If true, receiving status effects (Poison, Paralysis, Slowness, etc.) also adapts matching resistances.")
+                .define("adaptFromStatusEffects", true);
+
+        INCLUDE_PAIN_RESISTANCE = builder
+                .comment("If true, taking any damage also adapts Pain Resistance (and Pain Nullification).")
+                .define("includePainResistance", true);
+
+        AUTO_TOGGLE_ON_LEARN = builder
+                .comment("If true, Adaptive Resistance and Lord of Adaptation are automatically toggled ON when learned.")
+                .define("autoToggleOnLearn", true);
+
+        SEND_PROGRESS_ACTIONBAR = builder
+                .comment("If true, shows adaptation progress messages on the action bar.")
+                .define("sendProgressActionbar", true);
+
+        builder.pop();
+
+        builder.comment("Settings for the Unique Skill: Adaptive Resistance (unlocks Resistances only; evolve into Lord of Adaptation for Nullifications)")
+                .push("unique_skill");
+
+        UNIQUE_HITS_TO_UNLOCK_RESISTANCE = builder
+                .comment("Number of hits needed to unlock a real Tensura Resistance skill with Adaptive Resistance.")
+                .defineInRange("hitsToUnlockResistance", 25, 1, 500);
+
+        UNIQUE_ADAPTING_HIT_DAMAGE_MULTIPLIER = builder
+                .comment("Damage multiplier applied to a hit that triggers adaptation (0.85 = 15% damage reduction, 1.0 = no reduction).")
+                .defineInRange("adaptingHitDamageMultiplier", 0.85D, 0.0D, 1.0D);
+
+        UNIQUE_MP_COST_PER_ADAPTATION = builder
+                .comment("Magicule cost per adaptation step for Adaptive Resistance (0 = free).")
+                .defineInRange("mpCostPerAdaptation", 0.0D, 0.0D, 1000000.0D);
+
+        UNIQUE_MAX_MASTERY = builder
+                .comment("Mastery points required to master Adaptive Resistance.")
+                .defineInRange("maxMastery", 100, 10, 10000);
+
+        UNIQUE_EVOLVE_ON_AWAKENING = builder
+                .comment("If true, awakening as True Demon Lord or True Hero while Adaptive Resistance is mastered evolves it into Lord of Adaptation.")
+                .define("evolveOnAwakening", true);
+
+        UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE = builder
+                .comment("If true, using the Evolve mode requires either mastering Adaptive Resistance OR being awakened (True Demon Lord / True Hero). If false, requires BOTH.")
+                .define("allowEvolveWithMasteryAlone", true);
+
+        builder.pop();
+
+        builder.comment("Settings for the Ultimate Skill: Lord of Adaptation")
+                .push("ultimate_skill");
+
+        ULTIMATE_HITS_TO_UNLOCK_RESISTANCE = builder
+                .comment("Number of hits needed to unlock a real Tensura Resistance skill with Lord of Adaptation.")
+                .defineInRange("hitsToUnlockResistance", 8, 1, 500);
+
+        ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION = builder
+                .comment("Number of additional hits needed to evolve an unlocked Resistance into Nullification with Lord of Adaptation.")
+                .defineInRange("hitsToEvolveNullification", 20, 1, 500);
+
+        ULTIMATE_ADAPTING_HIT_DAMAGE_MULTIPLIER = builder
+                .comment("Damage multiplier applied to a hit that triggers adaptation (0.65 = 35% damage reduction, 1.0 = no reduction).")
+                .defineInRange("adaptingHitDamageMultiplier", 0.65D, 0.0D, 1.0D);
+
+        ULTIMATE_HEAL_ON_COMPLETE_PERCENT = builder
+                .comment("Fraction of max HP healed whenever Lord of Adaptation completes a Resistance unlock or Nullification evolution (0.05 = 5%).")
+                .defineInRange("healOnCompletePercent", 0.05D, 0.0D, 1.0D);
+
+        ULTIMATE_MP_COST_PER_ADAPTATION = builder
+                .comment("Magicule cost per adaptation step for Lord of Adaptation (0 = free).")
+                .defineInRange("mpCostPerAdaptation", 0.0D, 0.0D, 1000000.0D);
+
+        ULTIMATE_SURGE_MP_COST = builder
+                .comment("Magicule cost to activate Adaptation Surge (instantly evolves in-progress or unlocked resistances to Nullification).")
+                .defineInRange("surgeMpCost", 10000.0D, 0.0D, 10000000.0D);
+
+        ULTIMATE_SURGE_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Adaptation Surge.")
+                .defineInRange("surgeCooldownSeconds", 60, 1, 3600);
+
+        builder.pop();
+
+        builder.comment("Natural acquisition triggers to awaken the Unique Skill: Adaptive Resistance")
+                .push("acquisition_triggers");
+
+        TRIGGERS_ENABLED = builder
+                .comment("Master switch for all natural acquisition triggers for Adaptive Resistance.")
+                .define("enabled", true);
+
+        TRIGGERS_ALLOW_CREATIVE = builder
+                .comment("If true, acquisition triggers can also fire for players in Creative mode.")
+                .define("allowInCreative", false);
+
+        TRIGGER_RESISTANCE_COUNT_ENABLED = builder
+                .comment("Trigger 1: Awaken Adaptive Resistance when unlocking a set number of real Tensura Resistances.")
+                .define("resistanceCountEnabled", true);
+
+        TRIGGER_RESISTANCE_COUNT_REQUIRED = builder
+                .comment("Number of unlocked real Tensura Resistances required for Trigger 1.")
+                .defineInRange("resistanceCountRequired", 3, 1, 22);
+
+        TRIGGER_DISTINCT_DAMAGE_ENABLED = builder
+                .comment("Trigger 2A: Awaken Adaptive Resistance after surviving damage from multiple distinct resistance damage categories.")
+                .define("distinctDamageTypesEnabled", true);
+
+        TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED = builder
+                .comment("Number of distinct resistance damage types you must survive for Trigger 2A.")
+                .defineInRange("distinctDamageTypesRequired", 5, 1, 20);
+
+        TRIGGER_NEAR_DEATH_ENABLED = builder
+                .comment("Trigger 2B: Awaken Adaptive Resistance after surviving near-death blows multiple times.")
+                .define("nearDeathSurvivalEnabled", true);
+
+        TRIGGER_NEAR_DEATH_COUNT_REQUIRED = builder
+                .comment("Number of near-death hits you must survive for Trigger 2B.")
+                .defineInRange("nearDeathCountRequired", 3, 1, 50);
+
+        TRIGGER_NEAR_DEATH_HP_THRESHOLD = builder
+                .comment("Health fraction (0.20 = 20% max HP) at or below which surviving a hit counts as a near-death survival.")
+                .defineInRange("nearDeathHealthPercent", 0.20D, 0.01D, 0.90D);
+
+        TRIGGER_NEAR_DEATH_COOLDOWN_TICKS = builder
+                .comment("Minimum ticks between counting separate near-death survivals (200 ticks = 10 seconds).")
+                .defineInRange("nearDeathCooldownTicks", 200, 0, 24000);
+
+        TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED = builder
+                .comment("Trigger 3: Awaken Adaptive Resistance when afflicted by multiple harmful status effects simultaneously.")
+                .define("simultaneousDebuffsEnabled", true);
+
+        TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED = builder
+                .comment("Number of simultaneous harmful status effects required for Trigger 3.")
+                .defineInRange("simultaneousDebuffsRequired", 3, 1, 20);
+
+        builder.pop();
+
+        builder.comment("Settings for the Unique Skill: Usurping Possession (evolved from mastered Possession + Absorb and Dissolve)")
+                .push("usurping_possession");
+
+        USURPING_POSSESSION_REPLACE_BASE = builder
+                .comment("If true, acquiring Usurping Possession replaces the base Intrinsic Possession skill (Absorb and Dissolve is kept).")
+                .define("replaceBasePossessionUnique", true);
+
+        USURPING_POSSESSION_REQUIRE_ABSORB_MASTERED = builder
+                .comment("If true, Absorb and Dissolve must also be mastered (not just unlocked) to acquire Usurping Possession.")
+                .define("requireAbsorbDissolveMastered", true);
+
+        USURPING_POSSESSION_REQUIRE_SEED_OR_EGG = builder
+                .comment("If true, requires Demon Lord Seed or Hero Egg (or already being True Demon Lord / True Hero) to acquire Usurping Possession.")
+                .define("requireSeedOrEgg", true);
+
+        USURPING_POSSESSION_MIN_EP = builder
+                .comment("Minimum EP required to acquire Usurping Possession (0 = no EP requirement).")
+                .defineInRange("usurpingMinEp", 200000.0D, 0.0D, 1000000000.0D);
+
+        USURPING_POSSESSION_REQUIRED_SKILLS = builder
+                .comment("Extra/mob skill IDs that must be unlocked to acquire Usurping Possession (e.g. tensura:sage, tensura:paralysing_breath, tensura:poisonous_breath).")
+                .defineListAllowEmpty(
+                        "requiredSkillsForUnique",
+                        List.of("tensura:sage", "tensura:paralysing_breath", "tensura:poisonous_breath"),
+                        () -> "tensura:sage",
+                        obj -> obj instanceof String s && ResourceLocation.tryParse(s) != null
+                );
+
+        USURPING_POSSESSION_RANGE = builder
+                .comment("Maximum targeting range in blocks for Usurping Possession (base Possession is 5.0).")
+                .defineInRange("usurpingRange", 8.0D, 3.0D, 32.0D);
+
+        USURPING_POSSESSION_MAX_HEALTH_CAP = builder
+                .comment("Maximum copied Max Health for Usurping Possession (base Possession is 1000.0).")
+                .defineInRange("usurpingMaxHealthCap", 1500.0D, 100.0D, 100000.0D);
+
+        USURPING_POSSESSION_MAX_ATTACK_CAP = builder
+                .comment("Maximum copied Attack Damage for Usurping Possession (base Possession is 100.0).")
+                .defineInRange("usurpingMaxAttackCap", 150.0D, 10.0D, 10000.0D);
+
+        USURPING_POSSESSION_MP_COST = builder
+                .comment("Magicule cost to possess a target with Usurping Possession (entering Spiritual Form and returning to your Original Body are free).")
+                .defineInRange("usurpingMpCost", 1000.0D, 0.0D, 10000000.0D);
+
+        USURPING_POSSESSION_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds after possessing a target with Usurping Possession.")
+                .defineInRange("usurpingCooldownSeconds", 10, 0, 3600);
+
+        USURPING_POSSESSION_BODY_DESPAWN_SECONDS = builder
+                .comment("Despawn timer in seconds for non-original leftover bodies from Usurping Possession.")
+                .defineInRange("usurpingBodyDespawnSeconds", 300, 30, 86400);
+
+        USURPING_POSSESSION_ABSORB_RESISTANCES = builder
+                .comment("If true, Usurping Possession also permanently absorbs Resistances. If false, absorbs non-Unique/non-Ultimate/non-Resistance skills only.")
+                .define("usurpingAbsorbResistances", false);
+
+        builder.pop();
+
+        builder.comment("Settings for the Ultimate Skill: Lord of Possession (evolved from Usurping Possession + True Demon Lord / True Hero)")
+                .push("lord_of_possession");
+
+        POSSESSION_EVO_REQUIRE_UNIQUE_MASTERED = builder
+                .comment("If true, Usurping Possession must be mastered (in addition to True Demon Lord / True Hero Awakening) to evolve into Lord of Possession.")
+                .define("requireUniqueMastered", true);
+
+        POSSESSION_EVO_MIN_EP = builder
+                .comment("Minimum EP required to evolve Usurping Possession into Lord of Possession (0 = no EP requirement).")
+                .defineInRange("ultimateMinEp", 1000000.0D, 0.0D, 1000000000.0D);
+
+        POSSESSION_EVO_MIN_ABSORBED_SKILLS = builder
+                .comment("Minimum number of skills permanently absorbed using Usurping Possession before evolving into Lord of Possession (0 = disabled).")
+                .defineInRange("ultimateMinAbsorbedSkills", 10, 0, 500);
+
+        POSSESSION_EVO_REQUIRED_SKILLS = builder
+                .comment("Additional skill IDs required to evolve Usurping Possession into Lord of Possession (e.g. tensura:body_double).")
+                .defineListAllowEmpty(
+                        "requiredSkillsForUltimate",
+                        List.of("tensura:body_double"),
+                        () -> "tensura:body_double",
+                        obj -> obj instanceof String s && ResourceLocation.tryParse(s) != null
+                );
+
+        POSSESSION_EVO_REPLACE_BASE_SKILL = builder
+                .comment("If true, evolving into Lord of Possession replaces Usurping Possession.")
+                .define("replaceBasePossession", true);
+
+        POSSESSION_EVO_RANGE = builder
+                .comment("Maximum targeting range in blocks for Lord of Possession.")
+                .defineInRange("range", 15.0D, 3.0D, 64.0D);
+
+        POSSESSION_EVO_HP_MULTIPLIER = builder
+                .comment("Target can be possessed if current HP is below this fraction of max HP (0.50 = 50%).")
+                .defineInRange("hpMultiplier", 0.50D, 0.05D, 1.0D);
+
+        POSSESSION_EVO_SHP_MULTIPLIER = builder
+                .comment("Target can be possessed if current Spiritual Health is below this fraction of max SHP (0.50 = 50%).")
+                .defineInRange("shpMultiplier", 0.50D, 0.05D, 1.0D);
+
+        POSSESSION_EVO_EP_MULTIPLIER = builder
+                .comment("Target can be possessed if target EP is below this multiple of your Max EP (1.0 = equal or lower EP).")
+                .defineInRange("epMultiplier", 1.0D, 0.1D, 10.0D);
+
+        POSSESSION_EVO_BYPASS_SPIRITUAL_NULLIFICATION = builder
+                .comment("If true, Lord of Possession can still possess targets with Spiritual Attack Nullification (at a reduced threshold).")
+                .define("bypassSpiritualNullification", true);
+
+        POSSESSION_EVO_NULLIFICATION_PENALTY = builder
+                .comment("Threshold multiplier applied when target has Spiritual Attack Nullification active (0.5 = thresholds halved).")
+                .defineInRange("nullificationPenaltyMultiplier", 0.5D, 0.05D, 1.0D);
+
+        POSSESSION_EVO_MAX_HEALTH_CAP = builder
+                .comment("Maximum copied Max Health from a possessed target.")
+                .defineInRange("maxHealthCap", 5000.0D, 100.0D, 1000000.0D);
+
+        POSSESSION_EVO_MAX_ATTACK_CAP = builder
+                .comment("Maximum copied Attack Damage from a possessed target.")
+                .defineInRange("maxAttackCap", 500.0D, 10.0D, 100000.0D);
+
+        POSSESSION_EVO_MP_COST = builder
+                .comment("Magicule cost to possess a target (entering Spiritual Form and returning to your Original Body are free).")
+                .defineInRange("possessionMpCost", 5000.0D, 0.0D, 10000000.0D);
+
+        POSSESSION_EVO_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds after possessing a target.")
+                .defineInRange("cooldownSeconds", 10, 0, 3600);
+
+        POSSESSION_EVO_BODY_DESPAWN_SECONDS = builder
+                .comment("Despawn timer in seconds for non-original leftover bodies.")
+                .defineInRange("bodyDespawnSeconds", 300, 30, 86400);
+
+        POSSESSION_EVO_RESPECT_NO_PLUNDERING_TAG = builder
+                .comment("If true, skips skills in Tensura's no_plundering tag (e.g., Law Manipulation, Anti-Skill). If false, absorbs all non-Resistance, non-Ultimate skills.")
+                .define("respectNoPlunderingTag", false);
+
+        POSSESSION_EVO_PRESERVE_TARGET_MASTERY = builder
+                .comment("If true, absorbed skills keep the target's positive mastery value instead of starting at 0.")
+                .define("preserveTargetMastery", false);
+
+        builder.pop();
+
+        builder.comment("Settings for the Ultimate Skill: Lord of Command (evolved from mastered Commander + Spearhead without needing Spearhead mastery)")
+                .push("lord_of_command");
+
+        COMMAND_EVO_REPLACE_BASE_SKILLS = builder
+                .comment("If true, evolving into Lord of Command replaces Commander and Spearhead (all their abilities are included and upgraded).")
+                .define("replaceBaseSkills", true);
+
+        COMMAND_EVO_AURA_RADIUS = builder
+                .comment("Radius in blocks for Lord of Command's Spearhead + Inspiration aura, formation orders, and Sovereign Rally.")
+                .defineInRange("auraRadius", 45.0D, 8.0D, 128.0D);
+
+        COMMAND_EVO_INSPIRE_ALL_ALLIES = builder
+                .comment("If true, Inspiration is granted to all nearby allies in addition to subordinates. If false, only subordinates receive Inspiration (like base Commander).")
+                .define("inspireAllAllies", true);
+
+        COMMAND_EVO_CHANT_SPEED = builder
+                .comment("Chant speed multiplier granted while Lord of Command is toggled ON (base Commander is 2.0).")
+                .defineInRange("chantSpeedMultiplier", 3.0D, 1.0D, 20.0D);
+
+        COMMAND_EVO_RESISTANCE_DEGRADATION = builder
+                .comment("Resistance Degradation bonus granted while Lord of Command is toggled ON (base Commander is 1.0).")
+                .defineInRange("resistanceDegradation", 2.0D, 0.0D, 10.0D);
+
+        COMMAND_EVO_MELEE_DODGE = builder
+                .comment("Auto Melee Dodge Chance bonus granted while Lord of Command is toggled ON (base Commander is 10.0).")
+                .defineInRange("meleeDodgeChance", 20.0D, 0.0D, 100.0D);
+
+        COMMAND_EVO_PROJECTILE_DODGE = builder
+                .comment("Auto Projectile Dodge Chance bonus granted while Lord of Command is toggled ON (base Commander is 10.0).")
+                .defineInRange("projectileDodgeChance", 20.0D, 0.0D, 100.0D);
+
+        COMMAND_EVO_DODGE_NEGATION = builder
+                .comment("Dodge Negate Chance bonus granted while Lord of Command is toggled ON (base Commander is 50.0).")
+                .defineInRange("dodgeNegationChance", 75.0D, 0.0D, 100.0D);
+
+        COMMAND_EVO_FALLEN_RANGE = builder
+                .comment("Maximum range in blocks to inherit skills from fallen subordinates (base Spearhead is 20.0; set to 0 for unlimited same-dimension range).")
+                .defineInRange("fallenInheritRange", 45.0D, 0.0D, 512.0D);
+
+        COMMAND_EVO_RALLY_MP_COST = builder
+                .comment("Magicule cost to activate Sovereign Rally.")
+                .defineInRange("rallyMpCost", 10000.0D, 0.0D, 10000000.0D);
+
+        COMMAND_EVO_RALLY_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Sovereign Rally.")
+                .defineInRange("rallyCooldownSeconds", 30, 1, 3600);
+
+        COMMAND_EVO_RALLY_HEAL_PERCENT = builder
+                .comment("Fraction of max HP healed on self and nearby allies/subordinates during Sovereign Rally (0.30 = 30%).")
+                .defineInRange("rallyHealPercent", 0.30D, 0.0D, 1.0D);
+
+        COMMAND_EVO_RALLY_DURATION_SECONDS = builder
+                .comment("Duration in seconds of the Sovereign Rally surge buffs.")
+                .defineInRange("rallyDurationSeconds", 20, 5, 300);
+
+        builder.pop();
+
+        builder.comment("Attribute scaling, resistances, and combat skills guaranteed for Aliran Tensura Additions Gateways")
+                .push("gateways");
+
+        GATEWAY_SCALING_ENABLED = builder
+                .comment("Master switch for guaranteed attribute scaling and HP/EP refill on mod Gateway mobs.")
+                .define("enableGatewayScaling", true);
+
+        GATEWAY_GRANT_RESISTANCES = builder
+                .comment("If true, grants tiered Tensura Resistances and thematic Nullifications to Gateway elites, Uniques, and bosses.")
+                .define("gatewayGrantResistances", true);
+
+        GATEWAY_GRANT_COMBAT_SKILLS = builder
+                .comment("If true, grants Tensura combat/regeneration skills (Strength, Steel Strength, Strengthen Body, Self-Regeneration) to Gateway mobs.")
+                .define("gatewayGrantCombatSkills", true);
+
+        GATEWAY_COMMON_HP_BONUS_PER_WAVE = builder
+                .comment("Additive Max Health multiplier per wave for common Gateways (0.40 = +40% Wave 1, +80% Wave 2, +120% Wave 3, +160% Wave 4).")
+                .defineInRange("commonWaveHealthBonusPerWave", 0.40D, 0.0D, 5.0D);
+
+        GATEWAY_COMMON_ATK_BONUS_PER_WAVE = builder
+                .comment("Additive Attack Damage multiplier per wave for common Gateways (0.25 = +25% per wave).")
+                .defineInRange("commonWaveAttackBonusPerWave", 0.25D, 0.0D, 5.0D);
+
+        GATEWAY_COMMON_EP_BONUS_PER_WAVE = builder
+                .comment("Additive Magicule/Aura/SHP multiplier per wave for common Gateways (0.35 = +35% per wave).")
+                .defineInRange("commonWaveEpBonusPerWave", 0.35D, 0.0D, 5.0D);
+
+        GATEWAY_COMMON_ARMOR_PER_WAVE = builder
+                .comment("Flat Armor bonus added per wave for common Gateways.")
+                .defineInRange("commonWaveArmorPerWave", 3.0D, 0.0D, 20.0D);
+
+        GATEWAY_UNIQUE_HP_MULTIPLIER = builder
+                .comment("Total Max Health multiplier for Unique-monster Gateway finales (5.0 = 5x HP).")
+                .defineInRange("uniqueHealthMultiplier", 5.0D, 1.0D, 50.0D);
+
+        GATEWAY_UNIQUE_ATK_MULTIPLIER = builder
+                .comment("Total Attack Damage multiplier for Unique-monster Gateway finales (3.0 = 3x Attack).")
+                .defineInRange("uniqueAttackMultiplier", 3.0D, 1.0D, 25.0D);
+
+        GATEWAY_UNIQUE_EP_MULTIPLIER = builder
+                .comment("Total Magicule, Aura, and Spiritual Health multiplier for Unique-monster Gateway finales (4.0 = 4x EP/SHP).")
+                .defineInRange("uniqueEpMultiplier", 4.0D, 1.0D, 50.0D);
+
+        GATEWAY_UNIQUE_ARMOR_BONUS = builder
+                .comment("Flat Armor bonus for Unique-monster Gateway finales.")
+                .defineInRange("uniqueArmorBonus", 14.0D, 0.0D, 50.0D);
+
+        GATEWAY_UNIQUE_TOUGHNESS_BONUS = builder
+                .comment("Flat Armor Toughness bonus for Unique-monster Gateway finales.")
+                .defineInRange("uniqueArmorToughnessBonus", 8.0D, 0.0D, 30.0D);
+
+        GATEWAY_UNIQUE_KNOCKBACK_RESIST = builder
+                .comment("Knockback Resistance added to Unique-monster Gateway finales (0.65 = 65%).")
+                .defineInRange("uniqueKnockbackResistance", 0.65D, 0.0D, 1.0D);
+
+        GATEWAY_UNIQUE_SPEED_BONUS = builder
+                .comment("Movement Speed bonus multiplier for Unique-monster Gateway finales (0.15 = +15%).")
+                .defineInRange("uniqueMoveSpeedBonus", 0.15D, 0.0D, 1.5D);
+
+        GATEWAY_MID_HP_BONUS_PER_WAVE = builder
+                .comment("Additive Max Health multiplier per wave for mid/late-game Gateway support waves (0.25 = +25% per wave).")
+                .defineInRange("midWaveHealthBonusPerWave", 0.25D, 0.0D, 5.0D);
+
+        GATEWAY_MID_ATK_BONUS_PER_WAVE = builder
+                .comment("Additive Attack Damage multiplier per wave for mid/late-game Gateway support waves (0.15 = +15% per wave).")
+                .defineInRange("midWaveAttackBonusPerWave", 0.15D, 0.0D, 5.0D);
+
+        GATEWAY_MID_EP_BONUS_PER_WAVE = builder
+                .comment("Additive Magicule/Aura/SHP multiplier per wave for mid/late-game Gateway support waves (0.25 = +25% per wave).")
+                .defineInRange("midWaveEpBonusPerWave", 0.25D, 0.0D, 5.0D);
+
+        GATEWAY_BOSS_HP_MULTIPLIER = builder
+                .comment("Total Max Health multiplier for Mid/Late Gateway bosses (2.2 = 2.2x HP).")
+                .defineInRange("bossHealthMultiplier", 2.2D, 1.0D, 25.0D);
+
+        GATEWAY_BOSS_ATK_MULTIPLIER = builder
+                .comment("Total Attack Damage multiplier for Mid/Late Gateway bosses (1.6 = 1.6x Attack).")
+                .defineInRange("bossAttackMultiplier", 1.6D, 1.0D, 15.0D);
+
+        GATEWAY_BOSS_EP_MULTIPLIER = builder
+                .comment("Total Magicule, Aura, and Spiritual Health multiplier for Mid/Late Gateway bosses (2.0 = 2x EP/SHP).")
+                .defineInRange("bossEpMultiplier", 2.0D, 1.0D, 25.0D);
+
+        GATEWAY_BOSS_ARMOR_BONUS = builder
+                .comment("Flat Armor bonus for Mid/Late Gateway bosses.")
+                .defineInRange("bossArmorBonus", 10.0D, 0.0D, 50.0D);
+
+        GATEWAY_BOSS_TOUGHNESS_BONUS = builder
+                .comment("Flat Armor Toughness bonus for Mid/Late Gateway bosses.")
+                .defineInRange("bossArmorToughnessBonus", 6.0D, 0.0D, 30.0D);
+
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private AliAddonConfig() {
+    }
+}

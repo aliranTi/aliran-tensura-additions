@@ -1,0 +1,42 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "1S5",
+                    "2E4",
+                    " 3 "
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "S":  {
+                          "item":  "tensura:elemental_essence"
+                      },
+                "1":  {
+                          "item":  "tensura:wind_elemental_shard"
+                      },
+                "2":  {
+                          "item":  "tensura:water_elemental_shard"
+                      },
+                "3":  {
+                          "item":  "tensura:earth_elemental_shard"
+                      },
+                "4":  {
+                          "item":  "tensura:fire_elemental_shard"
+                      },
+                "5":  {
+                          "item":  "tensura:space_elemental_shard"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:hinata_judgment"
+}

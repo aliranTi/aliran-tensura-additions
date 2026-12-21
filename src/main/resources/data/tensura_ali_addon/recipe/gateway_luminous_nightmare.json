@@ -1,0 +1,40 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                },
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "tensura_neb"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    "DND",
+                    "RER",
+                    "DZD"
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "Z":  {
+                          "item":  "tensura:zane_blood"
+                      },
+                "D":  {
+                          "item":  "tensura:daemon_essence"
+                      },
+                "R":  {
+                          "item":  "tensura:royal_blood"
+                      },
+                "N":  {
+                          "item":  "minecraft:nether_star"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:luminous_nightmare"
+}

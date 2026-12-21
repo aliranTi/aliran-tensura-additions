@@ -1,0 +1,33 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:gate_recipe",
+    "group":  "tensura_ali_addon_gateways",
+    "pattern":  [
+                    " R ",
+                    "DED",
+                    " P "
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "minecraft:ender_eye"
+                      },
+                "R":  {
+                          "item":  "tensura:royal_blood"
+                      },
+                "D":  {
+                          "item":  "tensura:daemon_essence"
+                      },
+                "P":  {
+                          "item":  "minecraft:porkchop"
+                      }
+            },
+    "result":  {
+                   "id":  "gateways:gate_pearl"
+               },
+    "gateway":  "tensura_ali_addon:orc_disaster_trial"
+}

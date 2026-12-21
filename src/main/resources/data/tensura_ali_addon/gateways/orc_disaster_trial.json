@@ -1,0 +1,483 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#8B1E1E",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:orc",
+                                           "desc":  "Orc Warrior",
+                                           "count":  6,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  30.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  30.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  80.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  2400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  1200.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  80.0,
+                                                                                                                       "magicule":  2400.0,
+                                                                                                                       "aura":  1200.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:orc_iron_set"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.15
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  2
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.1
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.05
+                                                             }
+                                                         ]
+                                       },
+                                       {
+                                           "entity":  "tensura:orc",
+                                           "desc":  "Orc Shieldbearer",
+                                           "count":  2,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  30.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  30.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  80.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  2400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  1200.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  80.0,
+                                                                                                                       "magicule":  2400.0,
+                                                                                                                       "aura":  1200.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:orc_iron_set_shield"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.15
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  2
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.1
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.05
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/orc_tent",
+                                          "rolls":  2,
+                                          "desc":  "Orc Tent Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:orc",
+                                           "desc":  "Elite Orc Warrior",
+                                           "count":  8,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  40.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  40.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  90.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  5400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  2700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  90.0,
+                                                                                                                       "magicule":  5400.0,
+                                                                                                                       "aura":  2700.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:orc_netherite_set"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.2
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  3
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.15
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.08
+                                                             }
+                                                         ]
+                                       },
+                                       {
+                                           "entity":  "tensura:orc",
+                                           "desc":  "Elite Orc Shieldbearer",
+                                           "count":  2,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  40.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  40.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  90.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  5400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  2700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  90.0,
+                                                                                                                       "magicule":  5400.0,
+                                                                                                                       "aura":  2700.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:orc_netherite_set_shield"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.2
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  3
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.15
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.08
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/orc_storage",
+                                          "rolls":  2,
+                                          "desc":  "Orc Storage Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1700,
+                      "setup_time":  250
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:orc_lord",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/orc_storage",
+                                          "rolls":  3,
+                                          "desc":  "Orc Storage Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  2200,
+                      "setup_time":  300
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:orc_disaster",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/orc_storage",
+                                          "rolls":  4,
+                                          "desc":  "Orc Storage Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  3600,
+                      "setup_time":  400
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:gold_coin",
+                                      "count":  4
+                                  }
+                    },
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:silver_coin",
+                                      "count":  50
+                                  }
+                    },
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  1395
+                    }
+                ],
+    "failures":  [
+                     {
+                         "type":  "gateways:explosion",
+                         "strength":  4,
+                         "fire":  true,
+                         "block_damage":  false
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:confusion",
+                         "duration":  100,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:fatal_poison",
+                         "duration":  100,
+                         "amplifier":  5
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:corrosion",
+                         "duration":  100,
+                         "amplifier":  5
+                     }
+                 ]
+}

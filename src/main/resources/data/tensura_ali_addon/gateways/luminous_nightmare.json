@@ -1,0 +1,330 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                },
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "tensura_neb"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#C0C0C0",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:lesser_daemon",
+                                           "count":  3,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:greater_daemon",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/nether_bridge",
+                                          "rolls":  1,
+                                          "desc":  "Nether Bridge Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:lesser_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:greater_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/bastion_other",
+                                          "rolls":  2,
+                                          "desc":  "Bastion Other Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  220
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:lesser_daemon",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:greater_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:arch_daemon",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/bastion_treasure",
+                                          "rolls":  1,
+                                          "desc":  "Bastion Treasure Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  1900,
+                      "setup_time":  240
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:lesser_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:greater_daemon",
+                                           "count":  3,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/nether_bridge",
+                                          "rolls":  2,
+                                          "desc":  "Nether Bridge Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  2200,
+                      "setup_time":  260
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:lesser_daemon",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:greater_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:arch_daemon",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/hell_ruins",
+                                          "rolls":  1,
+                                          "desc":  "Hell Ruins Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  2600,
+                      "setup_time":  300
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura_neb:luminous_valentine",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_daemon"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/hell_ruins",
+                                          "rolls":  1,
+                                          "desc":  "Hell Ruins Loot"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/trial_chambers/reward_ominous_unique",
+                                          "rolls":  1,
+                                          "desc":  "Trial Chambers Ominous Unique"
+                                      }
+                                  ],
+                      "max_wave_time":  8400,
+                      "setup_time":  450
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:stellar_gold_coin",
+                                      "count":  5
+                                  }
+                    },
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:gold_coin",
+                                      "count":  50
+                                  }
+                    },
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  4020
+                    }
+                ],
+    "failures":  [
+                     {
+                         "type":  "gateways:explosion",
+                         "strength":  6,
+                         "fire":  true,
+                         "block_damage":  true
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:confusion",
+                         "duration":  100,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:fatal_poison",
+                         "duration":  200,
+                         "amplifier":  5
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:curse",
+                         "duration":  200,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:summon",
+                         "entity":  {
+                                        "entity":  "tensura:arch_daemon",
+                                        "count":  2,
+                                        "nbt":  {
+                                                    "active_effects":  [
+                                                                           {
+                                                                               "id":  "tensura:rampage",
+                                                                               "amplifier":  1,
+                                                                               "duration":  -1,
+                                                                               "show_icon":  1,
+                                                                               "neoforge:cures":  [
+                                                                                                      "protected_by_totem",
+                                                                                                      "milk"
+                                                                                                  ]
+                                                                           }
+                                                                       ]
+                                                }
+                                    }
+                     }
+                 ]
+}

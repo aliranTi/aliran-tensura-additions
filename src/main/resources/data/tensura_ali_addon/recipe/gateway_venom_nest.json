@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "gateways"
+    }
+  ],
+  "type": "gateways:gate_recipe",
+  "group": "tensura_ali_addon_gateways",
+  "pattern": [
+    " C ",
+    "SPA",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "tensura:low_quality_magic_crystal"
+    },
+    "S": {
+      "item": "tensura:serpent_scale"
+    },
+    "A": {
+      "item": "tensura:centipede_stinger"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "id": "gateways:gate_pearl"
+  },
+  "gateway": "tensura_ali_addon:venom_nest"
+}

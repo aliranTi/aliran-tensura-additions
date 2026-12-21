@@ -1,0 +1,362 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                },
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "tensura_neb"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#ffbc2b",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:direwolf",
+                                           "count":  4,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:black_spider",
+                                           "count":  4,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  3
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.15
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.08
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:direwolf",
+                                          "rolls":  5
+                                      },
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:black_spider",
+                                          "rolls":  5
+                                      }
+                                  ],
+                      "max_wave_time":  1200,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:blade_tiger",
+                                           "count":  3,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:evil_centipede",
+                                           "count":  3,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  3
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.15
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.08
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:blade_tiger",
+                                          "rolls":  5
+                                      },
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:evil_centipede",
+                                          "rolls":  5
+                                      }
+                                  ],
+                      "max_wave_time":  1400,
+                      "setup_time":  220
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:giant_ant",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:giant_bat",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:giant_bear",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  3
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.15
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.08
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:giant_ant",
+                                          "rolls":  5
+                                      },
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:giant_bat",
+                                          "rolls":  5
+                                      },
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:giant_bear",
+                                          "rolls":  5
+                                      }
+                                  ],
+                      "max_wave_time":  1600,
+                      "setup_time":  240
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:knight_spider",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       },
+                                       {
+                                           "entity":  "tensura:tempest_serpent",
+                                           "count":  2,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_mid",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "modifiers":  [
+                                        {
+                                            "attribute":  "minecraft:generic.max_health",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.2
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.armor",
+                                            "operation":  "add_value",
+                                            "value":  3
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.attack_damage",
+                                            "operation":  "add_multiplied_total",
+                                            "value":  0.15
+                                        },
+                                        {
+                                            "attribute":  "minecraft:generic.knockback_resistance",
+                                            "operation":  "add_value",
+                                            "value":  0.08
+                                        }
+                                    ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:knight_spider",
+                                          "rolls":  5
+                                      },
+                                      {
+                                          "type":  "gateways:entity_loot",
+                                          "entity":  "tensura:tempest_serpent",
+                                          "rolls":  5
+                                      }
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  260
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura_neb:carrion",
+                                           "count":  1,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_boss",
+                                                                    "ali_theme_beast"
+                                                                ]
+                                                   }
+                                       }
+                                   ],
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "minecraft:chests/trial_chambers/reward_ominous",
+                                          "rolls":  2,
+                                          "desc":  "Trial Chambers Ominous Loot"
+                                      }
+                                  ],
+                      "max_wave_time":  6000,
+                      "setup_time":  400
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:stellar_gold_coin",
+                                      "count":  3
+                                  }
+                    },
+                    {
+                        "type":  "gateways:stack",
+                        "stack":  {
+                                      "id":  "tensura:gold_coin",
+                                      "count":  25
+                                  }
+                    },
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  1395
+                    }
+                ],
+    "failures":  [
+                     {
+                         "type":  "gateways:explosion",
+                         "strength":  5,
+                         "fire":  true,
+                         "block_damage":  true
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:confusion",
+                         "duration":  100,
+                         "amplifier":  2
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:fatal_poison",
+                         "duration":  100,
+                         "amplifier":  5
+                     },
+                     {
+                         "type":  "gateways:mob_effect",
+                         "effect":  "tensura:curse",
+                         "duration":  200,
+                         "amplifier":  0
+                     }
+                 ]
+}

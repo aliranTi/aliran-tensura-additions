@@ -1,0 +1,117 @@
+package com.ali.tensuraaliaddon.advancement;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.registry.ModSkills;
+import dev.architectury.event.EventResult;
+import io.github.manasmods.manascore.skill.api.ManasSkill;
+import io.github.manasmods.manascore.skill.api.SkillEvents;
+import io.github.manasmods.tensura.ability.SkillUtils;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+public final class AliAdvancementHelper {
+    public static final String CRITERION = "unlocked";
+
+    public static final ResourceLocation ADV_ROOT = id("root");
+    public static final ResourceLocation ADV_ADAPTIVE_RESISTANCE = id("adaptive_resistance");
+    public static final ResourceLocation ADV_LORD_OF_ADAPTATION = id("lord_of_adaptation");
+    public static final ResourceLocation ADV_USURPING_POSSESSION = id("usurping_possession");
+    public static final ResourceLocation ADV_LORD_OF_POSSESSION = id("lord_of_possession");
+    public static final ResourceLocation ADV_LORD_OF_COMMAND = id("lord_of_command");
+
+    private AliAdvancementHelper() {
+    }
+
+    public static void register(IEventBus forgeBus) {
+        forgeBus.addListener(AliAdvancementHelper::onPlayerLoggedIn);
+
+        SkillEvents.UNLOCK_SKILL.register((instance, entity, message) -> {
+            if (entity instanceof ServerPlayer player && !player.level().isClientSide() && instance != null) {
+                grantForSkill(player, instance.getSkill());
+            }
+            return EventResult.pass();
+        });
+    }
+
+    private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncAll(player);
+        }
+    }
+
+    public static void syncAll(ServerPlayer player) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        award(player, ADV_ROOT);
+
+        if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ADAPTATION.get())) {
+            award(player, ADV_ADAPTIVE_RESISTANCE);
+            award(player, ADV_LORD_OF_ADAPTATION);
+        } else if (SkillUtils.hasSkillFully(player, ModSkills.ADAPTIVE_RESISTANCE.get())) {
+            award(player, ADV_ADAPTIVE_RESISTANCE);
+        }
+
+        if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_POSSESSION.get())) {
+            award(player, ADV_USURPING_POSSESSION);
+            award(player, ADV_LORD_OF_POSSESSION);
+        } else if (SkillUtils.hasSkillFully(player, ModSkills.USURPING_POSSESSION.get())) {
+            award(player, ADV_USURPING_POSSESSION);
+        }
+
+        if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_COMMAND.get())) {
+            award(player, ADV_LORD_OF_COMMAND);
+        }
+    }
+
+    public static void grantForSkill(ServerPlayer player, ManasSkill skill) {
+        if (player == null || skill == null || player.level().isClientSide()) {
+            return;
+        }
+        if (skill.equals(ModSkills.ADAPTIVE_RESISTANCE.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_ADAPTIVE_RESISTANCE);
+        } else if (skill.equals(ModSkills.LORD_OF_ADAPTATION.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_ADAPTIVE_RESISTANCE);
+            award(player, ADV_LORD_OF_ADAPTATION);
+        } else if (skill.equals(ModSkills.USURPING_POSSESSION.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_USURPING_POSSESSION);
+        } else if (skill.equals(ModSkills.LORD_OF_POSSESSION.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_USURPING_POSSESSION);
+            award(player, ADV_LORD_OF_POSSESSION);
+        } else if (skill.equals(ModSkills.LORD_OF_COMMAND.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_LORD_OF_COMMAND);
+        }
+    }
+
+    public static void award(ServerPlayer player, ResourceLocation advancementId) {
+        if (player == null || advancementId == null) {
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        AdvancementHolder holder = server.getAdvancements().get(advancementId);
+        if (holder == null) {
+            return;
+        }
+        AdvancementProgress progress = player.getAdvancements().getOrStartProgress(holder);
+        if (!progress.isDone()) {
+            player.getAdvancements().award(holder, CRITERION);
+        }
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, path);
+    }
+}

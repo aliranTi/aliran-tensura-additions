@@ -1,0 +1,592 @@
+{
+    "neoforge:conditions":  [
+                                {
+                                    "type":  "neoforge:mod_loaded",
+                                    "modid":  "gateways"
+                                }
+                            ],
+    "type":  "gateways:normal",
+    "size":  "large",
+    "color":  "#5B8A3C",
+    "waves":  [
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  6,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  20.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  20.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  60.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  1400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  60.0,
+                                                                                                                       "magicule":  1400.0,
+                                                                                                                       "aura":  700.0
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_1",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:goblin_leather_d_club"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.15
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  2
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.1
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.06
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1200,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  8,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  20.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  20.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  60.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  1400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  60.0,
+                                                                                                                       "magicule":  1400.0,
+                                                                                                                       "aura":  700.0
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_2",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:goblin_leather_c_club"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.22
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  3
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.14
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.09
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1500,
+                      "setup_time":  200
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  4,
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  20.0,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  20.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  60.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  1400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  60.0,
+                                                                                                                       "magicule":  1400.0,
+                                                                                                                       "aura":  700.0
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:goblin_leather_c_club"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.22
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  3
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.14
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.09
+                                                             }
+                                                         ]
+                                       },
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  2,
+                                           "desc":  "Hobgoblin",
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  40.0,
+                                                       "EvoState":  1,
+                                                       "CustomName":  "{\"text\":\"Hobgoblin\",\"color\":\"red\"}",
+                                                       "CustomNameVisible":  1,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  40.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  100.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  3400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  1700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  100.0,
+                                                                                                                       "magicule":  3400.0,
+                                                                                                                       "aura":  1700.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_3",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:hobgoblin_leather_b_club"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.38
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  5
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.24
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.14
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  300
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  4,
+                                           "desc":  "Hobgoblin",
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  40.0,
+                                                       "EvoState":  1,
+                                                       "CustomName":  "{\"text\":\"Hobgoblin\",\"color\":\"red\"}",
+                                                       "CustomNameVisible":  1,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  40.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  100.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  3400.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  1700.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  100.0,
+                                                                                                                       "magicule":  3400.0,
+                                                                                                                       "aura":  1700.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  100.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_4",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:hobgoblin_leather_b_club"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.38
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  5
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.24
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.14
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  1800,
+                      "setup_time":  300
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  1,
+                                           "desc":  "Goblin Chief",
+                                           "finalize_spawn":  false,
+                                           "nbt":  {
+                                                       "CanPickUpLoot":  0,
+                                                       "Health":  70.0,
+                                                       "EvoState":  1,
+                                                       "CustomName":  "{\"text\":\"Goblin Chief\",\"color\":\"gold\"}",
+                                                       "CustomNameVisible":  1,
+                                                       "neoforge:spawn_type":  "NATURAL",
+                                                       "attributes":  [
+                                                                          {
+                                                                              "id":  "minecraft:generic.max_health",
+                                                                              "base":  70.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_spiritual_health",
+                                                                              "base":  120.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_magicule",
+                                                                              "base":  6800.0
+                                                                          },
+                                                                          {
+                                                                              "id":  "tensura:max_aura",
+                                                                              "base":  3400.0
+                                                                          }
+                                                                      ],
+                                                       "ManasCoreStorage":  {
+                                                                                "manascore_registry_storage":  [
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "tensura:existence_storage",
+                                                                                                                       "spawnType":  "NATURAL",
+                                                                                                                       "spiritualHealth":  120.0,
+                                                                                                                       "magicule":  6800.0,
+                                                                                                                       "aura":  3400.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "manascore_registry_storage_id":  "manascore_skill:skill_storage",
+                                                                                                                       "skills":  [
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  500.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:steel_strength",
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      },
+                                                                                                                                      {
+                                                                                                                                          "Mastery":  500.0,
+                                                                                                                                          "RemoveTime":  -1,
+                                                                                                                                          "skill":  "tensura:strengthen_body",
+                                                                                                                                          "tag":  {
+                                                                                                                                                      "activatedTimes":  2
+                                                                                                                                                  },
+                                                                                                                                          "CooldownList":  [
+                                                                                                                                                               0
+                                                                                                                                                           ],
+                                                                                                                                          "Toggled":  1
+                                                                                                                                      }
+                                                                                                                                  ]
+                                                                                                                   }
+                                                                                                               ]
+                                                                            },
+                                                       "Tags":  [
+                                                                    "ali_gateway_mob",
+                                                                    "ali_gateway_common",
+                                                                    "ali_gateway_wave_5",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "type":  "gateways:gear_set",
+                                                                 "gear_set":  "tensura_ali_addon:goblin_chief_leather_a_kanabo"
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.max_health",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.55
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.armor",
+                                                                 "operation":  "add_value",
+                                                                 "value":  8
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.attack_damage",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.35
+                                                             },
+                                                             {
+                                                                 "attribute":  "minecraft:generic.knockback_resistance",
+                                                                 "operation":  "add_value",
+                                                                 "value":  0.25
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "max_wave_time":  2800,
+                      "setup_time":  400,
+                      "rewards":  [
+
+                                  ]
+                  },
+                  {
+                      "entities":  [
+                                       {
+                                           "entity":  "tensura:goblin",
+                                           "count":  1,
+                                           "finalize_spawn":  true,
+                                           "nbt":  {
+                                                       "Tags":  [
+                                                                    "tr_unique_monster",
+                                                                    "ali_gateway_unique",
+                                                                    "ali_gateway_mob",
+                                                                    "ali_theme_warrior"
+                                                                ]
+                                                   },
+                                           "modifiers":  [
+                                                             {
+                                                                 "attribute":  "minecraft:generic.scale",
+                                                                 "operation":  "add_multiplied_total",
+                                                                 "value":  0.25
+                                                             }
+                                                         ]
+                                       }
+                                   ],
+                      "rewards":  [
+
+                                  ],
+                      "max_wave_time":  2400,
+                      "setup_time":  200
+                  }
+              ],
+    "spawn_algorithm":  "gateways:inward_spiral",
+    "rewards":  [
+                    {
+                        "type":  "gateways:experience",
+                        "experience":  400
+                    }
+                ],
+    "failures":  [
+
+                 ],
+    "rules":  {
+                  "allow_discarding":  true
+              }
+}
