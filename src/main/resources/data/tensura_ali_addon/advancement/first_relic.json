@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:root",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:adaptation_charm"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.first_relic.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.first_relic.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

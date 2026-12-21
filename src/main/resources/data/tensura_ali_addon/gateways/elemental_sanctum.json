@@ -106,7 +106,8 @@
                                                        "Tags":  [
                                                                     "ali_gateway_mob",
                                                                     "ali_gateway_boss",
-                                                                    "ali_theme_elemental"
+                                                                    "ali_theme_elemental",
+                                                                    "ali_gateway_finale:elemental_sanctum"
                                                                 ]
                                                    }
                                        }
@@ -133,6 +134,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  1200
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_raw_magicule_crystal",
+                        "rolls":  2,
+                        "desc":  "2-4x Raw Magicule Crystal"
                     }
                 ],
     "failures":  [

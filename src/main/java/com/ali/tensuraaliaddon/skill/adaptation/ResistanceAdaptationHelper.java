@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.skill.adaptation;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.registry.registries.Registrar;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
@@ -186,12 +187,13 @@ public final class ResistanceAdaptationHelper {
 
         long now = entity.level().getGameTime();
         int cooldownTicks = AliAddonConfig.ADAPTATION_COOLDOWN_TICKS.get();
-        int hitsToUnlock = isUltimate
+        int baseHitsToUnlock = isUltimate
                 ? AliAddonConfig.ULTIMATE_HITS_TO_UNLOCK_RESISTANCE.get()
                 : AliAddonConfig.UNIQUE_HITS_TO_UNLOCK_RESISTANCE.get();
+        int hitsToUnlock = RelicEffectHandler.getAdjustedAdaptationHits(entity, baseHitsToUnlock);
         // Only Lord of Adaptation (Ultimate) can evolve Resistances into Nullifications
         boolean canEvolveNullification = isUltimate;
-        int hitsToNullify = AliAddonConfig.ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION.get();
+        int hitsToNullify = RelicEffectHandler.getAdjustedAdaptationHits(entity, AliAddonConfig.ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION.get());
         double mpCost = isUltimate
                 ? AliAddonConfig.ULTIMATE_MP_COST_PER_ADAPTATION.get()
                 : AliAddonConfig.UNIQUE_MP_COST_PER_ADAPTATION.get();
@@ -571,7 +573,7 @@ public final class ResistanceAdaptationHelper {
         CompoundTag tag = adaptorInstance.getTag();
         if (isUltimate && tag != null && tag.contains(TAG_NULLIFY_PROGRESS)) {
             CompoundTag nullifyProgress = tag.getCompound(TAG_NULLIFY_PROGRESS);
-            int targetHits = AliAddonConfig.ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION.get();
+            int targetHits = RelicEffectHandler.getAdjustedAdaptationHits(entity, AliAddonConfig.ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION.get());
             Registrar<ManasSkill> registry = SkillAPI.getSkillRegistry();
             for (String key : nullifyProgress.getAllKeys()) {
                 int hits = nullifyProgress.getInt(key);

@@ -1,0 +1,103 @@
+package com.ali.tensuraaliaddon.registry;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.item.RelicItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TensuraAliAddon.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TensuraAliAddon.MOD_ID);
+
+    public static final DeferredItem<RelicItem> ADAPTATION_CHARM = ITEMS.register(
+            "adaptation_charm",
+            () -> new RelicItem(RelicItem.RelicType.ADAPTATION_CHARM, Rarity.RARE)
+    );
+
+    public static final DeferredItem<RelicItem> USURPER_SEAL = ITEMS.register(
+            "usurper_seal",
+            () -> new RelicItem(RelicItem.RelicType.USURPER_SEAL, Rarity.RARE)
+    );
+
+    public static final DeferredItem<RelicItem> SOVEREIGN_INSIGNIA = ITEMS.register(
+            "sovereign_insignia",
+            () -> new RelicItem(RelicItem.RelicType.SOVEREIGN_INSIGNIA, Rarity.RARE)
+    );
+
+    public static final DeferredItem<RelicItem> CONDENSED_MAGICULE_CORE = ITEMS.register(
+            "condensed_magicule_core",
+            () -> new RelicItem(RelicItem.RelicType.CONDENSED_MAGICULE_CORE, Rarity.RARE)
+    );
+
+    public static final DeferredItem<RelicItem> GATEWAY_SOVEREIGN_CROWN = ITEMS.register(
+            "gateway_sovereign_crown",
+            () -> new RelicItem(RelicItem.RelicType.GATEWAY_SOVEREIGN_CROWN, Rarity.EPIC)
+    );
+
+    // Gateway crafting resources used to forge the 4 Relics and the final Crown of Gateways
+    public static final DeferredItem<Item> ADAPTIVE_ESSENCE = ITEMS.registerSimpleItem(
+            "adaptive_essence",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
+    public static final DeferredItem<Item> USURPER_FRAGMENT = ITEMS.registerSimpleItem(
+            "usurper_fragment",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
+    public static final DeferredItem<Item> SOVEREIGN_CREST = ITEMS.registerSimpleItem(
+            "sovereign_crest",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
+    public static final DeferredItem<Item> RAW_MAGICULE_CRYSTAL = ITEMS.registerSimpleItem(
+            "raw_magicule_crystal",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
+    public static final DeferredItem<Item> GATEWAY_HEART = ITEMS.registerSimpleItem(
+            "gateway_heart",
+            new Item.Properties().rarity(Rarity.RARE).fireResistant()
+    );
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register(
+            "main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.tensura_ali_addon.main"))
+                    .icon(() -> new ItemStack(GATEWAY_SOVEREIGN_CROWN.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(ADAPTATION_CHARM.get());
+                        output.accept(USURPER_SEAL.get());
+                        output.accept(SOVEREIGN_INSIGNIA.get());
+                        output.accept(CONDENSED_MAGICULE_CORE.get());
+                        output.accept(GATEWAY_SOVEREIGN_CROWN.get());
+                        output.accept(ADAPTIVE_ESSENCE.get());
+                        output.accept(USURPER_FRAGMENT.get());
+                        output.accept(SOVEREIGN_CREST.get());
+                        output.accept(RAW_MAGICULE_CRYSTAL.get());
+                        output.accept(GATEWAY_HEART.get());
+                    })
+                    .build()
+    );
+
+    private ModItems() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        ITEMS.register(modEventBus);
+        CREATIVE_TABS.register(modEventBus);
+    }
+
+    public static boolean isAnyRelic(Item item) {
+        return item instanceof RelicItem;
+    }
+}

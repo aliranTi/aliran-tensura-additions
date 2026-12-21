@@ -416,7 +416,8 @@
                                                        "Tags":  [
                                                                     "ali_gateway_mob",
                                                                     "ali_gateway_boss",
-                                                                    "ali_theme_warrior"
+                                                                    "ali_theme_warrior",
+                                                                    "ali_gateway_finale:orc_disaster_trial"
                                                                 ]
                                                    }
                                        }
@@ -452,6 +453,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  1395
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_usurper_fragment",
+                        "rolls":  2,
+                        "desc":  "1-2x Usurper Fragment"
                     }
                 ],
     "failures":  [

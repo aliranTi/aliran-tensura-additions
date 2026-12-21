@@ -295,7 +295,8 @@
                                                        "Tags":  [
                                                                     "ali_gateway_mob",
                                                                     "ali_gateway_boss",
-                                                                    "ali_theme_beast"
+                                                                    "ali_theme_beast",
+                                                                    "ali_gateway_finale:carrion_hunt"
                                                                 ]
                                                    }
                                        }
@@ -331,6 +332,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  1395
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart",
+                        "rolls":  1,
+                        "desc":  "1x Heart of Gateways"
                     }
                 ],
     "failures":  [

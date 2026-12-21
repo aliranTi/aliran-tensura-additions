@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MRM",
+    "RBR",
+    "MRM"
+  ],
+  "key": {
+    "R": {
+      "item": "tensura_ali_addon:raw_magicule_crystal"
+    },
+    "M": {
+      "item": "tensura:pure_magisteel_ingot"
+    },
+    "B": {
+      "item": "tensura:high_quality_magic_crystal_block"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:condensed_magicule_core",
+    "count": 1
+  }
+}

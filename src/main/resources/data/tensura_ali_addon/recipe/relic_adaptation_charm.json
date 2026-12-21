@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MEM",
+    "ESE",
+    "MEM"
+  ],
+  "key": {
+    "E": {
+      "item": "tensura_ali_addon:adaptive_essence"
+    },
+    "M": {
+      "item": "tensura:pure_magisteel_ingot"
+    },
+    "S": {
+      "item": "minecraft:shield"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:adaptation_charm",
+    "count": 1
+  }
+}

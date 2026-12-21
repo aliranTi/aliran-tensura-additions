@@ -119,6 +119,32 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_ARMOR_BONUS;
     public static final ModConfigSpec.DoubleValue GATEWAY_BOSS_TOUGHNESS_BONUS;
 
+    // Relics & Curios Integration
+    public static final ModConfigSpec.BooleanValue RELICS_ENABLED;
+    public static final ModConfigSpec.BooleanValue RELICS_OFFHAND_FALLBACK;
+    public static final ModConfigSpec.DoubleValue RELIC_ADAPTATION_HIT_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_USURPER_RANGE_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_USURPER_MP_COST_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_SOVEREIGN_AURA_RADIUS_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_SOVEREIGN_RALLY_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_SOVEREIGN_CHANT_SPEED_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_SOVEREIGN_ATTACK_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_SOVEREIGN_RALLY_MP_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_MAGICULE_CORE_MAX_EP_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_MAGICULE_CORE_REGEN_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_MAGICULE_CORE_HP_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_MAX_EP_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_REGEN_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_ARMOR_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_TOUGHNESS_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_CHANT_SPEED_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_ADAPTATION_HIT_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_POSSESSION_RANGE_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_POSSESSION_THRESHOLD_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_AURA_RADIUS_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_RALLY_COOLDOWN_REDUCTION;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -549,6 +575,107 @@ public final class AliAddonConfig {
         GATEWAY_BOSS_TOUGHNESS_BONUS = builder
                 .comment("Flat Armor Toughness bonus for Mid/Late Gateway bosses.")
                 .defineInRange("bossArmorToughnessBonus", 6.0D, 0.0D, 30.0D);
+
+        builder.pop();
+
+        builder.comment("Settings for Gateway Relics & Optional Curios API Integration")
+                .push("relics");
+
+        RELICS_ENABLED = builder
+                .comment("Master switch for all Relic bonuses and drawbacks.")
+                .define("relicsEnabled", true);
+
+        RELICS_OFFHAND_FALLBACK = builder
+                .comment("If true, Relics also work when held in the Offhand if Curios API is not installed.")
+                .define("relicsOffhandFallback", true);
+
+        RELIC_ADAPTATION_HIT_REDUCTION = builder
+                .comment("Adaptation Charm bonus: fraction of required adaptation hits reduced (0.10 = -10% hits needed).")
+                .defineInRange("adaptationCharmHitReduction", 0.10D, 0.0D, 0.75D);
+
+        RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS = builder
+                .comment("Adaptation Charm drawback: extra incoming damage multiplier (1.00 = +100% damage taken, i.e. 2x damage).")
+                .defineInRange("adaptationCharmDamageTakenBonus", 1.00D, 0.0D, 5.0D);
+
+        RELIC_USURPER_RANGE_BONUS = builder
+                .comment("Usurper's Seal bonus: extra targeting range in blocks for Usurping Possession and Lord of Possession.")
+                .defineInRange("usurperSealRangeBonus", 4.0D, 0.0D, 32.0D);
+
+        RELIC_USURPER_MP_COST_BONUS = builder
+                .comment("Usurper's Seal drawback: extra MP cost multiplier on Possession (0.50 = +50% MP cost).")
+                .defineInRange("usurperSealMpCostBonus", 0.50D, 0.0D, 5.0D);
+
+        RELIC_SOVEREIGN_AURA_RADIUS_BONUS = builder
+                .comment("Sovereign's Insignia bonus: extra radius in blocks for Lord of Command's War Aura and Rally.")
+                .defineInRange("sovereignInsigniaAuraBonus", 15.0D, 0.0D, 64.0D);
+
+        RELIC_SOVEREIGN_RALLY_COOLDOWN_REDUCTION = builder
+                .comment("Sovereign's Insignia bonus: Sovereign Rally cooldown reduction fraction (0.25 = -25% cooldown).")
+                .defineInRange("sovereignInsigniaRallyCooldownReduction", 0.25D, 0.0D, 0.75D);
+
+        RELIC_SOVEREIGN_CHANT_SPEED_BONUS = builder
+                .comment("Sovereign's Insignia bonus: Chant Speed multiplier bonus (0.15 = +15%).")
+                .defineInRange("sovereignInsigniaChantSpeedBonus", 0.15D, 0.0D, 5.0D);
+
+        RELIC_SOVEREIGN_ATTACK_PENALTY = builder
+                .comment("Sovereign's Insignia drawback: personal melee Attack Damage reduction (0.35 = -35% Attack Damage).")
+                .defineInRange("sovereignInsigniaAttackPenalty", 0.35D, 0.0D, 0.90D);
+
+        RELIC_SOVEREIGN_RALLY_MP_PENALTY = builder
+                .comment("Sovereign's Insignia drawback: extra MP cost multiplier for Sovereign Rally (0.35 = +35% MP cost).")
+                .defineInRange("sovereignInsigniaRallyMpPenalty", 0.35D, 0.0D, 5.0D);
+
+        RELIC_MAGICULE_CORE_MAX_EP_BONUS = builder
+                .comment("Condensed Magicule Core bonus: Max Magicule and Max Aura multiplier bonus (0.25 = +25%).")
+                .defineInRange("magiculeCoreMaxEpBonus", 0.25D, 0.0D, 5.0D);
+
+        RELIC_MAGICULE_CORE_REGEN_BONUS = builder
+                .comment("Condensed Magicule Core bonus: Magicule and Aura Regeneration multiplier bonus (0.50 = +50% regen).")
+                .defineInRange("magiculeCoreRegenBonus", 0.50D, 0.0D, 10.0D);
+
+        RELIC_MAGICULE_CORE_HP_PENALTY = builder
+                .comment("Condensed Magicule Core drawback: Max Health reduction fraction (0.50 = -50% Max HP).")
+                .defineInRange("magiculeCoreHpPenalty", 0.50D, 0.0D, 0.90D);
+
+        RELIC_CROWN_MAX_EP_BONUS = builder
+                .comment("Crown of Gateways (Final Relic — no drawback): Max Magicule and Max Aura bonus (0.12 = +12%).")
+                .defineInRange("crownMaxEpBonus", 0.12D, 0.0D, 5.0D);
+
+        RELIC_CROWN_REGEN_BONUS = builder
+                .comment("Crown of Gateways: Magicule and Aura Regeneration multiplier bonus (0.25 = +25%).")
+                .defineInRange("crownRegenBonus", 0.25D, 0.0D, 10.0D);
+
+        RELIC_CROWN_ARMOR_BONUS = builder
+                .comment("Crown of Gateways: flat Armor bonus.")
+                .defineInRange("crownArmorBonus", 4.0D, 0.0D, 30.0D);
+
+        RELIC_CROWN_TOUGHNESS_BONUS = builder
+                .comment("Crown of Gateways: flat Armor Toughness bonus.")
+                .defineInRange("crownToughnessBonus", 3.0D, 0.0D, 20.0D);
+
+        RELIC_CROWN_CHANT_SPEED_BONUS = builder
+                .comment("Crown of Gateways: Chant Speed multiplier bonus (0.10 = +10%).")
+                .defineInRange("crownChantSpeedBonus", 0.10D, 0.0D, 5.0D);
+
+        RELIC_CROWN_ADAPTATION_HIT_REDUCTION = builder
+                .comment("Crown of Gateways: mild Adaptation hit reduction (0.05 = -5% hits needed, without taking extra damage).")
+                .defineInRange("crownAdaptationHitReduction", 0.05D, 0.0D, 0.75D);
+
+        RELIC_CROWN_POSSESSION_RANGE_BONUS = builder
+                .comment("Crown of Gateways: mild Possession targeting range bonus in blocks (without extra MP cost).")
+                .defineInRange("crownPossessionRangeBonus", 2.0D, 0.0D, 32.0D);
+
+        RELIC_CROWN_POSSESSION_THRESHOLD_BONUS = builder
+                .comment("Crown of Gateways: extra HP/SHP threshold tolerance for Possession (0.25 = +25% higher HP/SHP allowed, without extra MP cost).")
+                .defineInRange("crownPossessionThresholdBonus", 0.25D, 0.0D, 1.0D);
+
+        RELIC_CROWN_AURA_RADIUS_BONUS = builder
+                .comment("Crown of Gateways: mild Lord of Command aura radius bonus in blocks (without attack or MP penalty).")
+                .defineInRange("crownAuraRadiusBonus", 8.0D, 0.0D, 64.0D);
+
+        RELIC_CROWN_RALLY_COOLDOWN_REDUCTION = builder
+                .comment("Crown of Gateways: mild Sovereign Rally cooldown reduction (0.12 = -12% cooldown).")
+                .defineInRange("crownRallyCooldownReduction", 0.12D, 0.0D, 0.75D);
 
         builder.pop();
 

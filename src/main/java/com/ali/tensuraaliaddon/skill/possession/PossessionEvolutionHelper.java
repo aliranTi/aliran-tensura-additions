@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.possession;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.event.EventResult;
 import dev.architectury.registry.registries.Registrar;
 import io.github.manasmods.manascore.network.api.util.Changeable;
@@ -544,9 +545,10 @@ public final class PossessionEvolutionHelper {
 
     public static boolean hasEnoughMagiculesForTarget(Player player, IExistence existence, LivingEntity target, boolean isUltimate) {
         boolean isOwnedClone = isOwnedCloneEntity(target, player);
-        double mpCost = isOwnedClone
+        double baseMpCost = isOwnedClone
                 ? 0.0D
                 : (isUltimate ? AliAddonConfig.POSSESSION_EVO_MP_COST.get() : AliAddonConfig.USURPING_POSSESSION_MP_COST.get());
+        double mpCost = isOwnedClone ? 0.0D : RelicEffectHandler.getAdjustedPossessionMpCost(player, baseMpCost);
         if (mpCost > 0.0D && !player.isCreative() && existence.getMagicule() < mpCost) {
             sendActionBar(player, Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)
                     .withStyle(ChatFormatting.RED));
@@ -591,13 +593,21 @@ public final class PossessionEvolutionHelper {
         if (isOwnedCloneEntity(target, player)) {
             return true;
         }
+        // Usurper's Seal removes the HP/SHP weakening requirement; Crown of Gateways gives a milder threshold boost without MP penalty
+        double crownBonus = RelicEffectHandler.getCrownPossessionThresholdBonus(player);
+        double hpMult = RelicEffectHandler.hasUsurperSeal(player)
+                ? 1.0D
+                : Math.min(1.0D, PossessionSkill.CONFIG.hpMultiplier + crownBonus);
+        double shpMult = RelicEffectHandler.hasUsurperSeal(player)
+                ? 1.0D
+                : Math.min(1.0D, PossessionSkill.CONFIG.shpMultiplier + crownBonus);
         return PossessionSkill.canPossess(
                 target,
                 player,
                 skill,
                 PossessionSkill.CONFIG.resistanceMultiplier,
-                PossessionSkill.CONFIG.hpMultiplier,
-                PossessionSkill.CONFIG.shpMultiplier,
+                hpMult,
+                shpMult,
                 PossessionSkill.CONFIG.epMultiplier,
                 true
         );
@@ -660,9 +670,16 @@ public final class PossessionEvolutionHelper {
             resistancePenalty = AliAddonConfig.POSSESSION_EVO_NULLIFICATION_PENALTY.get();
         }
 
-        double hpMult = AliAddonConfig.POSSESSION_EVO_HP_MULTIPLIER.get() * resistancePenalty;
-        double shpMult = AliAddonConfig.POSSESSION_EVO_SHP_MULTIPLIER.get() * resistancePenalty;
+        double crownBonus = RelicEffectHandler.getCrownPossessionThresholdBonus(player);
+        double hpMult = Math.min(1.0D, (AliAddonConfig.POSSESSION_EVO_HP_MULTIPLIER.get() + crownBonus) * resistancePenalty);
+        double shpMult = Math.min(1.0D, (AliAddonConfig.POSSESSION_EVO_SHP_MULTIPLIER.get() + crownBonus) * resistancePenalty);
         double epMult = AliAddonConfig.POSSESSION_EVO_EP_MULTIPLIER.get() * resistancePenalty;
+
+        // Usurper's Seal removes the HP/SHP weakening threshold on non-player targets (and eases PvP requirement to 1/3)
+        boolean sealEquipped = RelicEffectHandler.hasUsurperSeal(player);
+        if (sealEquipped && !(target instanceof Player)) {
+            return true;
+        }
 
         boolean lowHp = target.getHealth() <= target.getMaxHealth() * hpMult;
         boolean lowShp = targetExistence.getSpiritualHealth()
@@ -671,7 +688,7 @@ public final class PossessionEvolutionHelper {
 
         if (target instanceof Player) {
             int met = (lowHp ? 1 : 0) + (lowShp ? 1 : 0) + (lowerEp ? 1 : 0);
-            return met >= 2;
+            return met >= (sealEquipped ? 1 : 2);
         }
 
         return lowHp || lowShp || lowerEp;
@@ -691,9 +708,10 @@ public final class PossessionEvolutionHelper {
 
         boolean isOwnedClone = isOwnedCloneEntity(target, player);
 
-        double mpCost = isOwnedClone
+        double baseMpCost = isOwnedClone
                 ? 0.0D
                 : (isUltimate ? AliAddonConfig.POSSESSION_EVO_MP_COST.get() : AliAddonConfig.USURPING_POSSESSION_MP_COST.get());
+        double mpCost = isOwnedClone ? 0.0D : RelicEffectHandler.getAdjustedPossessionMpCost(player, baseMpCost);
         if (mpCost > 0.0D && !player.isCreative()) {
             if (playerExistence.getMagicule() < mpCost) {
                 sendActionBar(player, Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)

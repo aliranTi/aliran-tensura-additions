@@ -86,7 +86,8 @@
                                                                     "tr_unique_monster",
                                                                     "ali_gateway_unique",
                                                                     "ali_gateway_mob",
-                                                                    "ali_theme_venom"
+                                                                    "ali_theme_venom",
+                                                                    "ali_gateway_finale:spider_swarm"
                                                                 ]
                                                    },
                                            "modifiers":  [
@@ -113,6 +114,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  300
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_adaptive_essence",
+                        "rolls":  1,
+                        "desc":  "1-2x Adaptive Essence"
                     }
                 ],
     "failures":  [

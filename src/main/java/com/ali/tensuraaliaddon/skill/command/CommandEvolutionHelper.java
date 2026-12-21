@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.command;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.network.api.util.Changeable;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -226,7 +227,7 @@ public final class CommandEvolutionHelper {
      * Unmastered Ultimate = Level II (amp 1), Mastered Ultimate = Level III (amp 2).
      */
     public static void tickWarAura(ManasSkillInstance instance, LivingEntity caster) {
-        double radius = AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get();
+        double radius = RelicEffectHandler.getAdjustedCommandAuraRadius(caster, AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get());
         boolean inspireAllAllies = AliAddonConfig.COMMAND_EVO_INSPIRE_ALL_ALLIES.get();
         int amplifier = instance.isMastered(caster) ? 2 : 1;
 
@@ -258,7 +259,7 @@ public final class CommandEvolutionHelper {
      * through Stay / Follow / Wander / Meat Shield.
      */
     public static void issueFormationOrder(ManasSkillInstance instance, Player player) {
-        double radius = AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get();
+        double radius = RelicEffectHandler.getAdjustedCommandAuraRadius(player, AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get());
         List<Mob> subordinates = player.level().getEntitiesOfClass(
                 Mob.class,
                 player.getBoundingBox().inflate(radius),
@@ -326,7 +327,7 @@ public final class CommandEvolutionHelper {
      * Heals, cleanses harmful effects, and empowers caster + all allies/subordinates in radius.
      */
     public static boolean triggerSovereignRally(ManasSkillInstance instance, LivingEntity caster) {
-        double mpCost = AliAddonConfig.COMMAND_EVO_RALLY_MP_COST.get();
+        double mpCost = RelicEffectHandler.getAdjustedRallyMpCost(caster, AliAddonConfig.COMMAND_EVO_RALLY_MP_COST.get());
         boolean isCreative = caster instanceof Player p && p.isCreative();
 
         if (mpCost > 0.0D && !isCreative) {
@@ -350,7 +351,7 @@ public final class CommandEvolutionHelper {
             existence.markDirty();
         }
 
-        double radius = AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get();
+        double radius = RelicEffectHandler.getAdjustedCommandAuraRadius(caster, AliAddonConfig.COMMAND_EVO_AURA_RADIUS.get());
         float healPct = AliAddonConfig.COMMAND_EVO_RALLY_HEAL_PERCENT.get().floatValue();
         int durationTicks = AliAddonConfig.COMMAND_EVO_RALLY_DURATION_SECONDS.get() * 20;
         int surgeAmp = instance.isMastered(caster) ? 3 : 2; // Level III (unmastered) or IV (mastered)

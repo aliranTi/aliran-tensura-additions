@@ -148,7 +148,8 @@
                                                        "Tags":  [
                                                                     "ali_gateway_mob",
                                                                     "ali_gateway_boss",
-                                                                    "ali_theme_otherworlder"
+                                                                    "ali_theme_otherworlder",
+                                                                    "ali_gateway_finale:hinata_judgment"
                                                                 ]
                                                    }
                                        }
@@ -184,6 +185,18 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  1395
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_sovereign_crest",
+                        "rolls":  2,
+                        "desc":  "2-4x Sovereign Crest"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart_chance",
+                        "rolls":  1,
+                        "desc":  "Heart of Gateways Chance (50%)"
                     }
                 ],
     "failures":  [

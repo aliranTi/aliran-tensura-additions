@@ -86,7 +86,8 @@
                                                                     "tr_unique_monster",
                                                                     "ali_gateway_unique",
                                                                     "ali_gateway_mob",
-                                                                    "ali_theme_warrior"
+                                                                    "ali_theme_warrior",
+                                                                    "ali_gateway_finale:lizardman_warband"
                                                                 ]
                                                    },
                                            "modifiers":  [
@@ -113,6 +114,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  350
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_usurper_fragment",
+                        "rolls":  1,
+                        "desc":  "1-2x Usurper Fragment"
                     }
                 ],
     "failures":  [

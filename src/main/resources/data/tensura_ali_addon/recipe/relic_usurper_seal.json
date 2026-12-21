@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SFS",
+    "FEF",
+    "SFS"
+  ],
+  "key": {
+    "F": {
+      "item": "tensura_ali_addon:usurper_fragment"
+    },
+    "S": {
+      "item": "tensura:silver_ingot"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:usurper_seal",
+    "count": 1
+  }
+}

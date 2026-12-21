@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BAB",
+    "UHS",
+    "BCB"
+  ],
+  "key": {
+    "B": {
+      "item": "tensura:pure_magisteel_block"
+    },
+    "A": {
+      "item": "tensura_ali_addon:adaptation_charm"
+    },
+    "U": {
+      "item": "tensura_ali_addon:usurper_seal"
+    },
+    "S": {
+      "item": "tensura_ali_addon:sovereign_insignia"
+    },
+    "C": {
+      "item": "tensura_ali_addon:condensed_magicule_core"
+    },
+    "H": {
+      "item": "tensura_ali_addon:gateway_heart"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:gateway_sovereign_crown",
+    "count": 1
+  }
+}

@@ -236,7 +236,8 @@
                                                        "Tags":  [
                                                                     "ali_gateway_mob",
                                                                     "ali_gateway_boss",
-                                                                    "ali_theme_daemon"
+                                                                    "ali_theme_daemon",
+                                                                    "ali_gateway_finale:luminous_nightmare"
                                                                 ]
                                                    }
                                        }
@@ -278,6 +279,12 @@
                     {
                         "type":  "gateways:experience",
                         "experience":  4020
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart",
+                        "rolls":  1,
+                        "desc":  "1x Heart of Gateways"
                     }
                 ],
     "failures":  [

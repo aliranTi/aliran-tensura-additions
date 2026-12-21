@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.possession;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.skill.Skill;
@@ -120,7 +121,7 @@ public class UsurpingPossessionSkill extends Skill implements ICloning {
         int bodyDespawnSeconds = AliAddonConfig.USURPING_POSSESSION_BODY_DESPAWN_SECONDS.get();
 
         if (existence.isSpiritualForm()) {
-            double range = AliAddonConfig.USURPING_POSSESSION_RANGE.get();
+            double range = RelicEffectHandler.getAdjustedPossessionRange(player, AliAddonConfig.USURPING_POSSESSION_RANGE.get());
             LivingEntity target = ObjectSelectionHelper.getTargetingEntity(player, range, false);
             if (target == null || !target.isAlive()) {
                 player.sendSystemMessage(Component.translatable("tensura.targeting.not_targeted").withStyle(ChatFormatting.RED));

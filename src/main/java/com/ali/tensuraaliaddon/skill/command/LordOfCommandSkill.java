@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.command;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.skill.Skill;
 import io.github.manasmods.tensura.ability.skill.common.ThoughtCommunicationSkill;
@@ -54,7 +55,8 @@ public class LordOfCommandSkill extends Skill {
     @Override
     public double getMagiculeCost(LivingEntity entity, ManasSkillInstance instance, int mode) {
         if (mode == MODE_SOVEREIGN_RALLY) {
-            return AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.COMMAND_EVO_RALLY_MP_COST.get() : 10000.0D;
+            double base = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.COMMAND_EVO_RALLY_MP_COST.get() : 10000.0D;
+            return RelicEffectHandler.getAdjustedRallyMpCost(entity, base);
         }
         return 0.0D;
     }
@@ -189,7 +191,8 @@ public class LordOfCommandSkill extends Skill {
             case MODE_THOUGHT_DOMINATION -> CharmSkill.charm(instance, entity, mode);
             case MODE_SOVEREIGN_RALLY -> {
                 if (CommandEvolutionHelper.triggerSovereignRally(instance, entity)) {
-                    instance.setCoolDown(AliAddonConfig.COMMAND_EVO_RALLY_COOLDOWN_SECONDS.get(), MODE_SOVEREIGN_RALLY);
+                    int cd = RelicEffectHandler.getAdjustedRallyCooldownSeconds(entity, AliAddonConfig.COMMAND_EVO_RALLY_COOLDOWN_SECONDS.get());
+                    instance.setCoolDown(cd, MODE_SOVEREIGN_RALLY);
                 } else {
                     instance.setCoolDown(2, MODE_SOVEREIGN_RALLY);
                 }

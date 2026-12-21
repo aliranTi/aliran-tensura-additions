@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:first_relic",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:gateway_sovereign_crown"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.gateway_conqueror.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.gateway_conqueror.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

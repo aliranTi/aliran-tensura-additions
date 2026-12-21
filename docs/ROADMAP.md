@@ -24,24 +24,22 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 ---
 
-## Fase 2 (v1.4.0) — Itens, Relíquias, Gateways e Curios
-**Objetivo:** Dar recompensas exclusivas aos 17 Gateways embutidos com relíquias temáticas e integração opcional ao Curios.
+## Fase 2 (v1.4.0) — Itens, Relíquias, Gateways e Curios *(Concluída)*
+**Objetivo:** Dar recompensas exclusivas aos 17 Gateways embutidos com relíquias temáticas (com sistema de risco/recompensa) e integração opcional ao Curios.
 
-- [ ] **Integração Opcional com Curios API**
-  - Curios como dependência opcional: quando instalado, as relíquias equipam normalmente nos slots do Curios.
+- [x] **Integração Opcional com Curios API**
+  - Curios como dependência opcional (tags em `data/curios/tags/item/` + detecção via reflection em `CuriosCompat`).
   - Fallback automático sem Curios: as relíquias funcionam equipadas na mão secundária (`offhand`).
-- [ ] **Relíquias Temáticas Dropadas nos Gateways**
-  - Relíquias com passivas balanceadas e configuráveis ligadas às linhas do mod e atributos do Tensura:
-    - Sinergia com **Adaptação** (ex.: redução leve de golpes para adaptar ou bônus defensivo).
-    - Sinergia com **Possessão** (ex.: bônus de alcance/redução de custo de MP ao possuir).
-    - Sinergia com **Comando** (ex.: expansão de aura/suporte a subordinados).
-    - Sinergia geral de **Tensura** (ex.: regeneração de Magicule/Aura, velocidade de canto).
-  - Integração das relíquias às recompensas dos Gateways embutidos (`data/tensura_ali_addon/gateways/`).
-- [ ] **Rastreador Opcional de Gateways Concluídos**
-  - Registro persistente por jogador dos Gateways concluídos (ativo apenas quando `Gateways to Eternity` estiver instalado).
-  - Preparação da base para exibir Gateways concluídos no `/aliran progress` e usá-los como requisito opcional na Fase 3.
-
-*Pré-requisito técnico antes de iniciar a Fase 2:* adicionar o `.jar` do `Curios API` (NeoForge 1.21.1) em `libs/` ou configurar a dependência no Gradle.
+- [x] **5 Relíquias Craftáveis com Recursos dos Gateways (4 com Drawbacks + Relíquia Final Fundida)**
+  - **5 Materiais exclusivos dropados nos 17 Gateways:** *Essência Adaptativa*, *Fragmento do Usurpador*, *Emblema do Soberano*, *Cristal de Magicule Bruto* e *Coração dos Portais*.
+  - **Amuleto da Adaptação (`charm`):** `-10%` golpes para adaptar Resistências/Nulificações | Drawback: `+100%` dano recebido.
+  - **Selo do Usurpador (`ring`):** remove a exigência de enfraquecer HP/SHP na Possessão + `+4` blocos de alcance | Drawback: `+50%` custo de MP na Possessão.
+  - **Insígnia do Soberano (`necklace`):** `+15` blocos de aura em Senhor do Comando, `-25%` recarga do Chamado Soberano e `+15%` velocidade de encantamento | Drawback (Peso do Comando): `-35%` dano físico pessoal e `+35%` custo de MP no Chamado Soberano.
+  - **Núcleo de Magicule Concentrado (`charm`):** `+25%` Max Magicule/Aura e `+50%` regeneração de Magicule/Aura | Drawback: `-50%` Vida Máxima.
+  - **Relíquia Final — Coroa dos Portais (`head`):** craftada unindo as **4 Relíquias + Coração dos Portais + Pure Magisteel Blocks**, combinando versões mais suaves de todos os bônus (`-5%` golpes de adaptação, `+2` blocos e `+25%` tolerância HP/SHP na possessão, `+8` blocos de aura / `-12%` recarga do Chamado / `+10%` encantamento, `+12%` Max Magicule/Aura e `+25%` regen, `+4` Armadura e `+3` Tenacidade) **sem nenhum efeito colateral**.
+- [x] **Rastreador Opcional de Gateways Concluídos**
+  - Registro persistente por jogador (`GatewayCompletionTracker`) via tag de chefe final `ali_gateway_finale:<id>`.
+  - Exibição no comando `/aliran progress gateways` + 2 novos Advancements (`first_relic` e `gateway_conqueror`).
 
 ---
 

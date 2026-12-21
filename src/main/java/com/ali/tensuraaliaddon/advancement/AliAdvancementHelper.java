@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.advancement;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -23,6 +24,8 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_USURPING_POSSESSION = id("usurping_possession");
     public static final ResourceLocation ADV_LORD_OF_POSSESSION = id("lord_of_possession");
     public static final ResourceLocation ADV_LORD_OF_COMMAND = id("lord_of_command");
+    public static final ResourceLocation ADV_FIRST_RELIC = id("first_relic");
+    public static final ResourceLocation ADV_GATEWAY_CONQUEROR = id("gateway_conqueror");
 
     private AliAdvancementHelper() {
     }
@@ -66,6 +69,10 @@ public final class AliAdvancementHelper {
 
         if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_COMMAND.get())) {
             award(player, ADV_LORD_OF_COMMAND);
+        }
+
+        if (GatewayCompletionTracker.getCompletedCount(player) >= GatewayCompletionTracker.CONQUEROR_ADVANCEMENT_COUNT) {
+            award(player, ADV_GATEWAY_CONQUEROR);
         }
     }
 

@@ -1,0 +1,275 @@
+package com.ali.tensuraaliaddon.relic;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
+import com.ali.tensuraaliaddon.compat.CuriosCompat;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.registry.ModItems;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * Applies attribute modifiers, incoming damage drawbacks, and skill adjustments
+ * for all 5 Aliran Tensura Additions Gateway Relics.
+ */
+public final class RelicEffectHandler {
+    private static final int SYNC_INTERVAL_TICKS = 10;
+
+    // Sovereign's Insignia modifiers
+    private static final ResourceLocation MOD_INSIGNIA_ATTACK = id("relic_insignia_attack_penalty");
+    private static final ResourceLocation MOD_INSIGNIA_CHANT = id("relic_insignia_chant_bonus");
+
+    // Condensed Magicule Core modifiers
+    private static final ResourceLocation MOD_CORE_HP_PENALTY = id("relic_core_hp_penalty");
+    private static final ResourceLocation MOD_CORE_MAX_MAG = id("relic_core_max_magicule");
+    private static final ResourceLocation MOD_CORE_MAX_AURA = id("relic_core_max_aura");
+    private static final ResourceLocation MOD_CORE_REGEN_MAG = id("relic_core_regen_magicule");
+    private static final ResourceLocation MOD_CORE_REGEN_AURA = id("relic_core_regen_aura");
+
+    // Crown of Gateways modifiers
+    private static final ResourceLocation MOD_CROWN_MAX_MAG = id("relic_crown_max_magicule");
+    private static final ResourceLocation MOD_CROWN_MAX_AURA = id("relic_crown_max_aura");
+    private static final ResourceLocation MOD_CROWN_REGEN_MAG = id("relic_crown_regen_magicule");
+    private static final ResourceLocation MOD_CROWN_REGEN_AURA = id("relic_crown_regen_aura");
+    private static final ResourceLocation MOD_CROWN_ARMOR = id("relic_crown_armor");
+    private static final ResourceLocation MOD_CROWN_TOUGHNESS = id("relic_crown_toughness");
+    private static final ResourceLocation MOD_CROWN_CHANT = id("relic_crown_chant");
+
+    private RelicEffectHandler() {
+    }
+
+    public static void register(IEventBus forgeBus) {
+        forgeBus.addListener(RelicEffectHandler::onPlayerTick);
+        forgeBus.addListener(EventPriority.LOW, RelicEffectHandler::onLivingIncomingDamage);
+    }
+
+    public static boolean hasAdaptationCharm(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.ADAPTATION_CHARM.get());
+    }
+
+    public static boolean hasUsurperSeal(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.USURPER_SEAL.get());
+    }
+
+    public static boolean hasSovereignInsignia(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.SOVEREIGN_INSIGNIA.get());
+    }
+
+    public static boolean hasMagiculeCore(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.CONDENSED_MAGICULE_CORE.get());
+    }
+
+    public static boolean hasCrown(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get());
+    }
+
+    public static int getAdjustedAdaptationHits(LivingEntity entity, int baseHits) {
+        if (baseHits <= 1) {
+            return Math.max(1, baseHits);
+        }
+        double reduction = 0.0D;
+        if (hasAdaptationCharm(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_HIT_REDUCTION.get() : 0.10D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ADAPTATION_HIT_REDUCTION.get() : 0.05D);
+        }
+        if (reduction <= 0.0D) {
+            return baseHits;
+        }
+        return Math.max(1, (int) Math.round(baseHits * (1.0D - reduction)));
+    }
+
+    public static double getAdjustedPossessionRange(LivingEntity entity, double baseRange) {
+        double bonus = 0.0D;
+        if (hasUsurperSeal(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_USURPER_RANGE_BONUS.get() : 4.0D);
+        }
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_POSSESSION_RANGE_BONUS.get() : 2.0D);
+        }
+        return baseRange + Math.max(0.0D, bonus);
+    }
+
+    public static double getCrownPossessionThresholdBonus(LivingEntity entity) {
+        if (!hasCrown(entity)) {
+            return 0.0D;
+        }
+        return AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_POSSESSION_THRESHOLD_BONUS.get() : 0.25D;
+    }
+
+    public static double getAdjustedPossessionMpCost(LivingEntity entity, double baseMpCost) {
+        if (baseMpCost <= 0.0D || !hasUsurperSeal(entity)) {
+            return baseMpCost;
+        }
+        double penalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_USURPER_MP_COST_BONUS.get() : 0.50D;
+        return baseMpCost * (1.0D + Math.max(0.0D, penalty));
+    }
+
+    public static double getAdjustedCommandAuraRadius(LivingEntity entity, double baseRadius) {
+        double bonus = 0.0D;
+        if (hasSovereignInsignia(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_AURA_RADIUS_BONUS.get() : 15.0D);
+        }
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_AURA_RADIUS_BONUS.get() : 8.0D);
+        }
+        return baseRadius + Math.max(0.0D, bonus);
+    }
+
+    public static int getAdjustedRallyCooldownSeconds(LivingEntity entity, int baseSeconds) {
+        if (baseSeconds <= 1) {
+            return Math.max(1, baseSeconds);
+        }
+        double reduction = 0.0D;
+        if (hasSovereignInsignia(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_RALLY_COOLDOWN_REDUCTION.get() : 0.25D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_RALLY_COOLDOWN_REDUCTION.get() : 0.12D);
+        }
+        if (reduction <= 0.0D) {
+            return baseSeconds;
+        }
+        return Math.max(1, (int) Math.round(baseSeconds * (1.0D - reduction)));
+    }
+
+    public static double getAdjustedRallyMpCost(LivingEntity entity, double baseMpCost) {
+        if (baseMpCost <= 0.0D || !hasSovereignInsignia(entity)) {
+            return baseMpCost;
+        }
+        double penalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_RALLY_MP_PENALTY.get() : 0.35D;
+        return baseMpCost * (1.0D + Math.max(0.0D, penalty));
+    }
+
+    private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim == null || victim.level().isClientSide() || event.getAmount() <= 0.0F) {
+            return;
+        }
+        if (!hasAdaptationCharm(victim)) {
+            return;
+        }
+        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS.get() : 1.00D;
+        if (bonus > 0.0D) {
+            event.setAmount((float) (event.getAmount() * (1.0D + bonus)));
+        }
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
+        }
+        if ((player.tickCount % SYNC_INTERVAL_TICKS) != 0) {
+            return;
+        }
+
+        // 1) Sovereign's Insignia (Chant Speed bonus, Melee Attack Damage penalty)
+        boolean insignia = hasSovereignInsignia(player);
+        double insigniaAttackPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_ATTACK_PENALTY.get() : 0.35D;
+        double insigniaChantBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_CHANT_SPEED_BONUS.get() : 0.15D;
+        syncModifier(player, Attributes.ATTACK_DAMAGE, MOD_INSIGNIA_ATTACK,
+                insignia && insigniaAttackPenalty > 0.0D, -insigniaAttackPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_INSIGNIA_CHANT,
+                insignia && insigniaChantBonus > 0.0D, insigniaChantBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+        // 2) Condensed Magicule Core (+25% Max Magicule/Aura, +50% Regen, -50% Max Health drawback)
+        boolean core = hasMagiculeCore(player);
+        double coreHpPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_HP_PENALTY.get() : 0.50D;
+        double coreEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_MAX_EP_BONUS.get() : 0.25D;
+        double coreRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_REGEN_BONUS.get() : 0.50D;
+        syncModifier(player, Attributes.MAX_HEALTH, MOD_CORE_HP_PENALTY,
+                core && coreHpPenalty > 0.0D, -coreHpPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.MAX_MAGICULE, MOD_CORE_MAX_MAG,
+                core && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.MAX_AURA, MOD_CORE_MAX_AURA,
+                core && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER, MOD_CORE_REGEN_MAG,
+                core && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, TensuraAttributes.AURA_REGENERATION_MULTIPLIER, MOD_CORE_REGEN_AURA,
+                core && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+
+        // Clamp current health down cleanly when Max Health drops due to Condensed Magicule Core
+        if (core && player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+
+        // 3) Crown of Gateways (Final fused relic — mild blend of all 4 relics, zero drawbacks)
+        boolean crown = hasCrown(player);
+        double crownEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_MAX_EP_BONUS.get() : 0.12D;
+        double crownRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_REGEN_BONUS.get() : 0.25D;
+        double crownArmor = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARMOR_BONUS.get() : 4.0D;
+        double crownTough = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_TOUGHNESS_BONUS.get() : 3.0D;
+        double crownChant = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_CHANT_SPEED_BONUS.get() : 0.10D;
+        syncModifier(player, TensuraAttributes.MAX_MAGICULE, MOD_CROWN_MAX_MAG,
+                crown && crownEpBonus > 0.0D, crownEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.MAX_AURA, MOD_CROWN_MAX_AURA,
+                crown && crownEpBonus > 0.0D, crownEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        syncModifier(player, TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER, MOD_CROWN_REGEN_MAG,
+                crown && crownRegenBonus > 0.0D, crownRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, TensuraAttributes.AURA_REGENERATION_MULTIPLIER, MOD_CROWN_REGEN_AURA,
+                crown && crownRegenBonus > 0.0D, crownRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, Attributes.ARMOR, MOD_CROWN_ARMOR,
+                crown && crownArmor > 0.0D, crownArmor, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, Attributes.ARMOR_TOUGHNESS, MOD_CROWN_TOUGHNESS,
+                crown && crownTough > 0.0D, crownTough, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_CROWN_CHANT,
+                crown && crownChant > 0.0D, crownChant, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+        // Grant First Relic advancement if player owns or wears any relic
+        if (insignia || core || crown || hasAdaptationCharm(player) || hasUsurperSeal(player) || hasAnyRelicInInventory(player)) {
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_FIRST_RELIC);
+        }
+    }
+
+    private static boolean hasAnyRelicInInventory(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && ModItems.isAnyRelic(stack.getItem())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void syncModifier(
+            LivingEntity entity,
+            Holder<Attribute> attribute,
+            ResourceLocation id,
+            boolean active,
+            double amount,
+            AttributeModifier.Operation op
+    ) {
+        AttributeInstance inst = entity.getAttribute(attribute);
+        if (inst == null) {
+            return;
+        }
+        AttributeModifier existing = inst.getModifier(id);
+        if (active) {
+            if (existing == null || Double.compare(existing.amount(), amount) != 0 || existing.operation() != op) {
+                if (existing != null) {
+                    inst.removeModifier(id);
+                }
+                inst.addTransientModifier(new AttributeModifier(id, amount, op));
+            }
+        } else if (existing != null) {
+            inst.removeModifier(id);
+        }
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, path);
+    }
+}

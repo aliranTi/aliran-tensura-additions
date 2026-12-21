@@ -1,6 +1,8 @@
 package com.ali.tensuraaliaddon.command;
 
+import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
@@ -28,6 +30,7 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 public final class AliAddonCommands {
     private AliAddonCommands() {
@@ -51,6 +54,8 @@ public final class AliAddonCommands {
                                         .executes(ctx -> showPossessionProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("command")
                                         .executes(ctx -> showCommandProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("gateways")
+                                        .executes(ctx -> showGatewaysProgress(ctx.getSource().getPlayerOrException(), true)))
                         )
         );
     }
@@ -61,6 +66,7 @@ public final class AliAddonCommands {
         showAdaptationProgress(player, false);
         showPossessionProgress(player, false);
         showCommandProgress(player, false);
+        showGatewaysSummary(player);
         return 1;
     }
 
@@ -302,6 +308,49 @@ public final class AliAddonCommands {
 
         sendSkillMasteryLine(player, storage, UniqueSkills.COMMANDER.get(), true);
         sendSkillMasteryLine(player, storage, UniqueSkills.SPEARHEAD.get(), false);
+        return 1;
+    }
+
+    private static void showGatewaysSummary(ServerPlayer player) {
+        if (!GatewayCompletionTracker.isGatewaysModLoaded()) {
+            return;
+        }
+        List<String> active = GatewayCompletionTracker.getActiveGatewayIds();
+        Set<String> completed = GatewayCompletionTracker.getCompletedGateways(player);
+        int done = (int) active.stream().filter(completed::contains).count();
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.gateways")
+                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.gateways_summary", done, active.size()
+        ).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static int showGatewaysProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.gateways")
+                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+
+        if (!GatewayCompletionTracker.isGatewaysModLoaded()) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.gateways_not_loaded")
+                    .withStyle(ChatFormatting.GRAY));
+            return 1;
+        }
+
+        List<String> active = GatewayCompletionTracker.getActiveGatewayIds();
+        Set<String> completed = GatewayCompletionTracker.getCompletedGateways(player);
+        int done = (int) active.stream().filter(completed::contains).count();
+
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.gateways_header", done, active.size()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        for (String id : active) {
+            boolean cleared = completed.contains(id);
+            sendChecklistLine(player, cleared, Component.translatable(TensuraAliAddon.MOD_ID + "." + id));
+        }
         return 1;
     }
 

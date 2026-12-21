@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.possession;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.skill.Skill;
@@ -164,7 +165,7 @@ public class LordOfPossessionSkill extends Skill implements ICloning {
     }
 
     private LivingEntity findTarget(Player player) {
-        double range = AliAddonConfig.POSSESSION_EVO_RANGE.get();
+        double range = RelicEffectHandler.getAdjustedPossessionRange(player, AliAddonConfig.POSSESSION_EVO_RANGE.get());
         LivingEntity target = ObjectSelectionHelper.getTargetingEntity(player, range, false);
         if (target == null || !target.isAlive()) {
             player.sendSystemMessage(Component.translatable("tensura.targeting.not_targeted").withStyle(ChatFormatting.RED));
