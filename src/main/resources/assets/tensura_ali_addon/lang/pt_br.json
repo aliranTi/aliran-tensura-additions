@@ -315,5 +315,48 @@
   "tensura_ali_addon.configuration.crownPossessionRangeBonus": "Coroa dos Portais: Alcance Extra Possessão",
   "tensura_ali_addon.configuration.crownPossessionThresholdBonus": "Coroa dos Portais: Tolerância HP/SHP Possessão",
   "tensura_ali_addon.configuration.crownAuraRadiusBonus": "Coroa dos Portais: Raio Extra da Aura",
-  "tensura_ali_addon.configuration.crownRallyCooldownReduction": "Coroa dos Portais: Redução Recarga Chamado"
+  "tensura_ali_addon.configuration.crownRallyCooldownReduction": "Coroa dos Portais: Redução Recarga Chamado",
+
+  "tensura_ali_addon.race.adapter": "O Adaptador",
+  "tensura_ali_addon.race.adapter.description": "Raça inicial de desafio marcada por uma Roleta Dourada flutuante de Adaptação. Começa alto (1.55x altura) e com pouca vida (12 HP), Resistência Adaptativa, -15% golpes para adaptar e Pulso Adaptativo. Encolhe e se refina a cada evolução. Não pode usar nenhuma outra Unique ou Ultimate Skill.",
+  "tensura_ali_addon.race.evolved_adapter": "Adaptador Evoluído",
+  "tensura_ali_addon.race.evolved_adapter.description": "Segundo estágio da linhagem Adaptadora. Condensa para 1.35x de altura com pouca vida (18 HP), reduz em 25% os golpes para adaptar, adiciona 5% de mitigação extra ao adaptar e fortalece o Pulso Adaptativo.",
+  "tensura_ali_addon.race.true_adapter": "Adaptador Verdadeiro",
+  "tensura_ali_addon.race.true_adapter.description": "Terceiro estágio da linhagem Adaptadora. Refina para 1.15x de altura com vida baixa para o tier (40 HP), regeneração passiva de HP/SHP, 32% menos golpes para adaptar, 8% de mitigação extra e Roleta de duplo anel luminoso.",
+  "tensura_ali_addon.race.apex_adapter": "Adaptador Ápice",
+  "tensura_ali_addon.race.apex_adapter.description": "Ápice despertado da linhagem Adaptadora. Comprime para altura humana (1.00x) com vida reduzida de endgame (100 HP), forma Espiritual e Divina com voo, regeneração contínua, 40% menos golpes para adaptar, 12% de mitigação extra e purificação total no Pulso Adaptativo.",
+
+  "evolution.tensura_ali_addon.requirement.resistances": "Resistências reais do Tensura (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.nullifications": "Nulificações reais do Tensura (%s / %s)",
+
+  "message.tensura_ali_addon.adapter_skill_blocked": "Sua natureza de Adaptador rejeita %s! Apenas a linha Unique/Ultimate da Adaptação é permitida.",
+  "message.tensura_ali_addon.adapter_pulse_cooldown": "Pulso Adaptativo em recarga (%ss restantes).",
+  "message.tensura_ali_addon.adapter_pulse_activated": "Pulso Adaptativo! Purificou %s efeito(s) negativo(s) e fortaleceu seu corpo.",
+
+  "command.tensura_ali_addon.progress.section.race": "[Raça: O Adaptador]",
+  "command.tensura_ali_addon.progress.race_not_adapter": "Você não está jogando atualmente com a linhagem O Adaptador.",
+  "command.tensura_ali_addon.progress.race_current": "Estágio Atual: %s (Estágio %s/4 | Aceleração Racial: -%s%% golpes)",
+  "command.tensura_ali_addon.progress.race_maxed": "Evolução Máxima Alcançada: Adaptador Ápice!",
+  "command.tensura_ali_addon.progress.req.adapter_skill_mastered": "Resistência Adaptativa Dominada (ou Senhor da Adaptação)",
+
+  "advancement.tensura_ali_addon.adapter_origin.title": "Caminho da Adaptação Pura",
+  "advancement.tensura_ali_addon.adapter_origin.description": "Caminhe pelo mundo como O Adaptador, abrindo mão de todas as outras Unique e Ultimate Skills.",
+  "advancement.tensura_ali_addon.apex_adapter.title": "Ápice da Evolução",
+  "advancement.tensura_ali_addon.apex_adapter.description": "Alcance o estágio despertado final da linhagem Adaptadora: Adaptador Ápice.",
+
+  "tensura_ali_addon.configuration.adapter_race": "Raça: O Adaptador",
+  "tensura_ali_addon.configuration.addAdapterToStartingRaces": "Adicionar Adaptador às Raças Iniciais",
+  "tensura_ali_addon.configuration.enforcePureAdaptationRestriction": "Bloquear Outras Unique/Ultimate Skills",
+  "tensura_ali_addon.configuration.renderAdapterWheel": "Exibir Roleta Flutuante de Adaptação",
+  "tensura_ali_addon.configuration.stage1AdaptationHitReduction": "Estágio 1 (Adaptador): Redução de Golpes",
+  "tensura_ali_addon.configuration.stage2AdaptationHitReduction": "Estágio 2 (Evoluído): Redução de Golpes",
+  "tensura_ali_addon.configuration.stage3AdaptationHitReduction": "Estágio 3 (Verdadeiro): Redução de Golpes",
+  "tensura_ali_addon.configuration.stage4AdaptationHitReduction": "Estágio 4 (Ápice): Redução de Golpes",
+  "tensura_ali_addon.configuration.adaptivePulseCooldownSeconds": "Recarga do Pulso Adaptativo (s)",
+  "tensura_ali_addon.configuration.evolvedAdapterEp": "Adaptador Evoluído: EP Exigido",
+  "tensura_ali_addon.configuration.evolvedAdapterResistances": "Adaptador Evoluído: Resistências Exigidas",
+  "tensura_ali_addon.configuration.trueAdapterEp": "Adaptador Verdadeiro: EP Exigido",
+  "tensura_ali_addon.configuration.trueAdapterResistances": "Adaptador Verdadeiro: Resistências Exigidas",
+  "tensura_ali_addon.configuration.apexAdapterEp": "Adaptador Ápice: EP Exigido",
+  "tensura_ali_addon.configuration.apexAdapterNullifications": "Adaptador Ápice: Nulificações Exigidas"
 }

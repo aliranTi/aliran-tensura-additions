@@ -1,5 +1,89 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.5.0 — Starter Challenge Race: The Adapter & Required Curios (English — for CurseForge)
+
+### Changed — Dependencies
+
+- **Curios API is now a required dependency** (`neoforge.mods.toml` and CurseForge metadata updated).
+
+### Added — Starter Challenge Race: The Adapter
+
+- **4-Stage Evolution Line (`tensura_ali_addon:adapter` -> `evolved_adapter` -> `true_adapter` -> `apex_adapter`):**
+  - Automatically added to Tensura's Reincarnation starting races list (configurable).
+  - **Stage 1 — The Adapter:** starts with *Adaptive Resistance* as an intrinsic skill, towering height (`1.55x` scale, `+0.4` step height), deliberately fragile HP (`12 HP`), `-15%` hits needed to adapt, and the active racial ability **Adaptive Pulse** (cleanses debuffs, grants Resistance, and heals `5% * stage` HP).
+  - **Stage 2 — Evolved Adapter:** requires `20,000 EP` + `5` real Tensura Resistances; condenses to `1.35x` height (`18 HP`), `-25%` adaptation hits, and `+5%` extra damage mitigation while adapting.
+  - **Stage 3 — True Adapter:** requires `150,000 EP` + mastered *Adaptive Resistance* (or *Lord of Adaptation*) + `10` Resistances; refines to `1.15x` height (`40 HP`), `-32%` adaptation hits, `+8%` extra mitigation, and passive HP/SHP regeneration.
+  - **Stage 4 — Apex Adapter:** requires `500,000 EP` + Awakening (True Demon Lord / True Hero) + *Lord of Adaptation* + `5` Nullifications; compresses to human height (`1.00x`, `100 HP`), `-40%` adaptation hits, `+12%` extra mitigation, `spiritual`/`divine`/`has_creative_flight` race tags, stronger passive regeneration, and full debuff cleanse on *Adaptive Pulse*.
+- **3D Floating Adaptation Wheel (Standard for the Adaptation Skill Line):**
+  - Renders a golden 8-handled Dharma Wheel floating above any player with active *Adaptive Resistance* or *Lord of Adaptation* (any race) as well as *The Adapter* race line (both `wide` and `slim` skins, toggleable via `renderAdapterWheel` config).
+  - Visually upgrades across 4 tiers (*Adaptive Resistance* -> Mastered *Adaptive Resistance* -> *Lord of Adaptation* -> Mastered *Lord of Adaptation*, or Adapter Race stages 1–4) and physically rotates with synced S2C animations (`+45°` per adaptation hit, `+90°` on Resistance unlock or *Adaptive Pulse*, `+180°` on Nullification evolution or *Adaptation Surge*).
+- **Pure Adaptation Restriction (configurable):**
+  - Blocks learning, activating, and toggling any **Unique** or **Ultimate** Skill other than *Adaptive Resistance* and *Lord of Adaptation*, and strips random starting Uniques rolled on reincarnation. Common, Intrinsic, Extra, Resistance, Nullification, Magic, and Battlewill skills remain unrestricted.
+- **Progress, Advancements, Icons & Config:**
+  - Added `/aliran progress race` (and integrated summary in `/aliran progress`).
+  - Added 2 new Advancements (*Path of Pure Adaptation* and *Apex of Evolution*), 4 custom 32x32 race icons, 14 new `[adapter_race]` config options, and full EN-US / PT-BR localization.
+
+---
+
+## v1.5.0 — Raça Inicial: O Adaptador e Curios Obrigatório (Português)
+
+### Alterado — Dependências
+
+- **Curios API agora é dependência obrigatória** (atualizado em `neoforge.mods.toml` e nos metadados do CurseForge).
+
+### Adicionado — Raça Inicial de Desafio: O Adaptador
+
+- **Linha evolutiva de 4 estágios (`tensura_ali_addon:adapter` -> `evolved_adapter` -> `true_adapter` -> `apex_adapter`):**
+  - Adicionada automaticamente à lista de raças iniciais da reencarnação do Tensura (configurável).
+  - **Estágio 1 — O Adaptador:** nasce com *Resistência Adaptativa* como skill intrínseca, estatura alta (`1.55x` de escala, `+0.4` de altura de passo), vida propositalmente baixa (`12 HP`), `-15%` golpes para adaptar e habilidade racial ativa **Pulso Adaptativo** (remove debuffs, concede Resistência e cura `5% * estágio` de HP).
+  - **Estágio 2 — Adaptador Evoluído:** exige `20.000 EP` + `5` Resistências reais; condensa para `1.35x` de altura (`18 HP`), `-25%` golpes para adaptar e `+5%` de mitigação extra ao adaptar.
+  - **Estágio 3 — Adaptador Verdadeiro:** exige `150.000 EP` + *Resistência Adaptativa* dominada (ou *Senhor da Adaptação*) + `10` Resistências; refina para `1.15x` de altura (`40 HP`), `-32%` golpes para adaptar, `+8%` de mitigação extra e regeneração passiva de HP/SHP.
+  - **Estágio 4 — Adaptador Ápice:** exige `500.000 EP` + Despertar (True Demon Lord / True Hero) + *Senhor da Adaptação* + `5` Nulificações; comprime para altura humana (`1.00x`, `100 HP`), `-40%` golpes para adaptar, `+12%` de mitigação extra, tags raciais `spiritual`/`divine`/`has_creative_flight`, regeneração mais forte e purificação total no *Pulso Adaptativo*.
+- **Roleta 3D Flutuante de Adaptação (Padrão da Linha Adaptativa):**
+  - Renderiza uma roda dourada 3D de 8 pontas flutuando acima da cabeça de qualquer jogador com *Resistência Adaptativa* ou *Senhor da Adaptação* ativa (em qualquer raça), além da raça *O Adaptador* (compatível com skins `wide` e `slim`, alternável via config `renderAdapterWheel`).
+  - Evolui visualmente em 4 níveis (*Resistência Adaptativa* -> *Resistência Adaptativa* dominada -> *Senhor da Adaptação* -> *Senhor da Adaptação* dominada, ou estágios 1–4 do Adaptador) e gira sincronizada pela rede (`+45°` a cada golpe que adapta, `+90°` ao liberar Resistência ou usar *Pulso Adaptativo*, `+180°` ao evoluir Nulificação ou usar *Surto de Adaptação*).
+- **Restrição de Adaptação Pura (configurável):**
+  - Bloqueia aprender, ativar e alternar qualquer skill **Unique** ou **Ultimate** fora de *Resistência Adaptativa* e *Senhor da Adaptação*, removendo Uniques aleatórias da reencarnação. Skills Common, Intrinsic, Extra, Resistências, Nulificações, Magias e Battlewill continuam liberadas.
+- **Progresso, Conquistas, Ícones e Config:**
+  - Adicionado `/aliran progress race` (e resumo no `/aliran progress`).
+  - Adicionados 2 Advancements (*Caminho da Adaptação Pura* e *Ápice da Evolução*), 4 ícones 32x32 das raças, 14 opções na aba `[adapter_race]` e tradução completa em EN-US e PT-BR.
+
+---
+
+## v1.4.0 / v1.4.1 — Gateway Relics, Materials & Completion Tracking (English — for CurseForge)
+
+### Added — Gateway Materials & Craftable Curios Relics
+
+- **5 Gateway Crafting Materials:** *Adaptive Essence*, *Usurper Fragment*, *Sovereign Crest*, *Raw Magicule Crystal*, and *Heart of Gateways* dropped reliably across all 17 built-in Gateway trials.
+- **5 Craftable Curios Relics (Risk/Reward + Final Fused Relic):**
+  - **Adaptation Charm (`charm`):** `-10%` hits needed to adapt | Drawback: `+100%` incoming damage taken.
+  - **Usurper's Seal (`ring`):** removes HP/SHP weakening requirement on Possession and adds `+4` blocks range | Drawback: `+50%` Possession MP cost.
+  - **Sovereign's Insignia (`necklace`):** `+15` blocks *Lord of Command* aura radius, `-25%` *Sovereign Rally* cooldown, `+15%` Chant Speed | Drawback: `-35%` personal Attack Damage and `+35%` Rally MP cost.
+  - **Condensed Magicule Core (`charm`):** `+25%` Max Magicule & Aura, `+50%` Magicule & Aura Regen | Drawback: `-50%` Max Health.
+  - **Crown of Gateways (`head`):** final fused Relic crafted from all 4 Relics + *Heart of Gateways* + Pure Magisteel Blocks; combines milder versions of all 4 bonuses plus Armor/Toughness with **zero drawbacks**.
+- **Gateway Completion Tracking & Advancements:**
+  - Added `/aliran progress gateways` to track cleared Gateway trials and 2 new Advancements (*Cursed Power* and *Gateway Conqueror*).
+- **v1.4.1 Fix:** re-encoded all 10 item PNG textures cleanly and removed the redundant Curios slot tooltip line.
+
+---
+
+## v1.4.0 / v1.4.1 — Relíquias de Gateway, Materiais e Progresso de Portais (Português)
+
+### Adicionado — Materiais e Relíquias Craftáveis (Curios)
+
+- **5 Materiais de Gateway:** *Essência Adaptativa*, *Fragmento do Usurpador*, *Emblema do Soberano*, *Cristal de Magicule Bruto* e *Coração dos Portais* obtidos nos 17 Gateways do mod.
+- **5 Relíquias Craftáveis (Risco/Recompensa + Relíquia Final Fundida):**
+  - **Amuleto da Adaptação (`charm`):** `-10%` golpes para adaptar | Penalidade: `+100%` de dano recebido.
+  - **Selo do Usurpador (`ring`):** remove a exigência de enfraquecer HP/SHP na Possessão e concede `+4` blocos de alcance | Penalidade: `+50%` de custo de MP na Possessão.
+  - **Insígnia do Soberano (`necklace`):** `+15` blocos na aura de *Senhor do Comando*, `-25%` recarga no *Chamado Soberano* e `+15%` Velocidade de Encantamento | Penalidade: `-35%` de Dano de Ataque pessoal e `+35%` de custo de MP no Chamado.
+  - **Núcleo de Magicule Concentrado (`charm`):** `+25%` Max Magicule e Aura, `+50%` Regeneração | Penalidade: `-50%` de Vida Máxima.
+  - **Coroa dos Portais (`head`):** Relíquia final feita com as 4 Relíquias + *Coração dos Portais* + Blocos de Pure Magisteel; combina versões equilibradas dos 4 bônus com Armadura/Tenacidade e **nenhum efeito colateral**.
+- **Rastreamento de Gateways e Conquistas:**
+  - Adicionado `/aliran progress gateways` e 2 Advancements (*Poder com Preço* e *Conquistador de Portais*).
+- **Correção v1.4.1:** corrigidas as texturas PNG dos 10 itens e removida a linha duplicada de slot do Curios no tooltip.
+
+---
+
 ## v1.3.1 — Gateway Difficulty Overhaul & Resistances (English — for CurseForge)
 
 ### Added & Changed — Gateways to Eternity Scaling

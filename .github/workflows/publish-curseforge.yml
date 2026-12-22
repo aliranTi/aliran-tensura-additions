@@ -71,8 +71,8 @@ jobs:
           curseforge-dependencies: |
             tensura-reincarnated(required)
             manascore(required)
+            curios(required)
             gateways-to-eternity(optional)
-            curios(optional)
             tensura-skill-wiki(optional)
             tensura-unique-monsters(optional)
             tensura-not-enough-bosses(optional)

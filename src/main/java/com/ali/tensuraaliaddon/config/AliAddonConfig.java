@@ -145,6 +145,22 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_AURA_RADIUS_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_RALLY_COOLDOWN_REDUCTION;
 
+    // Race: The Adapter (Pure Adaptation Challenge Race)
+    public static final ModConfigSpec.BooleanValue ADAPTER_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.BooleanValue ADAPTER_ENFORCE_PURE_RESTRICTION;
+    public static final ModConfigSpec.BooleanValue ADAPTER_RENDER_WHEEL;
+    public static final ModConfigSpec.DoubleValue ADAPTER_STAGE1_HIT_REDUCTION;
+    public static final ModConfigSpec.DoubleValue ADAPTER_STAGE2_HIT_REDUCTION;
+    public static final ModConfigSpec.DoubleValue ADAPTER_STAGE3_HIT_REDUCTION;
+    public static final ModConfigSpec.DoubleValue ADAPTER_STAGE4_HIT_REDUCTION;
+    public static final ModConfigSpec.IntValue ADAPTER_PULSE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ADAPTER_EVO2_EP;
+    public static final ModConfigSpec.IntValue ADAPTER_EVO2_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue ADAPTER_EVO3_EP;
+    public static final ModConfigSpec.IntValue ADAPTER_EVO3_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue ADAPTER_EVO4_EP;
+    public static final ModConfigSpec.IntValue ADAPTER_EVO4_NULLIFICATIONS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -676,6 +692,67 @@ public final class AliAddonConfig {
         RELIC_CROWN_RALLY_COOLDOWN_REDUCTION = builder
                 .comment("Crown of Gateways: mild Sovereign Rally cooldown reduction (0.12 = -12% cooldown).")
                 .defineInRange("crownRallyCooldownReduction", 0.12D, 0.0D, 0.75D);
+
+        builder.pop();
+
+        builder.comment("Settings for the Starter Challenge Race: The Adapter (Adapter -> Evolved -> True -> Apex)")
+                .push("adapter_race");
+
+        ADAPTER_ADD_TO_STARTING_RACES = builder
+                .comment("If true, automatically adds tensura_ali_addon:adapter to Tensura's Reincarnation starting races list.")
+                .define("addAdapterToStartingRaces", true);
+
+        ADAPTER_ENFORCE_PURE_RESTRICTION = builder
+                .comment("If true, players of the Adapter race line cannot learn, toggle, or activate any Unique or Ultimate Skill other than Adaptive Resistance and Lord of Adaptation.")
+                .define("enforcePureAdaptationRestriction", true);
+
+        ADAPTER_RENDER_WHEEL = builder
+                .comment("If true, renders the floating golden 8-handled Adaptation Wheel above players with the Adaptation skill line (Adaptive Resistance / Lord of Adaptation) or the Adapter race.")
+                .define("renderAdapterWheel", true);
+
+        ADAPTER_STAGE1_HIT_REDUCTION = builder
+                .comment("Stage 1 (Adapter): racial reduction in hits needed to adapt Resistances (0.15 = -15%).")
+                .defineInRange("stage1AdaptationHitReduction", 0.15D, 0.0D, 0.80D);
+
+        ADAPTER_STAGE2_HIT_REDUCTION = builder
+                .comment("Stage 2 (Evolved Adapter): racial reduction in hits needed to adapt (0.25 = -25%).")
+                .defineInRange("stage2AdaptationHitReduction", 0.25D, 0.0D, 0.80D);
+
+        ADAPTER_STAGE3_HIT_REDUCTION = builder
+                .comment("Stage 3 (True Adapter): racial reduction in hits needed to adapt (0.32 = -32%).")
+                .defineInRange("stage3AdaptationHitReduction", 0.32D, 0.0D, 0.80D);
+
+        ADAPTER_STAGE4_HIT_REDUCTION = builder
+                .comment("Stage 4 (Apex Adapter): racial reduction in hits needed to adapt Resistances & Nullifications (0.40 = -40%).")
+                .defineInRange("stage4AdaptationHitReduction", 0.40D, 0.0D, 0.85D);
+
+        ADAPTER_PULSE_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for the Adapter's racial active ability (Adaptive Pulse).")
+                .defineInRange("adaptivePulseCooldownSeconds", 25, 3, 600);
+
+        ADAPTER_EVO2_EP = builder
+                .comment("EP required to evolve from Adapter to Evolved Adapter.")
+                .defineInRange("evolvedAdapterEp", 20000.0D, 0.0D, 1000000000.0D);
+
+        ADAPTER_EVO2_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Adapter to Evolved Adapter.")
+                .defineInRange("evolvedAdapterResistances", 5, 1, 22);
+
+        ADAPTER_EVO3_EP = builder
+                .comment("EP required to evolve from Evolved Adapter to True Adapter.")
+                .defineInRange("trueAdapterEp", 150000.0D, 0.0D, 1000000000.0D);
+
+        ADAPTER_EVO3_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Evolved Adapter to True Adapter.")
+                .defineInRange("trueAdapterResistances", 10, 1, 22);
+
+        ADAPTER_EVO4_EP = builder
+                .comment("EP required to evolve from True Adapter to Apex Adapter.")
+                .defineInRange("apexAdapterEp", 500000.0D, 0.0D, 1000000000.0D);
+
+        ADAPTER_EVO4_NULLIFICATIONS = builder
+                .comment("Real Tensura Nullifications required to evolve from True Adapter to Apex Adapter.")
+                .defineInRange("apexAdapterNullifications", 5, 1, 22);
 
         builder.pop();
 

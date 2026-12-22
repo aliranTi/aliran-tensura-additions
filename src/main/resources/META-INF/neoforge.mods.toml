@@ -38,3 +38,10 @@ type="required"
 versionRange="[4.0.0.0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="curios"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

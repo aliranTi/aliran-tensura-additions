@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:adapter_origin",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.apex_adapter.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.apex_adapter.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 350
+  }
+}

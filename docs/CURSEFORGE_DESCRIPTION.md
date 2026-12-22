@@ -1,7 +1,7 @@
 # Aliran Tensura Additions — CurseForge Description
 
 **Summary (CurseForge short description):**
-Addon for Tensura: Reincarnated (1.21.1 NeoForge) adding 5 Unique and Ultimate Skills, 17 scaled Gateways to Eternity trials, /aliran progress tracking, Advancements, and optional Tensura Skill Wiki support.
+Addon for Tensura: Reincarnated (1.21.1 NeoForge) adding The Adapter starter challenge race (with 3D spinning Adaptation Wheel), 5 Unique/Ultimate Skills, 5 craftable Curios Relics, 17 scaled Gateways trials, /aliran progress, Advancements, and optional Tensura Skill Wiki support.
 
 ---
 
@@ -64,9 +64,10 @@ All skill thresholds, cooldowns, MP costs, EP requirements, required skill lists
 - Minecraft 1.21.1 / [NeoForge](https://neoforged.net/) 21.1+
 - [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) (2.0.1.0+)
 - [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore) (4.0.0.0+)
+- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (NeoForge 1.21.1)
 
 **Optional:**
-- [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) (5.1.0+) — enables all 17 built-in gateway trials and scaling
+- [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) (5.1.0+) — enables all 17 built-in gateway trials, scaling, and relic material drops
 - [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) (`foxablazeaqzl_wiki`) — displays custom skill descriptions and evolution trees in-game
 - [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters) (1.0.2+) — enables Unique monster marking on horde finales
 - [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) (`tensura_neb`) — enables the Carrion, Rimuru, and Luminous gateways
@@ -74,6 +75,7 @@ All skill thresholds, cooldowns, MP costs, EP requirements, required skill lists
 ## Credits
 
 - **ManasMods** — authors of [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated), [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore), and [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses).
+- **TheIllusiveC4** — author of [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios).
 - **Shadows_of_Fire** — author of [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity).
 - **AblazeAQZL** — author of [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki).
 - **Noilib** — author of [Tensura: Gateways](https://www.curseforge.com/minecraft/data-packs/tensura-gateways), whose MIT-licensed gateway structures and gear sets served as the base for the boss trials.
@@ -99,6 +101,6 @@ Addon para **[Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mod
 - **Config no jogo:** **Mods -> Aliran Tensura Additions -> Config**.
 
 ### Dependências e Créditos
-- **Obrigatórias:** [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) e [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore) (ManasMods), [NeoForge](https://neoforged.net/) 1.21.1.
+- **Obrigatórias:** [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) e [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore) (ManasMods), [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (TheIllusiveC4), [NeoForge](https://neoforged.net/) 1.21.1.
 - **Opcionais:** [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) (Shadows_of_Fire), [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) (AblazeAQZL), [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters) (Madtrent), [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) (ManasMods).
 - **Créditos dos portais (MIT):** Baseado em [Tensura: Gateways](https://www.curseforge.com/minecraft/data-packs/tensura-gateways) (Noilib) e [ZS Tensura Gateways](https://www.curseforge.com/minecraft/data-packs/zs-tensura-gateways) (Zeefski).

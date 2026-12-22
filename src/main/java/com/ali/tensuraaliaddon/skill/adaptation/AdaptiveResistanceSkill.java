@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.adaptation;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import io.github.manasmods.manascore.network.api.util.Changeable;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.skill.Skill;
@@ -98,7 +99,9 @@ public class AdaptiveResistanceSkill extends Skill {
         }
         long lastAdaptTick = tag.getLong(ResistanceAdaptationHelper.TAG_LAST_ADAPT_TICK);
         if (lastAdaptTick == entity.level().getGameTime()) {
-            double multiplier = AliAddonConfig.UNIQUE_ADAPTING_HIT_DAMAGE_MULTIPLIER.get();
+            double multiplier = Math.max(0.10D,
+                    AliAddonConfig.UNIQUE_ADAPTING_HIT_DAMAGE_MULTIPLIER.get()
+                            - AdapterRaceHandler.getRacialAdaptingDamageReduction(entity));
             if (multiplier < 1.0D && amount.get() != null && amount.get() > 0.0F) {
                 amount.set((float) (amount.get() * multiplier));
             }

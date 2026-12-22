@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.adaptation;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.registry.registries.Registrar;
@@ -200,6 +201,7 @@ public final class ResistanceAdaptationHelper {
 
         boolean adaptedAny = false;
         boolean completedAny = false;
+        boolean nullificationEvolved = false;
         MutableComponent lastActionBar = null;
 
         for (ResistSkill resistSkill : matchedResistances) {
@@ -288,6 +290,7 @@ public final class ResistanceAdaptationHelper {
                     nullifyProgress.remove(key);
                     if (evolved) {
                         completedAny = true;
+                        nullificationEvolved = true;
                         MutableComponent msg = Component.translatable(
                                 "message.tensura_ali_addon.nullification_evolved",
                                 nullificationSkill.getName()
@@ -322,8 +325,10 @@ public final class ResistanceAdaptationHelper {
                         entity.heal(entity.getMaxHealth() * healPct);
                     }
                 }
+                ModNetwork.sendWheelSpin(entity, nullificationEvolved ? 4 : 2, true);
                 playCompleteSound(entity);
             } else {
+                ModNetwork.sendWheelSpin(entity, 1, false);
                 playAdaptStepSound(entity);
             }
 

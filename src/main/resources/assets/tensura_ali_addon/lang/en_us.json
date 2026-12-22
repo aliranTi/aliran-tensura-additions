@@ -315,5 +315,48 @@
   "tensura_ali_addon.configuration.crownPossessionRangeBonus": "Crown of Gateways: Possession Range Bonus",
   "tensura_ali_addon.configuration.crownPossessionThresholdBonus": "Crown of Gateways: Possession Threshold Bonus",
   "tensura_ali_addon.configuration.crownAuraRadiusBonus": "Crown of Gateways: Aura Radius Bonus",
-  "tensura_ali_addon.configuration.crownRallyCooldownReduction": "Crown of Gateways: Rally Cooldown Reduction"
+  "tensura_ali_addon.configuration.crownRallyCooldownReduction": "Crown of Gateways: Rally Cooldown Reduction",
+
+  "tensura_ali_addon.race.adapter": "The Adapter",
+  "tensura_ali_addon.race.adapter.description": "Pure Adaptation challenge race marked by a floating golden Adaptation Wheel. Begins towering (1.55x height) with fragile health (12 HP), Adaptive Resistance, -15% adaptation hits, and Adaptive Pulse. Shrinks and refines as it evolves. Cannot use any other Unique or Ultimate Skill.",
+  "tensura_ali_addon.race.evolved_adapter": "Evolved Adapter",
+  "tensura_ali_addon.race.evolved_adapter.description": "Second stage of the Adapter lineage. Condenses to 1.35x height with low HP (18 HP), reduces required adaptation hits by 25%, adds 5% extra mitigation while adapting, and strengthens Adaptive Pulse.",
+  "tensura_ali_addon.race.true_adapter": "True Adapter",
+  "tensura_ali_addon.race.true_adapter.description": "Third stage of the Adapter lineage. Refines to 1.15x height with modest HP (40 HP), passive HP/SHP regeneration, 32% faster adaptation, 8% extra mitigation while adapting, and a radiant dual-ring Adaptation Wheel.",
+  "tensura_ali_addon.race.apex_adapter": "Apex Adapter",
+  "tensura_ali_addon.race.apex_adapter.description": "Awakened pinnacle of the Adapter lineage. Compresses to compact human height (1.00x) with low endgame HP (100 HP), Spiritual/Divine flight, strong passive regeneration, 40% faster adaptation, 12% extra mitigation while adapting, and full debuff cleanse on Adaptive Pulse.",
+
+  "evolution.tensura_ali_addon.requirement.resistances": "Unlocked Tensura Resistances (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.nullifications": "Unlocked Tensura Nullifications (%s / %s)",
+
+  "message.tensura_ali_addon.adapter_skill_blocked": "Your Adapter nature rejects %s! Only the Adaptation Unique/Ultimate line is permitted.",
+  "message.tensura_ali_addon.adapter_pulse_cooldown": "Adaptive Pulse is recharging (%ss remaining).",
+  "message.tensura_ali_addon.adapter_pulse_activated": "Adaptive Pulse! Cleansed %s harmful effect(s) and fortified your body.",
+
+  "command.tensura_ali_addon.progress.section.race": "[Race: The Adapter]",
+  "command.tensura_ali_addon.progress.race_not_adapter": "You are not currently playing the Adapter race line.",
+  "command.tensura_ali_addon.progress.race_current": "Current Stage: %s (Stage %s/4 | Racial Adaptation Speed: -%s%% hits)",
+  "command.tensura_ali_addon.progress.race_maxed": "Maximum Evolution Reached: Apex Adapter!",
+  "command.tensura_ali_addon.progress.req.adapter_skill_mastered": "Adaptive Resistance Mastered (or Lord of Adaptation)",
+
+  "advancement.tensura_ali_addon.adapter_origin.title": "Path of Pure Adaptation",
+  "advancement.tensura_ali_addon.adapter_origin.description": "Walk the world as The Adapter, forsaking all other Unique and Ultimate Skills.",
+  "advancement.tensura_ali_addon.apex_adapter.title": "Apex of Evolution",
+  "advancement.tensura_ali_addon.apex_adapter.description": "Reach the final awakened stage of the Adapter lineage: Apex Adapter.",
+
+  "tensura_ali_addon.configuration.adapter_race": "Race: The Adapter",
+  "tensura_ali_addon.configuration.addAdapterToStartingRaces": "Add Adapter to Starting Races",
+  "tensura_ali_addon.configuration.enforcePureAdaptationRestriction": "Block Other Unique/Ultimate Skills",
+  "tensura_ali_addon.configuration.renderAdapterWheel": "Render Floating Adaptation Wheel",
+  "tensura_ali_addon.configuration.stage1AdaptationHitReduction": "Stage 1 (Adapter): Hit Reduction",
+  "tensura_ali_addon.configuration.stage2AdaptationHitReduction": "Stage 2 (Evolved): Hit Reduction",
+  "tensura_ali_addon.configuration.stage3AdaptationHitReduction": "Stage 3 (True): Hit Reduction",
+  "tensura_ali_addon.configuration.stage4AdaptationHitReduction": "Stage 4 (Apex): Hit Reduction",
+  "tensura_ali_addon.configuration.adaptivePulseCooldownSeconds": "Adaptive Pulse Cooldown (s)",
+  "tensura_ali_addon.configuration.evolvedAdapterEp": "Evolved Adapter: EP Required",
+  "tensura_ali_addon.configuration.evolvedAdapterResistances": "Evolved Adapter: Resistances Required",
+  "tensura_ali_addon.configuration.trueAdapterEp": "True Adapter: EP Required",
+  "tensura_ali_addon.configuration.trueAdapterResistances": "True Adapter: Resistances Required",
+  "tensura_ali_addon.configuration.apexAdapterEp": "Apex Adapter: EP Required",
+  "tensura_ali_addon.configuration.apexAdapterNullifications": "Apex Adapter: Nullifications Required"
 }

@@ -3,11 +3,16 @@ package com.ali.tensuraaliaddon.command;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
 import com.mojang.brigadier.CommandDispatcher;
+import io.github.manasmods.manascore.race.api.ManasRace;
+import io.github.manasmods.manascore.race.api.ManasRaceInstance;
+import io.github.manasmods.manascore.race.api.RaceAPI;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.manascore.skill.api.SkillAPI;
@@ -56,6 +61,8 @@ public final class AliAddonCommands {
                                         .executes(ctx -> showCommandProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("gateways")
                                         .executes(ctx -> showGatewaysProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("race")
+                                        .executes(ctx -> showRaceProgress(ctx.getSource().getPlayerOrException(), true)))
                         )
         );
     }
@@ -63,6 +70,9 @@ public final class AliAddonCommands {
     private static int showAllProgress(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        if (AdapterRaceHandler.isAdapterRace(player)) {
+            showRaceProgress(player, false);
+        }
         showAdaptationProgress(player, false);
         showPossessionProgress(player, false);
         showCommandProgress(player, false);
@@ -350,6 +360,81 @@ public final class AliAddonCommands {
         for (String id : active) {
             boolean cleared = completed.contains(id);
             sendChecklistLine(player, cleared, Component.translatable(TensuraAliAddon.MOD_ID + "." + id));
+        }
+        return 1;
+    }
+
+    private static int showRaceProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.race")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+
+        int stage = AdapterRaceHandler.getAdapterStage(player);
+        Optional<ManasRaceInstance> raceOpt = RaceAPI.getRaceFrom(player).getRace();
+        if (stage <= 0 || raceOpt.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.race_not_adapter")
+                    .withStyle(ChatFormatting.GRAY));
+            return 1;
+        }
+
+        ManasRace currentRace = raceOpt.get().getRace();
+        int hitRedPct = (int) Math.round(AdapterRaceHandler.getRacialHitReduction(player) * 100.0D);
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.race_current",
+                currentRace.getName(), stage, hitRedPct
+        ).withStyle(ChatFormatting.GOLD));
+
+        if (stage >= 4) {
+            sendChecklistLine(player, true, Component.translatable("command.tensura_ali_addon.progress.race_maxed"));
+            return 1;
+        }
+
+        ManasRace nextRace = AdapterRaceHandler.getNextAdapterStage(stage);
+        if (nextRace != null) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal", nextRace.getName()
+            ).withStyle(ChatFormatting.YELLOW));
+        }
+
+        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
+        int nulls = ResistCountEvolutionRequirement.countUnlocked(player, true);
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+
+        if (stage == 1) {
+            double reqEp = AliAddonConfig.ADAPTER_EVO2_EP.get();
+            int reqRes = AliAddonConfig.ADAPTER_EVO2_RESISTANCES.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 2) {
+            double reqEp = AliAddonConfig.ADAPTER_EVO3_EP.get();
+            int reqRes = AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get();
+            boolean skillReady = SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ADAPTATION.get())
+                    || SkillUtils.isSkillMastered(player, ModSkills.ADAPTIVE_RESISTANCE.get());
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, skillReady, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.adapter_skill_mastered"));
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 3) {
+            double reqEp = AliAddonConfig.ADAPTER_EVO4_EP.get();
+            int reqNulls = AliAddonConfig.ADAPTER_EVO4_NULLIFICATIONS.get();
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            boolean hasLord = SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ADAPTATION.get());
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, awakened, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.awakened"));
+            sendChecklistLine(player, hasLord, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.skill_unlocked", ModSkills.LORD_OF_ADAPTATION.get().getName()));
+            sendChecklistLine(player, nulls >= reqNulls, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.nullifications", nulls, reqNulls));
         }
         return 1;
     }

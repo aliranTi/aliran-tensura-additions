@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "tensura_ali_addon:adapter",
+    "tensura_ali_addon:evolved_adapter",
+    "tensura_ali_addon:true_adapter",
+    "tensura_ali_addon:apex_adapter"
+  ]
+}

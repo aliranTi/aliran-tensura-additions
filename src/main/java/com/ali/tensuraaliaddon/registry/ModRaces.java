@@ -1,0 +1,36 @@
+package com.ali.tensuraaliaddon.registry;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRace;
+import com.ali.tensuraaliaddon.race.adapter.ApexAdapterRace;
+import com.ali.tensuraaliaddon.race.adapter.EvolvedAdapterRace;
+import com.ali.tensuraaliaddon.race.adapter.TrueAdapterRace;
+import io.github.manasmods.manascore.race.api.ManasRace;
+import io.github.manasmods.manascore.race.api.RaceAPI;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModRaces {
+    public static final DeferredRegister<ManasRace> RACES =
+            DeferredRegister.create(RaceAPI.getRaceRegistryKey(), TensuraAliAddon.MOD_ID);
+
+    public static final DeferredHolder<ManasRace, AdapterRace> ADAPTER =
+            RACES.register("adapter", AdapterRace::new);
+
+    public static final DeferredHolder<ManasRace, EvolvedAdapterRace> EVOLVED_ADAPTER =
+            RACES.register("evolved_adapter", EvolvedAdapterRace::new);
+
+    public static final DeferredHolder<ManasRace, TrueAdapterRace> TRUE_ADAPTER =
+            RACES.register("true_adapter", TrueAdapterRace::new);
+
+    public static final DeferredHolder<ManasRace, ApexAdapterRace> APEX_ADAPTER =
+            RACES.register("apex_adapter", ApexAdapterRace::new);
+
+    private ModRaces() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        RACES.register(modEventBus);
+    }
+}

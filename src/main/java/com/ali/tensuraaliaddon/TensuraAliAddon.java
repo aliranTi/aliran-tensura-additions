@@ -5,7 +5,10 @@ import com.ali.tensuraaliaddon.command.AliAddonCommands;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
+import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
+import com.ali.tensuraaliaddon.registry.ModRaces;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -34,6 +37,8 @@ public final class TensuraAliAddon {
     public TensuraAliAddon(IEventBus modEventBus, ModContainer modContainer) {
         ModSkills.register(modEventBus);
         ModItems.register(modEventBus);
+        ModRaces.register(modEventBus);
+        ModNetwork.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, AliAddonConfig.SPEC);
 
         // Hook before ResistSkill.onBeingDamaged so already-unlocked resistances
@@ -64,6 +69,9 @@ public final class TensuraAliAddon {
         // Track completed Gateways and apply Relic bonuses / drawbacks (Curios optional)
         GatewayCompletionTracker.register(NeoForge.EVENT_BUS);
         RelicEffectHandler.register(NeoForge.EVENT_BUS);
+
+        // Register The Adapter challenge race handler (starter injection + pure adaptation restriction)
+        AdapterRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
 
         // Register /aliran progress command and mod Advancements sync
         AliAddonCommands.register(NeoForge.EVENT_BUS);

@@ -43,23 +43,55 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 ---
 
-## Fase 3 (v1.5.0 / v2.0.0) — Novas Skills, Condições de Gateway e Raças
-**Objetivo:** Expandir o conteúdo jogável com novas linhas de skills, requisitos ligados aos Gateways e raças customizadas via `ManasCore Race`.
+## Fase 3 (v1.5.0 a v2.0.0) — Raça Adaptativa, Novas Skills, Condições de Gateway e Expansão de Raças
+**Objetivo:** Expandir o conteúdo jogável em 5 entregas incrementais bem definidas, começando pela raça de desafio **O Adaptador** e seguindo para as novas linhas de skills, requisitos de Gateways e demais raças.
 
-- [ ] **Nova Linha — Espaço e Sombras**
-  - Evolução de `Spatial Motion` / `Shadow Motion` focada em mobilidade tática.
-  - **Aprimoramento do Shadow Storage:** expansão de acesso/capacidade removendo ou reduzindo limitações do armazenamento sombrio padrão.
-- [ ] **Nova Linha — Forja e Criação**
-  - Evolução de `Researcher` / `Blacksmith` focada em análise, forja e suporte.
-  - **Habilidade Ativa — Descoberta de Encantamento:** cooldown altíssimo (configurável) para gerar um encantamento aleatório **sem repetição**, enviando o encantamento desbloqueado **direto para a GUI de encantamentos do Researcher / Blacksmith**.
-  - **Progressão de Maestria:** a maestria desta skill é atrelada **exclusivamente à quantidade total de encantamentos desbloqueados** — ao desbloquear todos os encantamentos disponíveis, a maestria atinge **100%**.
-- [ ] **Condição de Gateway nas Skills do Mod (Opcional/Configurável)**
-  - Cada linha de skill do mod pode exigir enfrentar/vencer um Gateway específico correspondente.
-  - Ativo somente quando `Gateways to Eternity` estiver instalado e configurável em `AliAddonConfig` (ignorado automaticamente sem o mod de Gateways).
-- [ ] **Raças Customizadas (`ManasCore Race`)**
-  - **1 nova raça inicial completa:** selecionável ao nascer, com árvore própria de evoluções até Awakening.
-  - **1 evolução secreta de endgame:** desbloqueada por requisitos avançados ligados aos Gateways e Awakening.
-  - *Nota:* os temas exatos, atributos e skills intrínsecas de ambas as raças serão definidos em conjunto no início da Fase 3.
+### Fase 3A (v1.5.0) — Raça Inicial de Desafio: `O Adaptador` (`ManasCore Race`) *(Concluída)*
+- [x] **Árvore Evolutiva de 4 Estágios (selecionável ao nascer na tela de Raças do Tensura):**
+  1. **O Adaptador (`adapter`):** nasce com `Adaptive Resistance` como skill intrínseca, aceleração racial de adaptação (`-15%` golpes), atributos sólidos e habilidade racial ativa **Pulso Adaptativo** (purifica 1 efeito negativo e concede breve proteção adaptativa).
+  2. **Adaptador Evoluído (`evolved_adapter`):** exige `20.000 EP` + `5 Resistências reais do Tensura`. Aceleração racial `-25%` golpes e `+5%` mitigação extra ao adaptar.
+  3. **Adaptador Verdadeiro (`true_adapter`):** exige `150.000 EP` + `Adaptive Resistance` dominada + `10 Resistências reais do Tensura`. Aceleração racial `-32%` golpes, `+8%` mitigação extra ao adaptar e regeneração leve de HP/SHP.
+  4. **Adaptador Ápice (`apex_adapter`):** exige `500.000 EP` + Awakening (`True Demon Lord` ou `True Hero`) + `Lord of Adaptation` + `5 Nulificações reais do Tensura`. Aceleração racial `-40%` golpes, `+12%` mitigação extra ao adaptar, voo espiritual/divino e atributos de endgame.
+- [x] **Restrição Pura da Raça (configurável):** bloqueia o aprendizado, toggle e ativação de qualquer outra **Unique Skill** e **Ultimate Skill** além de `Adaptive Resistance` e `Lord of Adaptation` (mantendo Common, Intrinsic, Extra, Resistências e Nulificações 100% livres).
+- [x] Integração com `/aliran progress`, Advancements, ícones 32x32, tags raciais do Tensura e `AliAddonConfig`.
+
+### Fase 3B (v1.6.0) — Linha de Espaço e Sombras
+- [ ] **Unique Skill: `Shadow Sovereign` (Soberano das Sombras)**
+  - **Requisitos:** `Shadow Motion` dominada + `Spatial Motion` desbloqueada (configurável).
+  - **Melhorias no `Shadow Motion` / `Shadow Step`:** entrar na sombra sem sufocar (`no air drain`) e sem restrição de iluminação, com maior alcance/velocidade.
+  - **Melhorias no `Shadow Storage`:** remove as travas de guardar humanos/seres que respiram ar, aliados e invocações (`isSummon`), ampliando o alcance para 15 blocos.
+  - **Mobilidade Espacial:** implementa `ISpatialMovement` integrado com tempo de carga reduzido.
+- [ ] **Ultimate Skill: `Lord of Shadows` (Senhor das Sombras)**
+  - **Requisitos:** `Shadow Sovereign` dominada + `Spatial Domination` ou Despertar (True Demon Lord / True Hero) (configurável).
+  - **Shadow Storage Irrestrito + Área:** além de subordinados/aliados/humanos/invocações, permite guardar mobs não-subordinados passivos ou enfraquecidos (bloqueando apenas jogadores e bosses protegidos, configurável) e adiciona modo de **Recolher / Desdobrar subordinados em área** de uma só vez.
+  - **Domínio Espacial:** `ISpatialMovement` quase instantâneo com custo reduzido e recarga mínima.
+- [ ] Integração com `/aliran progress`, Advancements, `Tensura Skill Wiki`, ícones 32x32 e `AliAddonConfig`.
+
+### Fase 3C (v1.7.0) — Linha de Forja e Criação
+- [ ] **Ultimate Skill: `Lord of Artifice` (Senhor da Forja)**
+  - **Requisitos:** `Researcher` dominada + Despertar (`True Demon Lord` ou `True Hero`) — sem exigir `Godly Craftsman` (configurável).
+  - **Herança Nativa (`IResearcherEnchanter` + `ISpatialStorage`):** herda todos os encantamentos e itens já salvos no `Researcher`, mantendo a GUI nativa de encantamento e o armazenamento espacial.
+  - **Modo Ativo — Descoberta de Encantamento Único:** cooldown padrão de **30 minutos (1800s, configurável)**; gera 1 encantamento aleatório **sem repetição** no nível máximo natural e envia **direto para a GUI de encantamentos do Researcher**.
+  - **Maestria 100% por Encantamentos:** maestria atrelada exclusivamente ao total de encantamentos desbloqueados (pool = todos os encantamentos registrados de vanilla + Tensura + mods, excluindo maldições e blacklist do Researcher) — atingir todos os encantamentos do pool leva a maestria a **100%**, liberando bônus extras de nível/gravação.
+- [ ] Integração com `/aliran progress`, Advancements, `Tensura Skill Wiki`, ícone 32x32 e `AliAddonConfig`.
+
+### Fase 3D (v1.8.0) — Condições Opcionais de Gateways nas Skills
+- [ ] **Requisito Temático de Gateway por Linha de Skill (Opcional e Configurável):**
+  - Ativo somente quando `Gateways to Eternity` estiver instalado (ignorado automaticamente se ausente; cada ID editável ou desativável individualmente em `AliAddonConfig`).
+  - Mapeamento padrão sugerido (editável):
+    - **Adaptação (`Lord of Adaptation`):** `elemental_sanctum`
+    - **Possessão:** `orc_raiders` (*Usurping Possession*) -> `orc_disaster_trial` (*Lord of Possession*)
+    - **Comando (`Lord of Command`):** `dwargon_trial`
+    - **Espaço e Sombras:** `barghest_pack` (*Shadow Sovereign*) -> `otherworlder_gauntlet` ou `hinata_judgment` (*Lord of Shadows*)
+    - **Forja e Criação (`Lord of Artifice`):** `dwargon_trial`
+- [ ] Exibição ao vivo dos requisitos de Gateway no `/aliran progress` e nas rotas do `Tensura Skill Wiki`.
+
+### Fase 3E (v2.0.0) — Expansão das 4 Novas Raças Iniciais (`ManasCore Race`)
+- [ ] **4 Novas Raças Iniciais Completas (selecionáveis ao nascer, com 4 estágios até Awakening):**
+  1. **Construto de Magicule:** *Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton* (resistência, armadura, EP estável, sinergia com Forja/Adaptação).
+  2. **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).
+  3. **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).
+  4. **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).
 
 ---
 

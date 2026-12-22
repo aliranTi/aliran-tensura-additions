@@ -26,6 +26,8 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_LORD_OF_COMMAND = id("lord_of_command");
     public static final ResourceLocation ADV_FIRST_RELIC = id("first_relic");
     public static final ResourceLocation ADV_GATEWAY_CONQUEROR = id("gateway_conqueror");
+    public static final ResourceLocation ADV_ADAPTER_ORIGIN = id("adapter_origin");
+    public static final ResourceLocation ADV_APEX_ADAPTER = id("apex_adapter");
 
     private AliAdvancementHelper() {
     }

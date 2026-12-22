@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.core.Holder;
@@ -79,17 +80,19 @@ public final class RelicEffectHandler {
         if (baseHits <= 1) {
             return Math.max(1, baseHits);
         }
-        double reduction = 0.0D;
+        double relicReduction = 0.0D;
         if (hasAdaptationCharm(entity)) {
-            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_HIT_REDUCTION.get() : 0.10D);
+            relicReduction = Math.max(relicReduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_HIT_REDUCTION.get() : 0.10D);
         }
         if (hasCrown(entity)) {
-            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ADAPTATION_HIT_REDUCTION.get() : 0.05D);
+            relicReduction = Math.max(relicReduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ADAPTATION_HIT_REDUCTION.get() : 0.05D);
         }
-        if (reduction <= 0.0D) {
+        double racialReduction = AdapterRaceHandler.getRacialHitReduction(entity);
+        double totalReduction = Math.min(0.85D, relicReduction + racialReduction);
+        if (totalReduction <= 0.0D) {
             return baseHits;
         }
-        return Math.max(1, (int) Math.round(baseHits * (1.0D - reduction)));
+        return Math.max(1, (int) Math.round(baseHits * (1.0D - totalReduction)));
     }
 
     public static double getAdjustedPossessionRange(LivingEntity entity, double baseRange) {
