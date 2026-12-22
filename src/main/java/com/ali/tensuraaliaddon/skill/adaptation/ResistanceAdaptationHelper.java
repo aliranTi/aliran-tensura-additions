@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.skill.adaptation;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.registry.registries.Registrar;
@@ -388,9 +389,36 @@ public final class ResistanceAdaptationHelper {
             return;
         }
         ManasSkillInstance uniqueInstance = uniqueOpt.get();
-        if (uniqueInstance.isMastered(entity)) {
+        if (meetsUltimateEvolutionRequirements(entity, uniqueInstance, true)) {
             evolveToUltimate(entity, uniqueInstance);
         }
+    }
+
+    public static boolean meetsUltimateEvolutionRequirements(
+            LivingEntity entity,
+            ManasSkillInstance uniqueInstance,
+            boolean assumeAwakened
+    ) {
+        if (entity == null || uniqueInstance == null) {
+            return false;
+        }
+        boolean mastered = uniqueInstance.isMastered(entity);
+        IExistence existence = TensuraStorages.getExistenceFrom(entity);
+        boolean awakened = assumeAwakened || existence.isTrueDemonLord() || existence.isTrueHero();
+        boolean eitherAllowed = AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get();
+        boolean masteryAndAwakenOk = eitherAllowed ? (mastered || awakened) : (mastered && awakened);
+        if (!masteryAndAwakenOk) {
+            return false;
+        }
+        double minEp = AliAddonConfig.UNIQUE_EVOLVE_MIN_EP.get();
+        if (minEp > 0.0D && existence.getEP() < minEp) {
+            return false;
+        }
+        int minResists = AliAddonConfig.UNIQUE_EVOLVE_MIN_RESISTANCES.get();
+        if (minResists > 0 && ResistCountEvolutionRequirement.countUnlocked(entity, false) < minResists) {
+            return false;
+        }
+        return true;
     }
 
     public static boolean tryManualEvolveToUltimate(LivingEntity entity, ManasSkillInstance uniqueInstance) {
@@ -399,21 +427,37 @@ public final class ResistanceAdaptationHelper {
             return false;
         }
 
-        boolean mastered = uniqueInstance.isMastered(entity);
-        IExistence existence = TensuraStorages.getExistenceFrom(entity);
-        boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
-
-        boolean allowed = AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get()
-                ? (mastered || awakened)
-                : (mastered && awakened);
-
-        if (!allowed) {
+        if (!meetsUltimateEvolutionRequirements(entity, uniqueInstance, false)) {
             int currentMastery = (int) Math.max(0, uniqueInstance.getMastery());
             int maxMastery = uniqueInstance.getMaxMastery();
+            IExistence existence = TensuraStorages.getExistenceFrom(entity);
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            double minEp = AliAddonConfig.UNIQUE_EVOLVE_MIN_EP.get();
+            int minResists = AliAddonConfig.UNIQUE_EVOLVE_MIN_RESISTANCES.get();
+            int currentResists = ResistCountEvolutionRequirement.countUnlocked(entity, false);
+
             MutableComponent msg = AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get()
                     ? Component.translatable("message.tensura_ali_addon.evolve_need_either", currentMastery, maxMastery)
                     : Component.translatable("message.tensura_ali_addon.evolve_need_both", currentMastery, maxMastery);
             sendChat(entity, msg.withStyle(ChatFormatting.RED));
+            if (minEp > 0.0D && existence.getEP() < minEp) {
+                sendChat(entity, Component.translatable(
+                        "message.tensura_ali_addon.possession_req_ep",
+                        (long) existence.getEP(),
+                        (long) minEp
+                ).withStyle(ChatFormatting.RED));
+            }
+            if (minResists > 0 && currentResists < minResists) {
+                sendChat(entity, Component.translatable(
+                        "evolution.tensura_ali_addon.requirement.resistances",
+                        currentResists,
+                        minResists
+                ).withStyle(ChatFormatting.RED));
+            }
+            if (!awakened && !AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get()) {
+                sendChat(entity, Component.translatable("command.tensura_ali_addon.progress.req.awakened")
+                        .withStyle(ChatFormatting.RED));
+            }
             return false;
         }
 
@@ -505,9 +549,26 @@ public final class ResistanceAdaptationHelper {
             }
         }
 
-        List<ResistSkill> targets = !inProgressCandidates.isEmpty()
-                ? inProgressCandidates
-                : (!fallbackCandidates.isEmpty() ? List.of(fallbackCandidates.get(0)) : List.of());
+        // Sort in-progress candidates by highest adaptation progress first
+        inProgressCandidates.sort((a, b) -> {
+            int hitsA = a.getRegistryName() != null ? nullifyProgress.getInt(a.getRegistryName().toString()) : 0;
+            int hitsB = b.getRegistryName() != null ? nullifyProgress.getInt(b.getRegistryName().toString()) : 0;
+            return Integer.compare(hitsB, hitsA);
+        });
+
+        int maxPerCast = AliAddonConfig.ULTIMATE_SURGE_MAX_EVOLUTIONS.get();
+        List<ResistSkill> targets;
+        if (!inProgressCandidates.isEmpty()) {
+            if (maxPerCast > 0 && inProgressCandidates.size() > maxPerCast) {
+                targets = new ArrayList<>(inProgressCandidates.subList(0, maxPerCast));
+            } else {
+                targets = inProgressCandidates;
+            }
+        } else if (!fallbackCandidates.isEmpty()) {
+            targets = List.of(fallbackCandidates.get(0));
+        } else {
+            targets = List.of();
+        }
 
         if (targets.isEmpty()) {
             sendActionBar(entity, Component.translatable("message.tensura_ali_addon.surge_nothing").withStyle(ChatFormatting.GRAY));

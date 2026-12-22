@@ -56,7 +56,7 @@ public class EvolvedAdapterRace extends AbstractAdapterRace {
 
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
-        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO2_EP.get() : 20000.0D;
+        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO2_EP.get() : 50000.0D;
         int resReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO2_RESISTANCES.get() : 5;
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
         reqs.put(new EvolutionRequirement.EPRequirement(epReq), 50.0F);

@@ -32,6 +32,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -184,7 +185,7 @@ public abstract class AbstractAdapterRace extends TensuraRace {
             return;
         }
         long now = entity.level().getGameTime();
-        int cooldownSeconds = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_PULSE_COOLDOWN_SECONDS.get() : 25;
+        int cooldownSeconds = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_PULSE_COOLDOWN_SECONDS.get() : 45;
         long cooldownTicks = cooldownSeconds * 20L;
 
         CompoundTag data = entity.getPersistentData();
@@ -201,9 +202,28 @@ public abstract class AbstractAdapterRace extends TensuraRace {
             return;
         }
 
+        int stage = getAdapterStage();
+        double mpPerStage = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_PULSE_MP_COST_PER_STAGE.get() : 250.0D;
+        double mpCost = mpPerStage * stage;
+        boolean isCreative = entity instanceof Player p && p.isCreative();
+        if (mpCost > 0.0D && !isCreative) {
+            IExistence existence = TensuraStorages.getExistenceFrom(entity);
+            if (existence.getMagicule() < mpCost) {
+                if (entity instanceof ServerPlayer player) {
+                    player.displayClientMessage(
+                            Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)
+                                    .withStyle(ChatFormatting.RED),
+                            true
+                    );
+                }
+                return;
+            }
+            existence.setMagicule(Math.max(0.0D, existence.getMagicule() - mpCost));
+            existence.markDirty();
+        }
+
         data.putLong(TAG_PULSE_LAST_TICK, now);
 
-        int stage = getAdapterStage();
         int maxCleanse = (stage >= 4) ? Integer.MAX_VALUE : stage;
         int cleansed = 0;
 

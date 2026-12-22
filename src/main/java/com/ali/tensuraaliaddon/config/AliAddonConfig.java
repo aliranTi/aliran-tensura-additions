@@ -22,6 +22,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue UNIQUE_MAX_MASTERY;
     public static final ModConfigSpec.BooleanValue UNIQUE_EVOLVE_ON_AWAKENING;
     public static final ModConfigSpec.BooleanValue UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE;
+    public static final ModConfigSpec.DoubleValue UNIQUE_EVOLVE_MIN_EP;
+    public static final ModConfigSpec.IntValue UNIQUE_EVOLVE_MIN_RESISTANCES;
 
     // Ultimate Skill: Lord of Adaptation
     public static final ModConfigSpec.IntValue ULTIMATE_HITS_TO_UNLOCK_RESISTANCE;
@@ -31,6 +33,7 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue ULTIMATE_MP_COST_PER_ADAPTATION;
     public static final ModConfigSpec.DoubleValue ULTIMATE_SURGE_MP_COST;
     public static final ModConfigSpec.IntValue ULTIMATE_SURGE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue ULTIMATE_SURGE_MAX_EVOLUTIONS;
 
     // Unique Skill: Usurping Possession (pre-evolution of Lord of Possession)
     public static final ModConfigSpec.BooleanValue USURPING_POSSESSION_REPLACE_BASE;
@@ -67,6 +70,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.BooleanValue POSSESSION_EVO_PRESERVE_TARGET_MASTERY;
 
     // Ultimate Skill: Lord of Command (Commander + Spearhead)
+    public static final ModConfigSpec.BooleanValue COMMAND_EVO_REQUIRE_AWAKENING;
+    public static final ModConfigSpec.DoubleValue COMMAND_EVO_MIN_EP;
     public static final ModConfigSpec.BooleanValue COMMAND_EVO_REPLACE_BASE_SKILLS;
     public static final ModConfigSpec.DoubleValue COMMAND_EVO_AURA_RADIUS;
     public static final ModConfigSpec.BooleanValue COMMAND_EVO_INSPIRE_ALL_ALLIES;
@@ -81,7 +86,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue COMMAND_EVO_RALLY_HEAL_PERCENT;
     public static final ModConfigSpec.IntValue COMMAND_EVO_RALLY_DURATION_SECONDS;
 
-    // Acquisition Triggers for Unique Skill: Adaptive Resistance
+    // Acquisition Triggers & Reincarnation Pool for Unique Skill: Adaptive Resistance
+    public static final ModConfigSpec.BooleanValue ADD_ADAPTIVE_RESISTANCE_TO_REINCARNATION;
     public static final ModConfigSpec.BooleanValue TRIGGERS_ENABLED;
     public static final ModConfigSpec.BooleanValue TRIGGERS_ALLOW_CREATIVE;
     public static final ModConfigSpec.BooleanValue TRIGGER_RESISTANCE_COUNT_ENABLED;
@@ -154,6 +160,7 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue ADAPTER_STAGE3_HIT_REDUCTION;
     public static final ModConfigSpec.DoubleValue ADAPTER_STAGE4_HIT_REDUCTION;
     public static final ModConfigSpec.IntValue ADAPTER_PULSE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ADAPTER_PULSE_MP_COST_PER_STAGE;
     public static final ModConfigSpec.DoubleValue ADAPTER_EVO2_EP;
     public static final ModConfigSpec.IntValue ADAPTER_EVO2_RESISTANCES;
     public static final ModConfigSpec.DoubleValue ADAPTER_EVO3_EP;
@@ -169,7 +176,7 @@ public final class AliAddonConfig {
 
         ADAPTATION_COOLDOWN_TICKS = builder
                 .comment("Minimum ticks between adaptation triggers for the same resistance type (20 ticks = 1 second).")
-                .defineInRange("adaptationCooldownTicks", 40, 0, 400);
+                .defineInRange("adaptationCooldownTicks", 80, 0, 400);
 
         ADAPT_FROM_STATUS_EFFECTS = builder
                 .comment("If true, receiving status effects (Poison, Paralysis, Slowness, etc.) also adapts matching resistances.")
@@ -194,27 +201,35 @@ public final class AliAddonConfig {
 
         UNIQUE_HITS_TO_UNLOCK_RESISTANCE = builder
                 .comment("Number of hits needed to unlock a real Tensura Resistance skill with Adaptive Resistance.")
-                .defineInRange("hitsToUnlockResistance", 25, 1, 500);
+                .defineInRange("hitsToUnlockResistance", 60, 1, 500);
 
         UNIQUE_ADAPTING_HIT_DAMAGE_MULTIPLIER = builder
-                .comment("Damage multiplier applied to a hit that triggers adaptation (0.85 = 15% damage reduction, 1.0 = no reduction).")
-                .defineInRange("adaptingHitDamageMultiplier", 0.85D, 0.0D, 1.0D);
+                .comment("Damage multiplier applied to a hit that triggers adaptation (0.95 = 5% damage reduction, 1.0 = no reduction).")
+                .defineInRange("adaptingHitDamageMultiplier", 0.95D, 0.0D, 1.0D);
 
         UNIQUE_MP_COST_PER_ADAPTATION = builder
                 .comment("Magicule cost per adaptation step for Adaptive Resistance (0 = free).")
-                .defineInRange("mpCostPerAdaptation", 0.0D, 0.0D, 1000000.0D);
+                .defineInRange("mpCostPerAdaptation", 300.0D, 0.0D, 1000000.0D);
 
         UNIQUE_MAX_MASTERY = builder
                 .comment("Mastery points required to master Adaptive Resistance.")
                 .defineInRange("maxMastery", 100, 10, 10000);
 
         UNIQUE_EVOLVE_ON_AWAKENING = builder
-                .comment("If true, awakening as True Demon Lord or True Hero while Adaptive Resistance is mastered evolves it into Lord of Adaptation.")
+                .comment("If true, awakening as True Demon Lord or True Hero while all evolution requirements are met evolves Adaptive Resistance into Lord of Adaptation.")
                 .define("evolveOnAwakening", true);
 
         UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE = builder
-                .comment("If true, using the Evolve mode requires either mastering Adaptive Resistance OR being awakened (True Demon Lord / True Hero). If false, requires BOTH.")
-                .define("allowEvolveWithMasteryAlone", true);
+                .comment("If true, using the Evolve mode requires either mastering Adaptive Resistance OR being awakened. If false (default), requires BOTH.")
+                .define("allowEvolveWithMasteryAlone", false);
+
+        UNIQUE_EVOLVE_MIN_EP = builder
+                .comment("Minimum EP required to evolve Adaptive Resistance into Lord of Adaptation (0 = no EP requirement).")
+                .defineInRange("evolveMinEp", 1000000.0D, 0.0D, 1000000000.0D);
+
+        UNIQUE_EVOLVE_MIN_RESISTANCES = builder
+                .comment("Minimum number of real Tensura Resistances (including Nullifications) required to evolve Adaptive Resistance into Lord of Adaptation (0 = disabled).")
+                .defineInRange("evolveMinResistances", 12, 0, 22);
 
         builder.pop();
 
@@ -223,40 +238,48 @@ public final class AliAddonConfig {
 
         ULTIMATE_HITS_TO_UNLOCK_RESISTANCE = builder
                 .comment("Number of hits needed to unlock a real Tensura Resistance skill with Lord of Adaptation.")
-                .defineInRange("hitsToUnlockResistance", 8, 1, 500);
+                .defineInRange("hitsToUnlockResistance", 25, 1, 500);
 
         ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION = builder
                 .comment("Number of additional hits needed to evolve an unlocked Resistance into Nullification with Lord of Adaptation.")
-                .defineInRange("hitsToEvolveNullification", 20, 1, 500);
+                .defineInRange("hitsToEvolveNullification", 65, 1, 500);
 
         ULTIMATE_ADAPTING_HIT_DAMAGE_MULTIPLIER = builder
-                .comment("Damage multiplier applied to a hit that triggers adaptation (0.65 = 35% damage reduction, 1.0 = no reduction).")
-                .defineInRange("adaptingHitDamageMultiplier", 0.65D, 0.0D, 1.0D);
+                .comment("Damage multiplier applied to a hit that triggers adaptation (0.85 = 15% damage reduction, 1.0 = no reduction).")
+                .defineInRange("adaptingHitDamageMultiplier", 0.85D, 0.0D, 1.0D);
 
         ULTIMATE_HEAL_ON_COMPLETE_PERCENT = builder
-                .comment("Fraction of max HP healed whenever Lord of Adaptation completes a Resistance unlock or Nullification evolution (0.05 = 5%).")
-                .defineInRange("healOnCompletePercent", 0.05D, 0.0D, 1.0D);
+                .comment("Fraction of max HP healed whenever Lord of Adaptation completes a Resistance unlock or Nullification evolution (0.02 = 2%).")
+                .defineInRange("healOnCompletePercent", 0.02D, 0.0D, 1.0D);
 
         ULTIMATE_MP_COST_PER_ADAPTATION = builder
                 .comment("Magicule cost per adaptation step for Lord of Adaptation (0 = free).")
-                .defineInRange("mpCostPerAdaptation", 0.0D, 0.0D, 1000000.0D);
+                .defineInRange("mpCostPerAdaptation", 1000.0D, 0.0D, 1000000.0D);
 
         ULTIMATE_SURGE_MP_COST = builder
                 .comment("Magicule cost to activate Adaptation Surge (instantly evolves in-progress or unlocked resistances to Nullification).")
-                .defineInRange("surgeMpCost", 10000.0D, 0.0D, 10000000.0D);
+                .defineInRange("surgeMpCost", 100000.0D, 0.0D, 10000000.0D);
 
         ULTIMATE_SURGE_COOLDOWN_SECONDS = builder
                 .comment("Cooldown in seconds for Adaptation Surge.")
-                .defineInRange("surgeCooldownSeconds", 60, 1, 3600);
+                .defineInRange("surgeCooldownSeconds", 300, 1, 3600);
+
+        ULTIMATE_SURGE_MAX_EVOLUTIONS = builder
+                .comment("Maximum number of Resistances evolved into Nullifications per Adaptation Surge cast (0 = all in-progress).")
+                .defineInRange("surgeMaxEvolutionsPerCast", 1, 0, 22);
 
         builder.pop();
 
-        builder.comment("Natural acquisition triggers to awaken the Unique Skill: Adaptive Resistance")
+        builder.comment("Acquisition settings for Unique Skill: Adaptive Resistance (limited to Reincarnation / The Adapter race by default)")
                 .push("acquisition_triggers");
 
+        ADD_ADAPTIVE_RESISTANCE_TO_REINCARNATION = builder
+                .comment("If true, automatically adds tensura_ali_addon:adaptive_resistance to Tensura's Reincarnation starting Unique Skill pool.")
+                .define("addAdaptiveResistanceToReincarnation", true);
+
         TRIGGERS_ENABLED = builder
-                .comment("Master switch for all natural acquisition triggers for Adaptive Resistance.")
-                .define("enabled", true);
+                .comment("Master switch for natural Survival acquisition triggers for Adaptive Resistance. Disabled by default so the skill is limited to Reincarnation or The Adapter race.")
+                .define("enabled", false);
 
         TRIGGERS_ALLOW_CREATIVE = builder
                 .comment("If true, acquisition triggers can also fire for players in Creative mode.")
@@ -444,8 +467,16 @@ public final class AliAddonConfig {
 
         builder.pop();
 
-        builder.comment("Settings for the Ultimate Skill: Lord of Command (evolved from mastered Commander + Spearhead without needing Spearhead mastery)")
+        builder.comment("Settings for the Ultimate Skill: Lord of Command (evolved from mastered Commander + Spearhead + Awakening + EP)")
                 .push("lord_of_command");
+
+        COMMAND_EVO_REQUIRE_AWAKENING = builder
+                .comment("If true, requires True Demon Lord or True Hero Awakening in addition to mastered Commander + Spearhead to fuse into Lord of Command.")
+                .define("requireAwakening", true);
+
+        COMMAND_EVO_MIN_EP = builder
+                .comment("Minimum EP required to fuse Commander + Spearhead into Lord of Command (0 = no EP requirement).")
+                .defineInRange("minEp", 1000000.0D, 0.0D, 1000000000.0D);
 
         COMMAND_EVO_REPLACE_BASE_SKILLS = builder
                 .comment("If true, evolving into Lord of Command replaces Commander and Spearhead (all their abilities are included and upgraded).")
@@ -453,7 +484,7 @@ public final class AliAddonConfig {
 
         COMMAND_EVO_AURA_RADIUS = builder
                 .comment("Radius in blocks for Lord of Command's Spearhead + Inspiration aura, formation orders, and Sovereign Rally.")
-                .defineInRange("auraRadius", 45.0D, 8.0D, 128.0D);
+                .defineInRange("auraRadius", 35.0D, 8.0D, 128.0D);
 
         COMMAND_EVO_INSPIRE_ALL_ALLIES = builder
                 .comment("If true, Inspiration is granted to all nearby allies in addition to subordinates. If false, only subordinates receive Inspiration (like base Commander).")
@@ -461,7 +492,7 @@ public final class AliAddonConfig {
 
         COMMAND_EVO_CHANT_SPEED = builder
                 .comment("Chant speed multiplier granted while Lord of Command is toggled ON (base Commander is 2.0).")
-                .defineInRange("chantSpeedMultiplier", 3.0D, 1.0D, 20.0D);
+                .defineInRange("chantSpeedMultiplier", 2.5D, 1.0D, 20.0D);
 
         COMMAND_EVO_RESISTANCE_DEGRADATION = builder
                 .comment("Resistance Degradation bonus granted while Lord of Command is toggled ON (base Commander is 1.0).")
@@ -469,31 +500,31 @@ public final class AliAddonConfig {
 
         COMMAND_EVO_MELEE_DODGE = builder
                 .comment("Auto Melee Dodge Chance bonus granted while Lord of Command is toggled ON (base Commander is 10.0).")
-                .defineInRange("meleeDodgeChance", 20.0D, 0.0D, 100.0D);
+                .defineInRange("meleeDodgeChance", 15.0D, 0.0D, 100.0D);
 
         COMMAND_EVO_PROJECTILE_DODGE = builder
                 .comment("Auto Projectile Dodge Chance bonus granted while Lord of Command is toggled ON (base Commander is 10.0).")
-                .defineInRange("projectileDodgeChance", 20.0D, 0.0D, 100.0D);
+                .defineInRange("projectileDodgeChance", 15.0D, 0.0D, 100.0D);
 
         COMMAND_EVO_DODGE_NEGATION = builder
                 .comment("Dodge Negate Chance bonus granted while Lord of Command is toggled ON (base Commander is 50.0).")
-                .defineInRange("dodgeNegationChance", 75.0D, 0.0D, 100.0D);
+                .defineInRange("dodgeNegationChance", 60.0D, 0.0D, 100.0D);
 
         COMMAND_EVO_FALLEN_RANGE = builder
                 .comment("Maximum range in blocks to inherit skills from fallen subordinates (base Spearhead is 20.0; set to 0 for unlimited same-dimension range).")
-                .defineInRange("fallenInheritRange", 45.0D, 0.0D, 512.0D);
+                .defineInRange("fallenInheritRange", 35.0D, 0.0D, 512.0D);
 
         COMMAND_EVO_RALLY_MP_COST = builder
                 .comment("Magicule cost to activate Sovereign Rally.")
-                .defineInRange("rallyMpCost", 10000.0D, 0.0D, 10000000.0D);
+                .defineInRange("rallyMpCost", 50000.0D, 0.0D, 10000000.0D);
 
         COMMAND_EVO_RALLY_COOLDOWN_SECONDS = builder
                 .comment("Cooldown in seconds for Sovereign Rally.")
-                .defineInRange("rallyCooldownSeconds", 30, 1, 3600);
+                .defineInRange("rallyCooldownSeconds", 90, 1, 3600);
 
         COMMAND_EVO_RALLY_HEAL_PERCENT = builder
-                .comment("Fraction of max HP healed on self and nearby allies/subordinates during Sovereign Rally (0.30 = 30%).")
-                .defineInRange("rallyHealPercent", 0.30D, 0.0D, 1.0D);
+                .comment("Fraction of max HP healed on self and nearby allies/subordinates during Sovereign Rally (0.15 = 15%).")
+                .defineInRange("rallyHealPercent", 0.15D, 0.0D, 1.0D);
 
         COMMAND_EVO_RALLY_DURATION_SECONDS = builder
                 .comment("Duration in seconds of the Sovereign Rally surge buffs.")
@@ -602,8 +633,8 @@ public final class AliAddonConfig {
                 .define("relicsEnabled", true);
 
         RELICS_OFFHAND_FALLBACK = builder
-                .comment("If true, Relics also work when held in the Offhand if Curios API is not installed.")
-                .define("relicsOffhandFallback", true);
+                .comment("If true, Relics also work when held in the Offhand. Disabled by default now that Curios API is required.")
+                .define("relicsOffhandFallback", false);
 
         RELIC_ADAPTATION_HIT_REDUCTION = builder
                 .comment("Adaptation Charm bonus: fraction of required adaptation hits reduced (0.10 = -10% hits needed).")
@@ -711,28 +742,32 @@ public final class AliAddonConfig {
                 .define("renderAdapterWheel", true);
 
         ADAPTER_STAGE1_HIT_REDUCTION = builder
-                .comment("Stage 1 (Adapter): racial reduction in hits needed to adapt Resistances (0.15 = -15%).")
-                .defineInRange("stage1AdaptationHitReduction", 0.15D, 0.0D, 0.80D);
+                .comment("Stage 1 (Adapter): racial reduction in hits needed to adapt Resistances (0.10 = -10%).")
+                .defineInRange("stage1AdaptationHitReduction", 0.10D, 0.0D, 0.80D);
 
         ADAPTER_STAGE2_HIT_REDUCTION = builder
-                .comment("Stage 2 (Evolved Adapter): racial reduction in hits needed to adapt (0.25 = -25%).")
-                .defineInRange("stage2AdaptationHitReduction", 0.25D, 0.0D, 0.80D);
+                .comment("Stage 2 (Evolved Adapter): racial reduction in hits needed to adapt (0.15 = -15%).")
+                .defineInRange("stage2AdaptationHitReduction", 0.15D, 0.0D, 0.80D);
 
         ADAPTER_STAGE3_HIT_REDUCTION = builder
-                .comment("Stage 3 (True Adapter): racial reduction in hits needed to adapt (0.32 = -32%).")
-                .defineInRange("stage3AdaptationHitReduction", 0.32D, 0.0D, 0.80D);
+                .comment("Stage 3 (True Adapter): racial reduction in hits needed to adapt (0.22 = -22%).")
+                .defineInRange("stage3AdaptationHitReduction", 0.22D, 0.0D, 0.80D);
 
         ADAPTER_STAGE4_HIT_REDUCTION = builder
-                .comment("Stage 4 (Apex Adapter): racial reduction in hits needed to adapt Resistances & Nullifications (0.40 = -40%).")
-                .defineInRange("stage4AdaptationHitReduction", 0.40D, 0.0D, 0.85D);
+                .comment("Stage 4 (Apex Adapter): racial reduction in hits needed to adapt Resistances & Nullifications (0.30 = -30%).")
+                .defineInRange("stage4AdaptationHitReduction", 0.30D, 0.0D, 0.85D);
 
         ADAPTER_PULSE_COOLDOWN_SECONDS = builder
                 .comment("Cooldown in seconds for the Adapter's racial active ability (Adaptive Pulse).")
-                .defineInRange("adaptivePulseCooldownSeconds", 25, 3, 600);
+                .defineInRange("adaptivePulseCooldownSeconds", 45, 3, 600);
+
+        ADAPTER_PULSE_MP_COST_PER_STAGE = builder
+                .comment("Magicule cost per Adapter evolution stage for Adaptive Pulse (250 * stage = 250 / 500 / 750 / 1000 MP).")
+                .defineInRange("adaptivePulseMpCostPerStage", 250.0D, 0.0D, 1000000.0D);
 
         ADAPTER_EVO2_EP = builder
                 .comment("EP required to evolve from Adapter to Evolved Adapter.")
-                .defineInRange("evolvedAdapterEp", 20000.0D, 0.0D, 1000000000.0D);
+                .defineInRange("evolvedAdapterEp", 50000.0D, 0.0D, 1000000000.0D);
 
         ADAPTER_EVO2_RESISTANCES = builder
                 .comment("Real Tensura Resistances required to evolve from Adapter to Evolved Adapter.")
@@ -740,7 +775,7 @@ public final class AliAddonConfig {
 
         ADAPTER_EVO3_EP = builder
                 .comment("EP required to evolve from Evolved Adapter to True Adapter.")
-                .defineInRange("trueAdapterEp", 150000.0D, 0.0D, 1000000000.0D);
+                .defineInRange("trueAdapterEp", 300000.0D, 0.0D, 1000000000.0D);
 
         ADAPTER_EVO3_RESISTANCES = builder
                 .comment("Real Tensura Resistances required to evolve from Evolved Adapter to True Adapter.")
@@ -748,11 +783,11 @@ public final class AliAddonConfig {
 
         ADAPTER_EVO4_EP = builder
                 .comment("EP required to evolve from True Adapter to Apex Adapter.")
-                .defineInRange("apexAdapterEp", 500000.0D, 0.0D, 1000000000.0D);
+                .defineInRange("apexAdapterEp", 1500000.0D, 0.0D, 1000000000.0D);
 
         ADAPTER_EVO4_NULLIFICATIONS = builder
                 .comment("Real Tensura Nullifications required to evolve from True Adapter to Apex Adapter.")
-                .defineInRange("apexAdapterNullifications", 5, 1, 22);
+                .defineInRange("apexAdapterNullifications", 6, 1, 22);
 
         builder.pop();
 

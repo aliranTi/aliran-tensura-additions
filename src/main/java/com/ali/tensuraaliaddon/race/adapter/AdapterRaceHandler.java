@@ -40,6 +40,7 @@ import java.util.Optional;
  */
 public final class AdapterRaceHandler {
     private static final String ADAPTER_RACE_ID = TensuraAliAddon.MOD_ID + ":adapter";
+    private static final String ADAPTIVE_RESISTANCE_SKILL_ID = TensuraAliAddon.MOD_ID + ":adaptive_resistance";
 
     private AdapterRaceHandler() {
     }
@@ -126,19 +127,26 @@ public final class AdapterRaceHandler {
     }
 
     public static void injectIntoStartingRaces() {
-        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ADAPTER_ADD_TO_STARTING_RACES.get()) {
+        boolean addRace = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ADAPTER_ADD_TO_STARTING_RACES.get();
+        boolean addSkill = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ADD_ADAPTIVE_RESISTANCE_TO_REINCARNATION.get();
+        if (!addRace && !addSkill) {
             return;
         }
         try {
             ReincarnationConfig config = ConfigRegistry.getConfig(ReincarnationConfig.class);
-            if (config == null || config.Races == null) {
+            if (config == null) {
                 return;
             }
-            config.Races.startingRaces = appendUnique(config.Races.startingRaces, ADAPTER_RACE_ID);
-            config.Races.reincarnationRaces = appendUnique(config.Races.reincarnationRaces, ADAPTER_RACE_ID);
-            config.Races.reincarnationRacesMastered = appendUnique(config.Races.reincarnationRacesMastered, ADAPTER_RACE_ID);
+            if (addRace && config.Races != null) {
+                config.Races.startingRaces = appendUnique(config.Races.startingRaces, ADAPTER_RACE_ID);
+                config.Races.reincarnationRaces = appendUnique(config.Races.reincarnationRaces, ADAPTER_RACE_ID);
+                config.Races.reincarnationRacesMastered = appendUnique(config.Races.reincarnationRacesMastered, ADAPTER_RACE_ID);
+            }
+            if (addSkill && config.Skills != null) {
+                config.Skills.startingSkills = appendUnique(config.Skills.startingSkills, ADAPTIVE_RESISTANCE_SKILL_ID);
+            }
         } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not add Adapter to Tensura starting races list automatically.", t);
+            TensuraAliAddon.LOGGER.warn("Could not inject Adapter race / Adaptive Resistance into Tensura reincarnation config.", t);
         }
     }
 
@@ -208,10 +216,10 @@ public final class AdapterRaceHandler {
         }
         if (!AliAddonConfig.SPEC.isLoaded()) {
             return switch (stage) {
-                case 1 -> 0.15D;
-                case 2 -> 0.25D;
-                case 3 -> 0.32D;
-                default -> 0.40D;
+                case 1 -> 0.10D;
+                case 2 -> 0.15D;
+                case 3 -> 0.22D;
+                default -> 0.30D;
             };
         }
         return switch (stage) {

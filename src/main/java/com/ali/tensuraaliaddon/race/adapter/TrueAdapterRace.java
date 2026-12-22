@@ -58,7 +58,7 @@ public class TrueAdapterRace extends AbstractAdapterRace {
 
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
-        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_EP.get() : 150000.0D;
+        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_EP.get() : 300000.0D;
         int resReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get() : 10;
         boolean alreadyUltimate = entity != null && SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get());
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();

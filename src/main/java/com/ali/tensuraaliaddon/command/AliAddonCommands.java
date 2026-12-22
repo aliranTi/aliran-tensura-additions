@@ -128,21 +128,42 @@ public final class AliAddonCommands {
                             : "command.tensura_ali_addon.progress.req.awakened"
             ));
 
+            double minEp = AliAddonConfig.UNIQUE_EVOLVE_MIN_EP.get();
+            if (minEp > 0.0D) {
+                double currentEp = existence.getEP();
+                sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                        "message.tensura_ali_addon.possession_req_ep",
+                        formatNumber((long) currentEp),
+                        formatNumber((long) minEp)
+                ));
+            }
+            int minResists = AliAddonConfig.UNIQUE_EVOLVE_MIN_RESISTANCES.get();
+            if (minResists > 0) {
+                int currentResists = ResistCountEvolutionRequirement.countUnlocked(player, false);
+                sendChecklistLine(player, currentResists >= minResists, Component.translatable(
+                        "evolution.tensura_ali_addon.requirement.resistances",
+                        currentResists,
+                        minResists
+                ));
+            }
+
             ResistanceAdaptationHelper.sendAdaptationStatus(player, uniqueInst, false);
             return 1;
         }
 
-        // Neither Adaptive Resistance nor Lord of Adaptation yet: show natural triggers
+        // Neither Adaptive Resistance nor Lord of Adaptation yet
+        if (!AliAddonConfig.TRIGGERS_ENABLED.get()) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.reincarnation_only",
+                    ModSkills.ADAPTIVE_RESISTANCE.get().getName()
+            ).withStyle(ChatFormatting.GOLD));
+            return 1;
+        }
+
         player.sendSystemMessage(Component.translatable(
                 "command.tensura_ali_addon.progress.next_goal_any_trigger",
                 ModSkills.ADAPTIVE_RESISTANCE.get().getName()
         ).withStyle(ChatFormatting.YELLOW));
-
-        if (!AliAddonConfig.TRIGGERS_ENABLED.get()) {
-            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.triggers_disabled")
-                    .withStyle(ChatFormatting.RED));
-            return 1;
-        }
 
         if (AliAddonConfig.TRIGGER_RESISTANCE_COUNT_ENABLED.get()) {
             int current = AdaptationTriggerHandler.getUnlockedResistanceCount(player);
@@ -318,6 +339,22 @@ public final class AliAddonCommands {
 
         sendSkillMasteryLine(player, storage, UniqueSkills.COMMANDER.get(), true);
         sendSkillMasteryLine(player, storage, UniqueSkills.SPEARHEAD.get(), false);
+
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        if (AliAddonConfig.COMMAND_EVO_REQUIRE_AWAKENING.get()) {
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, awakened,
+                    Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
+        }
+        double minEp = AliAddonConfig.COMMAND_EVO_MIN_EP.get();
+        if (minEp > 0.0D) {
+            double currentEp = existence.getEP();
+            sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep",
+                    formatNumber((long) currentEp),
+                    formatNumber((long) minEp)
+            ));
+        }
         return 1;
     }
 

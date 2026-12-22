@@ -17,6 +17,7 @@ import io.github.manasmods.tensura.ability.TensuraSkillInstance;
 import io.github.manasmods.tensura.damage.TensuraDamageSource;
 import io.github.manasmods.tensura.data.TensuraEntityTags;
 import io.github.manasmods.tensura.data.TensuraSkillTags;
+import io.github.manasmods.tensura.event.TensuraEntityEvents;
 import io.github.manasmods.tensura.event.TensuraSkillEvents;
 import io.github.manasmods.tensura.registry.effect.TensuraMobEffects;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
@@ -91,6 +92,14 @@ public final class CommandEvolutionHelper {
             return EventResult.pass();
         });
 
+        // Trigger immediately on Awakening
+        TensuraEntityEvents.AWAKENING_EVENT.register((entity, canAwaken) -> {
+            if (entity instanceof ServerPlayer player && !player.level().isClientSide()) {
+                scheduleAcquisitionCheck(player);
+            }
+            return EventResult.pass();
+        });
+
         // Safety net for commands or external skill modifications
         forgeBus.addListener(CommandEvolutionHelper::onPlayerTick);
     }
@@ -118,6 +127,8 @@ public final class CommandEvolutionHelper {
      * Requires:
      * - Commander MASTERED
      * - Spearhead UNLOCKED (mastery NOT required)
+     * - True Demon Lord or True Hero Awakening (configurable)
+     * - Minimum EP (configurable, default 1,000,000 EP)
      */
     public static boolean meetsAcquisitionRequirements(LivingEntity entity) {
         if (entity == null) {
@@ -126,8 +137,20 @@ public final class CommandEvolutionHelper {
         if (SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_COMMAND.get())) {
             return false;
         }
-        return SkillUtils.isSkillMastered(entity, UniqueSkills.COMMANDER.get())
-                && SkillUtils.hasSkillFully(entity, UniqueSkills.SPEARHEAD.get());
+        if (!SkillUtils.isSkillMastered(entity, UniqueSkills.COMMANDER.get())
+                || !SkillUtils.hasSkillFully(entity, UniqueSkills.SPEARHEAD.get())) {
+            return false;
+        }
+        IExistence existence = TensuraStorages.getExistenceFrom(entity);
+        boolean requireAwakening = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.COMMAND_EVO_REQUIRE_AWAKENING.get();
+        if (requireAwakening && !(existence.isTrueDemonLord() || existence.isTrueHero())) {
+            return false;
+        }
+        double minEp = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.COMMAND_EVO_MIN_EP.get() : 1000000.0D;
+        if (minEp > 0.0D && existence.getEP() < minEp) {
+            return false;
+        }
+        return true;
     }
 
     public static boolean tryAcquireLordOfCommand(LivingEntity entity) {

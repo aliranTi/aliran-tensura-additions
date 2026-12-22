@@ -1,5 +1,89 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.5.1 — Hardcore Balance Overhaul (English — for CurseForge)
+
+### Changed — Balance & Progression
+
+- **Adaptation Line Rebalance (Extreme):**
+  - *Adaptive Resistance* is now limited by default to **Reincarnation** (added to Tensura's `startingSkills` pool) and **The Adapter** starter race; natural Survival triggers are disabled by default (re-enableable in config).
+  - *Adaptive Resistance*: `60` hits per Resistance, `80`-tick cooldown per type, `-5%` adapting hit damage, `300 MP` per adaptation step.
+  - *Lord of Adaptation* Evolution: now requires **Mastery 100% + Awakening (True Demon Lord / True Hero) + 1,000,000 EP + 12 real Tensura Resistances**.
+  - *Lord of Adaptation*: `25` hits per Resistance, `65` hits per Nullification, `-15%` adapting hit damage, `2%` heal on completion, `1,000 MP` per step; *Adaptation Surge* costs `100,000 MP`, `300s` cooldown, and evolves `1` Resistance per cast (prioritizing highest progress).
+- **The Adapter Race Rebalance:**
+  - Evolution requirements aligned to the Extreme curve: Stage 2 (`50,000 EP` + `5` Resistances), Stage 3 (`300,000 EP` + mastered Unique + `10` Resistances), Stage 4 (`1,500,000 EP` + Awakening + *Lord of Adaptation* + `6` Nullifications).
+  - Racial adaptation speed tuned to `-10% / -15% / -22% / -30%` hits; *Adaptive Pulse* cooldown raised to `45s` with `250 * stage` MP cost.
+  - Kept low HP (`12 / 18 / 40 / 100 HP`) and decreasing height (`1.55x -> 1.00x`).
+- **Lord of Command Rebalance (Hardcore):**
+  - Fusion now requires **Awakening (True Demon Lord / True Hero) + 1,000,000 EP** in addition to mastered *Commander* + unlocked *Spearhead*.
+  - Tuned buffs: `2.5x` Chant Speed, `+15%` melee/projectile dodge, `+60%` dodge negation, `35`-block War Aura & Fallen Inheritance range; *Sovereign Rally* costs `50,000 MP`, `90s` cooldown, `15%` heal.
+- **Relics:** disabled offhand fallback by default now that Curios API is required (all Relic bonuses/drawbacks and Gateway scaling unchanged).
+- **Progress & Wiki:** updated `/aliran progress` and *Tensura Skill Wiki* descriptions to match all new requirements and values.
+
+---
+
+## v1.5.1 — Grande Balanceamento Hardcore (Português)
+
+### Alterado — Balanceamento e Progressão
+
+- **Rebalanceamento da Linha da Adaptação (Extremo):**
+  - *Resistência Adaptativa* agora é obtida por padrão apenas pela **Reencarnação** (injetada no pool `startingSkills` do Tensura) ou pela raça inicial **O Adaptador**; gatilhos naturais no Sobrevivência ficam desativados por padrão (reativáveis na config).
+  - *Resistência Adaptativa*: `60` golpes por Resistência, `80` ticks de cooldown por tipo, `-5%` dano no golpe que adapta e `300 MP` por passo.
+  - Evolução para *Senhor da Adaptação*: agora exige **Maestria 100% + Despertar (True Demon Lord / True Hero) + 1.000.000 EP + 12 Resistências reais**.
+  - *Senhor da Adaptação*: `25` golpes por Resistência, `65` golpes por Nulificação, `-15%` dano no golpe que adapta, `2%` cura ao concluir, `1.000 MP` por passo; *Surto de Adaptação* custa `100.000 MP`, `300s` recarga e evolui `1` Resistência por uso (priorizando a mais avançada).
+- **Rebalanceamento da Raça O Adaptador:**
+  - Requisitos de evolução alinhados ao ritmo Extremo: Estágio 2 (`50.000 EP` + `5` Resistências), Estágio 3 (`300.000 EP` + Unique dominada + `10` Resistências), Estágio 4 (`1.500.000 EP` + Despertar + *Senhor da Adaptação* + `6` Nulificações).
+  - Velocidade racial ajustada para `-10% / -15% / -22% / -30%` golpes; *Pulso Adaptativo* agora tem `45s` de recarga e custa `250 * estágio` MP.
+  - Mantidos vida baixa (`12 / 18 / 40 / 100 HP`) e altura decrescente (`1.55x -> 1.00x`).
+- **Rebalanceamento do Senhor do Comando (Hardcore):**
+  - Fusão agora exige **Despertar (True Demon Lord / True Hero) + 1.000.000 EP** além de *Commander* dominada + *Spearhead* desbloqueada.
+  - Buffs ajustados: `2.5x` Velocidade de Encantamento, `+15%` esquiva melee/projétil, `+60%` negação de esquiva, aura e herança em `35` blocos; *Chamado Soberano* custa `50.000 MP`, `90s` recarga e cura `15%`.
+- **Relíquias:** fallback na mão secundária desativado por padrão agora que Curios API é obrigatório (bônus/drawbacks das Relíquias e escalonamento dos Gateways mantidos).
+- **Progresso e Wiki:** `/aliran progress` e descrições do *Tensura Skill Wiki* atualizados para refletir os novos requisitos e valores.
+
+---
+
+## v1.5.1 — Hardcore Balance Overhaul (English — for CurseForge)
+
+### Changed — Balance & Progression
+
+- **Adaptation Line Rebalance (Extreme):**
+  - *Adaptive Resistance* is now limited by default to **Reincarnation** (added to Tensura's `startingSkills` pool) and **The Adapter** starter race; natural Survival triggers are disabled by default (re-enableable in config).
+  - *Adaptive Resistance*: `60` hits per Resistance, `80`-tick cooldown per type, `-5%` adapting hit damage, `300 MP` per adaptation step.
+  - *Lord of Adaptation* Evolution: now requires **Mastery 100% + Awakening (True Demon Lord / True Hero) + 1,000,000 EP + 12 real Tensura Resistances**.
+  - *Lord of Adaptation*: `25` hits per Resistance, `65` hits per Nullification, `-15%` adapting hit damage, `2%` heal on completion, `1,000 MP` per step; *Adaptation Surge* costs `100,000 MP`, `300s` cooldown, and evolves `1` Resistance per cast (prioritizing highest progress).
+- **The Adapter Race Rebalance:**
+  - Evolution requirements aligned to the Extreme curve: Stage 2 (`50,000 EP` + `5` Resistances), Stage 3 (`300,000 EP` + mastered Unique + `10` Resistances), Stage 4 (`1,500,000 EP` + Awakening + *Lord of Adaptation* + `6` Nullifications).
+  - Racial adaptation speed tuned to `-10% / -15% / -22% / -30%` hits; *Adaptive Pulse* cooldown raised to `45s` with `250 * stage` MP cost.
+  - Kept low HP (`12 / 18 / 40 / 100 HP`) and decreasing height (`1.55x -> 1.00x`).
+- **Lord of Command Rebalance (Hardcore):**
+  - Fusion now requires **Awakening (True Demon Lord / True Hero) + 1,000,000 EP** in addition to mastered *Commander* + unlocked *Spearhead*.
+  - Tuned buffs: `2.5x` Chant Speed, `+15%` melee/projectile dodge, `+60%` dodge negation, `35`-block War Aura & Fallen Inheritance range; *Sovereign Rally* costs `50,000 MP`, `90s` cooldown, `15%` heal.
+- **Relics:** disabled offhand fallback by default now that Curios API is required (all Relic bonuses/drawbacks and Gateway scaling unchanged).
+- **Progress & Wiki:** updated `/aliran progress` and *Tensura Skill Wiki* descriptions to match all new requirements and values.
+
+---
+
+## v1.5.1 — Grande Balanceamento Hardcore (Português)
+
+### Alterado — Balanceamento e Progressão
+
+- **Rebalanceamento da Linha da Adaptação (Extremo):**
+  - *Resistência Adaptativa* agora é obtida por padrão apenas pela **Reencarnação** (injetada no pool `startingSkills` do Tensura) ou pela raça inicial **O Adaptador**; gatilhos naturais no Sobrevivência ficam desativados por padrão (reativáveis na config).
+  - *Resistência Adaptativa*: `60` golpes por Resistência, `80` ticks de cooldown por tipo, `-5%` dano no golpe que adapta e `300 MP` por passo.
+  - Evolução para *Senhor da Adaptação*: agora exige **Maestria 100% + Despertar (True Demon Lord / True Hero) + 1.000.000 EP + 12 Resistências reais**.
+  - *Senhor da Adaptação*: `25` golpes por Resistência, `65` golpes por Nulificação, `-15%` dano no golpe que adapta, `2%` cura ao concluir, `1.000 MP` por passo; *Surto de Adaptação* custa `100.000 MP`, `300s` recarga e evolui `1` Resistência por uso (priorizando a mais avançada).
+- **Rebalanceamento da Raça O Adaptador:**
+  - Requisitos de evolução alinhados ao ritmo Extremo: Estágio 2 (`50.000 EP` + `5` Resistências), Estágio 3 (`300.000 EP` + Unique dominada + `10` Resistências), Estágio 4 (`1.500.000 EP` + Despertar + *Senhor da Adaptação* + `6` Nulificações).
+  - Velocidade racial ajustada para `-10% / -15% / -22% / -30%` golpes; *Pulso Adaptativo* agora tem `45s` de recarga e custa `250 * estágio` MP.
+  - Mantidos vida baixa (`12 / 18 / 40 / 100 HP`) e altura decrescente (`1.55x -> 1.00x`).
+- **Rebalanceamento do Senhor do Comando (Hardcore):**
+  - Fusão agora exige **Despertar (True Demon Lord / True Hero) + 1.000.000 EP** além de *Commander* dominada + *Spearhead* desbloqueada.
+  - Buffs ajustados: `2.5x` Velocidade de Encantamento, `+15%` esquiva melee/projétil, `+60%` negação de esquiva, aura e herança em `35` blocos; *Chamado Soberano* custa `50.000 MP`, `90s` recarga e cura `15%`.
+- **Relíquias:** fallback na mão secundária desativado por padrão agora que Curios API é obrigatório (bônus/drawbacks das Relíquias e escalonamento dos Gateways mantidos).
+- **Progresso e Wiki:** `/aliran progress` e descrições do *Tensura Skill Wiki* atualizados para refletir os novos requisitos e valores.
+
+---
+
 ## v1.5.0 — Starter Challenge Race: The Adapter & Required Curios (English — for CurseForge)
 
 ### Changed — Dependencies
