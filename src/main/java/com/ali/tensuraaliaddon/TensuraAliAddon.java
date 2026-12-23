@@ -15,6 +15,7 @@ import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
 import com.ali.tensuraaliaddon.skill.command.CommandEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
+import com.ali.tensuraaliaddon.skill.shadow.ShadowEvolutionHelper;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.skill.api.EntityEvents;
 import io.github.manasmods.tensura.event.TensuraEntityEvents;
@@ -62,6 +63,9 @@ public final class TensuraAliAddon {
 
         // Register evolution triggers for Lord of Command (mastered Commander + Spearhead)
         CommandEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
+
+        // Register evolution triggers & mechanics for Space & Shadow line (Shadow Sovereign -> Lord of Shadows)
+        ShadowEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
 
         // Mark Unique-monster gateway finales cleanly when Tensura: Unique Monsters is installed
         GatewayUniqueMarkerHandler.register(NeoForge.EVENT_BUS);

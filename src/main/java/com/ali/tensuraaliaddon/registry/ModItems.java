@@ -43,6 +43,11 @@ public final class ModItems {
             () -> new RelicItem(RelicItem.RelicType.GATEWAY_SOVEREIGN_CROWN, Rarity.EPIC)
     );
 
+    public static final DeferredItem<RelicItem> UMBRAL_CLOAK = ITEMS.register(
+            "umbral_cloak",
+            () -> new RelicItem(RelicItem.RelicType.UMBRAL_CLOAK, Rarity.RARE)
+    );
+
     // Gateway crafting resources used to forge the 4 Relics and the final Crown of Gateways
     public static final DeferredItem<Item> ADAPTIVE_ESSENCE = ITEMS.registerSimpleItem(
             "adaptive_essence",
@@ -69,6 +74,11 @@ public final class ModItems {
             new Item.Properties().rarity(Rarity.RARE).fireResistant()
     );
 
+    public static final DeferredItem<Item> UMBRAL_SHARD = ITEMS.registerSimpleItem(
+            "umbral_shard",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -79,11 +89,13 @@ public final class ModItems {
                         output.accept(USURPER_SEAL.get());
                         output.accept(SOVEREIGN_INSIGNIA.get());
                         output.accept(CONDENSED_MAGICULE_CORE.get());
+                        output.accept(UMBRAL_CLOAK.get());
                         output.accept(GATEWAY_SOVEREIGN_CROWN.get());
                         output.accept(ADAPTIVE_ESSENCE.get());
                         output.accept(USURPER_FRAGMENT.get());
                         output.accept(SOVEREIGN_CREST.get());
                         output.accept(RAW_MAGICULE_CRYSTAL.get());
+                        output.accept(UMBRAL_SHARD.get());
                         output.accept(GATEWAY_HEART.get());
                     })
                     .build()

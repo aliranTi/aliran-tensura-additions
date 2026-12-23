@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -588,7 +588,21 @@
                                        }
                                    ],
                       "max_wave_time":  6000,
-                      "setup_time":  400
+                      "setup_time":  400,
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/dwarf_royal_tower",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.thematic_chest"
+                                      }
+                                  ]
                   }
               ],
     "spawn_algorithm":  "gateways:inward_spiral",

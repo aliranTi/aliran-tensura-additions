@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -26,7 +26,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_horde_cache",
+                                          "rolls":  1,
+                                          "desc":  "loot.tensura_ali_addon.tier_horde_cache"
+                                      }
                                   ],
                       "max_wave_time":  1800,
                       "setup_time":  200
@@ -48,7 +53,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_horde_cache",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.tier_horde_cache"
+                                      }
                                   ],
                       "max_wave_time":  1800,
                       "setup_time":  200
@@ -70,7 +80,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_horde_cache",
+                                          "rolls":  3,
+                                          "desc":  "loot.tensura_ali_addon.tier_horde_cache"
+                                      }
                                   ],
                       "max_wave_time":  1800,
                       "setup_time":  200
@@ -100,7 +115,18 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_horde_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_horde_cache"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/spider_nest",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.thematic_chest"
+                                      }
                                   ],
                       "max_wave_time":  2400,
                       "setup_time":  200
@@ -120,6 +146,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_adaptive_essence",
                         "rolls":  1,
                         "desc":  "1-2x Adaptive Essence"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_umbral_shard",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.umbral_shard"
                     }
                 ],
     "failures":  [

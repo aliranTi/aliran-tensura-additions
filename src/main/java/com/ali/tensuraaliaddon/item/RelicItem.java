@@ -22,6 +22,7 @@ public class RelicItem extends Item {
         USURPER_SEAL("ring"),
         SOVEREIGN_INSIGNIA("necklace"),
         CONDENSED_MAGICULE_CORE("charm"),
+        UMBRAL_CLOAK("back"),
         GATEWAY_SOVEREIGN_CROWN("head");
 
         private final String curioSlot;
@@ -100,6 +101,21 @@ public class RelicItem extends Item {
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.condensed_magicule_core.bonus", epBonus, regenBonus)
                         .withStyle(ChatFormatting.GREEN));
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.condensed_magicule_core.drawback", hpPen)
+                        .withStyle(ChatFormatting.RED));
+            }
+            case UMBRAL_CLOAK -> {
+                int storageRange = (int) Math.round(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS.get() : 8.0D);
+                int mpRed = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION.get() : 0.15D);
+                int cdRed = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION.get() : 0.20D);
+                int ambushDmg = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS.get() : 0.10D);
+                int healBonus = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS.get() : 0.35D);
+                int sunPen = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY.get() : 0.20D);
+                int armorPen = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_ARMOR_PENALTY.get() : 0.15D);
+                tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.umbral_cloak.bonus1", storageRange, mpRed, cdRed)
+                        .withStyle(ChatFormatting.GREEN));
+                tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.umbral_cloak.bonus2", ambushDmg, healBonus)
+                        .withStyle(ChatFormatting.GREEN));
+                tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.umbral_cloak.drawback", sunPen, armorPen)
                         .withStyle(ChatFormatting.RED));
             }
             case GATEWAY_SOVEREIGN_CROWN -> {

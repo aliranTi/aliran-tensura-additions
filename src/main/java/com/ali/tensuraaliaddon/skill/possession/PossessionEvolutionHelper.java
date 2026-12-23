@@ -561,12 +561,24 @@ public final class PossessionEvolutionHelper {
         if (cloneObj == null || owner == null) {
             return;
         }
+        int despawnSeconds = 0;
+        if (AliAddonConfig.SPEC.isLoaded()) {
+            despawnSeconds = skill.equals(ModSkills.USURPING_POSSESSION.get())
+                    ? AliAddonConfig.USURPING_POSSESSION_BODY_DESPAWN_SECONDS.get()
+                    : AliAddonConfig.POSSESSION_EVO_BODY_DESPAWN_SECONDS.get();
+        }
+        if (despawnSeconds <= 0) {
+            // Permanent body: negative life prevents CloneEntity from ever counting down to removal
+            if (invokeCloneGetLife(cloneObj) >= 0) {
+                invokeCloneSetLife(cloneObj, -1);
+            }
+            return;
+        }
+
         if (invokeCloneGetLife(cloneObj) > 0) {
             return;
         }
-        int despawnTicks = AliAddonConfig.SPEC.isLoaded()
-                ? AliAddonConfig.POSSESSION_EVO_BODY_DESPAWN_SECONDS.get() * 20
-                : 300 * 20;
+        int despawnTicks = despawnSeconds * 20;
 
         Optional<ManasSkillInstance> skillOpt = SkillAPI.getSkillsFrom(owner).getSkill(skill);
         if (skillOpt.isEmpty()) {

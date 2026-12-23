@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -254,6 +254,12 @@
                                           "loot_table":  "minecraft:chests/trial_chambers/reward_ominous_unique",
                                           "rolls":  1,
                                           "desc":  "Trial Chambers Ominous Unique"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_endgame_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_endgame_cache"
                                       }
                                   ],
                       "max_wave_time":  8400,
@@ -285,6 +291,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart",
                         "rolls":  1,
                         "desc":  "1x Heart of Gateways"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_umbral_shard",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.umbral_shard"
                     }
                 ],
     "failures":  [

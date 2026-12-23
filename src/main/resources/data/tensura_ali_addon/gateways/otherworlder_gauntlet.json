@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -337,7 +337,21 @@
                                        }
                                    ],
                       "max_wave_time":  3200,
-                      "setup_time":  450
+                      "setup_time":  450,
+                      "rewards":  [
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/ruined_wizard_tower",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.thematic_chest"
+                                      }
+                                  ]
                   }
               ],
     "spawn_algorithm":  "gateways:inward_spiral",
@@ -365,6 +379,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_sovereign_crest",
                         "rolls":  1,
                         "desc":  "1-2x Sovereign Crest"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_umbral_shard",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.umbral_shard"
                     }
                 ],
     "failures":  [

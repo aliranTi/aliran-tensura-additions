@@ -28,6 +28,8 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_GATEWAY_CONQUEROR = id("gateway_conqueror");
     public static final ResourceLocation ADV_ADAPTER_ORIGIN = id("adapter_origin");
     public static final ResourceLocation ADV_APEX_ADAPTER = id("apex_adapter");
+    public static final ResourceLocation ADV_SHADOW_SOVEREIGN = id("shadow_sovereign");
+    public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
 
     private AliAdvancementHelper() {
     }
@@ -73,6 +75,13 @@ public final class AliAdvancementHelper {
             award(player, ADV_LORD_OF_COMMAND);
         }
 
+        if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_SHADOWS.get())) {
+            award(player, ADV_SHADOW_SOVEREIGN);
+            award(player, ADV_LORD_OF_SHADOWS);
+        } else if (SkillUtils.hasSkillFully(player, ModSkills.SHADOW_SOVEREIGN.get())) {
+            award(player, ADV_SHADOW_SOVEREIGN);
+        }
+
         if (GatewayCompletionTracker.getCompletedCount(player) >= GatewayCompletionTracker.CONQUEROR_ADVANCEMENT_COUNT) {
             award(player, ADV_GATEWAY_CONQUEROR);
         }
@@ -99,6 +108,13 @@ public final class AliAdvancementHelper {
         } else if (skill.equals(ModSkills.LORD_OF_COMMAND.get())) {
             award(player, ADV_ROOT);
             award(player, ADV_LORD_OF_COMMAND);
+        } else if (skill.equals(ModSkills.SHADOW_SOVEREIGN.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_SHADOW_SOVEREIGN);
+        } else if (skill.equals(ModSkills.LORD_OF_SHADOWS.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_SHADOW_SOVEREIGN);
+            award(player, ADV_LORD_OF_SHADOWS);
         }
     }
 

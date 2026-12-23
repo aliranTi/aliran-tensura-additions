@@ -1,5 +1,67 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.6.0 — Space & Shadow Skill Line + Umbral Cloak Relic (English — for CurseForge)
+
+### Added — Space & Shadow Skill Line
+
+- **Unique Skill: Shadow Sovereign (`tensura_ali_addon:shadow_sovereign`):**
+  - **Evolution Requirements:** mastered *Shadow Motion*, mastered *Spatial Motion*, unlocked *Black Flame*, Demon Lord Seed or Hero Egg, and `350,000 EP` (replaces *Shadow Motion* and *Spatial Motion*; keeps *Black Flame*; all configurable).
+  - **Shadow Walk / Step & Ambush:** walk inside shadows with zero air drain or light-level restrictions, shadow-step behind targeted entities (`18` blocks), toggle *Shadow Veil* (Night Vision + speed & melee/projectile dodge stronger in darkness), and trigger **Shadow Ambush** (`+35%` damage on the first attack within `3s` after leaving Shadow Step).
+  - **Army-Focused Shadow Storage:** stores subordinates, allies, humans, and summons within `15` blocks into native Tensura `Shadow Storage` items.
+  - **Spatial Movement (`ISpatialMovement`):** grants `+4` Warp Points, Warp & Portal access (Dimensional Travel unlocked upon mastery), `30`-tick charge, `10s` cooldown, `80%` MP cost, plus `24`-block Spatial Blink (`36` mastered).
+- **Ultimate Skill: Lord of Shadows (`tensura_ali_addon:lord_of_shadows`):**
+  - **Evolution Requirements:** mastered *Shadow Sovereign*, mastered *Spatial Domination*, Awakening (`True Demon Lord` or `True Hero`), and `1,500,000 EP` (replaces *Shadow Sovereign* only; keeps *Spatial Domination*).
+  - **Shadow Army & Shadow Rest:** adds **Area Army Recall / Deploy** (`40`-block radius to recall all nearby subordinates/allies at once, or Sneak+Press to deploy your entire stored army in formation) and passively **heals stored subordinates** (`2.5%` Max HP/SHP every `2s`) while resting inside `Shadow Storage`.
+  - **Abyssal Ambush & Spatial Dominion:** `+60%` ambush damage + Blindness & Slowness II, `32`-block shadow step, `48`-block Spatial Blink (`72` mastered), `+8` Warp Points, Dimensional Travel always unlocked, `5`-tick charge (`0` mastered), `3s` cooldown, `50%` MP cost.
+
+### Added — New Curios Relic & Gateway Material
+
+- **Umbral Shard (`tensura_ali_addon:umbral_shard`):** new Gateway material dropped by dark/shadow trials (*Spider Swarm*, *Barghest Pack*, *Venomous Nest*, *Otherworlder Gauntlet*, and *Queen of Nightmares*).
+- **Umbral Cloak (`tensura_ali_addon:umbral_cloak`, Curios `back` slot):**
+  - **Bonuses:** `+8` blocks Shadow Storage & Army radius, `-15%` Shadow/Warp MP cost, `-20%` Warp cooldown, `+10%` Shadow Ambush damage (`+1s` ambush window), and `+35%` Shadow Rest healing rate.
+  - **Drawbacks:** takes `+20%` extra damage under direct daytime sunlight and `-15%` personal Armor while equipped.
+
+### Added — Progress, Advancements, Skill Wiki & Localization
+
+- Added `/aliran progress shadow` (and integrated into `/aliran progress`).
+- Added 2 Advancements (*Sovereign of Shadows* and *Monarch of the Abyss*), *Tensura Skill Wiki* descriptions and evolution trees, custom icons/textures, 33 new config entries, and full EN-US / PT-BR translations.
+- **Curios Slot Registration Fix (1.21.1):** added `data/tensura_ali_addon/curios/entities/player.json` (`head`, `necklace`, `back`, `ring`, `charm`) and `slots/charm.json` (`size: 2`) so Curios slots appear automatically on players.
+- **Tiered Gateway Wave Loot:** added 3 curated Tensura treasure loot tables (`tier_horde_cache`, `tier_mid_cache`, `tier_endgame_cache`), progressive wave rewards across all 17 Gateways (`1`–`3` rolls per wave), and **4 rolls** of the tier cache + **2 rolls** of thematic Tensura structure chest loot on every final wave.
+- **Permanent Possession Bodies:** leftover bodies created by *Usurping Possession* and *Lord of Possession* are now permanent by default (`bodyDespawnSeconds = 0` sets negative clone life so they never despawn; still configurable).
+
+---
+
+## v1.6.0 — Linha de Espaço e Sombras + Relíquia Manto Umbral (Português)
+
+### Adicionado — Linha de Espaço e Sombras
+
+- **Unique Skill: Soberano das Sombras (`tensura_ali_addon:shadow_sovereign`):**
+  - **Requisitos:** *Shadow Motion* dominada, *Spatial Motion* dominada, *Black Flame* desbloqueada, Demon Lord Seed ou Hero Egg e `350.000 EP` (substitui *Shadow Motion* e *Spatial Motion*, mantendo *Black Flame*; tudo configurável).
+  - **Passo das Sombras e Emboscada:** caminha nas sombras sem sufocar nem trava de luz, teleporta atrás do alvo (`18` blocos), passiva toggle *Véu das Sombras* (Visão Noturna + velocidade e esquiva ampliadas no escuro) e **Emboscada das Sombras** (`+35%` dano no 1º golpe em até `3s` ao sair da sombra).
+  - **Armazenamento Sombrio (Foco em Exército):** guarda subordinados, aliados, humanos e invocações em até `15` blocos usando os itens nativos de `Shadow Storage` do Tensura.
+  - **Mobilidade Espacial (`ISpatialMovement`):** `+4` Pontos de Warp, Warp e Portal (Viagem Dimensional ao dominar), carga `30` ticks, recarga `10s`, custo `80%` MP e Salto Espacial de `24` blocos (`36` dominada).
+- **Ultimate Skill: Senhor das Sombras (`tensura_ali_addon:lord_of_shadows`):**
+  - **Requisitos:** *Soberano das Sombras* dominada, *Spatial Domination* dominada, Despertar (`True Demon Lord` ou `True Hero`) e `1.500.000 EP` (substitui apenas *Soberano das Sombras*, mantendo *Spatial Domination*).
+  - **Exército das Sombras e Descanso Sombrio:** modo em área (`40` blocos) para recolher todos os subordinados/aliados ou Agachar+Pressionar para desdobrar o exército inteiro de uma vez, além de **curar passivamente os subordinados guardados na sombra** (`2,5%` HP/SHP máximo a cada `2s`).
+  - **Emboscada Abissal e Domínio Espacial:** `+60%` dano + Cegueira e Lentidão II, Passo Sombrio em `32` blocos, Salto Espacial em `48` blocos (`72` dominada), `+8` Pontos de Warp, Viagem Dimensional liberada, carga `5` ticks (`0` dominada), recarga `3s` e custo `50%` MP.
+
+### Adicionado — Nova Relíquia Curios e Material de Gateway
+
+- **Fragmento Umbral (`tensura_ali_addon:umbral_shard`):** novo material dropado em Gateways temáticos (*Enxame de Aranhas*, *Matilha de Barghest*, *Ninho Venenoso*, *Desafio dos Outromundanos* e *Rainha dos Pesadelos*).
+- **Manto Umbral (`tensura_ali_addon:umbral_cloak`, slot `back` do Curios):**
+  - **Bônus:** `+8` blocos no Armazenamento/Exército Sombrio, `-15%` custo de MP Sombra/Warp, `-20%` recarga de Warp, `+10%` dano na Emboscada (`+1s` janela) e `+35%` taxa de cura na sombra.
+  - **Drawbacks:** recebe `+20%` de dano extra sob luz solar direta e `-15%` de Armadura pessoal enquanto equipado.
+
+### Adicionado — Progresso, Conquistas, Wiki e Traduções
+
+- Adicionado `/aliran progress shadow` (integrado ao `/aliran progress`).
+- Adicionados 2 Advancements (*Soberano das Sombras* e *Monarca do Abismo*), entradas e árvore evolutiva no *Tensura Skill Wiki*, ícones/texturas próprios, 33 opções na config e tradução completa em EN-US e PT-BR.
+- **Correção de Slots do Curios (1.21.1):** adicionados `data/tensura_ali_addon/curios/entities/player.json` (`head`, `necklace`, `back`, `ring`, `charm`) e `slots/charm.json` (`size: 2`) para os slots aparecerem automaticamente no jogador.
+- **Loots por Onda nos 17 Gateways:** adicionadas 3 loot tables de tesouro do Tensura (`tier_horde_cache`, `tier_mid_cache`, `tier_endgame_cache`), recompensas progressivas em todas as ondas (`1`–`3` rolls) e **4 rolls** do tesouro do tier + **2 rolls** de baú temático de estrutura do Tensura na onda final de cada Gateway.
+- **Corpos Permanentes na Possessão:** corpos deixados por *Possessão Usurpadora* e *Senhor da Possessão* agora são permanentes por padrão (`bodyDespawnSeconds = 0` impede o despawn automático; continua configurável).
+
+---
+
 ## v1.5.1 — Hardcore Balance Overhaul (English — for CurseForge)
 
 ### Changed — Balance & Progression

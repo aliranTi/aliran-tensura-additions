@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "UMU",
+    "WEW",
+    "WUW"
+  ],
+  "key": {
+    "U": {
+      "item": "tensura_ali_addon:umbral_shard"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "M": {
+      "item": "tensura:pure_magisteel_ingot"
+    },
+    "W": {
+      "item": "minecraft:black_wool"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:umbral_cloak",
+    "count": 1
+  }
+}

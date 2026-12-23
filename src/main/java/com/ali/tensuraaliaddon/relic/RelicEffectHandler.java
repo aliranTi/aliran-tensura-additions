@@ -48,6 +48,9 @@ public final class RelicEffectHandler {
     private static final ResourceLocation MOD_CROWN_TOUGHNESS = id("relic_crown_toughness");
     private static final ResourceLocation MOD_CROWN_CHANT = id("relic_crown_chant");
 
+    // Umbral Cloak modifiers
+    private static final ResourceLocation MOD_UMBRAL_ARMOR_PENALTY = id("relic_umbral_armor_penalty");
+
     private RelicEffectHandler() {
     }
 
@@ -74,6 +77,56 @@ public final class RelicEffectHandler {
 
     public static boolean hasCrown(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get());
+    }
+
+    public static boolean hasUmbralCloak(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.UMBRAL_CLOAK.get());
+    }
+
+    public static double getAdjustedShadowStorageRange(LivingEntity entity, double baseRange) {
+        if (!hasUmbralCloak(entity)) {
+            return baseRange;
+        }
+        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS.get() : 8.0D;
+        return baseRange + Math.max(0.0D, bonus);
+    }
+
+    public static double getAdjustedShadowMpCost(LivingEntity entity, double baseCost) {
+        if (baseCost <= 0.0D || !hasUmbralCloak(entity)) {
+            return baseCost;
+        }
+        double reduction = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION.get() : 0.15D;
+        return Math.max(0.0D, baseCost * (1.0D - Math.min(0.75D, Math.max(0.0D, reduction))));
+    }
+
+    public static int getAdjustedShadowWarpCooldownSeconds(LivingEntity entity, int baseSeconds) {
+        if (baseSeconds <= 0 || !hasUmbralCloak(entity)) {
+            return Math.max(0, baseSeconds);
+        }
+        double reduction = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION.get() : 0.20D;
+        return Math.max(1, (int) Math.round(baseSeconds * (1.0D - Math.min(0.75D, Math.max(0.0D, reduction)))));
+    }
+
+    public static double getShadowAmbushDamageBonus(LivingEntity entity) {
+        if (!hasUmbralCloak(entity)) {
+            return 0.0D;
+        }
+        return Math.max(0.0D, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS.get() : 0.10D);
+    }
+
+    public static int getShadowAmbushExtraTicks(LivingEntity entity) {
+        if (!hasUmbralCloak(entity)) {
+            return 0;
+        }
+        return Math.max(0, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS.get() : 20);
+    }
+
+    public static double getShadowHealMultiplier(LivingEntity entity) {
+        if (!hasUmbralCloak(entity)) {
+            return 1.0D;
+        }
+        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS.get() : 0.35D;
+        return 1.0D + Math.max(0.0D, bonus);
     }
 
     public static int getAdjustedAdaptationHits(LivingEntity entity, int baseHits) {
@@ -162,13 +215,22 @@ public final class RelicEffectHandler {
         if (victim == null || victim.level().isClientSide() || event.getAmount() <= 0.0F) {
             return;
         }
-        if (!hasAdaptationCharm(victim)) {
-            return;
+        double extraMultiplier = 0.0D;
+        if (hasAdaptationCharm(victim)) {
+            extraMultiplier += AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS.get() : 1.00D;
         }
-        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS.get() : 1.00D;
-        if (bonus > 0.0D) {
-            event.setAmount((float) (event.getAmount() * (1.0D + bonus)));
+        if (hasUmbralCloak(victim) && isUnderDirectSunlight(victim)) {
+            extraMultiplier += AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY.get() : 0.20D;
         }
+        if (extraMultiplier > 0.0D) {
+            event.setAmount((float) (event.getAmount() * (1.0D + extraMultiplier)));
+        }
+    }
+
+    private static boolean isUnderDirectSunlight(LivingEntity entity) {
+        return entity.level().isDay()
+                && !entity.level().isRaining()
+                && entity.level().canSeeSky(entity.blockPosition().above());
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -231,8 +293,14 @@ public final class RelicEffectHandler {
         syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_CROWN_CHANT,
                 crown && crownChant > 0.0D, crownChant, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
+        // 4) Umbral Cloak (-15% Armor drawback)
+        boolean umbral = hasUmbralCloak(player);
+        double umbralArmorPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_ARMOR_PENALTY.get() : 0.15D;
+        syncModifier(player, Attributes.ARMOR, MOD_UMBRAL_ARMOR_PENALTY,
+                umbral && umbralArmorPen > 0.0D, -umbralArmorPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
         // Grant First Relic advancement if player owns or wears any relic
-        if (insignia || core || crown || hasAdaptationCharm(player) || hasUsurperSeal(player) || hasAnyRelicInInventory(player)) {
+        if (insignia || core || crown || umbral || hasAdaptationCharm(player) || hasUsurperSeal(player) || hasAnyRelicInInventory(player)) {
             AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_FIRST_RELIC);
         }
     }

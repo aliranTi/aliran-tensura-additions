@@ -55,17 +55,19 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [x] **Restrição Pura da Raça (configurável):** bloqueia o aprendizado, toggle e ativação de qualquer outra **Unique Skill** e **Ultimate Skill** além de `Adaptive Resistance` e `Lord of Adaptation` (mantendo Common, Intrinsic, Extra, Resistências e Nulificações 100% livres).
 - [x] Integração com `/aliran progress`, Advancements, ícones 32x32, tags raciais do Tensura e `AliAddonConfig`.
 
-### Fase 3B (v1.6.0) — Linha de Espaço e Sombras
-- [ ] **Unique Skill: `Shadow Sovereign` (Soberano das Sombras)**
-  - **Requisitos:** `Shadow Motion` dominada + `Spatial Motion` desbloqueada (configurável).
-  - **Melhorias no `Shadow Motion` / `Shadow Step`:** entrar na sombra sem sufocar (`no air drain`) e sem restrição de iluminação, com maior alcance/velocidade.
-  - **Melhorias no `Shadow Storage`:** remove as travas de guardar humanos/seres que respiram ar, aliados e invocações (`isSummon`), ampliando o alcance para 15 blocos.
-  - **Mobilidade Espacial:** implementa `ISpatialMovement` integrado com tempo de carga reduzido.
-- [ ] **Ultimate Skill: `Lord of Shadows` (Senhor das Sombras)**
-  - **Requisitos:** `Shadow Sovereign` dominada + `Spatial Domination` ou Despertar (True Demon Lord / True Hero) (configurável).
-  - **Shadow Storage Irrestrito + Área:** além de subordinados/aliados/humanos/invocações, permite guardar mobs não-subordinados passivos ou enfraquecidos (bloqueando apenas jogadores e bosses protegidos, configurável) e adiciona modo de **Recolher / Desdobrar subordinados em área** de uma só vez.
-  - **Domínio Espacial:** `ISpatialMovement` quase instantâneo com custo reduzido e recarga mínima.
-- [ ] Integração com `/aliran progress`, Advancements, `Tensura Skill Wiki`, ícones 32x32 e `AliAddonConfig`.
+### Fase 3B (v1.6.0) — Linha de Espaço e Sombras + Manto Umbral *(Concluída)*
+- [x] **Unique Skill: `Shadow Sovereign` (Soberano das Sombras)**
+  - **Requisitos:** `Shadow Motion` dominada + `Spatial Motion` dominada + `Black Flame` desbloqueada + Seed/Egg + `350.000 EP` (substitui `Shadow Motion` e `Spatial Motion`, mantém `Black Flame`).
+  - **Shadow Walk / Step & Combate:** caminhar na sombra sem sufocar e sem restrição de luz, teleporte atrás do alvo (18 blocos), passiva toggle *Véu das Sombras* (Visão Noturna, velocidade e esquiva) e **Emboscada das Sombras** (+35% dano no 1º golpe em até 3s ao sair da sombra).
+  - **Shadow Storage (Exército):** guarda subordinados, aliados, humanos e invocações em até 15 blocos.
+  - **Mobilidade Espacial (`ISpatialMovement`):** +4 Pontos de Warp, Warp + Portal (Viagem Dimensional ao dominar), carga 30t, recarga 10s, custo 80%.
+- [x] **Ultimate Skill: `Lord of Shadows` (Senhor das Sombras)**
+  - **Requisitos:** `Shadow Sovereign` dominada + `Spatial Domination` dominada + Despertar (True Demon Lord / True Hero) + `1.500.000 EP` (substitui apenas `Shadow Sovereign`, mantendo `Spatial Domination`).
+  - **Exército das Sombras & Descanso Sombrio:** modo em área (40 blocos) para Recolher todos os subordinados ou Agachar+Pressionar para Desdobrar todo o exército de uma vez, além de **cura passiva** (2,5% HP/SHP a cada 2s) enquanto descansam na sombra.
+  - **Emboscada Abissal & Domínio Espacial:** +60% dano + Cegueira/Lentidão II ao sair da sombra; `ISpatialMovement` com +8 Pontos de Warp, Viagem Dimensional liberada, carga 5t (0t dominada), recarga 3s, custo 50%.
+- [x] **Nova Relíquia Curios — `Manto Umbral` (`back`) + Material `Fragmento Umbral`:**
+  - Bônus equilibrados (+8 blocos no Armazenamento/Exército, -15% MP Sombra/Warp, -20% recarga Warp, +10% dano e +1s na Emboscada, +35% cura na sombra) com drawback (+20% dano sob luz solar direta e -15% Armadura pessoal).
+- [x] Integração com `/aliran progress shadow`, 2 Advancements, `Tensura Skill Wiki`, ícones, receita, loot de Gateways e `AliAddonConfig`.
 
 ### Fase 3C (v1.7.0) — Linha de Forja e Criação
 - [ ] **Ultimate Skill: `Lord of Artifice` (Senhor da Forja)**

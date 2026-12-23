@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.shadow_sovereign.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.shadow_sovereign.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:shadow_sovereign",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:umbral_cloak"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.lord_of_shadows.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.lord_of_shadows.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 350
+  }
+}

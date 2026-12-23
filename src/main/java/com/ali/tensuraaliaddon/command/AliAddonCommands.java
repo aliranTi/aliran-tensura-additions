@@ -18,6 +18,7 @@ import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.manascore.skill.api.SkillAPI;
 import io.github.manasmods.manascore.skill.impl.SkillStorage;
 import io.github.manasmods.tensura.ability.SkillUtils;
+import io.github.manasmods.tensura.registry.skill.ExtraSkills;
 import io.github.manasmods.tensura.registry.skill.IntrinsicSkills;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
 import io.github.manasmods.tensura.storage.TensuraStorages;
@@ -59,6 +60,8 @@ public final class AliAddonCommands {
                                         .executes(ctx -> showPossessionProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("command")
                                         .executes(ctx -> showCommandProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("shadow")
+                                        .executes(ctx -> showShadowProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("gateways")
                                         .executes(ctx -> showGatewaysProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("race")
@@ -76,6 +79,7 @@ public final class AliAddonCommands {
         showAdaptationProgress(player, false);
         showPossessionProgress(player, false);
         showCommandProgress(player, false);
+        showShadowProgress(player, false);
         showGatewaysSummary(player);
         return 1;
     }
@@ -349,6 +353,87 @@ public final class AliAddonCommands {
         double minEp = AliAddonConfig.COMMAND_EVO_MIN_EP.get();
         if (minEp > 0.0D) {
             double currentEp = existence.getEP();
+            sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep",
+                    formatNumber((long) currentEp),
+                    formatNumber((long) minEp)
+            ));
+        }
+        return 1;
+    }
+
+    private static int showShadowProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.shadow")
+                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        double currentEp = existence.getEP();
+
+        Optional<ManasSkillInstance> ultimateOpt = storage.getSkill(ModSkills.LORD_OF_SHADOWS.get());
+        if (ultimateOpt.isPresent() && ultimateOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance ultInst = ultimateOpt.get();
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.completed_mastery",
+                    ModSkills.LORD_OF_SHADOWS.get().getName(),
+                    (int) Math.max(0.0D, ultInst.getMastery()),
+                    ultInst.getMaxMastery()
+            ));
+            return 1;
+        }
+
+        Optional<ManasSkillInstance> uniqueOpt = storage.getSkill(ModSkills.SHADOW_SOVEREIGN.get());
+        if (uniqueOpt.isPresent() && uniqueOpt.get().getMastery() >= 0.0D) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal",
+                    ModSkills.LORD_OF_SHADOWS.get().getName()
+            ).withStyle(ChatFormatting.YELLOW));
+
+            sendSkillMasteryLine(player, storage, ModSkills.SHADOW_SOVEREIGN.get(), true);
+            sendSkillMasteryLine(player, storage, ExtraSkills.SPATIAL_DOMINATION.get(),
+                    AliAddonConfig.SHADOW_ULTIMATE_REQUIRE_SPATIAL_DOMINATION_MASTERED.get());
+
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, awakened,
+                    Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
+
+            double minEp = AliAddonConfig.SHADOW_ULTIMATE_MIN_EP.get();
+            if (minEp > 0.0D) {
+                sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                        "message.tensura_ali_addon.possession_req_ep",
+                        formatNumber((long) currentEp),
+                        formatNumber((long) minEp)
+                ));
+            }
+            return 1;
+        }
+
+        // Neither Shadow Sovereign nor Lord of Shadows yet
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.next_goal",
+                ModSkills.SHADOW_SOVEREIGN.get().getName()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        sendSkillMasteryLine(player, storage, ExtraSkills.SHADOW_MOTION.get(), true);
+        sendSkillMasteryLine(player, storage, ExtraSkills.SPATIAL_MOTION.get(), true);
+        if (AliAddonConfig.SHADOW_UNIQUE_REQUIRE_BLACK_FLAME.get()) {
+            sendSkillMasteryLine(player, storage, ExtraSkills.BLACK_FLAME.get(), false);
+        }
+        if (AliAddonConfig.SHADOW_UNIQUE_REQUIRE_SEED_OR_EGG.get()) {
+            boolean hasSeedOrEgg = existence.isDemonLordSeed()
+                    || existence.isHeroEgg()
+                    || existence.isTrueDemonLord()
+                    || existence.isTrueHero();
+            sendChecklistLine(player, hasSeedOrEgg,
+                    Component.translatable("command.tensura_ali_addon.progress.req.seed_or_egg"));
+        }
+        double minEp = AliAddonConfig.SHADOW_UNIQUE_MIN_EP.get();
+        if (minEp > 0.0D) {
             sendChecklistLine(player, currentEp >= minEp, Component.translatable(
                     "message.tensura_ali_addon.possession_req_ep",
                     formatNumber((long) currentEp),

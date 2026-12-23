@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -868,6 +868,18 @@
                                           "loot_table":  "minecraft:chests/trial_chambers/reward_ominous",
                                           "rolls":  2,
                                           "desc":  "Trial Chambers Ominous Loot"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_endgame_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_endgame_cache"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/dwarf_royal_tower",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.thematic_chest"
                                       }
                                   ],
                       "max_wave_time":  4800,

@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -428,6 +428,12 @@
                                           "loot_table":  "tensura:chests/orc_storage",
                                           "rolls":  4,
                                           "desc":  "Orc Storage Loot"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
                                       }
                                   ],
                       "max_wave_time":  3600,

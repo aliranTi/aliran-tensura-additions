@@ -91,6 +91,8 @@ public final class TensuraSkillWikiCompat {
         putSkillEntry(merged, entryCtor, "usurping_possession");
         putSkillEntry(merged, entryCtor, "lord_of_possession");
         putSkillEntry(merged, entryCtor, "lord_of_command");
+        putSkillEntry(merged, entryCtor, "shadow_sovereign");
+        putSkillEntry(merged, entryCtor, "lord_of_shadows");
 
         Field entriesField = wikiDataClass.getDeclaredField("entries");
         entriesField.setAccessible(true);
@@ -185,6 +187,32 @@ public final class TensuraSkillWikiCompat {
                 rl("tensura", "spearhead"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_command"),
                 lordCmdDesc, "spearhead", "lord_of_command", false, false);
+
+        // 5) Shadow Motion + Spatial Motion (+ Black Flame) -> Shadow Sovereign
+        String shadowUniqueDesc = "wiki.tensura_ali_addon.evolution.shadow_sovereign.description";
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "shadow_motion"),
+                rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
+                shadowUniqueDesc, "shadow_motion", "shadow_sovereign", false, false);
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "spatial_motion"),
+                rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
+                shadowUniqueDesc, "spatial_motion", "shadow_sovereign", false, false);
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "black_flame"),
+                rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
+                shadowUniqueDesc, "black_flame", "shadow_sovereign", true, true);
+
+        // 6) Shadow Sovereign + Spatial Domination -> Lord of Shadows
+        String lordShadowDesc = "wiki.tensura_ali_addon.evolution.lord_of_shadows.description";
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
+                rl(TensuraAliAddon.MOD_ID, "lord_of_shadows"),
+                lordShadowDesc, "shadow_sovereign", "lord_of_shadows", false, false);
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "spatial_domination"),
+                rl(TensuraAliAddon.MOD_ID, "lord_of_shadows"),
+                lordShadowDesc, "spatial_domination", "lord_of_shadows", true, true);
 
         if (changed) {
             Method rebuildMethod = evoClass.getDeclaredMethod("rebuildVisibleRoutes");

@@ -6,6 +6,8 @@ import com.ali.tensuraaliaddon.skill.adaptation.LordOfAdaptationSkill;
 import com.ali.tensuraaliaddon.skill.command.LordOfCommandSkill;
 import com.ali.tensuraaliaddon.skill.possession.LordOfPossessionSkill;
 import com.ali.tensuraaliaddon.skill.possession.UsurpingPossessionSkill;
+import com.ali.tensuraaliaddon.skill.shadow.LordOfShadowsSkill;
+import com.ali.tensuraaliaddon.skill.shadow.ShadowSovereignSkill;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
 import io.github.manasmods.manascore.skill.api.SkillAPI;
 import net.neoforged.bus.api.IEventBus;
@@ -30,6 +32,12 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, LordOfCommandSkill> LORD_OF_COMMAND =
             SKILLS.register("lord_of_command", LordOfCommandSkill::new);
+
+    public static final DeferredHolder<ManasSkill, ShadowSovereignSkill> SHADOW_SOVEREIGN =
+            SKILLS.register("shadow_sovereign", ShadowSovereignSkill::new);
+
+    public static final DeferredHolder<ManasSkill, LordOfShadowsSkill> LORD_OF_SHADOWS =
+            SKILLS.register("lord_of_shadows", LordOfShadowsSkill::new);
 
     private ModSkills() {
     }

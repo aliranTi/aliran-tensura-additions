@@ -1,4 +1,4 @@
-{
+﻿{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -26,7 +26,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  1,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      }
                                   ],
                       "max_wave_time":  2400,
                       "setup_time":  200
@@ -48,7 +53,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      }
                                   ],
                       "max_wave_time":  2400,
                       "setup_time":  200
@@ -70,7 +80,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      }
                                   ],
                       "max_wave_time":  2400,
                       "setup_time":  200
@@ -91,7 +106,12 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  3,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      }
                                   ],
                       "max_wave_time":  3000,
                       "setup_time":  240
@@ -113,7 +133,18 @@
                                        }
                                    ],
                       "rewards":  [
-
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura_ali_addon:gateways/tier_mid_cache",
+                                          "rolls":  4,
+                                          "desc":  "loot.tensura_ali_addon.tier_mid_cache"
+                                      },
+                                      {
+                                          "type":  "gateways:loot_table",
+                                          "loot_table":  "tensura:chests/hell_ruins",
+                                          "rolls":  2,
+                                          "desc":  "loot.tensura_ali_addon.thematic_chest"
+                                      }
                                   ],
                       "max_wave_time":  3600,
                       "setup_time":  240

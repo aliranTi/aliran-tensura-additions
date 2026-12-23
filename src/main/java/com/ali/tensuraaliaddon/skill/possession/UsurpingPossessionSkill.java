@@ -118,7 +118,8 @@ public class UsurpingPossessionSkill extends Skill implements ICloning {
         }
 
         IExistence existence = TensuraStorages.getExistenceFrom(player);
-        int bodyDespawnSeconds = AliAddonConfig.USURPING_POSSESSION_BODY_DESPAWN_SECONDS.get();
+        int configuredDespawn = AliAddonConfig.USURPING_POSSESSION_BODY_DESPAWN_SECONDS.get();
+        int bodyDespawnSeconds = configuredDespawn <= 0 ? -1 : configuredDespawn;
 
         if (existence.isSpiritualForm()) {
             double range = RelicEffectHandler.getAdjustedPossessionRange(player, AliAddonConfig.USURPING_POSSESSION_RANGE.get());

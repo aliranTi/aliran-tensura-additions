@@ -111,7 +111,8 @@ public class LordOfPossessionSkill extends Skill implements ICloning {
         }
 
         IExistence existence = TensuraStorages.getExistenceFrom(player);
-        int bodyDespawnSeconds = AliAddonConfig.POSSESSION_EVO_BODY_DESPAWN_SECONDS.get();
+        int configuredDespawn = AliAddonConfig.POSSESSION_EVO_BODY_DESPAWN_SECONDS.get();
+        int bodyDespawnSeconds = configuredDespawn <= 0 ? -1 : configuredDespawn;
 
         if (mode == MODE_DIRECT_POSSESSION) {
             LivingEntity target = findTarget(player);

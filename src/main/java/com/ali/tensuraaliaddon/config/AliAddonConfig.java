@@ -150,6 +150,42 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_POSSESSION_THRESHOLD_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_AURA_RADIUS_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_RALLY_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS;
+    public static final ModConfigSpec.IntValue RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_ARMOR_PENALTY;
+
+    // Space & Shadow Line: Shadow Sovereign (Unique) -> Lord of Shadows (Ultimate)
+    public static final ModConfigSpec.BooleanValue SHADOW_UNIQUE_REPLACE_BASE;
+    public static final ModConfigSpec.BooleanValue SHADOW_UNIQUE_REQUIRE_SEED_OR_EGG;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_MIN_EP;
+    public static final ModConfigSpec.BooleanValue SHADOW_UNIQUE_REQUIRE_BLACK_FLAME;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_STEP_MP_COST;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_STEP_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_STORAGE_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_BLINK_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_AMBUSH_BONUS;
+    public static final ModConfigSpec.IntValue SHADOW_UNIQUE_WARP_CHARGE_TICKS;
+    public static final ModConfigSpec.IntValue SHADOW_UNIQUE_WARP_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue SHADOW_UNIQUE_WARP_COST_MULTIPLIER;
+
+    public static final ModConfigSpec.BooleanValue SHADOW_ULTIMATE_REPLACE_UNIQUE;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_MIN_EP;
+    public static final ModConfigSpec.BooleanValue SHADOW_ULTIMATE_REQUIRE_SPATIAL_DOMINATION_MASTERED;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_STEP_MP_COST;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_STEP_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_STORAGE_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_ARMY_AREA_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_SHADOW_HEAL_PERCENT;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_BLINK_RANGE;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_AMBUSH_BONUS;
+    public static final ModConfigSpec.IntValue SHADOW_ULTIMATE_WARP_CHARGE_TICKS;
+    public static final ModConfigSpec.IntValue SHADOW_ULTIMATE_WARP_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue SHADOW_ULTIMATE_WARP_COST_MULTIPLIER;
 
     // Race: The Adapter (Pure Adaptation Challenge Race)
     public static final ModConfigSpec.BooleanValue ADAPTER_ADD_TO_STARTING_RACES;
@@ -376,8 +412,8 @@ public final class AliAddonConfig {
                 .defineInRange("usurpingCooldownSeconds", 10, 0, 3600);
 
         USURPING_POSSESSION_BODY_DESPAWN_SECONDS = builder
-                .comment("Despawn timer in seconds for non-original leftover bodies from Usurping Possession.")
-                .defineInRange("usurpingBodyDespawnSeconds", 300, 30, 86400);
+                .comment("Despawn timer in seconds for leftover bodies from Usurping Possession (0 = permanent, never despawns).")
+                .defineInRange("usurpingBodyDespawnSeconds", 0, 0, 86400);
 
         USURPING_POSSESSION_ABSORB_RESISTANCES = builder
                 .comment("If true, Usurping Possession also permanently absorbs Resistances. If false, absorbs non-Unique/non-Ultimate/non-Resistance skills only.")
@@ -454,8 +490,8 @@ public final class AliAddonConfig {
                 .defineInRange("cooldownSeconds", 10, 0, 3600);
 
         POSSESSION_EVO_BODY_DESPAWN_SECONDS = builder
-                .comment("Despawn timer in seconds for non-original leftover bodies.")
-                .defineInRange("bodyDespawnSeconds", 300, 30, 86400);
+                .comment("Despawn timer in seconds for leftover bodies from Lord of Possession (0 = permanent, never despawns).")
+                .defineInRange("bodyDespawnSeconds", 0, 0, 86400);
 
         POSSESSION_EVO_RESPECT_NO_PLUNDERING_TAG = builder
                 .comment("If true, skips skills in Tensura's no_plundering tag (e.g., Law Manipulation, Anti-Skill). If false, absorbs all non-Resistance, non-Ultimate skills.")
@@ -723,6 +759,143 @@ public final class AliAddonConfig {
         RELIC_CROWN_RALLY_COOLDOWN_REDUCTION = builder
                 .comment("Crown of Gateways: mild Sovereign Rally cooldown reduction (0.12 = -12% cooldown).")
                 .defineInRange("crownRallyCooldownReduction", 0.12D, 0.0D, 0.75D);
+
+        RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS = builder
+                .comment("Umbral Cloak bonus: extra Shadow Storage and Army Recall radius in blocks.")
+                .defineInRange("umbralCloakStorageRangeBonus", 8.0D, 0.0D, 32.0D);
+
+        RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION = builder
+                .comment("Umbral Cloak bonus: MP cost reduction fraction on Shadow Step / Warp / Portal (0.15 = -15% MP cost).")
+                .defineInRange("umbralCloakMpCostReduction", 0.15D, 0.0D, 0.75D);
+
+        RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION = builder
+                .comment("Umbral Cloak bonus: Warp / Portal cooldown reduction fraction (0.20 = -20% cooldown).")
+                .defineInRange("umbralCloakWarpCdReduction", 0.20D, 0.0D, 0.75D);
+
+        RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS = builder
+                .comment("Umbral Cloak bonus: extra Shadow Ambush damage multiplier (0.10 = +10% bonus damage).")
+                .defineInRange("umbralCloakAmbushDamageBonus", 0.10D, 0.0D, 1.0D);
+
+        RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS = builder
+                .comment("Umbral Cloak bonus: extra ticks added to the Shadow Ambush window after leaving Shadow Step (20 ticks = +1 second).")
+                .defineInRange("umbralCloakAmbushExtraTicks", 20, 0, 200);
+
+        RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS = builder
+                .comment("Umbral Cloak bonus: extra healing rate multiplier for subordinates resting inside Shadow Storage (0.35 = +35%).")
+                .defineInRange("umbralCloakShadowHealBonus", 0.35D, 0.0D, 3.0D);
+
+        RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY = builder
+                .comment("Umbral Cloak drawback: extra incoming damage taken while standing under direct daytime sunlight (0.20 = +20% damage).")
+                .defineInRange("umbralCloakSunlightDamagePenalty", 0.20D, 0.0D, 3.0D);
+
+        RELIC_UMBRAL_CLOAK_ARMOR_PENALTY = builder
+                .comment("Umbral Cloak drawback: personal Armor reduction multiplier while equipped (0.15 = -15% Armor).")
+                .defineInRange("umbralCloakArmorPenalty", 0.15D, 0.0D, 0.80D);
+
+        builder.pop();
+
+        builder.comment("Settings for Space & Shadow Skill Line: Shadow Sovereign (Unique) -> Lord of Shadows (Ultimate)")
+                .push("shadow_line");
+
+        SHADOW_UNIQUE_REPLACE_BASE = builder
+                .comment("If true, acquiring Shadow Sovereign replaces Shadow Motion and Spatial Motion (Black Flame is kept).")
+                .define("shadowUniqueReplaceBase", true);
+
+        SHADOW_UNIQUE_REQUIRE_SEED_OR_EGG = builder
+                .comment("If true, requires Demon Lord Seed or Hero Egg (or Awakening) to unlock Shadow Sovereign.")
+                .define("shadowUniqueRequireSeedOrEgg", true);
+
+        SHADOW_UNIQUE_MIN_EP = builder
+                .comment("Minimum EP required to evolve into Shadow Sovereign (0 = disabled).")
+                .defineInRange("shadowUniqueMinEp", 350000.0D, 0.0D, 1000000000.0D);
+
+        SHADOW_UNIQUE_REQUIRE_BLACK_FLAME = builder
+                .comment("If true, requires Black Flame unlocked in addition to mastered Shadow Motion + mastered Spatial Motion.")
+                .define("shadowUniqueRequireBlackFlame", true);
+
+        SHADOW_UNIQUE_STEP_MP_COST = builder
+                .comment("Magicule cost per second of Shadow Walk / per Shadow Step blink for Shadow Sovereign.")
+                .defineInRange("shadowUniqueStepMpCost", 60.0D, 0.0D, 100000.0D);
+
+        SHADOW_UNIQUE_STEP_RANGE = builder
+                .comment("Maximum targeting range in blocks for Shadow Sovereign's Shadow Step behind target.")
+                .defineInRange("shadowUniqueStepRange", 18.0D, 4.0D, 64.0D);
+
+        SHADOW_UNIQUE_STORAGE_RANGE = builder
+                .comment("Maximum targeting range in blocks for Shadow Sovereign's Shadow Storage.")
+                .defineInRange("shadowUniqueStorageRange", 15.0D, 4.0D, 64.0D);
+
+        SHADOW_UNIQUE_BLINK_RANGE = builder
+                .comment("Spatial Blink range in blocks for Shadow Sovereign (mastered multiplies by 1.5x).")
+                .defineInRange("shadowUniqueBlinkRange", 24.0D, 5.0D, 128.0D);
+
+        SHADOW_UNIQUE_AMBUSH_BONUS = builder
+                .comment("Bonus damage fraction on first attack within 3s after leaving Shadow Step with Shadow Sovereign (0.35 = +35%).")
+                .defineInRange("shadowUniqueAmbushBonus", 0.35D, 0.0D, 3.0D);
+
+        SHADOW_UNIQUE_WARP_CHARGE_TICKS = builder
+                .comment("Warp charge time in ticks for Shadow Sovereign (20 ticks = 1 second).")
+                .defineInRange("shadowUniqueWarpChargeTicks", 30, 0, 200);
+
+        SHADOW_UNIQUE_WARP_COOLDOWN_SECONDS = builder
+                .comment("Warp cooldown in seconds for Shadow Sovereign.")
+                .defineInRange("shadowUniqueWarpCooldownSeconds", 10, 0, 300);
+
+        SHADOW_UNIQUE_WARP_COST_MULTIPLIER = builder
+                .comment("Warp/Portal MP cost multiplier relative to base Spatial Motion for Shadow Sovereign (0.80 = 80%).")
+                .defineInRange("shadowUniqueWarpCostMultiplier", 0.80D, 0.05D, 5.0D);
+
+        SHADOW_ULTIMATE_REPLACE_UNIQUE = builder
+                .comment("If true, evolving into Lord of Shadows replaces Shadow Sovereign (Spatial Domination is always kept).")
+                .define("shadowUltimateReplaceUnique", true);
+
+        SHADOW_ULTIMATE_MIN_EP = builder
+                .comment("Minimum EP required to evolve Shadow Sovereign into Lord of Shadows.")
+                .defineInRange("shadowUltimateMinEp", 1500000.0D, 0.0D, 1000000000.0D);
+
+        SHADOW_ULTIMATE_REQUIRE_SPATIAL_DOMINATION_MASTERED = builder
+                .comment("If true, Spatial Domination must be mastered (not just unlocked) to evolve into Lord of Shadows.")
+                .define("shadowUltimateRequireSpatialDominationMastered", true);
+
+        SHADOW_ULTIMATE_STEP_MP_COST = builder
+                .comment("Magicule cost per second of Shadow Walk / per Shadow Step blink for Lord of Shadows.")
+                .defineInRange("shadowUltimateStepMpCost", 40.0D, 0.0D, 100000.0D);
+
+        SHADOW_ULTIMATE_STEP_RANGE = builder
+                .comment("Maximum targeting range in blocks for Lord of Shadows' Shadow Step behind target.")
+                .defineInRange("shadowUltimateStepRange", 32.0D, 4.0D, 96.0D);
+
+        SHADOW_ULTIMATE_STORAGE_RANGE = builder
+                .comment("Maximum targeting range in blocks for Lord of Shadows' single-target Shadow Storage.")
+                .defineInRange("shadowUltimateStorageRange", 25.0D, 4.0D, 96.0D);
+
+        SHADOW_ULTIMATE_ARMY_AREA_RANGE = builder
+                .comment("Radius in blocks for Lord of Shadows' Area Army Recall mode.")
+                .defineInRange("shadowUltimateArmyAreaRange", 40.0D, 8.0D, 128.0D);
+
+        SHADOW_ULTIMATE_SHADOW_HEAL_PERCENT = builder
+                .comment("Fraction of Max HP/SHP healed every 2 seconds for subordinates resting inside Shadow Storage with Lord of Shadows (0.025 = 2.5%).")
+                .defineInRange("shadowUltimateShadowHealPercent", 0.025D, 0.0D, 0.50D);
+
+        SHADOW_ULTIMATE_BLINK_RANGE = builder
+                .comment("Spatial Blink range in blocks for Lord of Shadows (mastered multiplies by 1.5x).")
+                .defineInRange("shadowUltimateBlinkRange", 48.0D, 8.0D, 192.0D);
+
+        SHADOW_ULTIMATE_AMBUSH_BONUS = builder
+                .comment("Bonus damage fraction on first attack within 3s after leaving Shadow Step with Lord of Shadows (0.60 = +60%).")
+                .defineInRange("shadowUltimateAmbushBonus", 0.60D, 0.0D, 5.0D);
+
+        SHADOW_ULTIMATE_WARP_CHARGE_TICKS = builder
+                .comment("Warp charge time in ticks for Lord of Shadows (0 when mastered).")
+                .defineInRange("shadowUltimateWarpChargeTicks", 5, 0, 200);
+
+        SHADOW_ULTIMATE_WARP_COOLDOWN_SECONDS = builder
+                .comment("Warp cooldown in seconds for Lord of Shadows.")
+                .defineInRange("shadowUltimateWarpCooldownSeconds", 3, 0, 300);
+
+        SHADOW_ULTIMATE_WARP_COST_MULTIPLIER = builder
+                .comment("Warp/Portal MP cost multiplier relative to base Spatial Motion for Lord of Shadows (0.50 = 50%).")
+                .defineInRange("shadowUltimateWarpCostMultiplier", 0.50D, 0.05D, 5.0D);
 
         builder.pop();
 
