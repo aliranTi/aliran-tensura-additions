@@ -9,6 +9,7 @@ import io.github.manasmods.manascore.skill.impl.SkillStorage;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.TensuraSkillInstance;
 import io.github.manasmods.tensura.ability.skill.resist.ResistSkill;
+import io.github.manasmods.tensura.entity.variant.DirewolfVariant;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.skill.CommonSkills;
 import io.github.manasmods.tensura.registry.skill.ExtraSkills;
@@ -62,6 +63,10 @@ public final class GatewayUniqueMarkerHandler {
 
     private static final String TAG_MARKED = "ali_unique_marked";
     private static final String TAG_SCALED = "ali_gateway_scaled";
+    private static final String TAG_DIREWOLF_STAR = "ali_direwolf_star";
+    private static final String TAG_DIREWOLF_TEMPEST = "ali_direwolf_tempest";
+    private static final String TAG_DIREWOLF_BLACK_FANG = "ali_direwolf_black_fang";
+    private static final String TAG_DIREWOLF_ALPHA = "ali_direwolf_alpha";
 
     private static final ResourceLocation UNIQUE_MARKER_ID =
             ResourceLocation.fromNamespaceAndPath("tr_unique_monsters", "unique_marker");
@@ -137,6 +142,11 @@ public final class GatewayUniqueMarkerHandler {
         boolean isMid = tags.contains(TAG_MID_WAVE);
         boolean isCommon = tags.contains(TAG_COMMON_WAVE);
         int wave = parseWaveIndex(tags);
+
+        // Enforce Direwolf evolution variants cleanly after finalizeSpawn (via reflection to avoid GeckoLib compile dep)
+        if ("io.github.manasmods.tensura.entity.monster.DirewolfEntity".equals(living.getClass().getName())) {
+            applyDirewolfVariantTags(living, tags);
+        }
 
         // Apply Tensura: Unique Monsters marker cleanly when installed
         if (isUnique && !tags.contains(TAG_MARKED)) {
@@ -449,6 +459,28 @@ public final class GatewayUniqueMarkerHandler {
         }
         inst.markDirty();
         storage.markDirty();
+    }
+
+    private static void applyDirewolfVariantTags(LivingEntity living, Set<String> tags) {
+        try {
+            Class<?> cls = living.getClass();
+            if (tags.contains(TAG_DIREWOLF_STAR)) {
+                cls.getMethod("setVariant", DirewolfVariant.class).invoke(living, DirewolfVariant.TEMPEST_STAR_WOLF);
+                cls.getMethod("setStar", boolean.class).invoke(living, true);
+                cls.getMethod("setAlpha", boolean.class).invoke(living, true);
+                grantSkillToggled(living, ExtraSkills.BLACK_LIGHTNING.get(), 100.0D);
+                grantSkillToggled(living, ExtraSkills.SHADOW_MOTION.get(), 100.0D);
+            } else if (tags.contains(TAG_DIREWOLF_TEMPEST)) {
+                cls.getMethod("setVariant", DirewolfVariant.class).invoke(living, DirewolfVariant.TEMPEST_WOLF);
+            } else if (tags.contains(TAG_DIREWOLF_BLACK_FANG)) {
+                cls.getMethod("setVariant", DirewolfVariant.class).invoke(living, DirewolfVariant.BLACK_FANG);
+            }
+            if (tags.contains(TAG_DIREWOLF_ALPHA)) {
+                cls.getMethod("setAlpha", boolean.class).invoke(living, true);
+            }
+        } catch (Throwable t) {
+            TensuraAliAddon.LOGGER.warn("Could not apply Direwolf variant tags via reflection.", t);
+        }
     }
 
     private static void refillVitalsAndExistence(LivingEntity living) {

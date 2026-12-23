@@ -129,11 +129,18 @@ public class RelicItem extends Item {
                 int armor = (int) Math.round(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARMOR_BONUS.get() : 4.0D);
                 int tough = (int) Math.round(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_TOUGHNESS_BONUS.get() : 3.0D);
                 int chant = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_CHANT_SPEED_BONUS.get() : 0.10D);
+                int shadowRange = (int) Math.round(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_STORAGE_RANGE_BONUS.get() : 4.0D);
+                int shadowMp = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_MP_REDUCTION.get() : 0.08D);
+                int shadowCd = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_WARP_CD_REDUCTION.get() : 0.10D);
+                int shadowAmbush = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_AMBUSH_BONUS.get() : 0.05D);
+                int shadowHeal = pct(AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_HEAL_BONUS.get() : 0.18D);
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.adapt", hitRed)
                         .withStyle(ChatFormatting.GREEN));
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.possess", posRange, posThresh)
                         .withStyle(ChatFormatting.GREEN));
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.command", auraRad, rallyCd, chant)
+                        .withStyle(ChatFormatting.GREEN));
+                tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.shadow", shadowRange, shadowMp, shadowCd, shadowAmbush, shadowHeal)
                         .withStyle(ChatFormatting.GREEN));
                 tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.magicule", epBonus, regenBonus, armor, tough)
                         .withStyle(ChatFormatting.GREEN));

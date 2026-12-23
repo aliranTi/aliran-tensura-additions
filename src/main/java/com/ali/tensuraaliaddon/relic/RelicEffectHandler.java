@@ -84,48 +84,80 @@ public final class RelicEffectHandler {
     }
 
     public static double getAdjustedShadowStorageRange(LivingEntity entity, double baseRange) {
-        if (!hasUmbralCloak(entity)) {
-            return baseRange;
+        double bonus = 0.0D;
+        if (hasUmbralCloak(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS.get() : 8.0D);
         }
-        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS.get() : 8.0D;
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_STORAGE_RANGE_BONUS.get() : 4.0D);
+        }
         return baseRange + Math.max(0.0D, bonus);
     }
 
     public static double getAdjustedShadowMpCost(LivingEntity entity, double baseCost) {
-        if (baseCost <= 0.0D || !hasUmbralCloak(entity)) {
+        if (baseCost <= 0.0D) {
             return baseCost;
         }
-        double reduction = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION.get() : 0.15D;
-        return Math.max(0.0D, baseCost * (1.0D - Math.min(0.75D, Math.max(0.0D, reduction))));
+        double reduction = 0.0D;
+        if (hasUmbralCloak(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION.get() : 0.15D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_MP_REDUCTION.get() : 0.08D);
+        }
+        if (reduction <= 0.0D) {
+            return baseCost;
+        }
+        return Math.max(0.0D, baseCost * (1.0D - Math.min(0.75D, reduction)));
     }
 
     public static int getAdjustedShadowWarpCooldownSeconds(LivingEntity entity, int baseSeconds) {
-        if (baseSeconds <= 0 || !hasUmbralCloak(entity)) {
+        if (baseSeconds <= 0) {
             return Math.max(0, baseSeconds);
         }
-        double reduction = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION.get() : 0.20D;
-        return Math.max(1, (int) Math.round(baseSeconds * (1.0D - Math.min(0.75D, Math.max(0.0D, reduction)))));
+        double reduction = 0.0D;
+        if (hasUmbralCloak(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION.get() : 0.20D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_WARP_CD_REDUCTION.get() : 0.10D);
+        }
+        if (reduction <= 0.0D) {
+            return baseSeconds;
+        }
+        return Math.max(1, (int) Math.round(baseSeconds * (1.0D - Math.min(0.75D, reduction))));
     }
 
     public static double getShadowAmbushDamageBonus(LivingEntity entity) {
-        if (!hasUmbralCloak(entity)) {
-            return 0.0D;
+        double bonus = 0.0D;
+        if (hasUmbralCloak(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS.get() : 0.10D);
         }
-        return Math.max(0.0D, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_DAMAGE_BONUS.get() : 0.10D);
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_AMBUSH_BONUS.get() : 0.05D);
+        }
+        return Math.max(0.0D, bonus);
     }
 
     public static int getShadowAmbushExtraTicks(LivingEntity entity) {
-        if (!hasUmbralCloak(entity)) {
-            return 0;
+        int extra = 0;
+        if (hasUmbralCloak(entity)) {
+            extra = Math.max(extra, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS.get() : 20);
         }
-        return Math.max(0, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS.get() : 20);
+        if (hasCrown(entity)) {
+            extra = Math.max(extra, 10); // +0.5s mild window bonus
+        }
+        return extra;
     }
 
     public static double getShadowHealMultiplier(LivingEntity entity) {
-        if (!hasUmbralCloak(entity)) {
-            return 1.0D;
+        double bonus = 0.0D;
+        if (hasUmbralCloak(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS.get() : 0.35D);
         }
-        double bonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS.get() : 0.35D;
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_HEAL_BONUS.get() : 0.18D);
+        }
         return 1.0D + Math.max(0.0D, bonus);
     }
 

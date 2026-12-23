@@ -150,6 +150,11 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_POSSESSION_THRESHOLD_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_AURA_RADIUS_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_CROWN_RALLY_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_SHADOW_STORAGE_RANGE_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_SHADOW_MP_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_SHADOW_WARP_CD_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_SHADOW_AMBUSH_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_SHADOW_HEAL_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_MP_COST_REDUCTION;
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_WARP_CD_REDUCTION;
@@ -759,6 +764,26 @@ public final class AliAddonConfig {
         RELIC_CROWN_RALLY_COOLDOWN_REDUCTION = builder
                 .comment("Crown of Gateways: mild Sovereign Rally cooldown reduction (0.12 = -12% cooldown).")
                 .defineInRange("crownRallyCooldownReduction", 0.12D, 0.0D, 0.75D);
+
+        RELIC_CROWN_SHADOW_STORAGE_RANGE_BONUS = builder
+                .comment("Crown of Gateways: mild Shadow Storage & Army radius bonus in blocks (without sunlight/armor drawbacks).")
+                .defineInRange("crownShadowStorageRangeBonus", 4.0D, 0.0D, 32.0D);
+
+        RELIC_CROWN_SHADOW_MP_REDUCTION = builder
+                .comment("Crown of Gateways: mild Shadow/Warp MP cost reduction (0.08 = -8% MP cost).")
+                .defineInRange("crownShadowMpReduction", 0.08D, 0.0D, 0.75D);
+
+        RELIC_CROWN_SHADOW_WARP_CD_REDUCTION = builder
+                .comment("Crown of Gateways: mild Warp cooldown reduction (0.10 = -10% cooldown).")
+                .defineInRange("crownShadowWarpCdReduction", 0.10D, 0.0D, 0.75D);
+
+        RELIC_CROWN_SHADOW_AMBUSH_BONUS = builder
+                .comment("Crown of Gateways: mild Shadow Ambush damage bonus (0.05 = +5% damage).")
+                .defineInRange("crownShadowAmbushBonus", 0.05D, 0.0D, 1.0D);
+
+        RELIC_CROWN_SHADOW_HEAL_BONUS = builder
+                .comment("Crown of Gateways: mild Shadow Rest stored army healing rate bonus (0.18 = +18%).")
+                .defineInRange("crownShadowHealBonus", 0.18D, 0.0D, 3.0D);
 
         RELIC_UMBRAL_CLOAK_STORAGE_RANGE_BONUS = builder
                 .comment("Umbral Cloak bonus: extra Shadow Storage and Army Recall radius in blocks.")

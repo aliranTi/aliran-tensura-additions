@@ -187,6 +187,7 @@
   "tensura_ali_addon.forest_hunt": "Caçada da Floresta",
   "tensura_ali_addon.spider_swarm": "Enxame de Aranhas",
   "tensura_ali_addon.barghest_pack": "Matilha de Barghest",
+  "tensura_ali_addon.direwolf_pack": "Alcateia de Direwolves",
   "tensura_ali_addon.lizardman_warband": "Bando Lizardman",
   "tensura_ali_addon.venom_nest": "Ninho Venenoso",
   "tensura_ali_addon.creature_horde": "Horda da Floresta",
@@ -278,6 +279,7 @@
   "tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.adapt": "+ Adaptação: -%s%% golpes necessários para adaptar",
   "tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.possess": "+ Possessão: +%s blocos de alcance e +%s%% tolerância de HP/SHP",
   "tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.command": "+ Comando: +%s blocos de aura, -%s%% recarga do Chamado, +%s%% Encantamento",
+  "tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.shadow": "+ Sombra: +%s blocos Armaz./Exército, -%s%% MP, -%s%% Warp CD, +%s%% Emboscada, +%s%% Cura Sombria",
   "tooltip.tensura_ali_addon.relic.gateway_sovereign_crown.magicule": "+ Núcleo e Coroa: +%s%% Max Magicule/Aura, +%s%% Regen, +%s Armadura, +%s Tenacidade",
   "tooltip.tensura_ali_addon.relic.no_drawback": "Relíquia Final Fundida — Sem Efeitos Colaterais",
 
@@ -317,6 +319,11 @@
   "tensura_ali_addon.configuration.crownPossessionThresholdBonus": "Coroa dos Portais: Tolerância HP/SHP Possessão",
   "tensura_ali_addon.configuration.crownAuraRadiusBonus": "Coroa dos Portais: Raio Extra da Aura",
   "tensura_ali_addon.configuration.crownRallyCooldownReduction": "Coroa dos Portais: Redução Recarga Chamado",
+  "tensura_ali_addon.configuration.crownShadowStorageRangeBonus": "Coroa dos Portais: Alcance Armaz./Exército Sombrio",
+  "tensura_ali_addon.configuration.crownShadowMpReduction": "Coroa dos Portais: Redução MP Sombra/Warp",
+  "tensura_ali_addon.configuration.crownShadowWarpCdReduction": "Coroa dos Portais: Redução Recarga Warp",
+  "tensura_ali_addon.configuration.crownShadowAmbushBonus": "Coroa dos Portais: Bônus Emboscada Sombria",
+  "tensura_ali_addon.configuration.crownShadowHealBonus": "Coroa dos Portais: Bônus Cura na Sombra",
 
   "tensura_ali_addon.race.adapter": "O Adaptador",
   "tensura_ali_addon.race.adapter.description": "Raça inicial de desafio marcada por uma Roleta Dourada flutuante de Adaptação. Começa alto (1.55x altura) e com pouca vida (12 HP), Resistência Adaptativa, -10% golpes para adaptar e Pulso Adaptativo. Encolhe e se refina a cada evolução. Não pode usar nenhuma outra Unique ou Ultimate Skill.",

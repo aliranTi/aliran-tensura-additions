@@ -1,5 +1,37 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.6.1 — Direwolf Pack Gateway & Updated Crown of Gateways (English — for CurseForge)
+
+### Added — New Gateway Trial
+
+- **Direwolf Pack (`tensura_ali_addon:direwolf_pack`):**
+  - 4 escalating waves of Tensura Direwolves (`Direwolves` -> `Alpha Direwolf` -> `Tempest Wolves` & `Black Fang` -> `Tempest Wolves` + **Tempest Star Wolf** Unique/Alpha Boss finale with `Black Lightning` and `Shadow Motion`).
+  - Progressive wave treasure rolls (`1`/`2`/`3` rolls of `tier_horde_cache`), **4 rolls** of `tier_horde_cache` + **2 rolls** of `tensura:chests/orc_tent` on the final wave, and guaranteed *Umbral Shard* + *Adaptive Essence* + `450` XP on completion.
+  - Added shaped Pearl recipe (`Low Quality Magic Crystal`, `Beast Horn`, `Monster Leather C`, `Ender Pearl`) and integrated into `/aliran progress gateways`.
+
+### Changed — Crown of Gateways (Final Fused Relic)
+
+- **Umbral Cloak Integration:** updated the *Crown of Gateways* crafting recipe into a 3x3 crown shape combining all **5** Relics (*Adaptation Charm*, *Umbral Cloak*, *Sovereign's Insignia*, *Usurper's Seal*, *Condensed Magicule Core*) + *Heart of Gateways* + 3x *Pure Magisteel Block*.
+- Added mild drawback-free Shadow bonuses to the *Crown of Gateways* (`+4` blocks Shadow Storage/Army radius, `-8%` Shadow/Warp MP cost, `-10%` Warp cooldown, `+5%` Shadow Ambush damage with `+0.5s` window, and `+18%` Shadow Rest healing rate — zero sunlight/armor drawbacks).
+
+---
+
+## v1.6.1 — Gateway Alcateia de Direwolves e Coroa Atualizada (Português)
+
+### Adicionado — Novo Portal de Gateway
+
+- **Alcateia de Direwolves (`tensura_ali_addon:direwolf_pack`):**
+  - 4 ondas crescentes de Direwolves do Tensura (`Direwolves` -> `Alpha Direwolf` -> `Tempest Wolves` e `Black Fang` -> `Tempest Wolves` + chefe final **Tempest Star Wolf** / Direwolf Estrela Alpha/Unique com `Black Lightning` e `Shadow Motion`).
+  - Recompensas progressivas por onda (`1`/`2`/`3` rolls de `tier_horde_cache`), **4 rolls** de `tier_horde_cache` + **2 rolls** de `tensura:chests/orc_tent` na onda final e recompensa final com *Fragmento Umbral* + *Essência Adaptativa* + `450` XP.
+  - Nova receita da Pérola (`Low Quality Magic Crystal`, `Beast Horn`, `Monster Leather C`, `Ender Pearl`) e registro no `/aliran progress gateways`.
+
+### Alterado — Coroa dos Portais (Relíquia Final Fundida)
+
+- **Integração do Manto Umbral:** receita da *Coroa dos Portais* atualizada em formato de coroa 3x3 unindo todas as **5** Relíquias (*Amuleto da Adaptação*, *Manto Umbral*, *Insígnia do Soberano*, *Selo do Usurpador*, *Núcleo de Magicule Concentrado*) + *Coração dos Portais* + 3x *Pure Magisteel Block*.
+- Adicionados os bônus sombrios equilibrados sem colaterais à *Coroa dos Portais* (`+4` blocos no Armazenamento/Exército Sombrio, `-8%` custo de MP Sombra/Warp, `-10%` recarga de Warp, `+5%` dano na Emboscada com `+0,5s` de janela e `+18%` cura na sombra — sem vulnerabilidade ao sol nem penalidade de armadura).
+
+---
+
 ## v1.6.0 — Space & Shadow Skill Line + Umbral Cloak Relic (English — for CurseForge)
 
 ### Added — Space & Shadow Skill Line

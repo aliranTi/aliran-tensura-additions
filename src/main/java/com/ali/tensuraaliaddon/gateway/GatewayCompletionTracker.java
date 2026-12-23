@@ -42,6 +42,7 @@ public final class GatewayCompletionTracker {
             "forest_hunt",
             "spider_swarm",
             "barghest_pack",
+            "direwolf_pack",
             "lizardman_warband",
             "creature_horde",
             "venom_nest",

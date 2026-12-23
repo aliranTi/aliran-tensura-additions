@@ -1,0 +1,222 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "gateways"
+    }
+  ],
+  "type": "gateways:normal",
+  "size": "medium",
+  "color": "#5E7CE2",
+  "waves": [
+    {
+      "entities": [
+        {
+          "entity": "tensura:direwolf",
+          "count": 4,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 0,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_1",
+              "ali_theme_beast"
+            ]
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "type": "gateways:loot_table",
+          "loot_table": "tensura_ali_addon:gateways/tier_horde_cache",
+          "rolls": 1,
+          "desc": "loot.tensura_ali_addon.tier_horde_cache"
+        }
+      ],
+      "max_wave_time": 1800,
+      "setup_time": 180
+    },
+    {
+      "entities": [
+        {
+          "entity": "tensura:direwolf",
+          "count": 4,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 0,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_2",
+              "ali_theme_beast"
+            ]
+          }
+        },
+        {
+          "entity": "tensura:direwolf",
+          "count": 1,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 0,
+            "Alpha": 1,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_2",
+              "ali_theme_beast",
+              "ali_direwolf_alpha"
+            ]
+          },
+          "modifiers": [
+            {
+              "attribute": "minecraft:generic.scale",
+              "operation": "add_multiplied_total",
+              "value": 0.12
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "gateways:loot_table",
+          "loot_table": "tensura_ali_addon:gateways/tier_horde_cache",
+          "rolls": 2,
+          "desc": "loot.tensura_ali_addon.tier_horde_cache"
+        }
+      ],
+      "max_wave_time": 1800,
+      "setup_time": 200
+    },
+    {
+      "entities": [
+        {
+          "entity": "tensura:direwolf",
+          "count": 3,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 13,
+            "EvoState": 1,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_3",
+              "ali_theme_beast",
+              "ali_direwolf_tempest"
+            ]
+          }
+        },
+        {
+          "entity": "tensura:direwolf",
+          "count": 2,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 11,
+            "EvoState": 1,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_3",
+              "ali_theme_beast",
+              "ali_direwolf_black_fang"
+            ]
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "type": "gateways:loot_table",
+          "loot_table": "tensura_ali_addon:gateways/tier_horde_cache",
+          "rolls": 3,
+          "desc": "loot.tensura_ali_addon.tier_horde_cache"
+        }
+      ],
+      "max_wave_time": 2000,
+      "setup_time": 200
+    },
+    {
+      "entities": [
+        {
+          "entity": "tensura:direwolf",
+          "count": 2,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 13,
+            "EvoState": 1,
+            "Tags": [
+              "ali_gateway_mob",
+              "ali_gateway_common",
+              "ali_gateway_wave_4",
+              "ali_theme_beast",
+              "ali_direwolf_tempest"
+            ]
+          }
+        },
+        {
+          "entity": "tensura:direwolf",
+          "count": 1,
+          "finalize_spawn": true,
+          "nbt": {
+            "Variant": 15,
+            "EvoState": 2,
+            "Alpha": 1,
+            "Star": 1,
+            "Tags": [
+              "tr_unique_monster",
+              "ali_gateway_unique",
+              "ali_gateway_mob",
+              "ali_theme_beast",
+              "ali_direwolf_star",
+              "ali_gateway_finale:direwolf_pack"
+            ]
+          },
+          "modifiers": [
+            {
+              "attribute": "minecraft:generic.scale",
+              "operation": "add_multiplied_total",
+              "value": 0.30
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "gateways:loot_table",
+          "loot_table": "tensura_ali_addon:gateways/tier_horde_cache",
+          "rolls": 4,
+          "desc": "loot.tensura_ali_addon.tier_horde_cache"
+        },
+        {
+          "type": "gateways:loot_table",
+          "loot_table": "tensura:chests/orc_tent",
+          "rolls": 2,
+          "desc": "loot.tensura_ali_addon.thematic_chest"
+        }
+      ],
+      "max_wave_time": 2400,
+      "setup_time": 220
+    }
+  ],
+  "spawn_algorithm": "gateways:inward_spiral",
+  "rules": {
+    "allow_discarding": true
+  },
+  "rewards": [
+    {
+      "type": "gateways:experience",
+      "experience": 450
+    },
+    {
+      "type": "gateways:loot_table",
+      "loot_table": "tensura_ali_addon:gateways/material_umbral_shard",
+      "rolls": 1,
+      "desc": "item.tensura_ali_addon.umbral_shard"
+    },
+    {
+      "type": "gateways:loot_table",
+      "loot_table": "tensura_ali_addon:gateways/material_adaptive_essence",
+      "rolls": 1,
+      "desc": "item.tensura_ali_addon.adaptive_essence"
+    }
+  ]
+}

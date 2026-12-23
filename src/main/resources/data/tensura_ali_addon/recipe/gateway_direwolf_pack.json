@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "gateways"
+    }
+  ],
+  "type": "gateways:gate_recipe",
+  "group": "tensura_ali_addon_gateways",
+  "pattern": [
+    " C ",
+    "HPH",
+    " L "
+  ],
+  "key": {
+    "C": {
+      "item": "tensura:low_quality_magic_crystal"
+    },
+    "H": {
+      "item": "tensura:beast_horn"
+    },
+    "L": {
+      "item": "tensura:monster_leather_c"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "id": "gateways:gate_pearl"
+  },
+  "gateway": "tensura_ali_addon:direwolf_pack"
+}
