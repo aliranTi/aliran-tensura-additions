@@ -297,6 +297,7 @@
   "tensura_ali_addon.configuration.relics": "Relics & Curios",
   "tensura_ali_addon.configuration.relicsEnabled": "Enable Relic Effects",
   "tensura_ali_addon.configuration.relicsOffhandFallback": "Allow Offhand Without Curios",
+  "tensura_ali_addon.configuration.renderEquippedRelics": "Render 3D Equipped Relics on Players",
   "tensura_ali_addon.configuration.adaptationCharmHitReduction": "Adaptation Charm: Hit Reduction",
   "tensura_ali_addon.configuration.adaptationCharmDamageTakenBonus": "Adaptation Charm: Extra Damage Taken",
   "tensura_ali_addon.configuration.usurperSealRangeBonus": "Usurper's Seal: Extra Range",

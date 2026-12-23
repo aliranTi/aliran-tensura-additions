@@ -128,6 +128,7 @@ public final class AliAddonConfig {
     // Relics & Curios Integration
     public static final ModConfigSpec.BooleanValue RELICS_ENABLED;
     public static final ModConfigSpec.BooleanValue RELICS_OFFHAND_FALLBACK;
+    public static final ModConfigSpec.BooleanValue RELICS_RENDER_VISUALS;
     public static final ModConfigSpec.DoubleValue RELIC_ADAPTATION_HIT_REDUCTION;
     public static final ModConfigSpec.DoubleValue RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_USURPER_RANGE_BONUS;
@@ -676,6 +677,10 @@ public final class AliAddonConfig {
         RELICS_OFFHAND_FALLBACK = builder
                 .comment("If true, Relics also work when held in the Offhand. Disabled by default now that Curios API is required.")
                 .define("relicsOffhandFallback", false);
+
+        RELICS_RENDER_VISUALS = builder
+                .comment("If true, renders 3D visual models for equipped Curios Relics on players (Crown, Umbral Cloak, Insignia, Seal, Charm, Magicule Core).")
+                .define("renderEquippedRelics", true);
 
         RELIC_ADAPTATION_HIT_REDUCTION = builder
                 .comment("Adaptation Charm bonus: fraction of required adaptation hits reduced (0.10 = -10% hits needed).")

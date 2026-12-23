@@ -29,6 +29,10 @@ public class AdapterWheelRenderLayer extends RenderLayer<AbstractClientPlayer, P
             "textures/entity/adaptation_wheel.png"
     );
 
+    private int cachedLocalEntityId = Integer.MIN_VALUE;
+    private int cachedLocalTick = Integer.MIN_VALUE;
+    private int cachedLocalStage = 0;
+
     public AdapterWheelRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
         super(renderer);
     }
@@ -54,10 +58,17 @@ public class AdapterWheelRenderLayer extends RenderLayer<AbstractClientPlayer, P
         }
         int stage;
         if (player == Minecraft.getInstance().player) {
-            stage = AdapterRaceHandler.getWheelVisualTier(player);
+            int pid = player.getId();
+            int tick = player.tickCount;
+            if (pid != cachedLocalEntityId || (tick - cachedLocalTick) >= 4 || tick < cachedLocalTick) {
+                cachedLocalEntityId = pid;
+                cachedLocalTick = tick;
+                cachedLocalStage = AdapterRaceHandler.getWheelVisualTier(player);
+            }
+            stage = cachedLocalStage;
         } else {
             int synced = AdapterWheelClientState.getSyncedTier(player.getId());
-            stage = synced >= 0 ? synced : AdapterRaceHandler.getWheelVisualTier(player);
+            stage = synced >= 0 ? synced : 0;
         }
         if (stage <= 0) {
             return;

@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -24,6 +25,10 @@ public final class CuriosCompat {
     private static Method getCuriosInventoryMethod;
     private static Method findFirstCurioByItemMethod;
     private static Method findFirstCurioByPredicateMethod;
+    private static Method findCuriosByItemMethod;
+    private static Method findCuriosByPredicateMethod;
+    private static Method slotResultContextMethod;
+    private static Method slotContextVisibleMethod;
 
     private CuriosCompat() {
     }
@@ -50,6 +55,77 @@ public final class CuriosCompat {
 
         boolean allowOffhand = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.RELICS_OFFHAND_FALLBACK.get();
         return allowOffhand && entity.getOffhandItem().is(relic);
+    }
+
+    /**
+     * Checks whether the relic is equipped AND visible (respects Curios's slot visibility toggle button).
+     * Gameplay bonuses/drawbacks still use {@link #isRelicEquipped(LivingEntity, Item)} so hiding visuals
+     * never disables a relic's stats.
+     */
+    public static boolean isRelicVisible(LivingEntity entity, Item relic) {
+        if (entity == null || relic == null) {
+            return false;
+        }
+        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.RELICS_ENABLED.get()) {
+            return false;
+        }
+        if (isCuriosLoaded()) {
+            return hasVisibleInCurios(entity, relic);
+        }
+        boolean allowOffhand = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.RELICS_OFFHAND_FALLBACK.get();
+        return allowOffhand && entity.getOffhandItem().is(relic);
+    }
+
+    private static boolean hasVisibleInCurios(LivingEntity entity, Item relic) {
+        initReflection();
+        if (reflectionFailed || getCuriosInventoryMethod == null) {
+            return false;
+        }
+        try {
+            Object invResult = getCuriosInventoryMethod.invoke(null, entity);
+            if (!(invResult instanceof Optional<?> optInv) || optInv.isEmpty()) {
+                return false;
+            }
+            Object handler = optInv.get();
+            if (findCuriosByItemMethod == null && findCuriosByPredicateMethod == null) {
+                resolveHandlerMethods(handler.getClass());
+            }
+            Object listObj;
+            if (findCuriosByItemMethod != null) {
+                listObj = findCuriosByItemMethod.invoke(handler, relic);
+            } else if (findCuriosByPredicateMethod != null) {
+                Predicate<ItemStack> predicate = stack -> stack.is(relic);
+                listObj = findCuriosByPredicateMethod.invoke(handler, predicate);
+            } else {
+                // Graceful fallback if Curios version lacks findCurios
+                return hasInCurios(entity, relic);
+            }
+            if (!(listObj instanceof List<?> results) || results.isEmpty()) {
+                return false;
+            }
+            for (Object slotResult : results) {
+                if (slotResult == null) {
+                    continue;
+                }
+                if (slotResultContextMethod == null) {
+                    slotResultContextMethod = slotResult.getClass().getMethod("slotContext");
+                }
+                Object slotContext = slotResultContextMethod.invoke(slotResult);
+                if (slotContext == null) {
+                    return true;
+                }
+                if (slotContextVisibleMethod == null) {
+                    slotContextVisibleMethod = slotContext.getClass().getMethod("visible");
+                }
+                Object vis = slotContextVisibleMethod.invoke(slotContext);
+                if (!(vis instanceof Boolean b) || b) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            return hasInCurios(entity, relic);
+        }
     }
 
     private static boolean hasInCurios(LivingEntity entity, Item relic) {
@@ -107,6 +183,16 @@ public final class CuriosCompat {
             findFirstCurioByPredicateMethod = handlerClass.getMethod("findFirstCurio", Predicate.class);
         } catch (NoSuchMethodException ignored) {
             findFirstCurioByPredicateMethod = null;
+        }
+        try {
+            findCuriosByItemMethod = handlerClass.getMethod("findCurios", Item.class);
+        } catch (NoSuchMethodException ignored) {
+            findCuriosByItemMethod = null;
+        }
+        try {
+            findCuriosByPredicateMethod = handlerClass.getMethod("findCurios", Predicate.class);
+        } catch (NoSuchMethodException ignored) {
+            findCuriosByPredicateMethod = null;
         }
     }
 }

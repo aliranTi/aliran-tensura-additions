@@ -2,8 +2,10 @@ package com.ali.tensuraaliaddon.relic;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
+import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
@@ -15,10 +17,12 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -56,7 +60,54 @@ public final class RelicEffectHandler {
 
     public static void register(IEventBus forgeBus) {
         forgeBus.addListener(RelicEffectHandler::onPlayerTick);
+        forgeBus.addListener(RelicEffectHandler::onPlayerLoggedIn);
+        forgeBus.addListener(RelicEffectHandler::onStartTracking);
         forgeBus.addListener(EventPriority.LOW, RelicEffectHandler::onLivingIncomingDamage);
+    }
+
+    private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            int visibleMask = getVisibleRelicMask(player);
+            player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);
+            ModNetwork.syncRelicVisuals(player);
+        }
+    }
+
+    private static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof LivingEntity target) {
+            ModNetwork.syncRelicVisualsTo(target, viewer);
+        }
+    }
+
+    public static int getEquippedRelicMask(LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        int mask = 0;
+        if (hasCrown(entity)) mask |= RelicVisualClientState.BIT_CROWN;
+        if (hasUmbralCloak(entity)) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
+        if (hasSovereignInsignia(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
+        if (hasUsurperSeal(entity)) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
+        if (hasAdaptationCharm(entity)) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
+        if (hasMagiculeCore(entity)) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
+        return mask;
+    }
+
+    /**
+     * Bitmask of equipped relics whose Curios slot visibility toggle is ON.
+     */
+    public static int getVisibleRelicMask(LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        int mask = 0;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get())) mask |= RelicVisualClientState.BIT_CROWN;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.UMBRAL_CLOAK.get())) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.SOVEREIGN_INSIGNIA.get())) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.USURPER_SEAL.get())) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.ADAPTATION_CHARM.get())) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.CONDENSED_MAGICULE_CORE.get())) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
+        return mask;
     }
 
     public static boolean hasAdaptationCharm(LivingEntity entity) {
@@ -244,7 +295,7 @@ public final class RelicEffectHandler {
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim == null || victim.level().isClientSide() || event.getAmount() <= 0.0F) {
+        if (!(victim instanceof Player) || victim.level().isClientSide() || event.getAmount() <= 0.0F) {
             return;
         }
         double extraMultiplier = 0.0D;
@@ -273,8 +324,11 @@ public final class RelicEffectHandler {
             return;
         }
 
+        // Query equipped relics once per sync tick instead of repeated per-relic lookups
+        int equippedMask = getEquippedRelicMask(player);
+
         // 1) Sovereign's Insignia (Chant Speed bonus, Melee Attack Damage penalty)
-        boolean insignia = hasSovereignInsignia(player);
+        boolean insignia = (equippedMask & RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA) != 0;
         double insigniaAttackPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_ATTACK_PENALTY.get() : 0.35D;
         double insigniaChantBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_CHANT_SPEED_BONUS.get() : 0.15D;
         syncModifier(player, Attributes.ATTACK_DAMAGE, MOD_INSIGNIA_ATTACK,
@@ -283,7 +337,7 @@ public final class RelicEffectHandler {
                 insignia && insigniaChantBonus > 0.0D, insigniaChantBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
         // 2) Condensed Magicule Core (+25% Max Magicule/Aura, +50% Regen, -50% Max Health drawback)
-        boolean core = hasMagiculeCore(player);
+        boolean core = (equippedMask & RelicVisualClientState.BIT_MAGICULE_CORE) != 0;
         double coreHpPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_HP_PENALTY.get() : 0.50D;
         double coreEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_MAX_EP_BONUS.get() : 0.25D;
         double coreRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_REGEN_BONUS.get() : 0.50D;
@@ -303,8 +357,8 @@ public final class RelicEffectHandler {
             player.setHealth(player.getMaxHealth());
         }
 
-        // 3) Crown of Gateways (Final fused relic — mild blend of all 4 relics, zero drawbacks)
-        boolean crown = hasCrown(player);
+        // 3) Crown of Gateways (Final fused relic — mild blend of all 5 relics, zero drawbacks)
+        boolean crown = (equippedMask & RelicVisualClientState.BIT_CROWN) != 0;
         double crownEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_MAX_EP_BONUS.get() : 0.12D;
         double crownRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_REGEN_BONUS.get() : 0.25D;
         double crownArmor = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARMOR_BONUS.get() : 4.0D;
@@ -326,13 +380,21 @@ public final class RelicEffectHandler {
                 crown && crownChant > 0.0D, crownChant, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
         // 4) Umbral Cloak (-15% Armor drawback)
-        boolean umbral = hasUmbralCloak(player);
+        boolean umbral = (equippedMask & RelicVisualClientState.BIT_UMBRAL_CLOAK) != 0;
         double umbralArmorPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_ARMOR_PENALTY.get() : 0.15D;
         syncModifier(player, Attributes.ARMOR, MOD_UMBRAL_ARMOR_PENALTY,
                 umbral && umbralArmorPen > 0.0D, -umbralArmorPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
+        // Sync 3D Relic visual bitmask cleanly whenever equipped relics or visibility toggles change
+        int visibleMask = equippedMask == 0 ? 0 : getVisibleRelicMask(player);
+        int prevMask = player.getPersistentData().getInt("AliLastSyncedRelicMask");
+        if (visibleMask != prevMask) {
+            player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);
+            ModNetwork.syncRelicVisuals(player);
+        }
+
         // Grant First Relic advancement if player owns or wears any relic
-        if (insignia || core || crown || umbral || hasAdaptationCharm(player) || hasUsurperSeal(player) || hasAnyRelicInInventory(player)) {
+        if (equippedMask != 0 || hasAnyRelicInInventory(player)) {
             AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_FIRST_RELIC);
         }
     }

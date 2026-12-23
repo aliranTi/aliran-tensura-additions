@@ -1,5 +1,45 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.6.2 — 3D Visual Rendering for Equipped Relics (English — for CurseForge)
+
+### Added — 3D Curios Relic Visuals
+
+- **3D Player Model Rendering for All 6 Equipped Relics (`RelicsRenderLayer`):**
+  - **Crown of Gateways (`head`):** royal golden crown with tall front spires and glowing cyan, violet, and crimson jewels resting atop the player's head.
+  - **Umbral Cloak (`back`):** obsidian-violet shoulder mantle with golden-amethyst clasps and a flowing cape with violet rune trim that sways dynamically with movement.
+  - **Sovereign's Insignia (`necklace`):** golden collar chain and luminous crimson-gold chest medallion.
+  - **Usurper's Seal (`ring`):** ornate golden signet band with a glowing violet stone on the right hand.
+  - **Adaptation Charm (`charm`):** miniature golden Dharma talisman swaying at the left hip.
+  - **Condensed Magicule Core (`charm`):** rotating fullbright cyan crystal orb surrounded by a counter-rotating golden ring floating beside the right hip.
+- **Multiplayer Sync, Curios Visibility Toggle & Config:** respects Curios's per-slot visibility toggle button (hiding the 3D visual without disabling Relic effects), syncs live visibility in multiplayer via `RelicVisualSyncPayload`, and adds a `renderEquippedRelics` toggle in `AliAddonConfig` (EN-US & PT-BR).
+
+### Changed — Performance & Optimization
+
+- **Client FPS (Render Layers):** added 4-tick caching in `RelicsRenderLayer` and `AdapterWheelRenderLayer` to eliminate hundreds of per-frame Curios/SkillAPI reflection lookups per second.
+- **Server TPS (Combat & Tick):** early-return for non-players in `RelicEffectHandler.onLivingIncomingDamage`, single-pass equipped mask reuse in `RelicEffectHandler.onPlayerTick` (cuts Curios checks by >60%), and cached Resistance skill list + default instances in `ResistanceAdaptationHelper` (eliminates scanning the full skill registry and allocating test instances on every hit).
+
+---
+
+## v1.6.2 — Exibição Visual 3D das Relíquias Equipadas (Português)
+
+### Adicionado — Visual 3D das Relíquias do Curios
+
+- **Renderização 3D no Modelo do Jogador para todas as 6 Relíquias (`RelicsRenderLayer`):**
+  - **Coroa dos Portais (`head`):** coroa dourada real com pontas elevadas e gemas luminosas (ciano, violeta e rubi) sobre a cabeça.
+  - **Manto Umbral (`back`):** manto sombrio nos ombros com broches dourado-ametista e capa esvoaçante com barra rúnica roxa que acompanha a movimentação.
+  - **Insígnia do Soberano (`necklace`):** corrente dourada e medalhão real rubi-dourado no peito.
+  - **Selo do Usurpador (`ring`):** anel/faixa dourada com gema violeta brilhante na mão direita.
+  - **Amuleto da Adaptação (`charm`):** mini talismã dourado balançando na cintura esquerda.
+  - **Núcleo de Magicule Concentrado (`charm`):** cristal ciano giratório envolto por anel dourado contra-rotativo flutuando ao lado da cintura direita.
+- **Sincronização Multiplayer, Botão de Visibilidade do Curios e Config:** respeita o botão de ocultar visual por slot do Curios (esconde o modelo 3D sem desativar os efeitos da Relíquia), sincroniza a visibilidade no multiplayer via `RelicVisualSyncPayload` e adiciona a opção `renderEquippedRelics` na config in-game (EN-US e PT-BR).
+
+### Alterado — Performance e Otimização
+
+- **FPS no Cliente (Render Layers):** cache de 4 ticks em `RelicsRenderLayer` e `AdapterWheelRenderLayer`, eliminando centenas de chamadas de reflection ao Curios/SkillAPI por segundo a cada frame.
+- **TPS no Servidor (Combate e Tick):** retorno imediato para não-jogadores em `RelicEffectHandler.onLivingIncomingDamage`, reutilização de uma única leitura do bitmask de Relíquias em `onPlayerTick` (reduzindo consultas ao Curios em >60%) e cache da lista de Resistências + instâncias padrão em `ResistanceAdaptationHelper` (evitando varrer todo o registro de skills e alocar objetos a cada golpe).
+
+---
+
 ## v1.6.1 — Direwolf Pack Gateway & Updated Crown of Gateways (English — for CurseForge)
 
 ### Added — New Gateway Trial

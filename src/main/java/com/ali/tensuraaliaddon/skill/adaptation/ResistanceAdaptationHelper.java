@@ -47,6 +47,7 @@ public final class ResistanceAdaptationHelper {
     private static final String TAG_NULLIFY_PROGRESS = "AliNullifyProgress";
 
     private static volatile Map<ManasSkill, ManasSkill> vanillaNullificationMap;
+    private static volatile List<CachedResistance> cachedResistances;
     private static Method getNullificationFormMethod;
     private static Method getImmuneEffectsMethod;
     private static boolean reflectionInitialized = false;
@@ -113,22 +114,33 @@ public final class ResistanceAdaptationHelper {
         processResistances(entity, active, matched);
     }
 
+    private record CachedResistance(ResistSkill skill, ManasSkillInstance defaultInstance) {
+    }
+
+    private static List<CachedResistance> getCachedResistances() {
+        List<CachedResistance> existing = cachedResistances;
+        if (existing != null) {
+            return existing;
+        }
+        List<CachedResistance> list = new ArrayList<>();
+        for (ManasSkill skill : SkillAPI.getSkillRegistry()) {
+            if (skill instanceof ResistSkill resistSkill && resistSkill.getResistType() == ResistSkill.ResistType.RESISTANCE) {
+                list.add(new CachedResistance(resistSkill, resistSkill.createDefaultInstance()));
+            }
+        }
+        cachedResistances = List.copyOf(list);
+        return cachedResistances;
+    }
+
     private static List<ResistSkill> findMatchingResistancesForDamage(LivingEntity entity, DamageSource source) {
         List<ResistSkill> matches = new ArrayList<>();
-        Registrar<ManasSkill> registry = SkillAPI.getSkillRegistry();
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
         boolean includePain = AliAddonConfig.INCLUDE_PAIN_RESISTANCE.get();
 
-        for (ManasSkill skill : registry) {
-            if (!(skill instanceof ResistSkill resistSkill)) {
-                continue;
-            }
-            if (resistSkill.getResistType() != ResistSkill.ResistType.RESISTANCE) {
-                continue;
-            }
-
+        for (CachedResistance entry : getCachedResistances()) {
+            ResistSkill resistSkill = entry.skill();
             ManasSkillInstance existing = storage.getSkill(resistSkill).orElse(null);
-            ManasSkillInstance testInstance = existing != null ? existing : resistSkill.createDefaultInstance();
+            ManasSkillInstance testInstance = existing != null ? existing : entry.defaultInstance();
 
             boolean matched = false;
             if (resistSkill instanceof PainResistanceSkill) {
@@ -157,19 +169,12 @@ public final class ResistanceAdaptationHelper {
 
     private static List<ResistSkill> findMatchingResistancesForEffect(LivingEntity entity, Holder<MobEffect> effectHolder) {
         List<ResistSkill> matches = new ArrayList<>();
-        Registrar<ManasSkill> registry = SkillAPI.getSkillRegistry();
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
 
-        for (ManasSkill skill : registry) {
-            if (!(skill instanceof ResistSkill resistSkill)) {
-                continue;
-            }
-            if (resistSkill.getResistType() != ResistSkill.ResistType.RESISTANCE) {
-                continue;
-            }
-
+        for (CachedResistance entry : getCachedResistances()) {
+            ResistSkill resistSkill = entry.skill();
             ManasSkillInstance existing = storage.getSkill(resistSkill).orElse(null);
-            ManasSkillInstance testInstance = existing != null ? existing : resistSkill.createDefaultInstance();
+            ManasSkillInstance testInstance = existing != null ? existing : entry.defaultInstance();
 
             List<Holder<MobEffect>> immuneEffects = invokeGetImmuneEffects(resistSkill, testInstance, entity);
             if (immuneEffects != null && immuneEffects.contains(effectHolder)) {

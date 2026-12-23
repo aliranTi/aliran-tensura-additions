@@ -25,6 +25,7 @@ public final class TensuraAliAddonClient {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new AdapterWheelRenderLayer(playerRenderer));
+                playerRenderer.addLayer(new RelicsRenderLayer(playerRenderer));
             }
         }
     }

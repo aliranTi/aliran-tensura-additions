@@ -297,6 +297,7 @@
   "tensura_ali_addon.configuration.relics": "Relíquias e Curios",
   "tensura_ali_addon.configuration.relicsEnabled": "Ativar Efeitos das Relíquias",
   "tensura_ali_addon.configuration.relicsOffhandFallback": "Permitir Mão Secundária sem Curios",
+  "tensura_ali_addon.configuration.renderEquippedRelics": "Exibir Relíquias 3D Equipadas no Jogador",
   "tensura_ali_addon.configuration.adaptationCharmHitReduction": "Amuleto da Adaptação: Redução de Golpes",
   "tensura_ali_addon.configuration.adaptationCharmDamageTakenBonus": "Amuleto da Adaptação: Dano Recebido Extra",
   "tensura_ali_addon.configuration.usurperSealRangeBonus": "Selo do Usurpador: Alcance Extra",

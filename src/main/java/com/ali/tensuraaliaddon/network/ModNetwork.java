@@ -2,7 +2,9 @@ package com.ali.tensuraaliaddon.network;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.IEventBus;
@@ -20,12 +22,21 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("2");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("3");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
                 ModNetwork::handleAdapterWheelSpin
         );
+        registrar.playToClient(
+                RelicVisualSyncPayload.TYPE,
+                RelicVisualSyncPayload.STREAM_CODEC,
+                ModNetwork::handleRelicVisualSync
+        );
+    }
+
+    private static void handleRelicVisualSync(RelicVisualSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> RelicVisualClientState.setMask(payload.entityId(), payload.mask()));
     }
 
     private static void handleAdapterWheelSpin(AdapterWheelSpinPayload payload, IPayloadContext context) {
@@ -71,6 +82,30 @@ public final class ModNetwork {
             PacketDistributor.sendToPlayer(
                     viewer,
                     new AdapterWheelSpinPayload(target.getId(), 0, false, tier)
+            );
+        }
+    }
+
+    public static void syncRelicVisuals(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        int mask = RelicEffectHandler.getVisibleRelicMask(entity);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                entity,
+                new RelicVisualSyncPayload(entity.getId(), mask)
+        );
+    }
+
+    public static void syncRelicVisualsTo(LivingEntity target, ServerPlayer viewer) {
+        if (target == null || viewer == null || target.level().isClientSide()) {
+            return;
+        }
+        int mask = RelicEffectHandler.getVisibleRelicMask(target);
+        if (mask > 0) {
+            PacketDistributor.sendToPlayer(
+                    viewer,
+                    new RelicVisualSyncPayload(target.getId(), mask)
             );
         }
     }
