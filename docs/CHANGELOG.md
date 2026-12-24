@@ -1,5 +1,141 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.7.2 — Admin & Testing Commands (English — for CurseForge)
+
+### Added — `/aliran admin` Command Suite (OP Level 2)
+
+- **Requirement Unlocking (`/aliran admin unlock_reqs <line> [player]`):**
+  - Supports `adaptation`, `possession_unique`, `possession_ultimate`, `command`, `shadow_unique`, `shadow_ultimate`, `artifice`, `adapter_race`, and `all` — automatically satisfies skill mastery, Awakening/Seed, minimum EP, absorbed skills, and required Resistances/Nullifications.
+- **Lord of Artifice Grimoire Management (`/aliran admin artifice ...`):**
+  - `unlock_all [level] [player]`: unlocks every valid enchantment in the pool at the given level (default 1), bringing Mastery straight to `100%`.
+  - `max_all [player]`: unlocks and raises every valid enchantment to its maximum GUI bonus cap (`maxLevel + 3`, respecting `maxBonusBlacklist`) at `100%` Mastery.
+  - `boost_all <amount> [player]`: increases the level of all currently stored Grimoire enchantments by `+<amount>` up to the GUI cap.
+  - `add <enchantment_id> <level> [player]`: adds or sets a specific enchantment with tab-completion directly inside the Grimoire.
+  - `clear_cooldowns [player]`: clears all *Lord of Artifice* mode cooldowns.
+- **Skills, Relics & Gateways Testing Helpers:**
+  - `/aliran admin skill grant <skill|all> [mastered] [player]` and `/aliran admin skill reset_cooldowns [player]`.
+  - `/aliran admin relics give_all [player]` and `/aliran admin relics give_materials [player]`.
+  - `/aliran admin gateways complete_all [player]` and `/aliran admin gateways reset [player]`.
+
+---
+
+## v1.7.2 — Comandos de Admin e Testes (Português)
+
+### Adicionado — Conjunto de Comandos `/aliran admin` (OP Nível 2)
+
+- **Completar Requisitos (`/aliran admin unlock_reqs <linha> [jogador]`):**
+  - Suporta `adaptation`, `possession_unique`, `possession_ultimate`, `command`, `shadow_unique`, `shadow_ultimate`, `artifice`, `adapter_race` e `all` — satisfaz automaticamente maestria, Despertar/Seed, EP mínimo, skills absorvidas e Resistências/Nulificações exigidas.
+- **Controle do Grimório do Senhor da Forja (`/aliran admin artifice ...`):**
+  - `unlock_all [nível] [jogador]`: desbloqueia todos os encantamentos válidos do pool no nível escolhido (padrão 1), levando a Maestria a `100%`.
+  - `max_all [jogador]`: desbloqueia e eleva todos os encantamentos válidos ao teto bônus da GUI (`maxLevel + 3`, respeitando `maxBonusBlacklist`) com `100%` de Maestria.
+  - `boost_all <valor> [jogador]`: aumenta o nível de todos os encantamentos já guardados no Grimório em `+<valor>` até o teto da GUI.
+  - `add <encantamento> <nível> [jogador]`: adiciona ou define um encantamento específico (com tab-complete) direto no Grimório.
+  - `clear_cooldowns [jogador]`: zera as recargas dos modos do *Senhor da Forja*.
+- **Skills, Relíquias e Gateways:**
+  - `/aliran admin skill grant <skill|all> [mastered] [jogador]` e `/aliran admin skill reset_cooldowns [jogador]`.
+  - `/aliran admin relics give_all [jogador]` e `/aliran admin relics give_materials [jogador]`.
+  - `/aliran admin gateways complete_all [jogador]` e `/aliran admin gateways reset [jogador]`.
+
+---
+
+## v1.7.1 — Forge Gauntlets & Tiered Intermediate Relics (English — for CurseForge)
+
+### Added — 3-Tier Relic Progression (6 Basic -> 2 Intermediate -> 1 Advanced)
+
+- **New 6th Basic Relic — Forge Gauntlets (`hands`) + Material *Artifice Core*:**
+  - Crafted from *Artifice Core* (dropped by Dwargon, Orc Disaster, Elemental Sanctum, Hinata, Otherworlder, and Rimuru Gateways), *Pure Magisteel Ingots*, *High Quality Magic Crystals*, and an *Anvil*.
+  - **Bonuses:** `-30%` Discovery & Supreme Overforge cooldown, `-25%` MP cost on *Lord of Artifice* modes, `+40%` XP gained.
+  - **Drawbacks:** `+25%` MP cost on other addon skills and `-20%` Attack Speed.
+- **2 New Intermediate Relics (100% of all 3 fused bonuses + 50% drawbacks):**
+  - **Eclipse Reliquary (`belt`):** fuses *Usurper's Seal* + *Umbral Cloak* + *Condensed Magicule Core* with full bonuses and halved drawbacks (`+25%` Possession MP, `+10%` sunlight dmg, `-7.5%` Armor, `-25%` Max HP).
+  - **Sovereign Forge Reliquary (`bracelet`):** fuses *Adaptation Charm* + *Sovereign's Insignia* + *Forge Gauntlets* with full bonuses and halved drawbacks (`+50%` dmg taken, `-17.5%` Attack, `+17.5%` Rally MP, `+12.5%` other skills MP, `-10%` Attack Speed).
+- **Strict Tier Exclusivity:**
+  - Intermediate Relics **can be paired together** (`belt` + `bracelet`), but **cannot be equipped alongside any Basic Relic or the Crown of Gateways**.
+  - Enforced immediately via Curios's `CurioCanEquipEvent` plus a server-side safety net that safely returns conflicting relics to your inventory.
+- **3D Visuals & Curios Slots:**
+  - Automatically registers `hands`, `belt`, and `bracelet` Curios slots on players and renders 3D player models for all 9 Relics (synced in multiplayer and respecting Curios's per-slot visibility toggle).
+
+### Changed — Crown of Gateways (Advanced Relic)
+
+- **Updated Pyramid Recipe:** *Crown of Gateways* (`head`) is now forged by uniting the **2 Intermediate Relics** (*Eclipse Reliquary* + *Sovereign Forge Reliquary*) + *Heart of Gateways* + *Pure Magisteel Blocks* + *High Quality Magic Crystals*.
+- Added mild drawback-free *Forge Gauntlets* bonuses (`-15%` Discovery/Overforge CD, `-12%` Artifice MP, `+20%` XP gained) alongside all existing bonuses with zero drawbacks.
+
+---
+
+## v1.7.1 — Luvas da Forja e Relíquias Intermediárias (Português)
+
+### Adicionado — Progressão de Relíquias em 3 Tiers (6 Básicas -> 2 Intermediárias -> 1 Avançada)
+
+- **Nova 6ª Relíquia Básica — Luvas da Forja (`hands`) + Material *Núcleo da Forja*:**
+  - Craftada com *Núcleo da Forja* (dropado nos portais Dwargon, Orc Disaster, Santuário Elemental, Hinata, Outromundistas e Rimuru), *Pure Magisteel Ingots*, *High Quality Magic Crystals* e uma *Bigorna*.
+  - **Bônus:** `-30%` CD de Descoberta/Sobreforja, `-25%` MP nos modos do *Senhor da Forja* e `+40%` XP ganho.
+  - **Drawbacks:** `+25%` custo de MP nas demais skills do mod e `-20%` Velocidade de Ataque.
+- **2 Novas Relíquias Intermediárias (100% dos bônus das 3 fundidas + metade dos drawbacks):**
+  - **Relicário do Eclipse (`belt`):** funde *Selo do Usurpador* + *Manto Umbral* + *Núcleo de Magicule Concentrado* com bônus completos e metade dos colaterais (`+25%` MP Possessão, `+10%` dano ao sol, `-7,5%` Armadura, `-25%` Vida Máx.).
+  - **Relicário da Forja Soberana (`bracelet`):** funde *Amuleto da Adaptação* + *Insígnia do Soberano* + *Luvas da Forja* com bônus completos e metade dos colaterais (`+50%` dano recebido, `-17,5%` Ataque, `+17,5%` MP Chamado, `+12,5%` MP outras skills, `-10%` Vel. Ataque).
+- **Exclusividade Rigorosa de Tier:**
+  - As 2 Relíquias Intermediárias **podem ser usadas juntas** (`belt` + `bracelet`), mas **não podem ser equipadas com nenhuma Relíquia Básica nem com a Coroa dos Portais**.
+  - Bloqueio ativo direto no slot do Curios (`CurioCanEquipEvent`) + rede de segurança no servidor que devolve itens conflitantes ao inventário.
+- **Visual 3D e Slots Curios:**
+  - Registra automaticamente os slots `hands`, `belt` e `bracelet` no Curios e renderiza modelos 3D para todas as 9 Relíquias no jogador (sincronizados no multiplayer e respeitando o botão de visibilidade por slot).
+
+### Alterado — Coroa dos Portais (Relíquia Avançada)
+
+- **Receita em Pirâmide:** a *Coroa dos Portais* (`head`) agora une as **2 Relíquias Intermediárias** (*Relicário do Eclipse* + *Relicário da Forja Soberana*) + *Coração dos Portais* + *Pure Magisteel Blocks* + *High Quality Magic Crystals*.
+- Incorpora também bônus suaves da Forja (`-15%` CD Descoberta/Sobreforja, `-12%` MP Forja, `+20%` XP ganho) com zero efeitos colaterais.
+
+---
+
+## v1.7.0 — Forge & Creation Line: Lord of Artifice (English — for CurseForge)
+
+### Added — Ultimate Skill: Lord of Artifice
+
+- **Evolution & Migration:**
+  - Requires mastered *Godly Craftsman* (`100%`), True Demon Lord or True Hero Awakening, and `1,500,000 EP` (all configurable).
+  - Automatically migrates all stored enchantments and Spatial Storage items from both *Researcher* and *Godly Craftsman*, then replaces both Unique Skills.
+- **Native Inheritance (`IResearcherEnchanter` + `ISpatialStorage`):**
+  - Native Researcher Enchanting GUI upgraded to `+3` max bonus level above natural max and `1%` engraving curse chance (maintaining the endgame engravement blacklist).
+  - Expanded Researcher Spatial Storage (`108` slots across 4 pages x `512` max stack size, with built-in crafting table and furnace).
+  - Clean active-focused skill with no toggleable passive MP drain.
+- **100% Enchantment-Catalog Mastery:**
+  - Mastery (`0–100%`) is tied exclusively to the fraction of valid enchantments unlocked in your Grimoire across vanilla, Tensura, and installed mods (excluding curses and blacklisted engravements).
+  - Reaching **100% Mastery** unlocks **Supreme Overforge** and cuts *Enchantment Discovery* cooldown and active MP costs in half.
+- **6 Active Modes:**
+  1. **Spatial Storage:** opens the `108`-slot x `512` Researcher storage.
+  2. **Enchanting Grimoire:** opens the native Researcher Enchanting GUI directly.
+  3. **Enchantment Discovery:** `15,000 MP`, `20 min` cooldown — rolls 1 random non-repeating enchantment at Lv. 1 straight into your Grimoire; once `100%` complete (`7,500 MP`, `10 min` cooldown), upgrades a random stored enchantment by `+1` level up to the `+3` GUI cap.
+  4. **Arcane Repair / Supreme Overforge:** Press to fully repair the main-hand item and clear anvil repair penalty (`2,500 MP`, `15s` CD; `1,250 MP` at 100%). Sneak + Press (requires `100%` Mastery) triggers **Supreme Overforge**, upgrading compatible enchantments by `+1` up to `+4` bonus level and cleansing curses (`25,000 MP`, `120s` CD).
+  5. **Forge Analysis (Quick Extraction):** extracts enchantments from the held item or enchanted book straight into your Grimoire, stripping absorbed enchantments without opening the GUI (`1,000 MP`, `3s` CD; `500 MP` at 100%).
+  6. **Portable Workshop:** Press to open Tensura's **Smithing Bench** anywhere; Sneak + Press to open Vanilla's **Smithing Table** anywhere.
+- **Integration & Polish:** added `/aliran progress artifice`, 1 new Challenge Advancement (*Sovereign of the Forge*), `Tensura Skill Wiki` description and evolution route (`Godly Craftsman -> Lord of Artifice`), custom 32x32 Ultimate Skill icon, full `artifice_line` config section, and complete EN-US / PT-BR localizations.
+
+---
+
+## v1.7.0 — Linha de Forja e Criação: Senhor da Forja (Português)
+
+### Adicionado — Ultimate Skill: Senhor da Forja (`Lord of Artifice`)
+
+- **Evolução e Migração:**
+  - Exige *Godly Craftsman* dominada (`100%`), Despertar (`True Demon Lord` ou `True Hero`) e `1.500.000 EP` (todos configuráveis).
+  - Migra automaticamente todos os encantamentos armazenados e itens do Armazenamento Espacial de *Researcher* e *Godly Craftsman*, substituindo ambas as Uniques.
+- **Herança Nativa (`IResearcherEnchanter` + `ISpatialStorage`):**
+  - GUI nativa de Encantamento aprimorada para `+3` nível bônus máximo e `1%` de chance de maldição por gravação (mantendo a blacklist de engravements endgame).
+  - Armazenamento Espacial expandido (`108` slots em 4 páginas x `512` por pilha, com bancada e fornalha integradas).
+  - Sem passiva toggle (sem dreno passivo de MP).
+- **Maestria 100% Exclusivamente por Encantamentos:**
+  - A maestria (`0–100%`) acompanha estritamente a proporção de encantamentos válidos desbloqueados no Grimório (vanilla + Tensura + mods, excluindo maldições e blacklist).
+  - Ao atingir **100% de Maestria**, libera a **Sobreforja Suprema** e corta pela metade a recarga da *Descoberta* e os custos de MP dos modos ativos.
+- **6 Modos Ativos:**
+  1. **Armazenamento Espacial:** abre o armazenamento de `108` slots x `512`.
+  2. **Mesa de Encantamento:** abre diretamente a GUI nativa do Researcher.
+  3. **Descoberta de Encantamento:** `15.000 MP`, `20 min` CD — gera 1 encantamento aleatório sem repetição em Nv. 1 direto no Grimório; após completar `100%` (`7.500 MP`, `10 min` CD), evolui `+1` nível de um encantamento armazenado aleatório até o teto `+3` da GUI.
+  4. **Reparo Arcano / Sobreforja Suprema:** Pressionar repara o item na mão principal e zera a penalidade de bigorna (`2.500 MP`, `15s` CD; `1.250 MP` aos 100%). Agachar + Pressionar (exige `100%` Maestria) ativa a **Sobreforja Suprema**, elevando `+1` nível nos encantamentos compatíveis até `+4` e purificando maldições (`25.000 MP`, `120s` CD).
+  5. **Análise de Forja (Extração Rápida):** extrai os encantamentos do item/livro na mão principal direto para o Grimório, removendo os encantamentos absorvidos (`1.000 MP`, `3s` CD; `500 MP` aos 100%).
+  6. **Oficina Portátil:** Pressionar abre a **Bancada de Ferreiro do Tensura** em qualquer lugar; Agachar + Pressionar abre a **Mesa de Ferraria do Vanilla**.
+- **Integração e Acabamento:** adicionado `/aliran progress artifice`, 1 novo Advancement (*Soberano da Forja*), entrada e rota no `Tensura Skill Wiki` (`Godly Craftsman -> Senhor da Forja`), ícone 32x32 próprio, seção completa `artifice_line` na config in-game e traduções EN-US / PT-BR.
+
+---
+
 ## v1.6.2 — 3D Visual Rendering for Equipped Relics (English — for CurseForge)
 
 ### Added — 3D Curios Relic Visuals

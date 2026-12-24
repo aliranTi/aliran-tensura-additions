@@ -1,4 +1,4 @@
-﻿{
+{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -465,6 +465,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_usurper_fragment",
                         "rolls":  2,
                         "desc":  "1-2x Usurper Fragment"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_artifice_core",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.artifice_core"
                     }
                 ],
     "failures":  [

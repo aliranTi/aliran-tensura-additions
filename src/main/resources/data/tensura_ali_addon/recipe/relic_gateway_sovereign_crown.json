@@ -2,31 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "AKS",
-    "UHC",
+    "QHQ",
+    "EBF",
     "BBB"
   ],
   "key": {
-    "B": {
-      "item": "tensura:pure_magisteel_block"
+    "E": {
+      "item": "tensura_ali_addon:eclipse_reliquary"
     },
-    "A": {
-      "item": "tensura_ali_addon:adaptation_charm"
-    },
-    "K": {
-      "item": "tensura_ali_addon:umbral_cloak"
-    },
-    "U": {
-      "item": "tensura_ali_addon:usurper_seal"
-    },
-    "S": {
-      "item": "tensura_ali_addon:sovereign_insignia"
-    },
-    "C": {
-      "item": "tensura_ali_addon:condensed_magicule_core"
+    "F": {
+      "item": "tensura_ali_addon:sovereign_forge_reliquary"
     },
     "H": {
       "item": "tensura_ali_addon:gateway_heart"
+    },
+    "B": {
+      "item": "tensura:pure_magisteel_block"
+    },
+    "Q": {
+      "item": "tensura:high_quality_magic_crystal"
     }
   },
   "result": {

@@ -8,6 +8,7 @@ import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
+import com.ali.tensuraaliaddon.skill.artifice.ArtificeEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
 import com.mojang.brigadier.CommandDispatcher;
 import io.github.manasmods.manascore.race.api.ManasRace;
@@ -62,11 +63,14 @@ public final class AliAddonCommands {
                                         .executes(ctx -> showCommandProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("shadow")
                                         .executes(ctx -> showShadowProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("artifice")
+                                        .executes(ctx -> showArtificeProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("gateways")
                                         .executes(ctx -> showGatewaysProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("race")
                                         .executes(ctx -> showRaceProgress(ctx.getSource().getPlayerOrException(), true)))
                         )
+                        .then(AliAdminCommands.buildAdminNode())
         );
     }
 
@@ -80,6 +84,7 @@ public final class AliAddonCommands {
         showPossessionProgress(player, false);
         showCommandProgress(player, false);
         showShadowProgress(player, false);
+        showArtificeProgress(player, false);
         showGatewaysSummary(player);
         return 1;
     }
@@ -434,6 +439,76 @@ public final class AliAddonCommands {
         }
         double minEp = AliAddonConfig.SHADOW_UNIQUE_MIN_EP.get();
         if (minEp > 0.0D) {
+            sendChecklistLine(player, currentEp >= minEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep",
+                    formatNumber((long) currentEp),
+                    formatNumber((long) minEp)
+            ));
+        }
+        return 1;
+    }
+
+    private static int showArtificeProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.artifice")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        Optional<ManasSkillInstance> ultimateOpt = storage.getSkill(ModSkills.LORD_OF_ARTIFICE.get());
+        if (ultimateOpt.isPresent() && ultimateOpt.get().getMastery() >= 0.0D) {
+            ManasSkillInstance ultInst = ultimateOpt.get();
+            ArtificeEvolutionHelper.syncEnchantmentMastery(player, ultInst, false);
+            ArtificeEvolutionHelper.EnchantmentProgress progress =
+                    ArtificeEvolutionHelper.getEnchantmentProgress(player, ultInst);
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.completed_mastery",
+                    ModSkills.LORD_OF_ARTIFICE.get().getName(),
+                    (int) Math.max(0.0D, ultInst.getMastery()),
+                    ultInst.getMaxMastery()
+            ));
+            sendChecklistLine(player, progress.masteryPercent() >= 100.0D, Component.translatable(
+                    "command.tensura_ali_addon.progress.artifice_enchantments",
+                    progress.unlockedCount(),
+                    progress.totalPool(),
+                    (int) progress.masteryPercent()
+            ));
+            return 1;
+        }
+
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.next_goal",
+                ModSkills.LORD_OF_ARTIFICE.get().getName()
+        ).withStyle(ChatFormatting.YELLOW));
+
+        if (AliAddonConfig.ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED.get()) {
+            sendSkillMasteryLine(player, storage, UniqueSkills.GODLY_CRAFTSMAN.get(), true);
+        } else {
+            boolean ok = SkillUtils.isSkillMastered(player, UniqueSkills.RESEARCHER.get())
+                    || SkillUtils.hasSkillFully(player, UniqueSkills.GODLY_CRAFTSMAN.get());
+            if (ok) {
+                sendChecklistLine(player, true, Component.translatable(
+                        "command.tensura_ali_addon.progress.req.skill_unlocked",
+                        UniqueSkills.GODLY_CRAFTSMAN.get().getName()
+                ));
+            } else {
+                sendSkillMasteryLine(player, storage, UniqueSkills.RESEARCHER.get(), true);
+            }
+        }
+
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        if (AliAddonConfig.ARTIFICE_REQUIRE_AWAKENING.get()) {
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, awakened,
+                    Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
+        }
+
+        double minEp = AliAddonConfig.ARTIFICE_MIN_EP.get();
+        if (minEp > 0.0D) {
+            double currentEp = existence.getEP();
             sendChecklistLine(player, currentEp >= minEp, Component.translatable(
                     "message.tensura_ali_addon.possession_req_ep",
                     formatNumber((long) currentEp),

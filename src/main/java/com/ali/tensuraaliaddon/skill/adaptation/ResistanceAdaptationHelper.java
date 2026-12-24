@@ -201,9 +201,10 @@ public final class ResistanceAdaptationHelper {
         // Only Lord of Adaptation (Ultimate) can evolve Resistances into Nullifications
         boolean canEvolveNullification = isUltimate;
         int hitsToNullify = RelicEffectHandler.getAdjustedAdaptationHits(entity, AliAddonConfig.ULTIMATE_HITS_TO_EVOLVE_NULLIFICATION.get());
-        double mpCost = isUltimate
+        double baseMpCost = isUltimate
                 ? AliAddonConfig.ULTIMATE_MP_COST_PER_ADAPTATION.get()
                 : AliAddonConfig.UNIQUE_MP_COST_PER_ADAPTATION.get();
+        double mpCost = RelicEffectHandler.getAdjustedOtherSkillMpCost(entity, baseMpCost);
 
         boolean adaptedAny = false;
         boolean completedAny = false;
@@ -519,7 +520,7 @@ public final class ResistanceAdaptationHelper {
     }
 
     public static int triggerAdaptationSurge(LivingEntity entity, ManasSkillInstance ultimateInstance) {
-        double mpCost = AliAddonConfig.ULTIMATE_SURGE_MP_COST.get();
+        double mpCost = RelicEffectHandler.getAdjustedOtherSkillMpCost(entity, AliAddonConfig.ULTIMATE_SURGE_MP_COST.get());
         if (mpCost > 0.0D && !hasEnoughMagicules(entity, mpCost)) {
             sendActionBar(entity, Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost).withStyle(ChatFormatting.RED));
             return 0;

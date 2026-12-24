@@ -1,4 +1,4 @@
-﻿{
+{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -209,6 +209,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart_chance",
                         "rolls":  1,
                         "desc":  "Heart of Gateways Chance (50%)"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_artifice_core",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.artifice_core"
                     }
                 ],
     "failures":  [

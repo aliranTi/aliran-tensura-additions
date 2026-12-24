@@ -164,6 +164,14 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_SHADOW_HEAL_BONUS;
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY;
     public static final ModConfigSpec.DoubleValue RELIC_UMBRAL_CLOAK_ARMOR_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_ARTIFICE_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_ARTIFICE_MP_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_ARTIFICE_XP_BONUS;
+    public static final ModConfigSpec.DoubleValue RELIC_ARTIFICE_OTHER_MP_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_ARTIFICE_ATTACK_SPEED_PENALTY;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_ARTIFICE_CD_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_ARTIFICE_MP_REDUCTION;
+    public static final ModConfigSpec.DoubleValue RELIC_CROWN_XP_BONUS;
 
     // Space & Shadow Line: Shadow Sovereign (Unique) -> Lord of Shadows (Ultimate)
     public static final ModConfigSpec.BooleanValue SHADOW_UNIQUE_REPLACE_BASE;
@@ -209,6 +217,26 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue ADAPTER_EVO3_RESISTANCES;
     public static final ModConfigSpec.DoubleValue ADAPTER_EVO4_EP;
     public static final ModConfigSpec.IntValue ADAPTER_EVO4_NULLIFICATIONS;
+
+    // Forge & Creation Line: Lord of Artifice (Ultimate)
+    public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED;
+    public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_AWAKENING;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_MIN_EP;
+    public static final ModConfigSpec.BooleanValue ARTIFICE_REPLACE_BASE_SKILLS;
+    public static final ModConfigSpec.IntValue ARTIFICE_MAX_BONUS_LEVEL;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_CURSE_CHANCE;
+    public static final ModConfigSpec.IntValue ARTIFICE_STORAGE_SLOTS;
+    public static final ModConfigSpec.IntValue ARTIFICE_STORAGE_MAX_STACK;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_DISCOVERY_MP_COST;
+    public static final ModConfigSpec.IntValue ARTIFICE_DISCOVERY_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_REPAIR_MP_COST;
+    public static final ModConfigSpec.IntValue ARTIFICE_REPAIR_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_OVERFORGE_MP_COST;
+    public static final ModConfigSpec.IntValue ARTIFICE_OVERFORGE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue ARTIFICE_OVERFORGE_MAX_BONUS_LEVEL;
+    public static final ModConfigSpec.DoubleValue ARTIFICE_EXTRACT_MP_COST;
+    public static final ModConfigSpec.IntValue ARTIFICE_EXTRACT_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ARTIFICE_ENCHANTMENT_BLACKLIST;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -822,6 +850,38 @@ public final class AliAddonConfig {
                 .comment("Umbral Cloak drawback: personal Armor reduction multiplier while equipped (0.15 = -15% Armor).")
                 .defineInRange("umbralCloakArmorPenalty", 0.15D, 0.0D, 0.80D);
 
+        RELIC_ARTIFICE_COOLDOWN_REDUCTION = builder
+                .comment("Forge Gauntlets bonus: cooldown reduction fraction for Lord of Artifice Discovery & Supreme Overforge (0.30 = -30%).")
+                .defineInRange("artificeGauntletsCooldownReduction", 0.30D, 0.0D, 0.75D);
+
+        RELIC_ARTIFICE_MP_REDUCTION = builder
+                .comment("Forge Gauntlets bonus: MP cost reduction fraction for Lord of Artifice active modes (0.25 = -25%).")
+                .defineInRange("artificeGauntletsMpReduction", 0.25D, 0.0D, 0.75D);
+
+        RELIC_ARTIFICE_XP_BONUS = builder
+                .comment("Forge Gauntlets bonus: extra experience points gained multiplier (0.40 = +40% XP).")
+                .defineInRange("artificeGauntletsXpBonus", 0.40D, 0.0D, 3.0D);
+
+        RELIC_ARTIFICE_OTHER_MP_PENALTY = builder
+                .comment("Forge Gauntlets drawback: extra MP cost multiplier on non-Artifice addon skills (0.25 = +25% MP cost).")
+                .defineInRange("artificeGauntletsOtherMpPenalty", 0.25D, 0.0D, 3.0D);
+
+        RELIC_ARTIFICE_ATTACK_SPEED_PENALTY = builder
+                .comment("Forge Gauntlets drawback: Attack Speed reduction multiplier while equipped (0.20 = -20% Attack Speed).")
+                .defineInRange("artificeGauntletsAttackSpeedPenalty", 0.20D, 0.0D, 0.80D);
+
+        RELIC_CROWN_ARTIFICE_CD_REDUCTION = builder
+                .comment("Crown of Gateways bonus: mild cooldown reduction for Lord of Artifice Discovery & Overforge (0.15 = -15%).")
+                .defineInRange("crownArtificeCooldownReduction", 0.15D, 0.0D, 0.75D);
+
+        RELIC_CROWN_ARTIFICE_MP_REDUCTION = builder
+                .comment("Crown of Gateways bonus: mild MP cost reduction for Lord of Artifice active modes (0.12 = -12%).")
+                .defineInRange("crownArtificeMpReduction", 0.12D, 0.0D, 0.75D);
+
+        RELIC_CROWN_XP_BONUS = builder
+                .comment("Crown of Gateways bonus: mild experience gain bonus multiplier (0.20 = +20% XP).")
+                .defineInRange("crownXpBonus", 0.20D, 0.0D, 3.0D);
+
         builder.pop();
 
         builder.comment("Settings for Space & Shadow Skill Line: Shadow Sovereign (Unique) -> Lord of Shadows (Ultimate)")
@@ -991,6 +1051,103 @@ public final class AliAddonConfig {
         ADAPTER_EVO4_NULLIFICATIONS = builder
                 .comment("Real Tensura Nullifications required to evolve from True Adapter to Apex Adapter.")
                 .defineInRange("apexAdapterNullifications", 6, 1, 22);
+
+        builder.pop();
+
+        builder.comment("Settings for the Forge & Creation Ultimate Skill: Lord of Artifice (evolved from Godly Craftsman + Awakening + EP)")
+                .push("artifice_line");
+
+        ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED = builder
+                .comment("If true, Godly Craftsman must be mastered (100%) to evolve into Lord of Artifice. If false, mastered Researcher alone is sufficient.")
+                .define("artificeRequireGodlyCraftsmanMastered", true);
+
+        ARTIFICE_REQUIRE_AWAKENING = builder
+                .comment("If true, requires True Demon Lord or True Hero Awakening to evolve into Lord of Artifice.")
+                .define("artificeRequireAwakening", true);
+
+        ARTIFICE_MIN_EP = builder
+                .comment("Minimum EP required to evolve into Lord of Artifice (0 = disabled).")
+                .defineInRange("artificeMinEp", 1500000.0D, 0.0D, 1000000000.0D);
+
+        ARTIFICE_REPLACE_BASE_SKILLS = builder
+                .comment("If true, evolving into Lord of Artifice migrates all stored enchantments and spatial items and replaces Researcher and Godly Craftsman.")
+                .define("artificeReplaceBaseSkills", true);
+
+        ARTIFICE_MAX_BONUS_LEVEL = builder
+                .comment("Maximum bonus enchantment level above natural max inside Lord of Artifice's native Enchanting GUI (Godly Craftsman is 2).")
+                .defineInRange("artificeMaxBonusLevel", 3, 1, 10);
+
+        ARTIFICE_CURSE_CHANCE = builder
+                .comment("Curse chance per Tensura Engraving applied in the Enchanting GUI (0.01 = 1%; Godly Craftsman is 0.03).")
+                .defineInRange("artificeCurseChancePerEngraving", 0.01D, 0.0D, 1.0D);
+
+        ARTIFICE_STORAGE_SLOTS = builder
+                .comment("Total Spatial Storage slots for Lord of Artifice (27 slots per page; 108 = 4 pages).")
+                .defineInRange("artificeStorageSlots", 108, 27, 270);
+
+        ARTIFICE_STORAGE_MAX_STACK = builder
+                .comment("Maximum stack size inside Lord of Artifice's Spatial Storage (Godly Craftsman is 256).")
+                .defineInRange("artificeStorageMaxStack", 512, 64, 4096);
+
+        ARTIFICE_DISCOVERY_MP_COST = builder
+                .comment("Magicule cost to activate Enchantment Discovery (halved at 100% Mastery).")
+                .defineInRange("artificeDiscoveryMpCost", 15000.0D, 0.0D, 10000000.0D);
+
+        ARTIFICE_DISCOVERY_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Enchantment Discovery (1200 = 20 minutes; halved at 100% Mastery).")
+                .defineInRange("artificeDiscoveryCooldownSeconds", 1200, 10, 86400);
+
+        ARTIFICE_REPAIR_MP_COST = builder
+                .comment("Magicule cost for Arcane Repair on the main-hand item (halved at 100% Mastery).")
+                .defineInRange("artificeRepairMpCost", 2500.0D, 0.0D, 1000000.0D);
+
+        ARTIFICE_REPAIR_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Arcane Repair.")
+                .defineInRange("artificeRepairCooldownSeconds", 15, 0, 3600);
+
+        ARTIFICE_OVERFORGE_MP_COST = builder
+                .comment("Magicule cost for Supreme Overforge (Sneak + Arcane Repair, requires 100% Mastery).")
+                .defineInRange("artificeOverforgeMpCost", 25000.0D, 0.0D, 10000000.0D);
+
+        ARTIFICE_OVERFORGE_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Supreme Overforge.")
+                .defineInRange("artificeOverforgeCooldownSeconds", 120, 1, 3600);
+
+        ARTIFICE_OVERFORGE_MAX_BONUS_LEVEL = builder
+                .comment("Maximum bonus enchantment level above natural max reachable via Supreme Overforge (+4 by default).")
+                .defineInRange("artificeOverforgeMaxBonusLevel", 4, 1, 10);
+
+        ARTIFICE_EXTRACT_MP_COST = builder
+                .comment("Magicule cost for Quick Extraction on the main-hand item (halved at 100% Mastery).")
+                .defineInRange("artificeExtractMpCost", 1000.0D, 0.0D, 1000000.0D);
+
+        ARTIFICE_EXTRACT_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for Quick Extraction.")
+                .defineInRange("artificeExtractCooldownSeconds", 3, 0, 600);
+
+        ARTIFICE_ENCHANTMENT_BLACKLIST = builder
+                .comment("Enchantment IDs excluded from Lord of Artifice's Grimoire, Discovery pool, and Mastery calculation.")
+                .defineListAllowEmpty(
+                        "artificeEnchantmentBlacklist",
+                        List.of(
+                                "tensura:dead_end_rainbow",
+                                "tensura:holy_coat",
+                                "tensura:magic_interference",
+                                "tensura:tsukumogami",
+                                "tensura:enervation",
+                                "tensura:lethargy",
+                                "tensura:sealing",
+                                "tensura:stagnation",
+                                "tensura:ruination",
+                                "tensura:vitality",
+                                "tensura:vigor",
+                                "tensura:transcendence",
+                                "tensura:growth",
+                                "tensura:restoration"
+                        ),
+                        () -> "tensura:tsukumogami",
+                        obj -> obj instanceof String s && ResourceLocation.tryParse(s) != null
+                );
 
         builder.pop();
 

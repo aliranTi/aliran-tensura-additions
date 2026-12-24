@@ -110,6 +110,16 @@ public final class GatewayCompletionTracker {
         return getCompletedGateways(player).size();
     }
 
+    public static void clearCompletedGateways(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        CompoundTag persistent = player.getPersistentData();
+        if (persistent.contains(NBT_ROOT, Tag.TAG_COMPOUND)) {
+            persistent.getCompound(NBT_ROOT).remove(NBT_COMPLETED);
+        }
+    }
+
     public static boolean recordCompletion(ServerPlayer player, String gatewayId) {
         if (player == null || gatewayId == null || gatewayId.isBlank()) {
             return false;

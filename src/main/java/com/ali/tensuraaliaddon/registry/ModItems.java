@@ -48,6 +48,21 @@ public final class ModItems {
             () -> new RelicItem(RelicItem.RelicType.UMBRAL_CLOAK, Rarity.RARE)
     );
 
+    public static final DeferredItem<RelicItem> ARTIFICE_GAUNTLETS = ITEMS.register(
+            "artifice_gauntlets",
+            () -> new RelicItem(RelicItem.RelicType.ARTIFICE_GAUNTLETS, Rarity.RARE)
+    );
+
+    public static final DeferredItem<RelicItem> ECLIPSE_RELIQUARY = ITEMS.register(
+            "eclipse_reliquary",
+            () -> new RelicItem(RelicItem.RelicType.ECLIPSE_RELIQUARY, Rarity.EPIC)
+    );
+
+    public static final DeferredItem<RelicItem> SOVEREIGN_FORGE_RELIQUARY = ITEMS.register(
+            "sovereign_forge_reliquary",
+            () -> new RelicItem(RelicItem.RelicType.SOVEREIGN_FORGE_RELIQUARY, Rarity.EPIC)
+    );
+
     // Gateway crafting resources used to forge the 4 Relics and the final Crown of Gateways
     public static final DeferredItem<Item> ADAPTIVE_ESSENCE = ITEMS.registerSimpleItem(
             "adaptive_essence",
@@ -79,6 +94,11 @@ public final class ModItems {
             new Item.Properties().rarity(Rarity.UNCOMMON)
     );
 
+    public static final DeferredItem<Item> ARTIFICE_CORE = ITEMS.registerSimpleItem(
+            "artifice_core",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -90,12 +110,16 @@ public final class ModItems {
                         output.accept(SOVEREIGN_INSIGNIA.get());
                         output.accept(CONDENSED_MAGICULE_CORE.get());
                         output.accept(UMBRAL_CLOAK.get());
+                        output.accept(ARTIFICE_GAUNTLETS.get());
+                        output.accept(ECLIPSE_RELIQUARY.get());
+                        output.accept(SOVEREIGN_FORGE_RELIQUARY.get());
                         output.accept(GATEWAY_SOVEREIGN_CROWN.get());
                         output.accept(ADAPTIVE_ESSENCE.get());
                         output.accept(USURPER_FRAGMENT.get());
                         output.accept(SOVEREIGN_CREST.get());
                         output.accept(RAW_MAGICULE_CRYSTAL.get());
                         output.accept(UMBRAL_SHARD.get());
+                        output.accept(ARTIFICE_CORE.get());
                         output.accept(GATEWAY_HEART.get());
                     })
                     .build()

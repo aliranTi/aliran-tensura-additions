@@ -30,6 +30,7 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_APEX_ADAPTER = id("apex_adapter");
     public static final ResourceLocation ADV_SHADOW_SOVEREIGN = id("shadow_sovereign");
     public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
+    public static final ResourceLocation ADV_LORD_OF_ARTIFICE = id("lord_of_artifice");
 
     private AliAdvancementHelper() {
     }
@@ -82,6 +83,10 @@ public final class AliAdvancementHelper {
             award(player, ADV_SHADOW_SOVEREIGN);
         }
 
+        if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ARTIFICE.get())) {
+            award(player, ADV_LORD_OF_ARTIFICE);
+        }
+
         if (GatewayCompletionTracker.getCompletedCount(player) >= GatewayCompletionTracker.CONQUEROR_ADVANCEMENT_COUNT) {
             award(player, ADV_GATEWAY_CONQUEROR);
         }
@@ -115,6 +120,9 @@ public final class AliAdvancementHelper {
             award(player, ADV_ROOT);
             award(player, ADV_SHADOW_SOVEREIGN);
             award(player, ADV_LORD_OF_SHADOWS);
+        } else if (skill.equals(ModSkills.LORD_OF_ARTIFICE.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_LORD_OF_ARTIFICE);
         }
     }
 

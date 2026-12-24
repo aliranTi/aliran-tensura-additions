@@ -23,20 +23,24 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Applies attribute modifiers, incoming damage drawbacks, and skill adjustments
- * for all 5 Aliran Tensura Additions Gateway Relics.
+ * Applies attribute modifiers, incoming damage drawbacks, XP gain bonuses, tier exclusivity,
+ * and skill adjustments for all 9 Aliran Tensura Additions Gateway Relics:
+ * - 6 Basic Relics (full bonus, full drawback)
+ * - 2 Intermediate Relics (100% bonus of 3 fused basics, 50% drawbacks; exclusive from Basic & Advanced)
+ * - 1 Advanced Relic (Crown of Gateways: mild blend of all 6 relics, zero drawbacks)
  */
 public final class RelicEffectHandler {
     private static final int SYNC_INTERVAL_TICKS = 10;
 
-    // Sovereign's Insignia modifiers
+    // Sovereign's Insignia / Sovereign Forge Reliquary modifiers
     private static final ResourceLocation MOD_INSIGNIA_ATTACK = id("relic_insignia_attack_penalty");
     private static final ResourceLocation MOD_INSIGNIA_CHANT = id("relic_insignia_chant_bonus");
 
-    // Condensed Magicule Core modifiers
+    // Condensed Magicule Core / Eclipse Reliquary modifiers
     private static final ResourceLocation MOD_CORE_HP_PENALTY = id("relic_core_hp_penalty");
     private static final ResourceLocation MOD_CORE_MAX_MAG = id("relic_core_max_magicule");
     private static final ResourceLocation MOD_CORE_MAX_AURA = id("relic_core_max_aura");
@@ -52,16 +56,21 @@ public final class RelicEffectHandler {
     private static final ResourceLocation MOD_CROWN_TOUGHNESS = id("relic_crown_toughness");
     private static final ResourceLocation MOD_CROWN_CHANT = id("relic_crown_chant");
 
-    // Umbral Cloak modifiers
+    // Umbral Cloak / Eclipse Reliquary modifiers
     private static final ResourceLocation MOD_UMBRAL_ARMOR_PENALTY = id("relic_umbral_armor_penalty");
+
+    // Forge Gauntlets / Sovereign Forge Reliquary modifiers
+    private static final ResourceLocation MOD_ARTIFICE_ATTACK_SPEED_PENALTY = id("relic_artifice_attack_speed_penalty");
 
     private RelicEffectHandler() {
     }
 
     public static void register(IEventBus forgeBus) {
+        CuriosCompat.registerEquipBlocker(forgeBus);
         forgeBus.addListener(RelicEffectHandler::onPlayerTick);
         forgeBus.addListener(RelicEffectHandler::onPlayerLoggedIn);
         forgeBus.addListener(RelicEffectHandler::onStartTracking);
+        forgeBus.addListener(RelicEffectHandler::onXpChange);
         forgeBus.addListener(EventPriority.LOW, RelicEffectHandler::onLivingIncomingDamage);
     }
 
@@ -79,17 +88,34 @@ public final class RelicEffectHandler {
         }
     }
 
+    private static void onXpChange(PlayerXpEvent.XpChange event) {
+        Player player = event.getEntity();
+        if (player == null || player.level().isClientSide() || event.getAmount() <= 0) {
+            return;
+        }
+        double bonus = getXpGainBonus(player);
+        if (bonus > 0.0D) {
+            int extra = (int) Math.round(event.getAmount() * bonus);
+            if (extra > 0) {
+                event.setAmount(event.getAmount() + extra);
+            }
+        }
+    }
+
     public static int getEquippedRelicMask(LivingEntity entity) {
         if (entity == null) {
             return 0;
         }
         int mask = 0;
         if (hasCrown(entity)) mask |= RelicVisualClientState.BIT_CROWN;
-        if (hasUmbralCloak(entity)) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
-        if (hasSovereignInsignia(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
-        if (hasUsurperSeal(entity)) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
-        if (hasAdaptationCharm(entity)) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
-        if (hasMagiculeCore(entity)) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
+        if (hasUmbralCloakRaw(entity)) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
+        if (hasSovereignInsigniaRaw(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
+        if (hasUsurperSealRaw(entity)) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
+        if (hasAdaptationCharmRaw(entity)) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
+        if (hasMagiculeCoreRaw(entity)) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
+        if (hasArtificeGauntletsRaw(entity)) mask |= RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS;
+        if (hasEclipseReliquaryRaw(entity)) mask |= RelicVisualClientState.BIT_ECLIPSE_RELIQUARY;
+        if (hasSovereignForgeReliquaryRaw(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY;
         return mask;
     }
 
@@ -107,32 +133,162 @@ public final class RelicEffectHandler {
         if (CuriosCompat.isRelicVisible(entity, ModItems.USURPER_SEAL.get())) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
         if (CuriosCompat.isRelicVisible(entity, ModItems.ADAPTATION_CHARM.get())) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
         if (CuriosCompat.isRelicVisible(entity, ModItems.CONDENSED_MAGICULE_CORE.get())) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.ARTIFICE_GAUNTLETS.get())) mask |= RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.ECLIPSE_RELIQUARY.get())) mask |= RelicVisualClientState.BIT_ECLIPSE_RELIQUARY;
+        if (CuriosCompat.isRelicVisible(entity, ModItems.SOVEREIGN_FORGE_RELIQUARY.get())) mask |= RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY;
         return mask;
     }
 
-    public static boolean hasAdaptationCharm(LivingEntity entity) {
+    // ==================== Raw Presence Checks ====================
+
+    private static boolean hasAdaptationCharmRaw(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.ADAPTATION_CHARM.get());
     }
 
-    public static boolean hasUsurperSeal(LivingEntity entity) {
+    private static boolean hasUsurperSealRaw(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.USURPER_SEAL.get());
     }
 
-    public static boolean hasSovereignInsignia(LivingEntity entity) {
+    private static boolean hasSovereignInsigniaRaw(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.SOVEREIGN_INSIGNIA.get());
     }
 
-    public static boolean hasMagiculeCore(LivingEntity entity) {
+    private static boolean hasMagiculeCoreRaw(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.CONDENSED_MAGICULE_CORE.get());
+    }
+
+    private static boolean hasUmbralCloakRaw(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.UMBRAL_CLOAK.get());
+    }
+
+    private static boolean hasArtificeGauntletsRaw(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.ARTIFICE_GAUNTLETS.get());
+    }
+
+    private static boolean hasEclipseReliquaryRaw(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.ECLIPSE_RELIQUARY.get());
+    }
+
+    private static boolean hasSovereignForgeReliquaryRaw(LivingEntity entity) {
+        return CuriosCompat.isRelicEquipped(entity, ModItems.SOVEREIGN_FORGE_RELIQUARY.get());
     }
 
     public static boolean hasCrown(LivingEntity entity) {
         return CuriosCompat.isRelicEquipped(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get());
     }
 
-    public static boolean hasUmbralCloak(LivingEntity entity) {
-        return CuriosCompat.isRelicEquipped(entity, ModItems.UMBRAL_CLOAK.get());
+    private static boolean canUseIntermediate(LivingEntity entity) {
+        return !hasCrown(entity)
+                && !hasAdaptationCharmRaw(entity)
+                && !hasUsurperSealRaw(entity)
+                && !hasSovereignInsigniaRaw(entity)
+                && !hasMagiculeCoreRaw(entity)
+                && !hasUmbralCloakRaw(entity)
+                && !hasArtificeGauntletsRaw(entity);
     }
+
+    public static boolean hasEclipseReliquary(LivingEntity entity) {
+        return hasEclipseReliquaryRaw(entity) && canUseIntermediate(entity);
+    }
+
+    public static boolean hasSovereignForgeReliquary(LivingEntity entity) {
+        return hasSovereignForgeReliquaryRaw(entity) && canUseIntermediate(entity);
+    }
+
+    // ==================== Effective Relic Capability Queries ====================
+
+    public static boolean hasAdaptationCharm(LivingEntity entity) {
+        return hasAdaptationCharmRaw(entity) || hasSovereignForgeReliquary(entity);
+    }
+
+    public static boolean hasUsurperSeal(LivingEntity entity) {
+        return hasUsurperSealRaw(entity) || hasEclipseReliquary(entity);
+    }
+
+    public static boolean hasSovereignInsignia(LivingEntity entity) {
+        return hasSovereignInsigniaRaw(entity) || hasSovereignForgeReliquary(entity);
+    }
+
+    public static boolean hasMagiculeCore(LivingEntity entity) {
+        return hasMagiculeCoreRaw(entity) || hasEclipseReliquary(entity);
+    }
+
+    public static boolean hasUmbralCloak(LivingEntity entity) {
+        return hasUmbralCloakRaw(entity) || hasEclipseReliquary(entity);
+    }
+
+    public static boolean hasArtificeGauntlets(LivingEntity entity) {
+        return hasArtificeGauntletsRaw(entity) || hasSovereignForgeReliquary(entity);
+    }
+
+    // ==================== Non-Artifice MP Penalty Helper ====================
+
+    private static double getOtherSkillsMpPenaltyMultiplier(LivingEntity entity) {
+        double pen = 0.0D;
+        double basePen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_OTHER_MP_PENALTY.get() : 0.25D;
+        if (hasArtificeGauntletsRaw(entity)) {
+            pen += basePen;
+        } else if (hasSovereignForgeReliquary(entity)) {
+            pen += basePen * 0.5D;
+        }
+        return 1.0D + Math.max(0.0D, pen);
+    }
+
+    public static double getAdjustedOtherSkillMpCost(LivingEntity entity, double baseCost) {
+        if (baseCost <= 0.0D) {
+            return baseCost;
+        }
+        return baseCost * getOtherSkillsMpPenaltyMultiplier(entity);
+    }
+
+    // ==================== Artifice (Forge & Creation) Adjustments ====================
+
+    public static double getAdjustedArtificeMpCost(LivingEntity entity, double baseCost) {
+        if (baseCost <= 0.0D) {
+            return baseCost;
+        }
+        double reduction = 0.0D;
+        if (hasArtificeGauntlets(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_MP_REDUCTION.get() : 0.25D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_MP_REDUCTION.get() : 0.12D);
+        }
+        if (reduction <= 0.0D) {
+            return baseCost;
+        }
+        return Math.max(0.0D, baseCost * (1.0D - Math.min(0.75D, reduction)));
+    }
+
+    public static int getAdjustedArtificeCooldownSeconds(LivingEntity entity, int baseSeconds) {
+        if (baseSeconds <= 1) {
+            return Math.max(0, baseSeconds);
+        }
+        double reduction = 0.0D;
+        if (hasArtificeGauntlets(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_COOLDOWN_REDUCTION.get() : 0.30D);
+        }
+        if (hasCrown(entity)) {
+            reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_CD_REDUCTION.get() : 0.15D);
+        }
+        if (reduction <= 0.0D) {
+            return baseSeconds;
+        }
+        return Math.max(1, (int) Math.round(baseSeconds * (1.0D - Math.min(0.75D, reduction))));
+    }
+
+    public static double getXpGainBonus(LivingEntity entity) {
+        double bonus = 0.0D;
+        if (hasArtificeGauntlets(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_XP_BONUS.get() : 0.40D);
+        }
+        if (hasCrown(entity)) {
+            bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_XP_BONUS.get() : 0.20D);
+        }
+        return Math.max(0.0D, bonus);
+    }
+
+    // ==================== Space & Shadow Adjustments ====================
 
     public static double getAdjustedShadowStorageRange(LivingEntity entity, double baseRange) {
         double bonus = 0.0D;
@@ -156,10 +312,9 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_MP_REDUCTION.get() : 0.08D);
         }
-        if (reduction <= 0.0D) {
-            return baseCost;
-        }
-        return Math.max(0.0D, baseCost * (1.0D - Math.min(0.75D, reduction)));
+        double cost = baseCost * (1.0D - Math.min(0.75D, reduction));
+        cost *= getOtherSkillsMpPenaltyMultiplier(entity);
+        return Math.max(0.0D, cost);
     }
 
     public static int getAdjustedShadowWarpCooldownSeconds(LivingEntity entity, int baseSeconds) {
@@ -196,7 +351,7 @@ public final class RelicEffectHandler {
             extra = Math.max(extra, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_AMBUSH_EXTRA_TICKS.get() : 20);
         }
         if (hasCrown(entity)) {
-            extra = Math.max(extra, 10); // +0.5s mild window bonus
+            extra = Math.max(extra, 10);
         }
         return extra;
     }
@@ -211,6 +366,8 @@ public final class RelicEffectHandler {
         }
         return 1.0D + Math.max(0.0D, bonus);
     }
+
+    // ==================== Adaptation, Possession & Command Adjustments ====================
 
     public static int getAdjustedAdaptationHits(LivingEntity entity, int baseHits) {
         if (baseHits <= 1) {
@@ -250,11 +407,18 @@ public final class RelicEffectHandler {
     }
 
     public static double getAdjustedPossessionMpCost(LivingEntity entity, double baseMpCost) {
-        if (baseMpCost <= 0.0D || !hasUsurperSeal(entity)) {
+        if (baseMpCost <= 0.0D) {
             return baseMpCost;
         }
-        double penalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_USURPER_MP_COST_BONUS.get() : 0.50D;
-        return baseMpCost * (1.0D + Math.max(0.0D, penalty));
+        double penalty = 0.0D;
+        double usurperPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_USURPER_MP_COST_BONUS.get() : 0.50D;
+        if (hasUsurperSealRaw(entity)) {
+            penalty += usurperPen;
+        } else if (hasEclipseReliquary(entity)) {
+            penalty += usurperPen * 0.5D;
+        }
+        double cost = baseMpCost * (1.0D + Math.max(0.0D, penalty));
+        return cost * getOtherSkillsMpPenaltyMultiplier(entity);
     }
 
     public static double getAdjustedCommandAuraRadius(LivingEntity entity, double baseRadius) {
@@ -286,12 +450,21 @@ public final class RelicEffectHandler {
     }
 
     public static double getAdjustedRallyMpCost(LivingEntity entity, double baseMpCost) {
-        if (baseMpCost <= 0.0D || !hasSovereignInsignia(entity)) {
+        if (baseMpCost <= 0.0D) {
             return baseMpCost;
         }
-        double penalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_RALLY_MP_PENALTY.get() : 0.35D;
-        return baseMpCost * (1.0D + Math.max(0.0D, penalty));
+        double penalty = 0.0D;
+        double insigniaPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_RALLY_MP_PENALTY.get() : 0.35D;
+        if (hasSovereignInsigniaRaw(entity)) {
+            penalty += insigniaPen;
+        } else if (hasSovereignForgeReliquary(entity)) {
+            penalty += insigniaPen * 0.5D;
+        }
+        double cost = baseMpCost * (1.0D + Math.max(0.0D, penalty));
+        return cost * getOtherSkillsMpPenaltyMultiplier(entity);
     }
+
+    // ==================== Incoming Damage Drawbacks ====================
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
@@ -299,12 +472,22 @@ public final class RelicEffectHandler {
             return;
         }
         double extraMultiplier = 0.0D;
-        if (hasAdaptationCharm(victim)) {
-            extraMultiplier += AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS.get() : 1.00D;
+        double adaptDmgPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ADAPTATION_DAMAGE_TAKEN_BONUS.get() : 1.00D;
+        if (hasAdaptationCharmRaw(victim)) {
+            extraMultiplier += adaptDmgPen;
+        } else if (hasSovereignForgeReliquary(victim)) {
+            extraMultiplier += adaptDmgPen * 0.5D;
         }
-        if (hasUmbralCloak(victim) && isUnderDirectSunlight(victim)) {
-            extraMultiplier += AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY.get() : 0.20D;
+
+        double sunDmgPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_SUNLIGHT_DAMAGE_PENALTY.get() : 0.20D;
+        if (isUnderDirectSunlight(victim)) {
+            if (hasUmbralCloakRaw(victim)) {
+                extraMultiplier += sunDmgPen;
+            } else if (hasEclipseReliquary(victim)) {
+                extraMultiplier += sunDmgPen * 0.5D;
+            }
         }
+
         if (extraMultiplier > 0.0D) {
             event.setAmount((float) (event.getAmount() * (1.0D + extraMultiplier)));
         }
@@ -316,6 +499,8 @@ public final class RelicEffectHandler {
                 && entity.level().canSeeSky(entity.blockPosition().above());
     }
 
+    // ==================== Periodic Sync & Attribute Modifiers ====================
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
@@ -324,40 +509,57 @@ public final class RelicEffectHandler {
             return;
         }
 
-        // Query equipped relics once per sync tick instead of repeated per-relic lookups
         int equippedMask = getEquippedRelicMask(player);
 
-        // 1) Sovereign's Insignia (Chant Speed bonus, Melee Attack Damage penalty)
-        boolean insignia = (equippedMask & RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA) != 0;
+        // Server-side safety net: if both Intermediate and Basic/Advanced are somehow worn simultaneously,
+        // automatically return the conflicting Intermediate(s) to the player's inventory.
+        boolean hasIntermediate = (equippedMask & RelicVisualClientState.MASK_INTERMEDIATE) != 0;
+        boolean hasBasicOrAdvanced = (equippedMask & (RelicVisualClientState.MASK_BASIC | RelicVisualClientState.MASK_ADVANCED)) != 0;
+        if (hasIntermediate && hasBasicOrAdvanced) {
+            if (CuriosCompat.unequipConflictingIntermediates(player)) {
+                equippedMask = getEquippedRelicMask(player);
+                hasIntermediate = (equippedMask & RelicVisualClientState.MASK_INTERMEDIATE) != 0;
+                hasBasicOrAdvanced = (equippedMask & (RelicVisualClientState.MASK_BASIC | RelicVisualClientState.MASK_ADVANCED)) != 0;
+            }
+        }
+
+        boolean eclipseEffective = !hasBasicOrAdvanced && (equippedMask & RelicVisualClientState.BIT_ECLIPSE_RELIQUARY) != 0;
+        boolean sovForgeEffective = !hasBasicOrAdvanced && (equippedMask & RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY) != 0;
+
+        // 1) Sovereign's Insignia / Sovereign Forge Reliquary (Chant Speed bonus, Melee Attack Damage penalty)
+        boolean insigniaRaw = (equippedMask & RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA) != 0;
+        boolean insigniaBonusActive = insigniaRaw || sovForgeEffective;
         double insigniaAttackPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_ATTACK_PENALTY.get() : 0.35D;
+        double appliedAttackPenalty = insigniaRaw ? insigniaAttackPenalty : (sovForgeEffective ? insigniaAttackPenalty * 0.5D : 0.0D);
         double insigniaChantBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_SOVEREIGN_CHANT_SPEED_BONUS.get() : 0.15D;
         syncModifier(player, Attributes.ATTACK_DAMAGE, MOD_INSIGNIA_ATTACK,
-                insignia && insigniaAttackPenalty > 0.0D, -insigniaAttackPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                appliedAttackPenalty > 0.0D, -appliedAttackPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_INSIGNIA_CHANT,
-                insignia && insigniaChantBonus > 0.0D, insigniaChantBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                insigniaBonusActive && insigniaChantBonus > 0.0D, insigniaChantBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
-        // 2) Condensed Magicule Core (+25% Max Magicule/Aura, +50% Regen, -50% Max Health drawback)
-        boolean core = (equippedMask & RelicVisualClientState.BIT_MAGICULE_CORE) != 0;
+        // 2) Condensed Magicule Core / Eclipse Reliquary (+25% Max EP/Aura, +50% Regen, -50% / -25% Max Health)
+        boolean coreRaw = (equippedMask & RelicVisualClientState.BIT_MAGICULE_CORE) != 0;
+        boolean coreBonusActive = coreRaw || eclipseEffective;
         double coreHpPenalty = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_HP_PENALTY.get() : 0.50D;
+        double appliedHpPenalty = coreRaw ? coreHpPenalty : (eclipseEffective ? coreHpPenalty * 0.5D : 0.0D);
         double coreEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_MAX_EP_BONUS.get() : 0.25D;
         double coreRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_MAGICULE_CORE_REGEN_BONUS.get() : 0.50D;
         syncModifier(player, Attributes.MAX_HEALTH, MOD_CORE_HP_PENALTY,
-                core && coreHpPenalty > 0.0D, -coreHpPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                appliedHpPenalty > 0.0D, -appliedHpPenalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         syncModifier(player, TensuraAttributes.MAX_MAGICULE, MOD_CORE_MAX_MAG,
-                core && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                coreBonusActive && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         syncModifier(player, TensuraAttributes.MAX_AURA, MOD_CORE_MAX_AURA,
-                core && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                coreBonusActive && coreEpBonus > 0.0D, coreEpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         syncModifier(player, TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER, MOD_CORE_REGEN_MAG,
-                core && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+                coreBonusActive && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
         syncModifier(player, TensuraAttributes.AURA_REGENERATION_MULTIPLIER, MOD_CORE_REGEN_AURA,
-                core && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
+                coreBonusActive && coreRegenBonus > 0.0D, coreRegenBonus, AttributeModifier.Operation.ADD_VALUE);
 
-        // Clamp current health down cleanly when Max Health drops due to Condensed Magicule Core
-        if (core && player.getHealth() > player.getMaxHealth()) {
+        if (appliedHpPenalty > 0.0D && player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
 
-        // 3) Crown of Gateways (Final fused relic — mild blend of all 5 relics, zero drawbacks)
+        // 3) Crown of Gateways (Advanced relic — mild blend of all 6 relics, zero drawbacks)
         boolean crown = (equippedMask & RelicVisualClientState.BIT_CROWN) != 0;
         double crownEpBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_MAX_EP_BONUS.get() : 0.12D;
         double crownRegenBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_REGEN_BONUS.get() : 0.25D;
@@ -379,11 +581,19 @@ public final class RelicEffectHandler {
         syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_CROWN_CHANT,
                 crown && crownChant > 0.0D, crownChant, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
-        // 4) Umbral Cloak (-15% Armor drawback)
-        boolean umbral = (equippedMask & RelicVisualClientState.BIT_UMBRAL_CLOAK) != 0;
+        // 4) Umbral Cloak / Eclipse Reliquary (-15% / -7.5% Armor drawback)
+        boolean umbralRaw = (equippedMask & RelicVisualClientState.BIT_UMBRAL_CLOAK) != 0;
         double umbralArmorPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_UMBRAL_CLOAK_ARMOR_PENALTY.get() : 0.15D;
+        double appliedArmorPen = umbralRaw ? umbralArmorPen : (eclipseEffective ? umbralArmorPen * 0.5D : 0.0D);
         syncModifier(player, Attributes.ARMOR, MOD_UMBRAL_ARMOR_PENALTY,
-                umbral && umbralArmorPen > 0.0D, -umbralArmorPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                appliedArmorPen > 0.0D, -appliedArmorPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+        // 5) Forge Gauntlets / Sovereign Forge Reliquary (-20% / -10% Attack Speed drawback)
+        boolean gauntletsRaw = (equippedMask & RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS) != 0;
+        double atkSpdPen = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_ATTACK_SPEED_PENALTY.get() : 0.20D;
+        double appliedAtkSpdPen = gauntletsRaw ? atkSpdPen : (sovForgeEffective ? atkSpdPen * 0.5D : 0.0D);
+        syncModifier(player, Attributes.ATTACK_SPEED, MOD_ARTIFICE_ATTACK_SPEED_PENALTY,
+                appliedAtkSpdPen > 0.0D, -appliedAtkSpdPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
         // Sync 3D Relic visual bitmask cleanly whenever equipped relics or visibility toggles change
         int visibleMask = equippedMask == 0 ? 0 : getVisibleRelicMask(player);

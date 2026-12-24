@@ -1,4 +1,4 @@
-﻿{
+{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -171,6 +171,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_raw_magicule_crystal",
                         "rolls":  2,
                         "desc":  "2-4x Raw Magicule Crystal"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_artifice_core",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.artifice_core"
                     }
                 ],
     "failures":  [

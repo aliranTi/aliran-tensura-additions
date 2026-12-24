@@ -69,13 +69,19 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
   - Bônus equilibrados (+8 blocos no Armazenamento/Exército, -15% MP Sombra/Warp, -20% recarga Warp, +10% dano e +1s na Emboscada, +35% cura na sombra) com drawback (+20% dano sob luz solar direta e -15% Armadura pessoal).
 - [x] Integração com `/aliran progress shadow`, 2 Advancements, `Tensura Skill Wiki`, ícones, receita, loot de Gateways e `AliAddonConfig`.
 
-### Fase 3C (v1.7.0) — Linha de Forja e Criação
-- [ ] **Ultimate Skill: `Lord of Artifice` (Senhor da Forja)**
-  - **Requisitos:** `Researcher` dominada + Despertar (`True Demon Lord` ou `True Hero`) — sem exigir `Godly Craftsman` (configurável).
-  - **Herança Nativa (`IResearcherEnchanter` + `ISpatialStorage`):** herda todos os encantamentos e itens já salvos no `Researcher`, mantendo a GUI nativa de encantamento e o armazenamento espacial.
-  - **Modo Ativo — Descoberta de Encantamento Único:** cooldown padrão de **30 minutos (1800s, configurável)**; gera 1 encantamento aleatório **sem repetição** no nível máximo natural e envia **direto para a GUI de encantamentos do Researcher**.
-  - **Maestria 100% por Encantamentos:** maestria atrelada exclusivamente ao total de encantamentos desbloqueados (pool = todos os encantamentos registrados de vanilla + Tensura + mods, excluindo maldições e blacklist do Researcher) — atingir todos os encantamentos do pool leva a maestria a **100%**, liberando bônus extras de nível/gravação.
-- [ ] Integração com `/aliran progress`, Advancements, `Tensura Skill Wiki`, ícone 32x32 e `AliAddonConfig`.
+### Fase 3C (v1.7.0) — Linha de Forja e Criação *(Concluída)*
+- [x] **Ultimate Skill: `Lord of Artifice` (Senhor da Forja)**
+  - **Requisitos:** `Godly Craftsman` dominada (`100%`) + Despertar (`True Demon Lord` ou `True Hero`) + `1.500.000 EP` (configuráveis). Substitui `Researcher` e `Godly Craftsman` migrando todos os encantamentos e itens armazenados.
+  - **Herança Nativa (`IResearcherEnchanter` + `ISpatialStorage`):** GUI nativa de Encantamento (`+3` nível bônus, `1%` chance de maldição por gravação) e Armazenamento Espacial expandido (`108 slots` / 4 páginas x `512` pilha, com bancada e fornalha integradas). Sem passiva toggle.
+  - **Maestria 100% Exclusivamente por Encantamentos:** maestria vinculada estritamente ao total de encantamentos válidos desbloqueados (vanilla + Tensura + mods, excluindo maldições e blacklist). Atingir **100%** libera a **Sobreforja Suprema** e corta pela metade o cooldown da Descoberta e o custo de MP dos modos ativos.
+  - **6 Modos Ativos:**
+    1. *Armazenamento Espacial* (`108 slots x 512`).
+    2. *Mesa de Encantamento* (GUI nativa).
+    3. *Descoberta de Encantamento* (`15.000 MP`, `20 min` CD; gera 1 encantamento aleatório sem repetição em Nv. 1 direto na GUI; aos 100%, custa `7.500 MP` / `10 min` CD e sobe `+1` nível de um encantamento armazenado aleatório até `+3`).
+    4. *Reparo Arcano / Sobreforja Suprema* (Pressionar: repara item na mão + zera custo de bigorna por `2.500 MP`, `15s` CD; Agachar+Pressionar aos 100%: `+1` nível nos encantamentos compatíveis até `+4` e remove maldições por `25.000 MP`, `120s` CD).
+    5. *Análise de Forja (Extração Rápida)* (extrai encantamentos do item/livro na mão direto pra GUI removendo os absorvidos; `1.000 MP`, `3s` CD).
+    6. *Oficina Portátil* (Pressionar: Bancada de Ferreiro do Tensura; Agachar+Pressionar: Mesa de Ferraria do Vanilla).
+- [x] Integração com `/aliran progress artifice`, Advancement (`Soberano da Forja`), `Tensura Skill Wiki`, ícone 32x32 e `AliAddonConfig`.
 
 ### Fase 3D (v1.8.0) — Condições Opcionais de Gateways nas Skills
 - [ ] **Requisito Temático de Gateway por Linha de Skill (Opcional e Configurável):**

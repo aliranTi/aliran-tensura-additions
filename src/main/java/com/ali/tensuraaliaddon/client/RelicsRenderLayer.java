@@ -107,6 +107,15 @@ public class RelicsRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if ((mask & RelicVisualClientState.BIT_MAGICULE_CORE) != 0) {
             renderMagiculeCore(poseStack, consumer, ageInTicks);
         }
+        if ((mask & RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS) != 0) {
+            renderArtificeGauntlets(poseStack, consumer, packedLight);
+        }
+        if ((mask & RelicVisualClientState.BIT_ECLIPSE_RELIQUARY) != 0) {
+            renderEclipseReliquary(poseStack, consumer, packedLight, ageInTicks);
+        }
+        if ((mask & RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY) != 0) {
+            renderSovereignForgeReliquary(poseStack, consumer, packedLight);
+        }
     }
 
     /**
@@ -285,6 +294,75 @@ public class RelicsRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         drawBox(poseStack, consumer, -r, -t, -r, -r + t, t, r, U_GOLD_0, U_GOLD_1, 255, 226, 115, LightTexture.FULL_BRIGHT);
         drawBox(poseStack, consumer, r - t, -t, -r, r, t, r, U_GOLD_0, U_GOLD_1, 255, 226, 115, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
+
+        poseStack.popPose();
+    }
+
+    /**
+     * 7) Forge Gauntlets (Hands): Heavy steel-gold runic gauntlets with cyan rune gems on both forearms.
+     */
+    private void renderArtificeGauntlets(PoseStack poseStack, VertexConsumer consumer, int light) {
+        // Right gauntlet
+        poseStack.pushPose();
+        this.getParentModel().rightArm.translateAndRotate(poseStack);
+        drawBox(poseStack, consumer, -0.205F, 0.340F, -0.145F, 0.080F, 0.640F, 0.145F,
+                U_GOLD_0, U_GOLD_1, 215, 185, 95, light);
+        drawBox(poseStack, consumer, -0.218F, 0.420F, -0.048F, -0.188F, 0.540F, 0.048F,
+                U_GEM_0, U_GEM_1, 90, 240, 255, LightTexture.FULL_BRIGHT);
+        poseStack.popPose();
+
+        // Left gauntlet
+        poseStack.pushPose();
+        this.getParentModel().leftArm.translateAndRotate(poseStack);
+        drawBox(poseStack, consumer, -0.080F, 0.340F, -0.145F, 0.205F, 0.640F, 0.145F,
+                U_GOLD_0, U_GOLD_1, 215, 185, 95, light);
+        drawBox(poseStack, consumer, 0.188F, 0.420F, -0.048F, 0.218F, 0.540F, 0.048F,
+                U_GEM_0, U_GEM_1, 90, 240, 255, LightTexture.FULL_BRIGHT);
+        poseStack.popPose();
+    }
+
+    /**
+     * 8) Eclipse Reliquary (Belt): Obsidian-gold waist belt with luminous violet-cyan eclipse buckle.
+     */
+    private void renderEclipseReliquary(PoseStack poseStack, VertexConsumer consumer, int light, float ageInTicks) {
+        poseStack.pushPose();
+        this.getParentModel().body.translateAndRotate(poseStack);
+
+        // Dark obsidian waist sash with golden trim
+        drawBox(poseStack, consumer, -0.275F, 0.600F, -0.155F, 0.275F, 0.705F, 0.155F,
+                U_CLOAK_0, U_CLOAK_1, 255, 255, 255, light);
+        drawBox(poseStack, consumer, -0.282F, 0.612F, -0.160F, 0.282F, 0.634F, 0.160F,
+                U_GOLD_0, U_GOLD_1, 240, 200, 96, light);
+        drawBox(poseStack, consumer, -0.282F, 0.672F, -0.160F, 0.282F, 0.694F, 0.160F,
+                U_GOLD_0, U_GOLD_1, 240, 200, 96, light);
+
+        // Front Eclipse Buckle (gold frame + glowing violet/cyan dual core)
+        drawBox(poseStack, consumer, -0.088F, 0.585F, -0.185F, 0.088F, 0.720F, -0.145F,
+                U_GOLD_0, U_GOLD_1, 255, 224, 108, light);
+        float pulse = 0.5F + 0.5F * Mth.sin(ageInTicks * 0.14F);
+        int gr = (int) Mth.lerp(pulse, 170.0F, 92.0F);
+        int gg = (int) Mth.lerp(pulse, 85.0F, 242.0F);
+        drawBox(poseStack, consumer, -0.048F, 0.618F, -0.198F, 0.048F, 0.688F, -0.175F,
+                U_GEM_0, U_GEM_1, gr, gg, 255, LightTexture.FULL_BRIGHT);
+
+        poseStack.popPose();
+    }
+
+    /**
+     * 9) Sovereign Forge Reliquary (Bracelet): Royal golden-crimson runic bracer on the left wrist.
+     */
+    private void renderSovereignForgeReliquary(PoseStack poseStack, VertexConsumer consumer, int light) {
+        poseStack.pushPose();
+        this.getParentModel().leftArm.translateAndRotate(poseStack);
+
+        // Royal golden bracer cuff wrapping left wrist/forearm
+        drawBox(poseStack, consumer, -0.078F, 0.420F, -0.142F, 0.204F, 0.555F, 0.142F,
+                U_GOLD_0, U_GOLD_1, 255, 218, 96, light);
+        // Crimson Sovereign crest gem + cyan forge accent on outer forearm
+        drawBox(poseStack, consumer, 0.190F, 0.452F, -0.048F, 0.220F, 0.522F, 0.048F,
+                U_GEM_0, U_GEM_1, 255, 82, 96, LightTexture.FULL_BRIGHT);
+        drawBox(poseStack, consumer, 0.196F, 0.472F, -0.024F, 0.226F, 0.502F, 0.024F,
+                U_GEM_0, U_GEM_1, 100, 245, 255, LightTexture.FULL_BRIGHT);
 
         poseStack.popPose();
     }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QBQ",
+    "ASG",
+    "QBQ"
+  ],
+  "key": {
+    "A": {
+      "item": "tensura_ali_addon:adaptation_charm"
+    },
+    "S": {
+      "item": "tensura_ali_addon:sovereign_insignia"
+    },
+    "G": {
+      "item": "tensura_ali_addon:artifice_gauntlets"
+    },
+    "B": {
+      "item": "tensura:pure_magisteel_block"
+    },
+    "Q": {
+      "item": "tensura:high_quality_magic_crystal"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:sovereign_forge_reliquary",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CMC",
+    "MAM",
+    "QMQ"
+  ],
+  "key": {
+    "C": {
+      "item": "tensura_ali_addon:artifice_core"
+    },
+    "M": {
+      "item": "tensura:pure_magisteel_ingot"
+    },
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "Q": {
+      "item": "tensura:high_quality_magic_crystal"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:artifice_gauntlets",
+    "count": 1
+  }
+}

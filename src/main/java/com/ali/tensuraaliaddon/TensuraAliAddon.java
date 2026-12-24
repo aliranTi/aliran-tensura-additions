@@ -13,6 +13,7 @@ import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
+import com.ali.tensuraaliaddon.skill.artifice.ArtificeEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.command.CommandEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.shadow.ShadowEvolutionHelper;
@@ -66,6 +67,9 @@ public final class TensuraAliAddon {
 
         // Register evolution triggers & mechanics for Space & Shadow line (Shadow Sovereign -> Lord of Shadows)
         ShadowEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
+
+        // Register evolution triggers & strict mastery sync for Forge & Creation line (Lord of Artifice)
+        ArtificeEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
 
         // Mark Unique-monster gateway finales cleanly when Tensura: Unique Monsters is installed
         GatewayUniqueMarkerHandler.register(NeoForge.EVENT_BUS);

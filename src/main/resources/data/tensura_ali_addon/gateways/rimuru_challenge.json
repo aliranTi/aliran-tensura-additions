@@ -1,4 +1,4 @@
-﻿{
+{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -911,6 +911,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_gateway_heart",
                         "rolls":  1,
                         "desc":  "1x Heart of Gateways"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_artifice_core",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.artifice_core"
                     }
                 ],
     "failures":  [

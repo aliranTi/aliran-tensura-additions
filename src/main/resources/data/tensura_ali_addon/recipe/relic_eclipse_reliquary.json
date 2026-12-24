@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QBQ",
+    "UKC",
+    "QBQ"
+  ],
+  "key": {
+    "U": {
+      "item": "tensura_ali_addon:usurper_seal"
+    },
+    "K": {
+      "item": "tensura_ali_addon:umbral_cloak"
+    },
+    "C": {
+      "item": "tensura_ali_addon:condensed_magicule_core"
+    },
+    "B": {
+      "item": "tensura:pure_magisteel_block"
+    },
+    "Q": {
+      "item": "tensura:high_quality_magic_crystal"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:eclipse_reliquary",
+    "count": 1
+  }
+}

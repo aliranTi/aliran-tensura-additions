@@ -93,6 +93,7 @@ public final class TensuraSkillWikiCompat {
         putSkillEntry(merged, entryCtor, "lord_of_command");
         putSkillEntry(merged, entryCtor, "shadow_sovereign");
         putSkillEntry(merged, entryCtor, "lord_of_shadows");
+        putSkillEntry(merged, entryCtor, "lord_of_artifice");
 
         Field entriesField = wikiDataClass.getDeclaredField("entries");
         entriesField.setAccessible(true);
@@ -213,6 +214,13 @@ public final class TensuraSkillWikiCompat {
                 rl("tensura", "spatial_domination"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_shadows"),
                 lordShadowDesc, "spatial_domination", "lord_of_shadows", true, true);
+
+        // 7) Godly Craftsman -> Lord of Artifice
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "godly_craftsman"),
+                rl(TensuraAliAddon.MOD_ID, "lord_of_artifice"),
+                "wiki.tensura_ali_addon.evolution.lord_of_artifice.description",
+                "", "", false, false);
 
         if (changed) {
             Method rebuildMethod = evoClass.getDeclaredMethod("rebuildVisibleRoutes");

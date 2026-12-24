@@ -141,6 +141,18 @@ public final class PossessionEvolutionHelper {
         return uniqueOpt.get().getTag().getInt(TAG_ABSORBED_SKILLS_COUNT);
     }
 
+    public static void setAbsorbedSkillsCount(LivingEntity entity, int count) {
+        if (entity == null) {
+            return;
+        }
+        SkillStorage storage = SkillAPI.getSkillsFrom(entity);
+        storage.getSkill(ModSkills.USURPING_POSSESSION.get()).ifPresent(inst -> {
+            inst.getOrCreateTag().putInt(TAG_ABSORBED_SKILLS_COUNT, Math.max(0, count));
+            inst.markDirty();
+            storage.markDirty();
+        });
+    }
+
     public static double getEffectiveEp(LivingEntity entity) {
         IExistence existence = TensuraStorages.getExistenceFrom(entity);
         return Math.max(existence.getEP(), EnergyHelper.getMaxEP(entity));

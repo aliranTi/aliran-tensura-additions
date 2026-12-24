@@ -1,4 +1,4 @@
-﻿{
+{
     "neoforge:conditions":  [
                                 {
                                     "type":  "neoforge:mod_loaded",
@@ -385,6 +385,12 @@
                         "loot_table":  "tensura_ali_addon:gateways/material_umbral_shard",
                         "rolls":  1,
                         "desc":  "item.tensura_ali_addon.umbral_shard"
+                    },
+                    {
+                        "type":  "gateways:loot_table",
+                        "loot_table":  "tensura_ali_addon:gateways/material_artifice_core",
+                        "rolls":  1,
+                        "desc":  "item.tensura_ali_addon.artifice_core"
                     }
                 ],
     "failures":  [
