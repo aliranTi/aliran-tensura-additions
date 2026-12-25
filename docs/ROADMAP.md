@@ -43,8 +43,8 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 ---
 
-## Fase 3 (v1.5.0 a v2.0.0) — Raça Adaptativa, Novas Skills, Condições de Gateway e Expansão de Raças
-**Objetivo:** Expandir o conteúdo jogável em 5 entregas incrementais bem definidas, começando pela raça de desafio **O Adaptador** e seguindo para as novas linhas de skills, requisitos de Gateways e demais raças.
+## Fase 3 (v1.5.0 a v1.7.0) — Raça Adaptativa e Novas Linhas de Skills *(Concluída)*
+**Objetivo:** Expandir o conteúdo jogável com a raça de desafio **O Adaptador** e novas linhas temáticas de skills (Espaço e Sombras; Forja e Criação).
 
 ### Fase 3A (v1.5.0) — Raça Inicial de Desafio: `O Adaptador` (`ManasCore Race`) *(Concluída)*
 - [x] **Árvore Evolutiva de 4 Estágios (selecionável ao nascer na tela de Raças do Tensura):**
@@ -83,7 +83,33 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
     6. *Oficina Portátil* (Pressionar: Bancada de Ferreiro do Tensura; Agachar+Pressionar: Mesa de Ferraria do Vanilla).
 - [x] Integração com `/aliran progress artifice`, Advancement (`Soberano da Forja`), `Tensura Skill Wiki`, ícone 32x32 e `AliAddonConfig`.
 
-### Fase 3D (v1.8.0) — Condições Opcionais de Gateways nas Skills
+### Fase 4 (v1.8.0 / 1.8) — Sistema de Trava de Conquistas nos Gateways e Tier 1 *(Concluída)*
+**Objetivo:** Introduzir o sistema global de bloqueio por conquistas na abertura de Gateways (controlado por uma única configuração booleana) e entregar o **Tier 1** da progressão em 3 Tiers.
+
+- [x] **Sistema Global de Bloqueio por Conquista (`gatewayAdvancementLockEnabled`)**
+  - Interceptação em `PlayerInteractEvent.RightClickBlock` (`EventPriority.HIGH`) inspecionando `gateways:gate_pearl` e o componente `gateways:gateway`.
+  - Toggle global único em `AliAddonConfig` (`[gateways].gatewayAdvancementLockEnabled`, padrão `true`): quando ativo, bloqueia a abertura de Gateways mapeados até que o jogador conclua a conquista exigida; quando desativado, libera todos os portais sem verificação.
+- [x] **Estrutura em 3 Tiers e Entrega do Tier 1**
+  - **Tier 1 *(Entregue na v1.8.0)*:**
+    - **19º Gateway (`colossus_forge_trial` — *Forja do Colosso Elemental*):** 4 ondas progressivas com mobs de combate real (`tensura:metal_slime`, `tensura:dwarf` com `silver_set`, `tensura:armorsaurus`) e chefe final `tensura:elemental_colossus`, travado por `tensura:spirit_protector`.
+    - **Travas padrão em portais existentes compatíveis:** `dwargon_trial` -> `tensura:master_smith` e `elemental_sanctum` -> `tensura:labyrinth`.
+    - Portais iniciais de horda permanecem abertos por padrão.
+  - **Tier 2 *(Etapa Futura — Planejada)*:** travas e composição de portais intermediários/avançados (ex.: `orc_disaster_trial`, `otherworlder_gauntlet`, `hinata_judgment`) e um novo Gateway dedicado ao Tier 2 vinculados a conquistas intermediárias/avançadas do Tensura (`tensura:conqueror_of_flames`, `tensura:hero_king`, `tensura:great_saint_of_the_west`, `tensura:sa_rank`).
+  - **Tier 3 *(Etapa Futura — Planejada)*:** travas e composição de portais endgame e de soberanos `tensura_neb` (`carrion_hunt`, `rimuru_challenge`, `luminous_nightmare`) e um novo Gateway dedicado ao Tier 3 vinculados a conquistas de Despertar e endgame (`tensura:higher_form`, `tensura:s_rank`, `tensura:ss_rank`, `tensura:hell`).
+
+---
+
+## Próximas Etapas (Empurradas após a v1.8.0)
+
+### Fase 5 (v1.9.x) — Tiers 2 e 3 de Gateways e Itens Planejados da antiga v1.7.3 *(Planejada)*
+- [ ] **Entrega do Tier 2 e Tier 3 do Sistema de Gateways**
+  - Ativação das travas de conquistas do Tier 2 e Tier 3 com seus respectivos novos Gateways temáticos.
+- [ ] **Itens empurrados da antiga v1.7.3:**
+  - Subcomando `/aliran progress relics` para listar relíquias obtidas, equipadas e materiais faltantes.
+  - Absorção em lote de livros encantados no inventário em *Senhor da Forja*.
+  - Novas conquistas personalizadas do addon cobrindo marcos de Gateways e linhas de skills.
+
+### Fase 6 (v1.10.x) — Condições Opcionais de Gateways nas Skills *(Planejada)*
 - [ ] **Requisito Temático de Gateway por Linha de Skill (Opcional e Configurável):**
   - Ativo somente quando `Gateways to Eternity` estiver instalado (ignorado automaticamente se ausente; cada ID editável ou desativável individualmente em `AliAddonConfig`).
   - Mapeamento padrão sugerido (editável):
@@ -94,7 +120,7 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
     - **Forja e Criação (`Lord of Artifice`):** `dwargon_trial`
 - [ ] Exibição ao vivo dos requisitos de Gateway no `/aliran progress` e nas rotas do `Tensura Skill Wiki`.
 
-### Fase 3E (v2.0.0) — Expansão das 4 Novas Raças Iniciais (`ManasCore Race`)
+### Fase 7 (v2.0.0) — Expansão das 4 Novas Raças Iniciais (`ManasCore Race`) *(Planejada)*
 - [ ] **4 Novas Raças Iniciais Completas (selecionáveis ao nascer, com 4 estágios até Awakening):**
   1. **Construto de Magicule:** *Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton* (resistência, armadura, EP estável, sinergia com Forja/Adaptação).
   2. **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).

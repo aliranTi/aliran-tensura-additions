@@ -18,6 +18,7 @@ import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -146,6 +147,12 @@ public final class GatewayUniqueMarkerHandler {
         // Enforce Direwolf evolution variants cleanly after finalizeSpawn (via reflection to avoid GeckoLib compile dep)
         if ("io.github.manasmods.tensura.entity.monster.DirewolfEntity".equals(living.getClass().getName())) {
             applyDirewolfVariantTags(living, tags);
+        }
+
+        // Safeguard: Elemental Colossus finalizeSpawn sets Sleeping=true; ensure Gateway spawns wake up immediately
+        ResourceLocation entityTypeId = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType());
+        if ("tensura".equals(entityTypeId.getNamespace()) && "elemental_colossus".equals(entityTypeId.getPath())) {
+            clearElementalColossusSleeping(living);
         }
 
         // Apply Tensura: Unique Monsters marker cleanly when installed
@@ -480,6 +487,14 @@ public final class GatewayUniqueMarkerHandler {
             }
         } catch (Throwable t) {
             TensuraAliAddon.LOGGER.warn("Could not apply Direwolf variant tags via reflection.", t);
+        }
+    }
+
+    private static void clearElementalColossusSleeping(LivingEntity living) {
+        try {
+            living.getClass().getMethod("setSleeping", boolean.class).invoke(living, false);
+        } catch (Throwable t) {
+            TensuraAliAddon.LOGGER.warn("Could not clear sleeping state on Elemental Colossus via reflection.", t);
         }
     }
 

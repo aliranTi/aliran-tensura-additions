@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.command.AliAddonCommands;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
@@ -74,8 +75,9 @@ public final class TensuraAliAddon {
         // Mark Unique-monster gateway finales cleanly when Tensura: Unique Monsters is installed
         GatewayUniqueMarkerHandler.register(NeoForge.EVENT_BUS);
 
-        // Track completed Gateways and apply Relic bonuses / drawbacks (Curios optional)
+        // Track completed Gateways, enforce Gateway advancement locks, and apply Relic bonuses / drawbacks (Curios optional)
         GatewayCompletionTracker.register(NeoForge.EVENT_BUS);
+        GatewayAdvancementLockHandler.register(NeoForge.EVENT_BUS);
         RelicEffectHandler.register(NeoForge.EVENT_BUS);
 
         // Register The Adapter challenge race handler (starter injection + pure adaptation restriction)

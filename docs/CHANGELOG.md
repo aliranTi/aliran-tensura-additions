@@ -1,5 +1,43 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.8.0 — Gateway Advancement Lock System & Tier 1 Colossus Forge Trial (English — for CurseForge)
+
+### Added — Global Gateway Advancement Lock & 19th Gateway
+
+- **Global Advancement Lock Toggle (`[gateways].gatewayAdvancementLockEnabled`, default `true`):**
+  - Intercepts `gateways:gate_pearl` activation (`PlayerInteractEvent.RightClickBlock` at `EventPriority.HIGH`) without adding a hard dependency on *Gateways to Eternity*.
+  - When enabled, blocks opening locked Gateways until the player completes the associated Tensura Advancement (displaying a clear message with the required advancement). When disabled, unlocks all Gateways globally.
+  - **Tier 1 Default Locks:**
+    - `tensura_ali_addon:colossus_forge_trial` -> `tensura:spirit_protector` (defeat Elemental Colossus)
+    - `tensura_ali_addon:dwargon_trial` -> `tensura:master_smith`
+    - `tensura_ali_addon:elemental_sanctum` -> `tensura:labyrinth`
+- **19th Gateway — Elemental Colossus Forge Trial (`tensura_ali_addon:colossus_forge_trial`):**
+  - 4 balanced combat waves with active AI and zero Greater Elementals: `Metal Slimes` -> `Metal Slimes + Silver-armored Dwarves` -> `Armorsauruses + Metal Slimes` -> **Elemental Colossus** (awakened immediately on spawn).
+  - Drops *Artifice Core*, *Raw Magicule Crystals*, *Pure Magisteel Block*, *Empty Element Cores*, *Heart of Gateways* chance, and progressive wave treasure caches + *Hell Ruins* thematic loot.
+  - Added Pearl recipe (`gateway_colossus_forge_trial.json`), integrated into `GatewayCompletionTracker` (19 total Gateways), and added EN-US / PT-BR translations.
+- **Automated Test Suite & Roadmap Update:** added 46 JUnit 5 tests covering lock rules, toggle behavior, and Tier 1 JSON validation; reorganized `docs/ROADMAP.md` for the 3-tier Gateway rollout.
+
+---
+
+## v1.8.0 — Trava de Conquistas nos Gateways e Tier 1: Forja do Colosso Elemental (Português)
+
+### Adicionado — Toggle Global de Trava por Conquista e 19º Gateway
+
+- **Toggle Global de Trava por Conquista (`[gateways].gatewayAdvancementLockEnabled`, padrão `true`):**
+  - Intercepta o uso de `gateways:gate_pearl` (`PlayerInteractEvent.RightClickBlock` em `EventPriority.HIGH`) sem dependência rígida com o *Gateways to Eternity*.
+  - Quando ligado, bloqueia a abertura de Gateways travados até que o jogador conclua a conquista exigida do Tensura (com aviso claro na tela). Quando desligado, libera todos os portais globalmente.
+  - **Travas Padrão do Tier 1:**
+    - `tensura_ali_addon:colossus_forge_trial` -> `tensura:spirit_protector` (derrotar o Elemental Colossus)
+    - `tensura_ali_addon:dwargon_trial` -> `tensura:master_smith`
+    - `tensura_ali_addon:elemental_sanctum` -> `tensura:labyrinth`
+- **19º Gateway — Forja do Colosso Elemental (`tensura_ali_addon:colossus_forge_trial`):**
+  - 4 ondas equilibradas com IA de combate real e sem Greater Elementals: `Metal Slimes` -> `Metal Slimes + Anões (silver_set)` -> `Armorsaurus + Metal Slimes` -> **Elemental Colossus** (acordado imediatamente ao surgir).
+  - Dropa *Núcleo da Forja*, *Cristais de Magicule Bruto*, *Bloco de Pure Magisteel*, *Element Cores*, chance de *Coração dos Portais*, além de loots progressivos por onda e baú temático (`hell_ruins`).
+  - Receita da Pérola adicionada (`gateway_colossus_forge_trial.json`), integrado ao `GatewayCompletionTracker` (19 Gateways no total) e traduzido em EN-US / PT-BR.
+- **Testes Automatizados e Roadmap:** 46 testes JUnit 5 validando o toggle global, regras de bloqueio e integridade do 19º Gateway; `docs/ROADMAP.md` atualizado para o cronograma em 3 Tiers.
+
+---
+
 ## v1.7.2 — Admin & Testing Commands (English — for CurseForge)
 
 ### Added — `/aliran admin` Command Suite (OP Level 2)

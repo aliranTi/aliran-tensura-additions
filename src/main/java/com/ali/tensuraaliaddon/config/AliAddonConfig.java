@@ -101,7 +101,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.BooleanValue TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED;
     public static final ModConfigSpec.IntValue TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED;
 
-    // Gateway Mob & Unique / Boss Scaling
+    // Gateway Mob & Unique / Boss Scaling & Advancement Locks
+    public static final ModConfigSpec.BooleanValue GATEWAY_ADVANCEMENT_LOCK_ENABLED;
     public static final ModConfigSpec.BooleanValue GATEWAY_SCALING_ENABLED;
     public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_RESISTANCES;
     public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_COMBAT_SKILLS;
@@ -602,8 +603,12 @@ public final class AliAddonConfig {
 
         builder.pop();
 
-        builder.comment("Attribute scaling, resistances, and combat skills guaranteed for Aliran Tensura Additions Gateways")
+        builder.comment("Attribute scaling, resistances, combat skills, and advancement locks for Aliran Tensura Additions Gateways")
                 .push("gateways");
+
+        GATEWAY_ADVANCEMENT_LOCK_ENABLED = builder
+                .comment("If true, Gateways mapped to a required advancement remain locked until the opening player completes that advancement.")
+                .define("gatewayAdvancementLockEnabled", true);
 
         GATEWAY_SCALING_ENABLED = builder
                 .comment("Master switch for guaranteed attribute scaling and HP/EP refill on mod Gateway mobs.")

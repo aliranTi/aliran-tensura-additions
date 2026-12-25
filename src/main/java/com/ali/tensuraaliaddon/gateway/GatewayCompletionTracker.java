@@ -48,6 +48,7 @@ public final class GatewayCompletionTracker {
             "venom_nest",
             "slime_surge",
             "dwargon_trial",
+            "colossus_forge_trial",
             "orc_disaster_trial",
             "otherworlder_gauntlet",
             "elemental_sanctum",

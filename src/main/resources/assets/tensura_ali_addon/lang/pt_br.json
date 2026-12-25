@@ -159,6 +159,7 @@
   "tensura_ali_addon.configuration.rallyDurationSeconds": "Duração do Chamado (s)",
 
   "tensura_ali_addon.configuration.gateways": "Gateways: Dificuldade e Resistências",
+  "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled": "Bloquear Gateways por Conquistas",
   "tensura_ali_addon.configuration.enableGatewayScaling": "Ativar Escalonamento dos Gateways",
   "tensura_ali_addon.configuration.gatewayGrantResistances": "Garantir Resistências e Nulificações",
   "tensura_ali_addon.configuration.gatewayGrantCombatSkills": "Garantir Skills de Combate e Regen",
@@ -200,6 +201,7 @@
   "tensura_ali_addon.carrion_hunt": "Caçada de Carrion",
   "tensura_ali_addon.rimuru_challenge": "Desafio de Rimuru",
   "tensura_ali_addon.luminous_nightmare": "Rainha dos Pesadelos",
+  "tensura_ali_addon.colossus_forge_trial": "Forja do Colosso Elemental",
 
   "command.tensura_ali_addon.progress.banner": "=== Aliran Tensura Additions — Progresso ===",
   "command.tensura_ali_addon.progress.section.adaptation": "[Linha de Adaptação]",
@@ -284,6 +286,7 @@
   "tooltip.tensura_ali_addon.relic.no_drawback": "Relíquia Final Fundida — Sem Efeitos Colaterais",
 
   "message.tensura_ali_addon.gateway_completed": "Portal Concluído: [%s] registrado no seu progresso!",
+  "message.tensura_ali_addon.gateway_locked": "Portal bloqueado: você precisa da conquista [%s] para abrir %s.",
   "command.tensura_ali_addon.progress.section.gateways": "[Desafios de Gateways]",
   "command.tensura_ali_addon.progress.gateways_summary": "Gateways Concluídos: %s / %s (use /aliran progress gateways para detalhes)",
   "command.tensura_ali_addon.progress.gateways_header": "Gateways Concluídos (%s / %s):",

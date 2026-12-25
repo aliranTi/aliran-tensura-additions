@@ -159,6 +159,7 @@
   "tensura_ali_addon.configuration.rallyDurationSeconds": "Sovereign Rally Duration (s)",
 
   "tensura_ali_addon.configuration.gateways": "Gateways: Difficulty & Resistances",
+  "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled": "Lock Gateways by Advancements",
   "tensura_ali_addon.configuration.enableGatewayScaling": "Enable Gateway Mob Scaling",
   "tensura_ali_addon.configuration.gatewayGrantResistances": "Grant Resistances & Nullifications",
   "tensura_ali_addon.configuration.gatewayGrantCombatSkills": "Grant Combat & Regen Skills",
@@ -200,6 +201,7 @@
   "tensura_ali_addon.carrion_hunt": "Carrion's Hunt",
   "tensura_ali_addon.rimuru_challenge": "Rimuru's Challenge",
   "tensura_ali_addon.luminous_nightmare": "Queen of Nightmares",
+  "tensura_ali_addon.colossus_forge_trial": "Elemental Colossus Forge",
 
   "command.tensura_ali_addon.progress.banner": "=== Aliran Tensura Additions — Progress ===",
   "command.tensura_ali_addon.progress.section.adaptation": "[Adaptation Line]",
@@ -284,6 +286,7 @@
   "tooltip.tensura_ali_addon.relic.no_drawback": "Final Fused Relic — Zero Drawbacks",
 
   "message.tensura_ali_addon.gateway_completed": "Gateway Trial Cleared: [%s] recorded in your progress!",
+  "message.tensura_ali_addon.gateway_locked": "Gateway locked: you need the advancement [%s] to open %s.",
   "command.tensura_ali_addon.progress.section.gateways": "[Gateway Trials]",
   "command.tensura_ali_addon.progress.gateways_summary": "Cleared Gateways: %s / %s (use /aliran progress gateways for details)",
   "command.tensura_ali_addon.progress.gateways_header": "Cleared Gateways (%s / %s):",

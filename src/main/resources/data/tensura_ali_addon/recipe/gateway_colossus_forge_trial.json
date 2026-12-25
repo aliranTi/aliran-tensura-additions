@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "gateways"
+    }
+  ],
+  "type": "gateways:gate_recipe",
+  "group": "tensura_ali_addon_gateways",
+  "pattern": [
+    "PMP",
+    "CEC",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "tensura:pure_magisteel_ingot"
+    },
+    "M": {
+      "item": "tensura:high_quality_magic_crystal"
+    },
+    "C": {
+      "item": "tensura:element_core_empty"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "B": {
+      "item": "minecraft:anvil"
+    }
+  },
+  "result": {
+    "id": "gateways:gate_pearl"
+  },
+  "gateway": "tensura_ali_addon:colossus_forge_trial"
+}

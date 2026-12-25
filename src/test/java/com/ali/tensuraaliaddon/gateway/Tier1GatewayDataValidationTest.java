@@ -1,0 +1,211 @@
+package com.ali.tensuraaliaddon.gateway;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class Tier1GatewayDataValidationTest {
+
+    private static final Path GATEWAYS_DIR = Path.of("src/main/resources/data/tensura_ali_addon/gateways");
+    private static final Path COLOSSUS_GATEWAY_JSON = GATEWAYS_DIR.resolve("colossus_forge_trial.json");
+    private static final Path COLOSSUS_RECIPE_JSON = Path.of(
+            "src/main/resources/data/tensura_ali_addon/recipe/gateway_colossus_forge_trial.json");
+    private static final Path PT_BR_JSON = Path.of("src/main/resources/assets/tensura_ali_addon/lang/pt_br.json");
+    private static final Path EN_US_JSON = Path.of("src/main/resources/assets/tensura_ali_addon/lang/en_us.json");
+    private static final Path GRADLE_PROPERTIES = Path.of("gradle.properties");
+    private static final Path ROADMAP_MD = Path.of("docs/ROADMAP.md");
+
+    @Test
+    void versionAndGatewayCountMatch180Spec() throws IOException {
+        Properties props = new Properties();
+        try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
+            props.load(reader);
+        }
+        assertEquals("1.8.0", props.getProperty("mod_version"));
+        String desc = props.getProperty("mod_description", "");
+        assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
+
+        assertTrue(GatewayCompletionTracker.BASE_GATEWAYS.contains("colossus_forge_trial"));
+        assertEquals(16, GatewayCompletionTracker.BASE_GATEWAYS.size());
+        assertEquals(3, GatewayCompletionTracker.NEB_GATEWAYS.size());
+
+        List<Path> jsonFiles;
+        try (Stream<Path> stream = Files.list(GATEWAYS_DIR)) {
+            jsonFiles = stream.filter(p -> p.getFileName().toString().endsWith(".json")).toList();
+        }
+        assertEquals(19, jsonFiles.size(), "Expected exactly 19 gateway JSON files");
+
+        Set<String> fileIds = jsonFiles.stream()
+                .map(p -> p.getFileName().toString().replaceFirst("\\.json$", ""))
+                .collect(Collectors.toSet());
+
+        Set<String> trackerIds = new HashSet<>(GatewayCompletionTracker.BASE_GATEWAYS);
+        trackerIds.addAll(GatewayCompletionTracker.NEB_GATEWAYS);
+        assertEquals(trackerIds, fileIds);
+    }
+
+    @Test
+    void colossusForgeTrialJsonIsValidAndMatchesEntityAndVariantConstraints() throws IOException {
+        JsonObject root = JsonParser.parseString(Files.readString(COLOSSUS_GATEWAY_JSON, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+
+        assertEquals("gateways:normal", root.get("type").getAsString());
+        assertTrue(hasGatewaysModCondition(root));
+
+        JsonArray waves = root.getAsJsonArray("waves");
+        assertNotNull(waves);
+        assertEquals(4, waves.size(), "Expected 4-wave progression");
+
+        Set<String> allowedEntities = Set.of(
+                "tensura:metal_slime",
+                "tensura:dwarf",
+                "tensura:armorsaurus",
+                "tensura:elemental_colossus"
+        );
+        Set<String> seenEntities = new HashSet<>();
+        boolean sawFinaleTag = false;
+
+        for (JsonElement waveElem : waves) {
+            JsonObject wave = waveElem.getAsJsonObject();
+            JsonArray entities = wave.getAsJsonArray("entities");
+            assertNotNull(entities);
+            assertFalse(entities.isEmpty());
+
+            for (JsonElement entElem : entities) {
+                JsonObject ent = entElem.getAsJsonObject();
+                String entityId = ent.get("entity").getAsString();
+                assertTrue(
+                        allowedEntities.contains(entityId),
+                        () -> "Unexpected entity in colossus_forge_trial: " + entityId
+                );
+                seenEntities.add(entityId);
+
+                assertTrue(ent.has("finalize_spawn"), "Entity entry must declare finalize_spawn");
+                if ("tensura:elemental_colossus".equals(entityId)) {
+                    assertFalse(ent.get("finalize_spawn").getAsBoolean(), "elemental_colossus finalize_spawn must be false");
+                }
+
+                JsonObject nbt = ent.getAsJsonObject("nbt");
+                assertNotNull(nbt, "Entity entry must have nbt object");
+
+                JsonArray tags = nbt.getAsJsonArray("Tags");
+                assertNotNull(tags);
+                for (JsonElement tagElem : tags) {
+                    if ("ali_gateway_finale:colossus_forge_trial".equals(tagElem.getAsString())) {
+                        sawFinaleTag = true;
+                    }
+                }
+            }
+        }
+
+        assertEquals(allowedEntities, seenEntities,
+                "Expected metal_slime, dwarf, armorsaurus, and elemental_colossus in colossus_forge_trial");
+        assertTrue(sawFinaleTag, "ali_gateway_finale:colossus_forge_trial tag must be present");
+    }
+
+    @Test
+    void colossusForgeTrialRecipeJsonIsValid() throws IOException {
+        JsonObject recipe = JsonParser.parseString(Files.readString(COLOSSUS_RECIPE_JSON, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+
+        assertTrue(hasGatewaysModCondition(recipe));
+        assertEquals("gateways:gate_recipe", recipe.get("type").getAsString());
+        assertEquals("tensura_ali_addon:colossus_forge_trial", recipe.get("gateway").getAsString());
+
+        JsonObject result = recipe.getAsJsonObject("result");
+        assertNotNull(result);
+        assertEquals("gateways:gate_pearl", result.get("id").getAsString());
+    }
+
+    @Test
+    void localizationFilesContainNonEmptyEmojiFreeTier1Keys() throws IOException {
+        JsonObject ptBr = JsonParser.parseString(Files.readString(PT_BR_JSON, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+        JsonObject enUs = JsonParser.parseString(Files.readString(EN_US_JSON, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+
+        List<String> requiredKeys = List.of(
+                "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled",
+                "message.tensura_ali_addon.gateway_locked",
+                "tensura_ali_addon.colossus_forge_trial"
+        );
+
+        for (String key : requiredKeys) {
+            assertValidLangEntry(ptBr, key, "pt_br.json");
+            assertValidLangEntry(enUs, key, "en_us.json");
+        }
+    }
+
+    @Test
+    void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
+        String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
+
+        assertTrue(roadmap.contains("1.8.0"), "ROADMAP.md should document v1.8.0");
+        assertTrue(roadmap.contains("Tier 1"), "ROADMAP.md should document Tier 1");
+        assertTrue(roadmap.contains("Tier 2"), "ROADMAP.md should document Tier 2 as future stage");
+        assertTrue(roadmap.contains("Tier 3"), "ROADMAP.md should document Tier 3 as future stage");
+        assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
+        assertTrue(roadmap.contains("/aliran progress relics"),
+                "ROADMAP.md should retain pushed-forward v1.7.3 items");
+    }
+
+    private static boolean hasGatewaysModCondition(JsonObject root) {
+        JsonArray conditions = root.getAsJsonArray("neoforge:conditions");
+        if (conditions == null) {
+            return false;
+        }
+        for (JsonElement elem : conditions) {
+            JsonObject cond = elem.getAsJsonObject();
+            if ("neoforge:mod_loaded".equals(cond.get("type").getAsString())
+                    && "gateways".equals(cond.get("modid").getAsString())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void assertValidLangEntry(JsonObject langJson, String key, String fileName) {
+        assertTrue(langJson.has(key), () -> "Missing key '" + key + "' in " + fileName);
+        String value = langJson.get(key).getAsString();
+        assertFalse(value.isBlank(), () -> "Blank value for '" + key + "' in " + fileName);
+        assertFalse(containsEmojiOrSymbol(value),
+                () -> "Emoji or disallowed symbol found in '" + key + "' (" + fileName + "): " + value);
+    }
+
+    private static boolean containsEmojiOrSymbol(String text) {
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+
+            if (Character.isSurrogate((char) cp) || cp > 0xFFFF) {
+                return true;
+            }
+            if ((cp >= 0x2600 && cp <= 0x27BF)
+                    || (cp >= 0x2300 && cp <= 0x23FF)
+                    || (cp >= 0x2B00 && cp <= 0x2BFF)
+                    || cp == 0xFE0F
+                    || cp == 0x200D) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
