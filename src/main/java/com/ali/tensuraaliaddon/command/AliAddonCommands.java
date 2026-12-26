@@ -2,6 +2,8 @@ package com.ali.tensuraaliaddon.command;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
@@ -554,9 +556,58 @@ public final class AliAddonCommands {
                 "command.tensura_ali_addon.progress.gateways_header", done, active.size()
         ).withStyle(ChatFormatting.YELLOW));
 
+        boolean lockEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.GATEWAY_ADVANCEMENT_LOCK_ENABLED.get();
+
         for (String id : active) {
             boolean cleared = completed.contains(id);
-            sendChecklistLine(player, cleared, Component.translatable(TensuraAliAddon.MOD_ID + "." + id));
+            MutableComponent name = Component.translatable(TensuraAliAddon.MOD_ID + "." + id);
+            if (cleared) {
+                sendChecklistLine(player, true, name);
+                continue;
+            }
+            GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
+                    lockEnabled,
+                    TensuraAliAddon.MOD_ID + ":" + id,
+                    adv -> {
+                        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(adv);
+                        return rl != null && GatewayAdvancementLockHandler.hasServerAdvancement(player, rl);
+                    },
+                    completed::contains
+            );
+            if (decision.allowed()) {
+                MutableComponent line = Component.literal(" [○] ").withStyle(ChatFormatting.AQUA)
+                        .append(name.withStyle(ChatFormatting.WHITE))
+                        .append(Component.literal(" "))
+                        .append(Component.translatable("command.tensura_ali_addon.progress.gateway_unlocked")
+                                .withStyle(ChatFormatting.AQUA));
+                player.sendSystemMessage(line);
+            } else {
+                MutableComponent missingList = Component.empty();
+                boolean first = true;
+                for (String advStr : decision.missingAdvancements()) {
+                    if (!first) {
+                        missingList.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+                    }
+                    first = false;
+                    net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(advStr);
+                    missingList.append(GatewayAdvancementLockHandler.resolveAdvancementTitle(player.getServer(), rl, advStr)
+                            .copy().withStyle(ChatFormatting.RED));
+                }
+                for (String reqGw : decision.missingGateways()) {
+                    if (!first) {
+                        missingList.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+                    }
+                    first = false;
+                    missingList.append(Component.translatable(TensuraAliAddon.MOD_ID + "." + reqGw)
+                            .withStyle(ChatFormatting.GOLD));
+                }
+                MutableComponent line = Component.literal(" [✘] ").withStyle(ChatFormatting.RED)
+                        .append(name.withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(" "))
+                        .append(Component.translatable("command.tensura_ali_addon.progress.gateway_locked", missingList)
+                                .withStyle(ChatFormatting.DARK_RED));
+                player.sendSystemMessage(line);
+            }
         }
         return 1;
     }

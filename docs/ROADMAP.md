@@ -83,27 +83,25 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
     6. *Oficina Portátil* (Pressionar: Bancada de Ferreiro do Tensura; Agachar+Pressionar: Mesa de Ferraria do Vanilla).
 - [x] Integração com `/aliran progress artifice`, Advancement (`Soberano da Forja`), `Tensura Skill Wiki`, ícone 32x32 e `AliAddonConfig`.
 
-### Fase 4 (v1.8.0 / 1.8) — Sistema de Trava de Conquistas nos Gateways e Tier 1 *(Concluída)*
-**Objetivo:** Introduzir o sistema global de bloqueio por conquistas na abertura de Gateways (controlado por uma única configuração booleana) e entregar o **Tier 1** da progressão em 3 Tiers.
+### Fase 4 (v1.8.0 a v1.8.1) — Sistema de Trava de Conquistas nos 19 Gateways e 19º Portal *(Concluída)*
+**Objetivo:** Introduzir o sistema global de bloqueio por conquistas e progressão em cadeia na abertura de Gateways (controlado por uma única configuração booleana) e cobrir todos os 19 Gateways com tooltips ao vivo e status no `/aliran progress gateways`.
 
-- [x] **Sistema Global de Bloqueio por Conquista (`gatewayAdvancementLockEnabled`)**
+- [x] **Sistema Global de Bloqueio por Conquista e Cadeia (`gatewayAdvancementLockEnabled`)**
   - Interceptação em `PlayerInteractEvent.RightClickBlock` (`EventPriority.HIGH`) inspecionando `gateways:gate_pearl` e o componente `gateways:gateway`.
-  - Toggle global único em `AliAddonConfig` (`[gateways].gatewayAdvancementLockEnabled`, padrão `true`): quando ativo, bloqueia a abertura de Gateways mapeados até que o jogador conclua a conquista exigida; quando desativado, libera todos os portais sem verificação.
-- [x] **Estrutura em 3 Tiers e Entrega do Tier 1**
-  - **Tier 1 *(Entregue na v1.8.0)*:**
-    - **19º Gateway (`colossus_forge_trial` — *Forja do Colosso Elemental*):** 4 ondas progressivas com mobs de combate real (`tensura:metal_slime`, `tensura:dwarf` com `silver_set`, `tensura:armorsaurus`) e chefe final `tensura:elemental_colossus`, travado por `tensura:spirit_protector`.
-    - **Travas padrão em portais existentes compatíveis:** `dwargon_trial` -> `tensura:master_smith` e `elemental_sanctum` -> `tensura:labyrinth`.
-    - Portais iniciais de horda permanecem abertos por padrão.
-  - **Tier 2 *(Etapa Futura — Planejada)*:** travas e composição de portais intermediários/avançados (ex.: `orc_disaster_trial`, `otherworlder_gauntlet`, `hinata_judgment`) e um novo Gateway dedicado ao Tier 2 vinculados a conquistas intermediárias/avançadas do Tensura (`tensura:conqueror_of_flames`, `tensura:hero_king`, `tensura:great_saint_of_the_west`, `tensura:sa_rank`).
-  - **Tier 3 *(Etapa Futura — Planejada)*:** travas e composição de portais endgame e de soberanos `tensura_neb` (`carrion_hunt`, `rimuru_challenge`, `luminous_nightmare`) e um novo Gateway dedicado ao Tier 3 vinculados a conquistas de Despertar e endgame (`tensura:higher_form`, `tensura:s_rank`, `tensura:ss_rank`, `tensura:hell`).
+  - Toggle global único em `AliAddonConfig` (`[gateways].gatewayAdvancementLockEnabled`, padrão `true`): quando ativo, exige todas as conquistas do Tensura e Gateways pré-requisitos configurados; quando desativado, libera todos os 19 portais.
+  - Tooltip ao vivo na Pérola (`GatewayPearlTooltipHandler` + `GatewayProgressSyncPayload`) e status `[✔]` / `[○] (Liberado)` / `[✘] (Travado)` no `/aliran progress gateways`.
+- [x] **19º Gateway (`colossus_forge_trial` — *Forja do Colosso Elemental*):** 4 ondas progressivas com mobs de combate real (`tensura:metal_slime`, `tensura:dwarf` com `silver_set`, `tensura:armorsaurus`) e chefe final `tensura:elemental_colossus`, travado por `tensura:spirit_protector`.
+- [x] **Travas Completas dos 19 Gateways (`v1.8.1`):**
+  - **9 Portais de Horda:** cada portal travado por conquista temática de mob/rank do Tensura (`lizardman_warband` também em cadeia com `orc_raiders`).
+  - **7 Portais de Boss & Facção:** travas temáticas de chefes, ranks e cadeia (`orc_disaster_trial`, `otherworlder_gauntlet`, `hinata_judgment`).
+  - **3 Portais Endgame (`tensura_neb`):** travas de Despertar, Rank SS, Charybdis, Ruler of Monsters, Hell e cadeia a partir de `hinata_judgment`.
 
 ---
 
-## Próximas Etapas (Empurradas após a v1.8.0)
+## Próximas Etapas (Empurradas após a v1.8.1)
 
-### Fase 5 (v1.9.x) — Tiers 2 e 3 de Gateways e Itens Planejados da antiga v1.7.3 *(Planejada)*
-- [ ] **Entrega do Tier 2 e Tier 3 do Sistema de Gateways**
-  - Ativação das travas de conquistas do Tier 2 e Tier 3 com seus respectivos novos Gateways temáticos.
+### Fase 5 (v1.9.x) — Novos Gateways de Tier 2/3 e Itens Planejados da antiga v1.7.3 *(Planejada)*
+- [ ] **Novos Gateways Temáticos Adicionais (Tier 2 e Tier 3):** portais extras opcionais expandindo a variedade endgame.
 - [ ] **Itens empurrados da antiga v1.7.3:**
   - Subcomando `/aliran progress relics` para listar relíquias obtidas, equipadas e materiais faltantes.
   - Absorção em lote de livros encantados no inventário em *Senhor da Forja*.

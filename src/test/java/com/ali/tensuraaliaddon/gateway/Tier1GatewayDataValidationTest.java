@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("1.8.0", props.getProperty("mod_version"));
+        assertEquals("1.8.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -145,6 +145,16 @@ class Tier1GatewayDataValidationTest {
         List<String> requiredKeys = List.of(
                 "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled",
                 "message.tensura_ali_addon.gateway_locked",
+                "message.tensura_ali_addon.gateway_locked_header",
+                "message.tensura_ali_addon.gateway_locked_advancement",
+                "message.tensura_ali_addon.gateway_locked_prerequisite",
+                "tooltip.tensura_ali_addon.gateway.requirements_header",
+                "tooltip.tensura_ali_addon.gateway.status_unlocked",
+                "tooltip.tensura_ali_addon.gateway.status_locked",
+                "tooltip.tensura_ali_addon.gateway.req_advancement",
+                "tooltip.tensura_ali_addon.gateway.req_gateway",
+                "command.tensura_ali_addon.progress.gateway_unlocked",
+                "command.tensura_ali_addon.progress.gateway_locked",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -158,10 +168,7 @@ class Tier1GatewayDataValidationTest {
     void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
         String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
 
-        assertTrue(roadmap.contains("1.8.0"), "ROADMAP.md should document v1.8.0");
-        assertTrue(roadmap.contains("Tier 1"), "ROADMAP.md should document Tier 1");
-        assertTrue(roadmap.contains("Tier 2"), "ROADMAP.md should document Tier 2 as future stage");
-        assertTrue(roadmap.contains("Tier 3"), "ROADMAP.md should document Tier 3 as future stage");
+        assertTrue(roadmap.contains("1.8.1"), "ROADMAP.md should document v1.8.1");
         assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
         assertTrue(roadmap.contains("/aliran progress relics"),
                 "ROADMAP.md should retain pushed-forward v1.7.3 items");

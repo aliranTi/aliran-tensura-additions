@@ -559,5 +559,18 @@
   "command.tensura_ali_addon.admin.relics_given": "[Admin] Gave all %s Gateway Relics to %s.",
   "command.tensura_ali_addon.admin.materials_given": "[Admin] Gave 16x of all Gateway Relic materials to %s.",
   "command.tensura_ali_addon.admin.gateways_completed": "[Admin] Marked all %s active Gateways as completed for %s.",
-  "command.tensura_ali_addon.admin.gateways_reset": "[Admin] Reset Gateway completion progress for %s."
+  "command.tensura_ali_addon.admin.gateways_reset": "[Admin] Reset Gateway completion progress for %s.",
+
+  "message.tensura_ali_addon.gateway_locked_header": "Gateway locked: %s requires:",
+  "message.tensura_ali_addon.gateway_locked_advancement": " - Advancement: %s",
+  "message.tensura_ali_addon.gateway_locked_prerequisite": " - Complete Gateway: %s",
+
+  "tooltip.tensura_ali_addon.gateway.requirements_header": "Gateway Requirements:",
+  "tooltip.tensura_ali_addon.gateway.status_unlocked": "[Unlocked] Ready to open",
+  "tooltip.tensura_ali_addon.gateway.status_locked": "[Locked] Missing requirements:",
+  "tooltip.tensura_ali_addon.gateway.req_advancement": "Advancement: %s",
+  "tooltip.tensura_ali_addon.gateway.req_gateway": "Gateway: %s",
+
+  "command.tensura_ali_addon.progress.gateway_unlocked": "(Unlocked)",
+  "command.tensura_ali_addon.progress.gateway_locked": "(Locked: %s)"
 }

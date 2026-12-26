@@ -2,9 +2,14 @@ package com.ali.tensuraaliaddon.network;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.RelicVisualClientState;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
+import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.IEventBus;
@@ -12,6 +17,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 public final class ModNetwork {
     private ModNetwork() {
@@ -22,7 +32,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("3");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("4");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -33,6 +43,18 @@ public final class ModNetwork {
                 RelicVisualSyncPayload.STREAM_CODEC,
                 ModNetwork::handleRelicVisualSync
         );
+        registrar.playToClient(
+                GatewayProgressSyncPayload.TYPE,
+                GatewayProgressSyncPayload.STREAM_CODEC,
+                ModNetwork::handleGatewayProgressSync
+        );
+    }
+
+    private static void handleGatewayProgressSync(GatewayProgressSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> GatewayProgressClientState.update(
+                payload.completedGateways(),
+                payload.completedAdvancements()
+        ));
     }
 
     private static void handleRelicVisualSync(RelicVisualSyncPayload payload, IPayloadContext context) {
@@ -108,5 +130,24 @@ public final class ModNetwork {
                     new RelicVisualSyncPayload(target.getId(), mask)
             );
         }
+    }
+
+    public static void syncGatewayProgress(ServerPlayer player) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        List<String> completedGateways = new ArrayList<>(GatewayCompletionTracker.getCompletedGateways(player));
+        Set<String> trackedAdvs = new LinkedHashSet<>();
+        for (GatewayAdvancementLockManager.GatewayLockRule rule : GatewayAdvancementLockManager.getDefaultRules().values()) {
+            trackedAdvs.addAll(rule.requiredAdvancements());
+        }
+        List<String> earnedAdvs = new ArrayList<>();
+        for (String advStr : trackedAdvs) {
+            ResourceLocation advId = ResourceLocation.tryParse(advStr);
+            if (advId != null && GatewayAdvancementLockHandler.hasServerAdvancement(player, advId)) {
+                earnedAdvs.add(advStr);
+            }
+        }
+        PacketDistributor.sendToPlayer(player, new GatewayProgressSyncPayload(completedGateways, earnedAdvs));
     }
 }

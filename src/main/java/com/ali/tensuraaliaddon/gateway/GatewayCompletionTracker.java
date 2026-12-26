@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.gateway;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
+import com.ali.tensuraaliaddon.network.ModNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -67,6 +68,13 @@ public final class GatewayCompletionTracker {
     public static void register(IEventBus forgeBus) {
         forgeBus.addListener(GatewayCompletionTracker::onLivingDeath);
         forgeBus.addListener(GatewayCompletionTracker::onPlayerClone);
+        forgeBus.addListener(GatewayCompletionTracker::onPlayerLoggedIn);
+    }
+
+    private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ModNetwork.syncGatewayProgress(player);
+        }
     }
 
     public static boolean isGatewaysModLoaded() {
@@ -119,6 +127,7 @@ public final class GatewayCompletionTracker {
         if (persistent.contains(NBT_ROOT, Tag.TAG_COMPOUND)) {
             persistent.getCompound(NBT_ROOT).remove(NBT_COMPLETED);
         }
+        ModNetwork.syncGatewayProgress(player);
     }
 
     public static boolean recordCompletion(ServerPlayer player, String gatewayId) {
@@ -145,6 +154,7 @@ public final class GatewayCompletionTracker {
                     "message.tensura_ali_addon.gateway_completed",
                     gatewayName
             ).withStyle(ChatFormatting.GOLD));
+            ModNetwork.syncGatewayProgress(player);
         }
 
         if (existing.size() >= CONQUEROR_ADVANCEMENT_COUNT) {

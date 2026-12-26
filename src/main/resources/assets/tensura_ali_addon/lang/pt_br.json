@@ -559,5 +559,18 @@
   "command.tensura_ali_addon.admin.relics_given": "[Admin] Entregues todas as %s Relíquias dos Portais para %s.",
   "command.tensura_ali_addon.admin.materials_given": "[Admin] Entregues 16x de todos os materiais das Relíquias para %s.",
   "command.tensura_ali_addon.admin.gateways_completed": "[Admin] Todos os %s Gateways ativos foram marcados como concluídos para %s.",
-  "command.tensura_ali_addon.admin.gateways_reset": "[Admin] Progresso de Gateways concluídos zerado para %s."
+  "command.tensura_ali_addon.admin.gateways_reset": "[Admin] Progresso de Gateways concluídos zerado para %s.",
+
+  "message.tensura_ali_addon.gateway_locked_header": "Portal bloqueado: %s exige:",
+  "message.tensura_ali_addon.gateway_locked_advancement": " - Conquista: %s",
+  "message.tensura_ali_addon.gateway_locked_prerequisite": " - Concluir Portal: %s",
+
+  "tooltip.tensura_ali_addon.gateway.requirements_header": "Requisitos do Portal:",
+  "tooltip.tensura_ali_addon.gateway.status_unlocked": "[Liberado] Pronto para abrir",
+  "tooltip.tensura_ali_addon.gateway.status_locked": "[Travado] Requisitos pendentes:",
+  "tooltip.tensura_ali_addon.gateway.req_advancement": "Conquista: %s",
+  "tooltip.tensura_ali_addon.gateway.req_gateway": "Portal: %s",
+
+  "command.tensura_ali_addon.progress.gateway_unlocked": "(Liberado)",
+  "command.tensura_ali_addon.progress.gateway_locked": "(Travado: %s)"
 }

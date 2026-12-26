@@ -8,6 +8,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -19,6 +20,12 @@ public final class TensuraAliAddonClient {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(TensuraAliAddonClient::onAddLayers);
         TensuraSkillWikiCompat.registerIfLoaded(NeoForge.EVENT_BUS);
+        GatewayPearlTooltipHandler.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(TensuraAliAddonClient::onLoggingOut);
+    }
+
+    private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        GatewayProgressClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {

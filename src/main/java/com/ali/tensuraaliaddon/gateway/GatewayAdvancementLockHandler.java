@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.gateway;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.ModNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
@@ -16,10 +17,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.lang.reflect.Method;
@@ -29,13 +33,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Intercepts Gateways to Eternity pearl activation at HIGH priority on the server and blocks
- * opening locked Gateways until the player completes the required advancement (when enabled).
+ * opening locked Gateways until the player completes all required advancements and prerequisite
+ * Gateways (when the global toggle is enabled).
  * Inspects gateways:gate_pearl and gateways:gateway without hard-linking Gateways classes.
  */
 public final class GatewayAdvancementLockHandler {
-    private static final ResourceLocation GATE_PEARL_ID =
+    public static final ResourceLocation GATE_PEARL_ID =
             ResourceLocation.fromNamespaceAndPath("gateways", "gate_pearl");
-    private static final ResourceLocation GATEWAY_COMPONENT_ID =
+    public static final ResourceLocation GATEWAY_COMPONENT_ID =
             ResourceLocation.fromNamespaceAndPath("gateways", "gateway");
 
     private static final Set<ResourceLocation> WARNED_MISSING_ADVANCEMENTS = ConcurrentHashMap.newKeySet();
@@ -59,6 +64,13 @@ public final class GatewayAdvancementLockHandler {
 
     public static void register(IEventBus forgeBus) {
         forgeBus.addListener(EventPriority.HIGH, GatewayAdvancementLockHandler::onRightClickBlock);
+        forgeBus.addListener(GatewayAdvancementLockHandler::onAdvancementEarned);
+    }
+
+    private static void onAdvancementEarned(AdvancementEvent.AdvancementEarnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer && !serverPlayer.level().isClientSide()) {
+            ModNetwork.syncGatewayProgress(serverPlayer);
+        }
     }
 
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -70,19 +82,7 @@ public final class GatewayAdvancementLockHandler {
         }
 
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty()) {
-            return;
-        }
-        if (!GATE_PEARL_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
-            return;
-        }
-
-        DataComponentType<?> gatewayComponent = BuiltInRegistries.DATA_COMPONENT_TYPE.get(GATEWAY_COMPONENT_ID);
-        if (gatewayComponent == null || !stack.has(gatewayComponent)) {
-            return;
-        }
-
-        ResourceLocation gatewayId = extractGatewayId(stack, gatewayComponent);
+        ResourceLocation gatewayId = extractGatewayId(stack);
         if (gatewayId == null) {
             return;
         }
@@ -90,23 +90,57 @@ public final class GatewayAdvancementLockHandler {
         GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
                 true,
                 gatewayId,
-                advId -> hasServerAdvancement(serverPlayer, advId)
+                advId -> hasServerAdvancement(serverPlayer, advId),
+                reqGwId -> GatewayCompletionTracker.hasCompletedGateway(serverPlayer, reqGwId)
         );
 
         if (!decision.allowed()) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
 
-            ResourceLocation requiredAdvId = ResourceLocation.tryParse(decision.requiredAdvancementId());
-            Component advTitle = resolveAdvancementTitle(serverPlayer.getServer(), requiredAdvId, decision.requiredAdvancementId());
-            Component gatewayName = Component.translatable(gatewayId.getNamespace() + "." + gatewayId.getPath());
+            serverPlayer.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.PLAYERS, 0.85F, 1.0F);
 
+            Component gatewayName = Component.translatable(gatewayId.getNamespace() + "." + gatewayId.getPath());
             serverPlayer.sendSystemMessage(Component.translatable(
-                    "message.tensura_ali_addon.gateway_locked",
-                    advTitle,
+                    "message.tensura_ali_addon.gateway_locked_header",
                     gatewayName
-            ).withStyle(ChatFormatting.RED));
+            ).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+
+            for (String missingAdv : decision.missingAdvancements()) {
+                ResourceLocation advId = ResourceLocation.tryParse(missingAdv);
+                Component advTitle = resolveAdvancementTitle(serverPlayer.getServer(), advId, missingAdv);
+                serverPlayer.sendSystemMessage(Component.translatable(
+                        "message.tensura_ali_addon.gateway_locked_advancement",
+                        advTitle
+                ).withStyle(ChatFormatting.RED));
+            }
+
+            for (String missingGw : decision.missingGateways()) {
+                Component reqGwName = Component.translatable(TensuraAliAddon.MOD_ID + "." + missingGw);
+                serverPlayer.sendSystemMessage(Component.translatable(
+                        "message.tensura_ali_addon.gateway_locked_prerequisite",
+                        reqGwName
+                ).withStyle(ChatFormatting.RED));
+            }
         }
+    }
+
+    /**
+     * Extracts the target Gateway ResourceLocation from a gateways:gate_pearl ItemStack
+     * without requiring a compile-time dependency on Gateways to Eternity.
+     */
+    public static ResourceLocation extractGatewayId(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        if (!GATE_PEARL_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+            return null;
+        }
+        DataComponentType<?> gatewayComponent = BuiltInRegistries.DATA_COMPONENT_TYPE.get(GATEWAY_COMPONENT_ID);
+        if (gatewayComponent == null || !stack.has(gatewayComponent)) {
+            return null;
+        }
+        return extractGatewayId(stack, gatewayComponent);
     }
 
     private static ResourceLocation extractGatewayId(ItemStack stack, DataComponentType<?> gatewayComponent) {
@@ -155,7 +189,10 @@ public final class GatewayAdvancementLockHandler {
         return null;
     }
 
-    private static boolean hasServerAdvancement(ServerPlayer player, ResourceLocation advId) {
+    public static boolean hasServerAdvancement(ServerPlayer player, ResourceLocation advId) {
+        if (player == null || advId == null) {
+            return true;
+        }
         MinecraftServer server = player.getServer();
         if (server == null) {
             return true;
@@ -173,7 +210,7 @@ public final class GatewayAdvancementLockHandler {
         return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
-    private static Component resolveAdvancementTitle(
+    public static Component resolveAdvancementTitle(
             MinecraftServer server,
             ResourceLocation advId,
             String fallbackId
@@ -185,6 +222,9 @@ public final class GatewayAdvancementLockHandler {
                         .map(DisplayInfo::getTitle)
                         .orElseGet(() -> Component.literal(advId.toString()));
             }
+        }
+        if (advId != null && "tensura".equals(advId.getNamespace())) {
+            return Component.translatable("tensura.advancements." + advId.getPath() + ".title");
         }
         return Component.literal(fallbackId != null ? fallbackId : "");
     }

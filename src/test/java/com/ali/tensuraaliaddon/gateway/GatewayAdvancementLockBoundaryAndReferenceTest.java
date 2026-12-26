@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -19,6 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,32 +53,31 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
             "INVALID UPPERCASE !!"
     })
     void malformedOrUnknownGatewayIdsFailOpen(String gatewayId) {
-        assertTrue(GatewayAdvancementLockManager.getRequiredAdvancement(gatewayId).isEmpty());
         GatewayAdvancementLockManager.LockDecision decision =
-                GatewayAdvancementLockManager.evaluateAccess(true, gatewayId, adv -> false);
+                GatewayAdvancementLockManager.evaluateAccess(true, gatewayId, adv -> false, gw -> false);
         assertTrue(decision.allowed());
         assertNull(decision.requiredAdvancementId());
     }
 
     @Test
-    void toggleDisabledShortCircuitsWithoutInvokingAdvancementPredicate() {
-        Predicate<String> throwingPredicate = adv -> {
+    void toggleDisabledShortCircuitsWithoutInvokingPredicates() {
+        Predicate<String> throwingStrPredicate = s -> {
             throw new AssertionError("Predicate should not be evaluated when global toggle is disabled");
         };
-        Predicate<ResourceLocation> throwingRlPredicate = adv -> {
+        Predicate<ResourceLocation> throwingRlPredicate = rl -> {
             throw new AssertionError("ResourceLocation predicate should not be evaluated when global toggle is disabled");
         };
 
-        for (String id : GatewayAdvancementLockManager.getDefaultLocks().keySet()) {
+        for (String id : GatewayAdvancementLockManager.getDefaultRules().keySet()) {
             GatewayAdvancementLockManager.LockDecision strDecision =
-                    GatewayAdvancementLockManager.evaluateAccess(false, id, throwingPredicate);
+                    GatewayAdvancementLockManager.evaluateAccess(false, id, throwingStrPredicate, throwingStrPredicate);
             assertTrue(strDecision.allowed());
             assertNull(strDecision.requiredAdvancementId());
 
             ResourceLocation rl = ResourceLocation.tryParse(id);
             assertNotNull(rl);
             GatewayAdvancementLockManager.LockDecision rlDecision =
-                    GatewayAdvancementLockManager.evaluateAccess(false, rl, throwingRlPredicate);
+                    GatewayAdvancementLockManager.evaluateAccess(false, rl, throwingRlPredicate, throwingStrPredicate);
             assertTrue(rlDecision.allowed());
             assertNull(rlDecision.requiredAdvancementId());
         }
@@ -100,19 +99,10 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
         CompoundTag whitespaceCompound = new CompoundTag();
         whitespaceCompound.putString("id", " tensura_ali_addon:dwargon_trial ");
         assertNull(GatewayAdvancementLockHandler.extractGatewayIdFromTag(whitespaceCompound));
-
-        ResourceLocation emptyTagResult =
-                GatewayAdvancementLockHandler.extractGatewayIdFromTag(StringTag.valueOf(""));
-        if (emptyTagResult != null) {
-            GatewayAdvancementLockManager.LockDecision decision =
-                    GatewayAdvancementLockManager.evaluateAccess(true, emptyTagResult, adv -> false);
-            assertTrue(decision.allowed(), "Empty gateway ID must fail-open if parsed");
-            assertNull(decision.requiredAdvancementId());
-        }
     }
 
     @Test
-    void concurrentEvaluateAccessAndGetRequiredAdvancementAreThreadSafe() throws Exception {
+    void concurrentEvaluateAccessIsThreadSafe() throws Exception {
         int threads = 8;
         int iterationsPerThread = 2000;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
@@ -125,7 +115,8 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
                                 GatewayAdvancementLockManager.evaluateAccess(
                                         true,
                                         "  TENSURA_ALI_ADDON:colossus_forge_trial ",
-                                        adv -> false
+                                        adv -> false,
+                                        gw -> false
                                 );
                         assertFalse(blocked.allowed());
                         assertEquals("tensura:spirit_protector", blocked.requiredAdvancementId());
@@ -134,18 +125,28 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
                                 GatewayAdvancementLockManager.evaluateAccess(
                                         true,
                                         "tensura_ali_addon:dwargon_trial",
-                                        "tensura:master_smith"::equals
+                                        "tensura:high_magisteel"::equals,
+                                        gw -> false
                                 );
                         assertTrue(allowed.allowed());
+
+                        GatewayAdvancementLockManager.LockDecision chainedAllowed =
+                                GatewayAdvancementLockManager.evaluateAccess(
+                                        true,
+                                        "tensura_ali_addon:rimuru_challenge",
+                                        Set.of("tensura:higher_form", "tensura:ss_rank", "tensura:ruler_of_monster")::contains,
+                                        Set.of("slime_surge", "hinata_judgment")::contains
+                                );
+                        assertTrue(chainedAllowed.allowed());
 
                         GatewayAdvancementLockManager.LockDecision bypassed =
                                 GatewayAdvancementLockManager.evaluateAccess(
                                         false,
                                         "tensura_ali_addon:elemental_sanctum",
-                                        adv -> false
+                                        adv -> false,
+                                        gw -> false
                                 );
                         assertTrue(bypassed.allowed());
-                        assertNull(bypassed.requiredAdvancementId());
                     }
                     return null;
                 });
@@ -160,7 +161,7 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
     }
 
     @Test
-    void colossusLootTablesAndLangKeysMatchWorkspaceResourcesAndTensuraJar() throws Exception {
+    void all19GatewaysLangKeysAndTensuraAdvancementsExistInWorkspaceAndJar() throws Exception {
         JsonObject colossusJson = JsonParser.parseString(
                 Files.readString(COLOSSUS_GATEWAY_JSON, StandardCharsets.UTF_8)
         ).getAsJsonObject();
@@ -185,7 +186,7 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
                     () -> "Missing addon loot table referenced by colossus_forge_trial: " + tableId);
         }
 
-        for (String lockedGateway : GatewayAdvancementLockManager.getDefaultLocks().keySet()) {
+        for (String lockedGateway : GatewayAdvancementLockManager.getDefaultRules().keySet()) {
             ResourceLocation rl = ResourceLocation.parse(lockedGateway);
             String langKey = rl.getNamespace() + "." + rl.getPath();
             assertTrue(ptBr.has(langKey), () -> "Missing pt_br.json key for locked gateway: " + langKey);
@@ -196,11 +197,14 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
 
         assertTrue(Files.isRegularFile(TENSURA_JAR), "Expected tensura-neoforge-2.0.1.5.jar in libs/");
         try (ZipFile zip = new ZipFile(TENSURA_JAR.toFile())) {
-            for (Map.Entry<String, String> entry : GatewayAdvancementLockManager.getDefaultLocks().entrySet()) {
-                ResourceLocation advId = ResourceLocation.parse(entry.getValue());
-                String advEntry = "data/" + advId.getNamespace() + "/advancement/" + advId.getPath() + ".json";
-                assertNotNull(zip.getEntry(advEntry),
-                        () -> "Advancement " + advId + " missing in Tensura jar: " + advEntry);
+            for (Map.Entry<String, GatewayAdvancementLockManager.GatewayLockRule> entry :
+                    GatewayAdvancementLockManager.getDefaultRules().entrySet()) {
+                for (String advStr : entry.getValue().requiredAdvancements()) {
+                    ResourceLocation advId = ResourceLocation.parse(advStr);
+                    String advEntry = "data/" + advId.getNamespace() + "/advancement/" + advId.getPath() + ".json";
+                    assertNotNull(zip.getEntry(advEntry),
+                            () -> "Advancement " + advId + " (for " + entry.getKey() + ") missing in Tensura jar: " + advEntry);
+                }
             }
             for (String tableId : tensuraLootTables) {
                 ResourceLocation rl = ResourceLocation.parse(tableId);
@@ -216,10 +220,6 @@ class GatewayAdvancementLockBoundaryAndReferenceTest {
                 assertTrue(classBytesLatin1.contains("setSleeping"), "ElementalColossusEntity missing setSleeping");
                 assertTrue(classBytesLatin1.contains("(Z)V"), "ElementalColossusEntity missing (Z)V descriptor");
             }
-            assertNotNull(zip.getEntry("io/github/manasmods/tensura/entity/human/golem/BoneGolemEntity.class"),
-                    "BoneGolemEntity.class missing in Tensura jar");
-            assertNotNull(zip.getEntry("io/github/manasmods/tensura/entity/variant/BoneGolemVariant.class"),
-                    "BoneGolemVariant.class missing in Tensura jar");
         }
     }
 

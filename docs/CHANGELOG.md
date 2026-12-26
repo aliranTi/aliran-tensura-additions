@@ -1,5 +1,37 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.8.1 — Complete 19-Gateway Progression Locks, Pearl Tooltips & Chain Sync (English — for CurseForge)
+
+### Added — Full 19-Gateway Lock Matrix (Advancements + Chained Gateways)
+
+- **Multi-Requirement & Chained Gateway Progression (`GatewayAdvancementLockManager`):**
+  - Expanded the global `[gateways].gatewayAdvancementLockEnabled` lock system to cover **all 19 Gateways**, supporting multiple Tensura Advancements and chained Gateway prerequisites simultaneously.
+  - **9 Horde Gateways:** `goblin_patrol` (`empowerment`), `forest_hunt` (`getcha_better_leathers`), `direwolf_pack` (`hear_me_direwolves`), `spider_swarm` (`arachnophobic`), `orc_raiders` (`b_rank`), `barghest_pack` (`monster_tamer`), `lizardman_warband` (`a_rank` + `orc_raiders`), `creature_horde` (`vigilant`), `venom_nest` (`hiss_tory`).
+  - **7 Tensura Base Boss & Faction Gateways:** `slime_surge` (`tamed_a_slime` + `a_rank`), `dwargon_trial` (`high_magisteel`), `colossus_forge_trial` (`spirit_protector`), `orc_disaster_trial` (`eat_or_be_eaten` + `orc_raiders`), `elemental_sanctum` (`conqueror_of_flames` + `labyrinth`), `otherworlder_gauntlet` (`master_unique_skill` + `s_rank` + `orc_disaster_trial` + `dwargon_trial`), `hinata_judgment` (`great_saint_of_the_west` + `higher_form` + `s_rank` + `otherworlder_gauntlet` + `elemental_sanctum`).
+  - **3 Endgame Gateways (`tensura_neb`):** `carrion_hunt` (`higher_form` + `ruler_of_the_skies` + `hinata_judgment`), `rimuru_challenge` (`higher_form` + `ss_rank` + `ruler_of_monster` + `slime_surge` + `hinata_judgment`), `luminous_nightmare` (`higher_form` + `ss_rank` + `hell` + `hinata_judgment` + `carrion_hunt`).
+- **Live Gateway Pearl Tooltips & Multiplayer Sync (`GatewayPearlTooltipHandler` + `GatewayProgressSyncPayload`):**
+  - Hovering any `gateways:gate_pearl` displays live `[Unlocked]` / `[Locked]` status and a color-coded `[✔]` / `[✘]` checklist of required advancements and prerequisite Gateways, synced in real time on login, advancement earn, and Gateway completion.
+- **Upgraded `/aliran progress gateways` & Lock Feedback:**
+  - Differentiates completed (`[✔]`), unlocked (`[○] (Unlocked)`), and locked (`[✘] (Locked: ...)`) Gateways directly in chat; plays `CHEST_LOCKED` and prints every missing requirement when attempting to open a locked Pearl.
+
+---
+
+## v1.8.1 — Travas Completas dos 19 Gateways, Tooltip na Pérola e Cadeia de Progresso (Português)
+
+### Adicionado — Matriz Completa de Travas dos 19 Gateways (Conquistas + Cadeia)
+
+- **Suporte a Múltiplas Conquistas e Pré-requisitos em Cadeia (`GatewayAdvancementLockManager`):**
+  - Expandido o sistema sob o toggle global único `[gateways].gatewayAdvancementLockEnabled` para cobrir **todos os 19 Gateways**, combinando múltiplas conquistas oficiais do Tensura com conclusão prévia de outros Gateways.
+  - **9 Portais de Horda:** `goblin_patrol` (`empowerment`), `forest_hunt` (`getcha_better_leathers`), `direwolf_pack` (`hear_me_direwolves`), `spider_swarm` (`arachnophobic`), `orc_raiders` (`b_rank`), `barghest_pack` (`monster_tamer`), `lizardman_warband` (`a_rank` + `orc_raiders`), `creature_horde` (`vigilant`), `venom_nest` (`hiss_tory`).
+  - **7 Portais de Boss e Facção:** `slime_surge` (`tamed_a_slime` + `a_rank`), `dwargon_trial` (`high_magisteel`), `colossus_forge_trial` (`spirit_protector`), `orc_disaster_trial` (`eat_or_be_eaten` + `orc_raiders`), `elemental_sanctum` (`conqueror_of_flames` + `labyrinth`), `otherworlder_gauntlet` (`master_unique_skill` + `s_rank` + `orc_disaster_trial` + `dwargon_trial`), `hinata_judgment` (`great_saint_of_the_west` + `higher_form` + `s_rank` + `otherworlder_gauntlet` + `elemental_sanctum`).
+  - **3 Portais Endgame (`tensura_neb`):** `carrion_hunt` (`higher_form` + `ruler_of_the_skies` + `hinata_judgment`), `rimuru_challenge` (`higher_form` + `ss_rank` + `ruler_of_monster` + `slime_surge` + `hinata_judgment`), `luminous_nightmare` (`higher_form` + `ss_rank` + `hell` + `hinata_judgment` + `carrion_hunt`).
+- **Tooltip ao Vivo na Pérola do Gateway e Sync Multiplayer (`GatewayPearlTooltipHandler` + `GatewayProgressSyncPayload`):**
+  - Passar o mouse sobre qualquer `gateways:gate_pearl` exibe em tempo real `[Liberado]` / `[Travado]` e o checklist colorido (`[✔]` / `[✘]`) de conquistas e portais pré-requisitos, sincronizado automaticamente no login, ao ganhar conquistas e ao concluir Gateways.
+- **`/aliran progress gateways` Aprimorado e Feedback Sonoro:**
+  - Distingue portais concluídos (`[✔]`), liberados (`[○] (Liberado)`) e travados (`[✘] (Travado: ...)`) no chat; toca som de bloqueio e lista todos os requisitos faltantes ao tentar abrir uma Pérola travada.
+
+---
+
 ## v1.8.0 — Gateway Advancement Lock System & Tier 1 Colossus Forge Trial (English — for CurseForge)
 
 ### Added — Global Gateway Advancement Lock & 19th Gateway
