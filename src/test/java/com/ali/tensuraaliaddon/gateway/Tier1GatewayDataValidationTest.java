@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("1.8.1", props.getProperty("mod_version"));
+        assertEquals("1.8.2", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -155,6 +155,28 @@ class Tier1GatewayDataValidationTest {
                 "tooltip.tensura_ali_addon.gateway.req_gateway",
                 "command.tensura_ali_addon.progress.gateway_unlocked",
                 "command.tensura_ali_addon.progress.gateway_locked",
+                "command.tensura_ali_addon.progress.gateways_summary_detailed",
+                "command.tensura_ali_addon.progress.section.relics",
+                "command.tensura_ali_addon.progress.relics_summary",
+                "command.tensura_ali_addon.progress.relics_tier_basic",
+                "command.tensura_ali_addon.progress.relics_tier_intermediate",
+                "command.tensura_ali_addon.progress.relics_tier_advanced",
+                "command.tensura_ali_addon.progress.relics_materials_header",
+                "command.tensura_ali_addon.progress.relic_equipped",
+                "command.tensura_ali_addon.progress.relic_owned",
+                "message.tensura_ali_addon.artifice_radar_complete",
+                "message.tensura_ali_addon.artifice_radar_header",
+                "message.tensura_ali_addon.artifice_radar_samples",
+                "message.tensura_ali_addon.artifice_batch_none",
+                "message.tensura_ali_addon.artifice_batch_extracted",
+                "advancement.tensura_ali_addon.intermediate_reliquary.title",
+                "advancement.tensura_ali_addon.intermediate_reliquary.description",
+                "advancement.tensura_ali_addon.crown_of_gateways.title",
+                "advancement.tensura_ali_addon.crown_of_gateways.description",
+                "advancement.tensura_ali_addon.artifice_grimoire_complete.title",
+                "advancement.tensura_ali_addon.artifice_grimoire_complete.description",
+                "advancement.tensura_ali_addon.gateway_master.title",
+                "advancement.tensura_ali_addon.gateway_master.description",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -165,13 +187,33 @@ class Tier1GatewayDataValidationTest {
     }
 
     @Test
+    void customAdvancementsFor182AreValidJson() throws IOException {
+        Path advDir = Path.of("src/main/resources/data/tensura_ali_addon/advancement");
+        List<String> newAdvancements = List.of(
+                "intermediate_reliquary.json",
+                "crown_of_gateways.json",
+                "artifice_grimoire_complete.json",
+                "gateway_master.json"
+        );
+        for (String file : newAdvancements) {
+            Path path = advDir.resolve(file);
+            assertTrue(Files.exists(path), () -> "Missing advancement file: " + file);
+            JsonObject obj = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            assertTrue(obj.has("parent"), () -> "Missing parent in " + file);
+            assertTrue(obj.has("display"), () -> "Missing display in " + file);
+            assertTrue(obj.has("criteria"), () -> "Missing criteria in " + file);
+        }
+    }
+
+    @Test
     void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
         String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
 
-        assertTrue(roadmap.contains("1.8.1"), "ROADMAP.md should document v1.8.1");
+        assertTrue(roadmap.contains("1.8.2"), "ROADMAP.md should document v1.8.2");
         assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
         assertTrue(roadmap.contains("/aliran progress relics"),
-                "ROADMAP.md should retain pushed-forward v1.7.3 items");
+                "ROADMAP.md should document /aliran progress relics");
     }
 
     private static boolean hasGatewaysModCondition(JsonObject root) {

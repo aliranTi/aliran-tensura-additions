@@ -1,5 +1,6 @@
 package com.ali.tensuraaliaddon.skill.artifice;
 
+import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
@@ -383,6 +384,10 @@ public final class ArtificeEvolutionHelper {
                 instance.markDirty();
                 SkillAPI.getSkillsFrom(entity).markDirty();
 
+                if (targetMastery >= 100.0D && entity instanceof ServerPlayer sp) {
+                    AliAdvancementHelper.award(sp, AliAdvancementHelper.ADV_ARTIFICE_GRIMOIRE_COMPLETE);
+                }
+
                 if (announceOnMastered && oldMastery < 100.0D && targetMastery >= 100.0D) {
                     MutableComponent msg = Component.translatable(
                             "message.tensura_ali_addon.artifice_mastered",
@@ -410,6 +415,10 @@ public final class ArtificeEvolutionHelper {
     // ==================== Mode 3: Enchantment Discovery ====================
 
     public static void handleEnchantmentDiscovery(ServerPlayer player, ManasSkillInstance instance, int modeIndex) {
+        if (player.isShiftKeyDown()) {
+            showGrimoireMissingRadar(player, instance);
+            return;
+        }
         LordOfArtificeSkill skill = ModSkills.LORD_OF_ARTIFICE.get();
         boolean mastered = instance.isMastered(player);
 
@@ -503,6 +512,42 @@ public final class ArtificeEvolutionHelper {
         sendChat(player, msg);
         sendActionBar(player, msg);
         playForgeFX(player, SoundEvents.ANVIL_USE, 1.2F);
+    }
+
+    private static void showGrimoireMissingRadar(ServerPlayer player, ManasSkillInstance instance) {
+        List<Holder.Reference<Enchantment>> pool = getEligibleEnchantmentPool(player);
+        ItemEnchantments stored = IResearcherEnchanter.getAllEnchantments(player, instance);
+        List<Holder.Reference<Enchantment>> missing = new ArrayList<>();
+        for (Holder.Reference<Enchantment> holder : pool) {
+            if (stored.getLevel(holder) <= 0) {
+                missing.add(holder);
+            }
+        }
+        EnchantmentProgress progress = getEnchantmentProgress(player, instance);
+        if (missing.isEmpty()) {
+            sendChat(player, Component.translatable(
+                    "message.tensura_ali_addon.artifice_radar_complete",
+                    progress.unlockedCount(), progress.totalPool()
+            ).withStyle(ChatFormatting.GOLD));
+            return;
+        }
+
+        sendChat(player, Component.translatable(
+                "message.tensura_ali_addon.artifice_radar_header",
+                progress.unlockedCount(), progress.totalPool(), (int) progress.masteryPercent(), missing.size()
+        ).withStyle(ChatFormatting.GOLD));
+
+        int limit = Math.min(5, missing.size());
+        MutableComponent samples = Component.empty();
+        for (int i = 0; i < limit; i++) {
+            if (i > 0) {
+                samples.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            samples.append(Enchantment.getFullname(missing.get(i), 1).copy().withStyle(ChatFormatting.AQUA));
+        }
+        sendChat(player, Component.translatable(
+                "message.tensura_ali_addon.artifice_radar_samples", samples
+        ).withStyle(ChatFormatting.GRAY));
     }
 
     // ==================== Mode 4: Arcane Repair & Supreme Overforge ====================
@@ -651,6 +696,10 @@ public final class ArtificeEvolutionHelper {
     // ==================== Mode 5: Forge Analysis (Quick Extraction) ====================
 
     public static void handleQuickExtraction(ServerPlayer player, ManasSkillInstance instance, int modeIndex) {
+        if (player.isShiftKeyDown()) {
+            handleBatchBookExtraction(player, instance, modeIndex);
+            return;
+        }
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
             sendActionBar(player, Component.translatable("message.tensura_ali_addon.artifice_no_item")
@@ -744,6 +793,95 @@ public final class ArtificeEvolutionHelper {
                 (int) progress.masteryPercent()
         ).withStyle(ChatFormatting.AQUA));
         player.playNotifySound(SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    private static void handleBatchBookExtraction(ServerPlayer player, ManasSkillInstance instance, int modeIndex) {
+        LordOfArtificeSkill skill = ModSkills.LORD_OF_ARTIFICE.get();
+        boolean mastered = instance.isMastered(player);
+        double baseMp = AliAddonConfig.ARTIFICE_EXTRACT_MP_COST.get();
+        double mpPerBook = RelicEffectHandler.getAdjustedArtificeMpCost(player, mastered ? (baseMp * 0.5D) : baseMp);
+        Set<String> blacklist = new HashSet<>(skill.getBlacklistEnchantments());
+
+        int booksProcessed = 0;
+        int totalEnchantsAbsorbed = 0;
+        boolean stoppedByMp = false;
+
+        int invSize = player.getInventory().items.size();
+        for (int slot = 0; slot < invSize; slot++) {
+            ItemStack stack = player.getInventory().items.get(slot);
+            if (stack.isEmpty() || !stack.is(Items.ENCHANTED_BOOK)) {
+                continue;
+            }
+            if (!skill.isAllowedToCopyEnchantments(player, stack)) {
+                continue;
+            }
+            ItemEnchantments current = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+            if (current.isEmpty()) {
+                continue;
+            }
+
+            ItemEnchantments stored = IResearcherEnchanter.getAllEnchantments(player, instance);
+            int eligible = 0;
+            for (Holder<Enchantment> holder : current.keySet()) {
+                if (blacklist.contains(holder.getRegisteredName())) {
+                    continue;
+                }
+                int itemLvl = current.getLevel(holder);
+                int maxLvl = player.hasInfiniteMaterials() ? 255 : skill.getMaxLevel(holder);
+                int clamped = Math.min(itemLvl, maxLvl);
+                if (clamped > stored.getLevel(holder)) {
+                    eligible++;
+                }
+            }
+            if (eligible <= 0) {
+                continue;
+            }
+
+            if (!consumeMagicules(player, mpPerBook)) {
+                stoppedByMp = true;
+                break;
+            }
+
+            ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(current);
+            if (IResearcherEnchanter.addEnchantments(player, mutable, skill)) {
+                ItemEnchantments remaining = mutable.toImmutable();
+                if (remaining.isEmpty()) {
+                    player.getInventory().items.set(slot, new ItemStack(Items.BOOK, stack.getCount()));
+                } else {
+                    stack.set(DataComponents.STORED_ENCHANTMENTS, remaining);
+                }
+                booksProcessed++;
+                totalEnchantsAbsorbed += eligible;
+            }
+        }
+
+        if (booksProcessed == 0) {
+            if (stoppedByMp) {
+                sendActionBar(player, Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpPerBook)
+                        .withStyle(ChatFormatting.RED));
+            } else {
+                sendActionBar(player, Component.translatable("message.tensura_ali_addon.artifice_batch_none")
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            return;
+        }
+
+        syncEnchantmentMastery(player, instance, true);
+        EnchantmentProgress progress = getEnchantmentProgress(player, instance);
+        instance.setCoolDown(AliAddonConfig.ARTIFICE_EXTRACT_COOLDOWN_SECONDS.get(), modeIndex);
+        instance.markDirty();
+
+        MutableComponent msg = Component.translatable(
+                "message.tensura_ali_addon.artifice_batch_extracted",
+                totalEnchantsAbsorbed,
+                booksProcessed,
+                progress.unlockedCount(),
+                progress.totalPool(),
+                (int) progress.masteryPercent()
+        ).withStyle(ChatFormatting.AQUA);
+        sendChat(player, msg);
+        sendActionBar(player, msg);
+        playForgeFX(player, SoundEvents.GRINDSTONE_USE, 1.05F);
     }
 
     // ==================== Mode 6: Portable Workshop ====================

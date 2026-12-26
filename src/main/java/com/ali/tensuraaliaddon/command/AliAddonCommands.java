@@ -1,12 +1,14 @@
 package com.ali.tensuraaliaddon.command;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.ResistanceAdaptationHelper;
@@ -32,6 +34,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -69,6 +73,8 @@ public final class AliAddonCommands {
                                         .executes(ctx -> showArtificeProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("gateways")
                                         .executes(ctx -> showGatewaysProgress(ctx.getSource().getPlayerOrException(), true)))
+                                .then(Commands.literal("relics")
+                                        .executes(ctx -> showRelicsProgress(ctx.getSource().getPlayerOrException(), true)))
                                 .then(Commands.literal("race")
                                         .executes(ctx -> showRaceProgress(ctx.getSource().getPlayerOrException(), true)))
                         )
@@ -87,6 +93,7 @@ public final class AliAddonCommands {
         showCommandProgress(player, false);
         showShadowProgress(player, false);
         showArtificeProgress(player, false);
+        showRelicsSummary(player);
         showGatewaysSummary(player);
         return 1;
     }
@@ -520,17 +527,169 @@ public final class AliAddonCommands {
         return 1;
     }
 
+    private static void showRelicsSummary(ServerPlayer player) {
+        List<Item> allRelics = List.of(
+                ModItems.ADAPTATION_CHARM.get(),
+                ModItems.USURPER_SEAL.get(),
+                ModItems.SOVEREIGN_INSIGNIA.get(),
+                ModItems.CONDENSED_MAGICULE_CORE.get(),
+                ModItems.UMBRAL_CLOAK.get(),
+                ModItems.ARTIFICE_GAUNTLETS.get(),
+                ModItems.ECLIPSE_RELIQUARY.get(),
+                ModItems.SOVEREIGN_FORGE_RELIQUARY.get(),
+                ModItems.GATEWAY_SOVEREIGN_CROWN.get()
+        );
+        int owned = 0;
+        int equipped = 0;
+        for (Item relic : allRelics) {
+            boolean isEq = CuriosCompat.isRelicEquipped(player, relic);
+            boolean inInv = countItemInInventory(player, relic) > 0;
+            if (isEq) {
+                equipped++;
+                owned++;
+            } else if (inInv) {
+                owned++;
+            }
+        }
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.relics")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.relics_summary", owned, allRelics.size(), equipped
+        ).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static int showRelicsProgress(ServerPlayer player, boolean includeBanner) {
+        if (includeBanner) {
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.relics")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.relics_tier_basic")
+                .withStyle(ChatFormatting.YELLOW));
+        sendRelicStatusLine(player, ModItems.ADAPTATION_CHARM.get());
+        sendRelicStatusLine(player, ModItems.USURPER_SEAL.get());
+        sendRelicStatusLine(player, ModItems.SOVEREIGN_INSIGNIA.get());
+        sendRelicStatusLine(player, ModItems.CONDENSED_MAGICULE_CORE.get());
+        sendRelicStatusLine(player, ModItems.UMBRAL_CLOAK.get());
+        sendRelicStatusLine(player, ModItems.ARTIFICE_GAUNTLETS.get());
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.relics_tier_intermediate")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        sendRelicStatusLine(player, ModItems.ECLIPSE_RELIQUARY.get());
+        sendRelicStatusLine(player, ModItems.SOVEREIGN_FORGE_RELIQUARY.get());
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.relics_tier_advanced")
+                .withStyle(ChatFormatting.GOLD));
+        sendRelicStatusLine(player, ModItems.GATEWAY_SOVEREIGN_CROWN.get());
+
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.relics_materials_header")
+                .withStyle(ChatFormatting.AQUA));
+        sendMaterialSourceLine(player, ModItems.ADAPTIVE_ESSENCE.get(),
+                List.of("forest_hunt", "spider_swarm", "direwolf_pack", "creature_horde", "venom_nest"));
+        sendMaterialSourceLine(player, ModItems.USURPER_FRAGMENT.get(),
+                List.of("goblin_patrol", "orc_raiders", "barghest_pack", "lizardman_warband", "orc_disaster_trial"));
+        sendMaterialSourceLine(player, ModItems.SOVEREIGN_CREST.get(),
+                List.of("dwargon_trial", "otherworlder_gauntlet", "hinata_judgment"));
+        sendMaterialSourceLine(player, ModItems.RAW_MAGICULE_CRYSTAL.get(),
+                List.of("slime_surge", "elemental_sanctum", "colossus_forge_trial"));
+        sendMaterialSourceLine(player, ModItems.UMBRAL_SHARD.get(),
+                List.of("spider_swarm", "barghest_pack", "direwolf_pack", "venom_nest", "otherworlder_gauntlet", "luminous_nightmare"));
+        sendMaterialSourceLine(player, ModItems.ARTIFICE_CORE.get(),
+                List.of("dwargon_trial", "colossus_forge_trial", "orc_disaster_trial", "elemental_sanctum", "otherworlder_gauntlet", "hinata_judgment", "rimuru_challenge"));
+        sendMaterialSourceLine(player, ModItems.GATEWAY_HEART.get(),
+                List.of("colossus_forge_trial", "hinata_judgment", "carrion_hunt", "rimuru_challenge", "luminous_nightmare"));
+
+        return 1;
+    }
+
+    private static void sendRelicStatusLine(ServerPlayer player, Item relic) {
+        boolean equipped = CuriosCompat.isRelicEquipped(player, relic);
+        int invCount = countItemInInventory(player, relic);
+        MutableComponent name = relic.getDescription().copy();
+        if (equipped) {
+            player.sendSystemMessage(Component.literal(" [★] ").withStyle(ChatFormatting.GOLD)
+                    .append(name.withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal(" "))
+                    .append(Component.translatable("command.tensura_ali_addon.progress.relic_equipped")
+                            .withStyle(ChatFormatting.GREEN)));
+        } else if (invCount > 0) {
+            player.sendSystemMessage(Component.literal(" [✔] ").withStyle(ChatFormatting.GREEN)
+                    .append(name.withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal(" "))
+                    .append(Component.translatable("command.tensura_ali_addon.progress.relic_owned")
+                            .withStyle(ChatFormatting.GRAY)));
+        } else {
+            player.sendSystemMessage(Component.literal(" [✘] ").withStyle(ChatFormatting.RED)
+                    .append(name.withStyle(ChatFormatting.GRAY)));
+        }
+    }
+
+    private static void sendMaterialSourceLine(ServerPlayer player, Item material, List<String> gatewayIds) {
+        int count = countItemInInventory(player, material);
+        MutableComponent sources = Component.empty();
+        for (int i = 0; i < gatewayIds.size(); i++) {
+            if (i > 0) {
+                sources.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            sources.append(Component.translatable(TensuraAliAddon.MOD_ID + "." + gatewayIds.get(i))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        player.sendSystemMessage(Component.literal(" - ").withStyle(ChatFormatting.DARK_AQUA)
+                .append(material.getDescription().copy().withStyle(count > 0 ? ChatFormatting.GREEN : ChatFormatting.WHITE))
+                .append(Component.literal(" (x" + count + "): ").withStyle(count > 0 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY))
+                .append(sources));
+    }
+
+    private static int countItemInInventory(ServerPlayer player, Item item) {
+        int total = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
     private static void showGatewaysSummary(ServerPlayer player) {
         if (!GatewayCompletionTracker.isGatewaysModLoaded()) {
             return;
         }
         List<String> active = GatewayCompletionTracker.getActiveGatewayIds();
         Set<String> completed = GatewayCompletionTracker.getCompletedGateways(player);
-        int done = (int) active.stream().filter(completed::contains).count();
+        boolean lockEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.GATEWAY_ADVANCEMENT_LOCK_ENABLED.get();
+
+        int done = 0;
+        int unlocked = 0;
+        int locked = 0;
+        for (String id : active) {
+            if (completed.contains(id)) {
+                done++;
+                continue;
+            }
+            GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
+                    lockEnabled,
+                    TensuraAliAddon.MOD_ID + ":" + id,
+                    adv -> {
+                        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(adv);
+                        return rl != null && GatewayAdvancementLockHandler.hasServerAdvancement(player, rl);
+                    },
+                    completed::contains
+            );
+            if (decision.allowed()) {
+                unlocked++;
+            } else {
+                locked++;
+            }
+        }
+
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.gateways")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
         player.sendSystemMessage(Component.translatable(
-                "command.tensura_ali_addon.progress.gateways_summary", done, active.size()
+                "command.tensura_ali_addon.progress.gateways_summary_detailed",
+                done, active.size(), unlocked, locked
         ).withStyle(ChatFormatting.GRAY));
     }
 

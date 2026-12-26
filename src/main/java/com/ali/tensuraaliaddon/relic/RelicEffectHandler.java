@@ -603,9 +603,17 @@ public final class RelicEffectHandler {
             ModNetwork.syncRelicVisuals(player);
         }
 
-        // Grant First Relic advancement if player owns or wears any relic
+        // Grant Relic progression advancements cleanly (equipped or in inventory)
         if (equippedMask != 0 || hasAnyRelicInInventory(player)) {
             AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_FIRST_RELIC);
+        }
+        if ((equippedMask & RelicVisualClientState.MASK_INTERMEDIATE) != 0 || hasIntermediateRelicInInventory(player)) {
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_INTERMEDIATE_RELIQUARY);
+        }
+        if ((equippedMask & RelicVisualClientState.BIT_CROWN) != 0 || hasCrownInInventory(player)) {
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_FIRST_RELIC);
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_INTERMEDIATE_RELIQUARY);
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_CROWN_OF_GATEWAYS);
         }
     }
 
@@ -613,6 +621,26 @@ public final class RelicEffectHandler {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty() && ModItems.isAnyRelic(stack.getItem())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasIntermediateRelicInInventory(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && (stack.is(ModItems.ECLIPSE_RELIQUARY.get()) || stack.is(ModItems.SOVEREIGN_FORGE_RELIQUARY.get()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasCrownInInventory(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && stack.is(ModItems.GATEWAY_SOVEREIGN_CROWN.get())) {
                 return true;
             }
         }

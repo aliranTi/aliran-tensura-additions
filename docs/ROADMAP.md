@@ -96,27 +96,17 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
   - **7 Portais de Boss & Facção:** travas temáticas de chefes, ranks e cadeia (`orc_disaster_trial`, `otherworlder_gauntlet`, `hinata_judgment`).
   - **3 Portais Endgame (`tensura_neb`):** travas de Despertar, Rank SS, Charybdis, Ruler of Monsters, Hell e cadeia a partir de `hinata_judgment`.
 
+### Fase 5 e Fase 6 (v1.8.2) — Progresso de Relíquias, Melhorias de Forja, Conquistas e Wiki Enriquecida *(Concluída)*
+- [x] **Subcomando `/aliran progress relics`:** lista todas as 9 Relíquias por tier (Equipada / No Inventário / Faltante) e todos os 7 materiais de Gateways com contagem no inventário e fontes exatas de drop.
+- [x] **Qualidade de vida em *Senhor da Forja* (`Lord of Artifice`):**
+  - Absorção em lote de Livros Encantados no inventário via `Agachar + Pressionar` em *Análise de Forja*.
+  - Radar do Grimório via `Agachar + Pressionar` em *Descoberta de Encantamento* (0 MP / 0 CD), listando progresso e exemplos de encantamentos pendentes.
+- [x] **4 Novas Conquistas Personalizadas (com sync automático):** `intermediate_reliquary`, `crown_of_gateways`, `artifice_grimoire_complete` e `gateway_master`.
+- [x] **Progresso ao Vivo & Wiki Enriquecida:** resumo detalhado de Gateways (`Concluídos / Liberados / Travados`) e Relíquias no `/aliran progress all`, além de notas de **Relíquias e Portais Relacionados** nas 8 entradas de skills do `Tensura Skill Wiki`.
+
 ---
 
-## Próximas Etapas (Empurradas após a v1.8.1)
-
-### Fase 5 (v1.9.x) — Novos Gateways de Tier 2/3 e Itens Planejados da antiga v1.7.3 *(Planejada)*
-- [ ] **Novos Gateways Temáticos Adicionais (Tier 2 e Tier 3):** portais extras opcionais expandindo a variedade endgame.
-- [ ] **Itens empurrados da antiga v1.7.3:**
-  - Subcomando `/aliran progress relics` para listar relíquias obtidas, equipadas e materiais faltantes.
-  - Absorção em lote de livros encantados no inventário em *Senhor da Forja*.
-  - Novas conquistas personalizadas do addon cobrindo marcos de Gateways e linhas de skills.
-
-### Fase 6 (v1.10.x) — Condições Opcionais de Gateways nas Skills *(Planejada)*
-- [ ] **Requisito Temático de Gateway por Linha de Skill (Opcional e Configurável):**
-  - Ativo somente quando `Gateways to Eternity` estiver instalado (ignorado automaticamente se ausente; cada ID editável ou desativável individualmente em `AliAddonConfig`).
-  - Mapeamento padrão sugerido (editável):
-    - **Adaptação (`Lord of Adaptation`):** `elemental_sanctum`
-    - **Possessão:** `orc_raiders` (*Usurping Possession*) -> `orc_disaster_trial` (*Lord of Possession*)
-    - **Comando (`Lord of Command`):** `dwargon_trial`
-    - **Espaço e Sombras:** `barghest_pack` (*Shadow Sovereign*) -> `otherworlder_gauntlet` ou `hinata_judgment` (*Lord of Shadows*)
-    - **Forja e Criação (`Lord of Artifice`):** `dwargon_trial`
-- [ ] Exibição ao vivo dos requisitos de Gateway no `/aliran progress` e nas rotas do `Tensura Skill Wiki`.
+## Próximas Etapas (Após a v1.8.2)
 
 ### Fase 7 (v2.0.0) — Expansão das 4 Novas Raças Iniciais (`ManasCore Race`) *(Planejada)*
 - [ ] **4 Novas Raças Iniciais Completas (selecionáveis ao nascer, com 4 estágios até Awakening):**

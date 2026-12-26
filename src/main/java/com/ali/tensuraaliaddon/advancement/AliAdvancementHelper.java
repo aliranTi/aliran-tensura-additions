@@ -25,12 +25,16 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_LORD_OF_POSSESSION = id("lord_of_possession");
     public static final ResourceLocation ADV_LORD_OF_COMMAND = id("lord_of_command");
     public static final ResourceLocation ADV_FIRST_RELIC = id("first_relic");
+    public static final ResourceLocation ADV_INTERMEDIATE_RELIQUARY = id("intermediate_reliquary");
+    public static final ResourceLocation ADV_CROWN_OF_GATEWAYS = id("crown_of_gateways");
     public static final ResourceLocation ADV_GATEWAY_CONQUEROR = id("gateway_conqueror");
+    public static final ResourceLocation ADV_GATEWAY_MASTER = id("gateway_master");
     public static final ResourceLocation ADV_ADAPTER_ORIGIN = id("adapter_origin");
     public static final ResourceLocation ADV_APEX_ADAPTER = id("apex_adapter");
     public static final ResourceLocation ADV_SHADOW_SOVEREIGN = id("shadow_sovereign");
     public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
     public static final ResourceLocation ADV_LORD_OF_ARTIFICE = id("lord_of_artifice");
+    public static final ResourceLocation ADV_ARTIFICE_GRIMOIRE_COMPLETE = id("artifice_grimoire_complete");
 
     private AliAdvancementHelper() {
     }
@@ -85,10 +89,16 @@ public final class AliAdvancementHelper {
 
         if (SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ARTIFICE.get())) {
             award(player, ADV_LORD_OF_ARTIFICE);
+            if (SkillUtils.isSkillMastered(player, ModSkills.LORD_OF_ARTIFICE.get())) {
+                award(player, ADV_ARTIFICE_GRIMOIRE_COMPLETE);
+            }
         }
 
         if (GatewayCompletionTracker.getCompletedCount(player) >= GatewayCompletionTracker.CONQUEROR_ADVANCEMENT_COUNT) {
             award(player, ADV_GATEWAY_CONQUEROR);
+        }
+        if (GatewayCompletionTracker.hasCompletedAllBaseGateways(player)) {
+            award(player, ADV_GATEWAY_MASTER);
         }
     }
 

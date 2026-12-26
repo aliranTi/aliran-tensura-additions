@@ -1,5 +1,47 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.8.2 — Relics Progress Tracker, Batch Book Extraction, New Advancements & Enriched Wiki (English — for CurseForge)
+
+### Added
+
+- **Relics & Materials Tracker (`/aliran progress relics`):**
+  - Lists all **9 Gateway Relics** grouped by tier (*Tier 1 Basic*, *Tier 2 Intermediate Reliquaries*, *Tier 3 Crown of Gateways*) with live status (`Equipped`, `In Inventory`, or `Missing`).
+  - Displays all **7 Gateway Relic materials** (*Adaptive Essence*, *Usurper Fragment*, *Sovereign Crest*, *Raw Magicule Crystal*, *Umbral Shard*, *Artifice Core*, *Heart of Gateways*) with current inventory counts and exact Gateway drop sources.
+- **Lord of Artifice Quality-of-Life Upgrades (`ArtificeEvolutionHelper`):**
+  - **Batch Enchanted Book Extraction:** `Sneak + Press` on *Forge Analysis* scans your entire main inventory for Enchanted Books, absorbs all new or higher-level enchantments straight into your Grimoire, turns emptied books back into plain Books, and stops safely if MP runs low.
+  - **Grimoire Missing Radar:** `Sneak + Press` on *Enchantment Discovery* (0 MP, 0 cooldown) reports your current catalog progress (`X/Y`, `%`) and lists up to 5 missing sample enchantments.
+- **4 New Custom Advancements (with automatic login & live sync):**
+  - `Tempered Reliquary` (*Eclipse Reliquary* or *Sovereign Forge Reliquary*)
+  - `Sovereign of Gateways` (*Crown of Gateways*)
+  - `Omniscient Grimoire` (100% Mastery on *Lord of Artifice*)
+  - `Master of All Gateways` (clear all 16 core Gateways)
+- **Live `/aliran progress all` Breakdown & Enriched `Tensura Skill Wiki`:**
+  - `/aliran progress all` now shows a live Gateway status breakdown (`Completed / Unlocked / Locked`) and a Relic summary (`Owned / Equipped`).
+  - All 8 addon skill entries in `Tensura Skill Wiki` (EN-US & PT-BR) now include **Relics & Related Gateways** references and updated *Lord of Artifice* Sneak-mode documentation.
+
+---
+
+## v1.8.2 — Rastreador de Relíquias, Extração em Lote, Novas Conquistas e Wiki Enriquecida (Português)
+
+### Adicionado
+
+- **Rastreador de Relíquias e Materiais (`/aliran progress relics`):**
+  - Lista todas as **9 Relíquias dos Portais** organizadas por tier (*Tier 1 Básicas*, *Tier 2 Relicários Intermediários*, *Tier 3 Coroa dos Portais*) com status ao vivo (`Equipada`, `No Inventário` ou faltante).
+  - Exibe todos os **7 materiais de Gateways** (*Essência Adaptativa*, *Fragmento do Usurpador*, *Emblema do Soberano*, *Cristal de Magicule Bruto*, *Fragmento Umbral*, *Núcleo da Forja*, *Coração dos Portais*) com quantidade no inventário e a lista exata de Portais que dropam cada um.
+- **Melhorias de Qualidade de Vida em *Senhor da Forja* (`ArtificeEvolutionHelper`):**
+  - **Extração em Lote de Livros Encantados:** `Agachar + Pressionar` em *Análise de Forja* varre todo o inventário principal atrás de Livros Encantados, absorve encantamentos novos ou de nível superior direto para o Grimório, devolve livros esvaziados como Livro comum e interrompe com segurança se o MP acabar.
+  - **Radar do Grimório:** `Agachar + Pressionar` em *Descoberta de Encantamento* (0 MP, 0 recarga) mostra o progresso atual do catálogo (`X/Y`, `%`) e até 5 exemplos de encantamentos pendentes.
+- **4 Novas Conquistas Personalizadas (com sincronização automática no login e em tempo real):**
+  - `Relicário Temperado` (*Relicário do Eclipse* ou *Relicário da Forja Soberana*)
+  - `Soberano dos Portais` (*Coroa dos Portais*)
+  - `Grimório Onisciente` (100% de Maestria em *Senhor da Forja*)
+  - `Mestre de Todos os Portais` (concluir todos os 16 Gateways principais)
+- **Resumo Detalhado no `/aliran progress all` e `Tensura Skill Wiki` Enriquecida:**
+  - `/aliran progress all` agora exibe a contagem ao vivo de Gateways (`Concluídos / Liberados / Travados`) e o resumo de Relíquias (`Obtidas / Equipadas`).
+  - Todas as 8 entradas de skills do addon no `Tensura Skill Wiki` (EN-US e PT-BR) agora exibem **Relíquias e Portais Relacionados** e a documentação dos novos modos de agachar do *Senhor da Forja*.
+
+---
+
 ## v1.8.1 — Complete 19-Gateway Progression Locks, Pearl Tooltips & Chain Sync (English — for CurseForge)
 
 ### Added — Full 19-Gateway Lock Matrix (Advancements + Chained Gateways)

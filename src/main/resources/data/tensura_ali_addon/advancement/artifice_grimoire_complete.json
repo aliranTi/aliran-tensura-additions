@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:lord_of_artifice",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.artifice_grimoire_complete.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.artifice_grimoire_complete.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 400
+  }
+}

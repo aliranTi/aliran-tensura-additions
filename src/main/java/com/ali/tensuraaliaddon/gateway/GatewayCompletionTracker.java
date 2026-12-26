@@ -119,6 +119,14 @@ public final class GatewayCompletionTracker {
         return getCompletedGateways(player).size();
     }
 
+    public static boolean hasCompletedAllBaseGateways(Player player) {
+        if (player == null) {
+            return false;
+        }
+        Set<String> completed = getCompletedGateways(player);
+        return completed.containsAll(BASE_GATEWAYS);
+    }
+
     public static void clearCompletedGateways(ServerPlayer player) {
         if (player == null) {
             return;
@@ -159,6 +167,9 @@ public final class GatewayCompletionTracker {
 
         if (existing.size() >= CONQUEROR_ADVANCEMENT_COUNT) {
             AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_GATEWAY_CONQUEROR);
+        }
+        if (existing.containsAll(BASE_GATEWAYS)) {
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_GATEWAY_MASTER);
         }
         return isNew;
     }
