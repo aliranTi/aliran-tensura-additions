@@ -9,6 +9,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
+import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -86,7 +87,9 @@ public final class AliAddonCommands {
     private static int showAllProgress(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        if (AdapterRaceHandler.isAdapterRace(player) || ConstructRaceHandler.isConstructRace(player)) {
+        if (AdapterRaceHandler.isAdapterRace(player)
+                || ConstructRaceHandler.isConstructRace(player)
+                || ShadowbornRaceHandler.isShadowbornRace(player)) {
             showRaceProgress(player, false);
         }
         showAdaptationProgress(player, false);
@@ -791,6 +794,11 @@ public final class AliAddonCommands {
             return showConstructRaceProgress(player, constructStage);
         }
 
+        int shadowbornStage = ShadowbornRaceHandler.getShadowbornStage(player);
+        if (shadowbornStage > 0) {
+            return showShadowbornRaceProgress(player, shadowbornStage);
+        }
+
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.race")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 
@@ -930,6 +938,89 @@ public final class AliAddonCommands {
             sendChecklistLine(player, awakened, Component.translatable(
                     "command.tensura_ali_addon.progress.req.awakened"));
             sendSkillMasteryLine(player, storage, ExtraSkills.STEEL_STRENGTH.get(), true);
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        }
+        return 1;
+    }
+
+    private static int showShadowbornRaceProgress(ServerPlayer player, int stage) {
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.shadowborn_race")
+                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+
+        Optional<ManasRaceInstance> raceOpt = RaceAPI.getRaceFrom(player).getRace();
+        if (raceOpt.isEmpty()) {
+            return 1;
+        }
+        ManasRace currentRace = raceOpt.get().getRace();
+        int dodgePct = (int) Math.round(ShadowbornRaceHandler.getRacialDodgeChance(stage) * 100.0D);
+        int shadowSynPct = (int) Math.round(ShadowbornRaceHandler.getShadowSynergyReduction(player) * 100.0D);
+        int ambushPct = (int) Math.round(ShadowbornRaceHandler.getShadowAmbushRacialBonus(player) * 100.0D);
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.shadowborn_current",
+                currentRace.getName(), stage, dodgePct, shadowSynPct, ambushPct
+        ).withStyle(ChatFormatting.LIGHT_PURPLE));
+
+        if (stage >= 4) {
+            sendChecklistLine(player, true, Component.translatable("command.tensura_ali_addon.progress.shadowborn_maxed"));
+            return 1;
+        }
+
+        ManasRace nextRace = ShadowbornRaceHandler.getNextShadowbornStage(stage);
+        if (nextRace != null) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal", nextRace.getName()
+            ).withStyle(ChatFormatting.YELLOW));
+        }
+
+        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        boolean hasShadowLine = SkillUtils.hasSkillFully(player, ModSkills.SHADOW_SOVEREIGN.get())
+                || SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_SHADOWS.get());
+
+        if (stage == 1) {
+            double reqEp = AliAddonConfig.SHADOWBORN_EVO2_EP.get();
+            int reqRes = AliAddonConfig.SHADOWBORN_EVO2_RESISTANCES.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendSkillMasteryLine(player, storage, ModSkills.UMBRAL_DOMAIN.get(), true);
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 2) {
+            double reqEp = AliAddonConfig.SHADOWBORN_EVO3_EP.get();
+            int reqRes = AliAddonConfig.SHADOWBORN_EVO3_RESISTANCES.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            if (hasShadowLine) {
+                sendChecklistLine(player, true, Component.translatable(
+                        "command.tensura_ali_addon.progress.req.skill_unlocked",
+                        SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_SHADOWS.get())
+                                ? ModSkills.LORD_OF_SHADOWS.get().getName()
+                                : ModSkills.SHADOW_SOVEREIGN.get().getName()));
+            } else {
+                sendSkillMasteryLine(player, storage, ExtraSkills.SHADOW_MOTION.get(), true);
+            }
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 3) {
+            double reqEp = AliAddonConfig.SHADOWBORN_EVO4_EP.get();
+            int reqRes = AliAddonConfig.SHADOWBORN_EVO4_RESISTANCES.get();
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, awakened, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.awakened"));
+            if (hasShadowLine) {
+                sendChecklistLine(player, true, Component.translatable(
+                        "command.tensura_ali_addon.progress.req.skill_unlocked",
+                        SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_SHADOWS.get())
+                                ? ModSkills.LORD_OF_SHADOWS.get().getName()
+                                : ModSkills.SHADOW_SOVEREIGN.get().getName()));
+            } else {
+                sendSkillMasteryLine(player, storage, ExtraSkills.SPATIAL_MOTION.get(), true);
+            }
             sendChecklistLine(player, resists >= reqRes, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
         }

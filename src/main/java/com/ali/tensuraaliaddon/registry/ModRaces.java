@@ -9,6 +9,10 @@ import com.ali.tensuraaliaddon.race.construct.ArcaneGolemRace;
 import com.ali.tensuraaliaddon.race.construct.DivineAutomatonRace;
 import com.ali.tensuraaliaddon.race.construct.MagisteelAutomatonRace;
 import com.ali.tensuraaliaddon.race.construct.SovereignConstructRace;
+import com.ali.tensuraaliaddon.race.shadowborn.AbyssalSovereignRace;
+import com.ali.tensuraaliaddon.race.shadowborn.PhantomStalkerRace;
+import com.ali.tensuraaliaddon.race.shadowborn.ShadowkinRace;
+import com.ali.tensuraaliaddon.race.shadowborn.UmbralLordRace;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.RaceAPI;
 import net.neoforged.bus.api.IEventBus;
@@ -42,6 +46,18 @@ public final class ModRaces {
 
     public static final DeferredHolder<ManasRace, DivineAutomatonRace> DIVINE_AUTOMATON =
             RACES.register("divine_automaton", DivineAutomatonRace::new);
+
+    public static final DeferredHolder<ManasRace, ShadowkinRace> SHADOWKIN =
+            RACES.register("shadowkin", ShadowkinRace::new);
+
+    public static final DeferredHolder<ManasRace, PhantomStalkerRace> PHANTOM_STALKER =
+            RACES.register("phantom_stalker", PhantomStalkerRace::new);
+
+    public static final DeferredHolder<ManasRace, UmbralLordRace> UMBRAL_LORD =
+            RACES.register("umbral_lord", UmbralLordRace::new);
+
+    public static final DeferredHolder<ManasRace, AbyssalSovereignRace> ABYSSAL_SOVEREIGN =
+            RACES.register("abyssal_sovereign", AbyssalSovereignRace::new);
 
     private ModRaces() {
     }

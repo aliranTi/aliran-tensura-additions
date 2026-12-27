@@ -1,4 +1,4 @@
-# Guia Completo — Aliran Tensura Additions (v1.9.1)
+# Guia Completo — Aliran Tensura Additions (v1.9.2)
 
 Referência completa de tudo o que o **Aliran Tensura Additions** (`tensura_ali_addon`) adiciona ao Minecraft 1.21.1 (NeoForge) com **Tensura: Reincarnated**: raças iniciais jogáveis, skills intrínsecas, Unique e Ultimate Skills, relíquias Curios em 3 tiers com visuais 3D, 19 desafios de Gateways com travas de progressão, conquistas e comandos.
 
@@ -9,13 +9,13 @@ Referência completa de tudo o que o **Aliran Tensura Additions** (`tensura_ali_
 ## Índice
 
 1. [Requisitos e Integrações](#1-requisitos-e-integrações)
-2. [Raças Iniciais Jogáveis (2 Linhagens — 8 Estágios)](#2-raças-iniciais-jogáveis-2-linhagens--8-estágios)
-3. [Skills Intrínsecas (2 Skills)](#3-skills-intrínsecas-2-skills)
+2. [Raças Iniciais Jogáveis (3 Linhagens — 12 Estágios)](#2-raças-iniciais-jogáveis-3-linhagens--12-estágios)
+3. [Skills Intrínsecas (3 Skills)](#3-skills-intrínsecas-3-skills)
 4. [As 5 Linhas de Skills Unique e Ultimate (8 Skills)](#4-as-5-linhas-de-skills-unique-e-ultimate-8-skills)
 5. [Sistema de Relíquias Curios (9 Relíquias e 7 Materiais)](#5-sistema-de-relíquias-curios-9-relíquias-e-7-materiais)
 6. [19 Gateways to Eternity, Escalonamento e Travas](#6-19-gateways-to-eternity-escalonamento-e-travas)
 7. [Comandos (`/aliran progress` e `/aliran admin`)](#7-comandos-aliran-progress-e-aliran-admin)
-8. [Conquistas (19 Advancements)](#8-conquistas-19-advancements)
+8. [Conquistas (21 Advancements)](#8-conquistas-21-advancements)
 9. [Índice de IDs do Mod](#9-índice-de-ids-do-mod)
 
 ---
@@ -36,9 +36,9 @@ Referência completa de tudo o que o **Aliran Tensura Additions** (`tensura_ali_
 
 ---
 
-## 2. Raças Iniciais Jogáveis (2 Linhagens — 8 Estágios)
+## 2. Raças Iniciais Jogáveis (3 Linhagens — 12 Estágios)
 
-Ambas as linhagens são adicionadas automaticamente à tela de Reencarnação do Tensura (configurável em `[adapter_race]` e `[construct_race]`) e possuem acompanhamento ao vivo no comando `/aliran progress race`.
+Todas as 3 linhagens são adicionadas automaticamente à tela de Reencarnação do Tensura (configurável em `[adapter_race]`, `[construct_race]` e `[shadowborn_race]`) e possuem acompanhamento ao vivo no comando `/aliran progress race`.
 
 ### 2.1. O Adaptador (Raça de Desafio — Adaptação Pura)
 
@@ -74,14 +74,33 @@ Raça inicial de autômato forjado em Magisteel e Magicule, mantendo **altura hu
 
 ---
 
-## 3. Skills Intrínsecas (2 Skills)
+### 2.3. Nascido das Sombras (Assassino Ágil — Sinergia de Espaço e Sombras)
 
-Ambas são **Intrinsic Skills reais** equipáveis nos slots normais de skills do Tensura (com cooldown nativo na HUD e progressão de Maestria `0 -> 100`, `+5` por uso — ao dominar em `100%`, reduzem o próprio custo de MP e recarga em `20%`).
+Raça inicial furtiva e extremamente ágil (`0.90x -> 1.00x` altura), com partículas sutis de sombra nos pés ao se mover no escuro (sem camada 3D extra), Visão Noturna passiva e forte sinergia com *Soberano das Sombras* e *Senhor das Sombras*.
+
+#### Contrapesos
+- **Corpo Etéreo Frágil:** vida máxima (`16 / 22 / 44 / 95 HP`) e armadura base (`0 / 2 / 5 / 9`) reduzidas.
+- **Fotossensibilidade:** sob sol direto de dia (e fora do *Domínio da Penumbra*), sofre `+20%` dano, `-10%` velocidade e perde metade da esquiva nos Estágios 1–2 (metade no Estágio 3; imune no Estágio 4).
+- **Vulnerabilidade a Sagrado e Fogo:** `+25%` dano Sagrado/Luz e Fogo/Calor nos Estágios 1–2 até adquirir a respectiva resistência ou evoluir ao Estágio 3.
+
+| Estágio | Raça (ID) | Altura / Atributos | Skills Intrínsecas | Esquiva / Sinergia Sombras | Requisitos de Evolução |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Nascido das Sombras** (`shadowkin`) | `0.90x` / `16 HP`, `0` Armadura, `+15%` Vel. | `Domínio da Penumbra`, `Darkness Attack Resistance` | `8%` esquiva / `-10%` MP e CD, `+10%` Emboscada | *(Raça Inicial)* |
+| **2** | **Espreitador Fantasma** (`phantom_stalker`) | `0.94x` / `22 HP`, `+2` Armadura, `+20%` Vel. | Estágio 1 + **`Shadow Motion`** | `12%` esquiva / `-16%` MP e CD, `+15%` Emboscada | `40.000 EP` + **`Domínio da Penumbra` dominado (`100%`)** + `3 Resistências` |
+| **3** | **Senhor Umbral** (`umbral_lord`) | `0.97x` / `44 HP`, `+5` Armadura, `+26%` Vel. | Estágio 2 + **`Spatial Motion`** | `16%` esquiva / `-22%` MP e CD, `+20%` Emboscada *(supera Sagrado/Fogo, metade do sol)* | `250.000 EP` + `Shadow Motion` dominada (ou *Soberano/Senhor das Sombras*) + `6 Resistências` |
+| **4** | **Soberano Abissal** (`abyssal_sovereign`) | `1.00x` / `95 HP`, `+9` Armadura, `+32%` Vel. | `Domínio da Penumbra`, `Darkness Nullification`, `Magic Sense` (+ `Shadow`/`Spatial Motion` se não evoluídos) | `22%` esquiva / `-30%` MP e CD, `+25%` Emboscada / Imune ao sol + Espiritual + Divino + Voo + regen SHP no escuro | `1.500.000 EP` + Despertar + `Spatial Motion` dominada (ou *Soberano/Senhor das Sombras*) + `9 Resistências` |
+
+---
+
+## 3. Skills Intrínsecas (3 Skills)
+
+Todas são **Intrinsic Skills reais** equipáveis nos slots normais de skills do Tensura (com cooldown nativo na HUD e progressão de Maestria `0 -> 100`, `+5` por uso — ao dominar em `100%`, reduzem o próprio custo de MP e recarga em `20%`).
 
 | Skill Intrínseca | ID | Origem | Efeito |
 | :--- | :--- | :--- | :--- |
 | **Pulso Adaptativo** | `tensura_ali_addon:adaptive_pulse` | Intrínseca inicial de *O Adaptador* | Consome `250 * estágio` MP (`45s` CD). Purifica `1 / 2 / 3 / TODOS` os efeitos negativos, concede Resistência I/II (`5 + 2*estágio` s) e cura `5% * estágio` do HP máximo. **Obrigatória dominada (`100%`)** para evoluir para *Adaptador Evoluído*, *Resistência Adaptativa* (fora da raça) e *Senhor da Adaptação*. |
 | **Sobrecarga de Núcleo** | `tensura_ali_addon:core_overload` | Intrínseca inicial de *Construto de Magicule* | Consome `300 * estágio` MP (`-15%` com qualquer skill da linha de Forja; `45s` CD). Concede Absorção I–IV, Resistência I–II (`8 + 3*estágio` s), repara `10%–30%` de durabilidade de toda armadura vestida e restaura `12%–28%` de HP e SHP do núcleo. |
+| **Domínio da Penumbra** | `tensura_ali_addon:umbral_domain` | Intrínseca inicial de *Nascido das Sombras* | Consome `250 * estágio` MP (`-15%` com *Soberano/Senhor das Sombras*; `40s` CD). Cria aura de escuridão (`8–14` blocos, `8–14s`) que cega/retarda inimigos, anula penalidades solares e dá `+10%–24%` esquiva e `+15%–40%` dano. **Obrigatória dominada (`100%`)** para evoluir para *Espreitador Fantasma*. |
 
 ---
 
@@ -332,7 +351,7 @@ Todas as 9 Relíquias possuem **modelos 3D renderizados no jogador** (respeitam 
 - `/aliran progress gateways` — lista os 19 Gateways com status `[Concluído]`, `[Liberado]` ou `[Travado: requisitos faltantes]`.
 
 ### Comandos de Administração e Testes (OP Nível 2)
-- `/aliran admin unlock_reqs <linha> [player]` — completa requisitos de evolução de: `adaptation`, `possession_unique`, `possession_ultimate`, `command`, `shadow_unique`, `shadow_ultimate`, `artifice`, `adapter_race`, `construct_race` ou `all`.
+- `/aliran admin unlock_reqs <linha> [player]` — completa requisitos de evolução de: `adaptation`, `possession_unique`, `possession_ultimate`, `command`, `shadow_unique`, `shadow_ultimate`, `artifice`, `adapter_race`, `construct_race`, `shadowborn_race` ou `all`.
 - `/aliran admin artifice unlock_all [level] [player]` — desbloqueia todos os encantamentos válidos do Grimório no nível escolhido (leva Maestria direto a 100%).
 - `/aliran admin artifice max_all [player]` — eleva todos os encantamentos do Grimório ao nível bônus máximo.
 - `/aliran admin artifice boost_all <amount> [player]` — soma `+N` níveis em todos os encantamentos armazenados.
@@ -345,7 +364,7 @@ Todas as 9 Relíquias possuem **modelos 3D renderizados no jogador** (respeitam 
 
 ---
 
-## 8. Conquistas (19 Advancements)
+## 8. Conquistas (21 Advancements)
 
 Aba própria **Aliran Tensura Additions** com sincronização automática no login e em tempo real (recompensas apenas em XP vanilla):
 
@@ -357,6 +376,7 @@ Aba própria **Aliran Tensura Additions** com sincronização automática no log
 - **Linha de Forja:** `Soberano da Forja` (`lord_of_artifice`) -> `Grimório Onisciente` (`artifice_grimoire_complete`)
 - **Raça O Adaptador:** `Caminho da Adaptação Pura` (`adapter_origin`) -> `Ápice da Evolução` (`apex_adapter`)
 - **Raça Construto de Magicule:** `Coração de Magisteel` (`construct_origin`) -> `Autômato Divino` (`divine_automaton`)
+- **Raça Nascido das Sombras:** `Filho da Penumbra` (`shadowborn_origin`) -> `Soberano Abissal` (`abyssal_sovereign`)
 - **Relíquias:** `Poder com Preço` (`first_relic`) -> `Relicário Temperado` (`intermediate_reliquary`) -> `Soberano dos Portais` (`crown_of_gateways`)
 - **Gateways:** `Conquistador de Portais` (`gateway_conqueror` — 5 portais) -> `Mestre de Todos os Portais` (`gateway_master` — todos os 16 portais base)
 
@@ -367,9 +387,10 @@ Aba própria **Aliran Tensura Additions** com sincronização automática no log
 ### Raças (`tensura_ali_addon:`)
 - `adapter`, `evolved_adapter`, `true_adapter`, `apex_adapter`
 - `magisteel_automaton`, `arcane_golem`, `sovereign_construct`, `divine_automaton`
+- `shadowkin`, `phantom_stalker`, `umbral_lord`, `abyssal_sovereign`
 
 ### Skills (`tensura_ali_addon:`)
-- **Intrinsic:** `adaptive_pulse`, `core_overload`
+- **Intrinsic:** `adaptive_pulse`, `core_overload`, `umbral_domain`
 - **Unique:** `adaptive_resistance`, `usurping_possession`, `shadow_sovereign`
 - **Ultimate:** `lord_of_adaptation`, `lord_of_possession`, `lord_of_command`, `lord_of_shadows`, `lord_of_artifice`
 

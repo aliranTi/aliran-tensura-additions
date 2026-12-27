@@ -8,6 +8,7 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
+import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.core.Holder;
@@ -315,6 +316,7 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_MP_REDUCTION.get() : 0.08D);
         }
+        reduction += ShadowbornRaceHandler.getShadowSynergyReduction(entity);
         double cost = baseCost * (1.0D - Math.min(0.75D, reduction));
         cost *= getOtherSkillsMpPenaltyMultiplier(entity);
         return Math.max(0.0D, cost);
@@ -331,6 +333,7 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_WARP_CD_REDUCTION.get() : 0.10D);
         }
+        reduction += ShadowbornRaceHandler.getShadowSynergyReduction(entity);
         if (reduction <= 0.0D) {
             return baseSeconds;
         }
@@ -345,6 +348,7 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_AMBUSH_BONUS.get() : 0.05D);
         }
+        bonus += ShadowbornRaceHandler.getShadowAmbushRacialBonus(entity);
         return Math.max(0.0D, bonus);
     }
 

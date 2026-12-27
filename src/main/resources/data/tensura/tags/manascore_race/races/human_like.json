@@ -8,6 +8,10 @@
     "tensura_ali_addon:magisteel_automaton",
     "tensura_ali_addon:arcane_golem",
     "tensura_ali_addon:sovereign_construct",
-    "tensura_ali_addon:divine_automaton"
+    "tensura_ali_addon:divine_automaton",
+    "tensura_ali_addon:shadowkin",
+    "tensura_ali_addon:phantom_stalker",
+    "tensura_ali_addon:umbral_lord",
+    "tensura_ali_addon:abyssal_sovereign"
   ]
 }

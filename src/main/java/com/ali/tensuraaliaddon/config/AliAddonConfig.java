@@ -238,6 +238,23 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue CONSTRUCT_EVO4_EP;
     public static final ModConfigSpec.IntValue CONSTRUCT_EVO4_RESISTANCES;
 
+    // Race: Shadowborn (Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign)
+    public static final ModConfigSpec.BooleanValue SHADOWBORN_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_SUNLIGHT_DAMAGE_PENALTY;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_HOLY_FIRE_VULNERABILITY;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_STAGE1_SHADOW_REDUCTION;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_STAGE2_SHADOW_REDUCTION;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_STAGE3_SHADOW_REDUCTION;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_STAGE4_SHADOW_REDUCTION;
+    public static final ModConfigSpec.IntValue SHADOWBORN_DOMAIN_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_DOMAIN_MP_COST_PER_STAGE;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_EVO2_EP;
+    public static final ModConfigSpec.IntValue SHADOWBORN_EVO2_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_EVO3_EP;
+    public static final ModConfigSpec.IntValue SHADOWBORN_EVO3_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue SHADOWBORN_EVO4_EP;
+    public static final ModConfigSpec.IntValue SHADOWBORN_EVO4_RESISTANCES;
+
     // Forge & Creation Line: Lord of Artifice (Ultimate)
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED;
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_AWAKENING;
@@ -1148,6 +1165,71 @@ public final class AliAddonConfig {
         CONSTRUCT_EVO4_RESISTANCES = builder
                 .comment("Real Tensura Resistances required to evolve from Sovereign Construct to Divine Automaton.")
                 .defineInRange("divineAutomatonResistances", 10, 1, 22);
+
+        builder.pop();
+
+        builder.comment("Settings for the Starter Race: Shadowborn (Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign)")
+                .push("shadowborn_race");
+
+        SHADOWBORN_ADD_TO_STARTING_RACES = builder
+                .comment("If true, automatically adds tensura_ali_addon:shadowkin to Tensura's Reincarnation starting races list.")
+                .define("addShadowbornToStartingRaces", true);
+
+        SHADOWBORN_SUNLIGHT_DAMAGE_PENALTY = builder
+                .comment("Extra damage taken under direct daytime sunlight at Stages 1-2 (halved at Stage 3, immune at Stage 4 and inside Umbral Domain; 0.20 = +20%).")
+                .defineInRange("shadowbornSunlightDamagePenalty", 0.20D, 0.0D, 2.0D);
+
+        SHADOWBORN_HOLY_FIRE_VULNERABILITY = builder
+                .comment("Extra Holy/Light and Fire/Heat damage taken at Stages 1-2 until resisted or evolved to Umbral Lord (0.25 = +25%).")
+                .defineInRange("shadowbornHolyFireVulnerability", 0.25D, 0.0D, 2.0D);
+
+        SHADOWBORN_STAGE1_SHADOW_REDUCTION = builder
+                .comment("Stage 1 (Shadowkin): Space & Shadow MP and Warp CD reduction (0.10 = -10%).")
+                .defineInRange("stage1ShadowReduction", 0.10D, 0.0D, 0.50D);
+
+        SHADOWBORN_STAGE2_SHADOW_REDUCTION = builder
+                .comment("Stage 2 (Phantom Stalker): Space & Shadow MP and Warp CD reduction (0.16 = -16%).")
+                .defineInRange("stage2ShadowReduction", 0.16D, 0.0D, 0.50D);
+
+        SHADOWBORN_STAGE3_SHADOW_REDUCTION = builder
+                .comment("Stage 3 (Umbral Lord): Space & Shadow MP and Warp CD reduction (0.22 = -22%).")
+                .defineInRange("stage3ShadowReduction", 0.22D, 0.0D, 0.50D);
+
+        SHADOWBORN_STAGE4_SHADOW_REDUCTION = builder
+                .comment("Stage 4 (Abyssal Sovereign): Space & Shadow MP and Warp CD reduction (0.30 = -30%).")
+                .defineInRange("stage4ShadowReduction", 0.30D, 0.0D, 0.50D);
+
+        SHADOWBORN_DOMAIN_COOLDOWN_SECONDS = builder
+                .comment("Base cooldown in seconds for the Intrinsic Skill Umbral Domain (-20% when mastered).")
+                .defineInRange("umbralDomainCooldownSeconds", 40, 5, 600);
+
+        SHADOWBORN_DOMAIN_MP_COST_PER_STAGE = builder
+                .comment("Base Magicule cost per Shadowborn stage for Umbral Domain (250 * stage = 250 / 500 / 750 / 1000 MP).")
+                .defineInRange("umbralDomainMpCostPerStage", 250.0D, 0.0D, 1000000.0D);
+
+        SHADOWBORN_EVO2_EP = builder
+                .comment("EP required to evolve from Shadowkin to Phantom Stalker.")
+                .defineInRange("phantomStalkerEp", 40000.0D, 0.0D, 1000000000.0D);
+
+        SHADOWBORN_EVO2_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Shadowkin to Phantom Stalker.")
+                .defineInRange("phantomStalkerResistances", 3, 1, 22);
+
+        SHADOWBORN_EVO3_EP = builder
+                .comment("EP required to evolve from Phantom Stalker to Umbral Lord.")
+                .defineInRange("umbralLordEp", 250000.0D, 0.0D, 1000000000.0D);
+
+        SHADOWBORN_EVO3_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Phantom Stalker to Umbral Lord.")
+                .defineInRange("umbralLordResistances", 6, 1, 22);
+
+        SHADOWBORN_EVO4_EP = builder
+                .comment("EP required to evolve from Umbral Lord to Abyssal Sovereign.")
+                .defineInRange("abyssalSovereignEp", 1500000.0D, 0.0D, 1000000000.0D);
+
+        SHADOWBORN_EVO4_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Umbral Lord to Abyssal Sovereign.")
+                .defineInRange("abyssalSovereignResistances", 9, 1, 22);
 
         builder.pop();
 

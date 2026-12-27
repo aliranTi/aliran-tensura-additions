@@ -121,8 +121,13 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [x] **Conversão de `Pulso Adaptativo` (`tensura_ali_addon:adaptive_pulse`)** em Skill Intrínseca equipável nos slots do Tensura (com Maestria, cooldown na HUD e `-20%` MP/CD ao dominar).
 - [x] **Nova progressão de `O Adaptador`:** nasce apenas com `Pulso Adaptativo`; Estágio 1->2 exige `Pulso Adaptativo` dominado; Estágio 2->3 exibe os gatilhos de sobrevivência ao vivo na tela de raça do Tensura (com sync S2C) e desperta `Resistência Adaptativa`; `Senhor da Adaptação` também exige `Pulso Adaptativo` dominado.
 
-### Fase 7B (v1.9.2) — Raça Inicial: `Nascido das Sombras` *(Planejada)*
-- [ ] **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).
+### Fase 7B (v1.9.2) — Raça Inicial: `Nascido das Sombras` (`ManasCore Race`) *(Concluída)*
+- [x] **Árvore Evolutiva de 4 Estágios (esguio `0.90x -> 1.00x`, partículas sutis de sombra sem camada 3D):**
+  1. **Nascido das Sombras (`shadowkin`):** `0.90x` altura, `16 HP`, `0` Armadura, `+15%` velocidade, `8%` esquiva natural, Visão Noturna, `Darkness Attack Resistance`, sinergia de Sombras (`-10%` MP/CD, `+10%` Emboscada) e Skill Intrínseca **Domínio da Penumbra** (`umbral_domain`). Contrapesos: Corpo Etéreo Frágil, Fotossensibilidade sob sol direto (`+20%` dano, `-10%` vel., metade da esquiva) e `+25%` vulnerabilidade a Sagrado/Fogo até resistir.
+  2. **Espreitador Fantasma (`phantom_stalker`):** `40.000 EP` + **`Domínio da Penumbra` dominado (`100%`)** + `3 Resistências`. Recebe `Shadow Motion` intrínseca, `0.94x`, `+20%` velocidade, `12%` esquiva, `-16%` MP/CD e `+15%` Emboscada.
+  3. **Senhor Umbral (`umbral_lord`):** `250.000 EP` + `Shadow Motion` dominada (ou *Soberano/Senhor das Sombras*) + `6 Resistências`. Supera vulnerabilidade Sagrado/Fogo, corta Fotossensibilidade pela metade, recebe `Spatial Motion` intrínseca, `0.97x`, `+26%` velocidade, `16%` esquiva, `-22%` MP/CD e `+20%` Emboscada.
+  4. **Soberano Abissal (`abyssal_sovereign`):** `1.500.000 EP` + Despertar + `Spatial Motion` dominada (ou *Soberano/Senhor das Sombras*) + `9 Resistências`. Forma Espiritual/Divina com voo (`1.00x`), imune à Fotossensibilidade, `Darkness Attack Nullification`, `Magic Sense`, regen passiva de SHP no escuro, `+32%` velocidade, `22%` esquiva, `-30%` MP/CD e `+25%` Emboscada.
+- [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs shadowborn_race`, `Tensura Skill Wiki`, 2 Advancements (`shadowborn_origin`, `abyssal_sovereign`), tags raciais e `AliAddonConfig`.
 
 ### Fase 7C (v1.9.3) — Raça Inicial: `Descendente Astral` *(Planejada)*
 - [ ] **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).

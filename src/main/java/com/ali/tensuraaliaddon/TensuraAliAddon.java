@@ -9,6 +9,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
+import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import com.ali.tensuraaliaddon.registry.ModSkills;
@@ -86,6 +87,9 @@ public final class TensuraAliAddon {
 
         // Register Construct of Magicule race handler (starter injection + Core Maintenance + Heavy Body + Forge synergy)
         ConstructRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
+
+        // Register Shadowborn race handler (starter injection + Umbral Domain + evasion + sunlight/holy/fire trade-offs + Shadow synergy)
+        ShadowbornRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
 
         // Register /aliran progress command and mod Advancements sync
         AliAddonCommands.register(NeoForge.EVENT_BUS);

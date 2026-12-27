@@ -1,5 +1,49 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.9.2 — New Starter Race: Shadowborn & Intrinsic Skill Umbral Domain (English — for CurseForge)
+
+### Added — Shadowborn Race Line (4 Evolution Stages)
+
+- **Selectable Starter Race (`Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign`):**
+  - Automatically added to Tensura's Reincarnation starting races (`[shadowborn_race].addShadowbornToStartingRaces`), scaling from slender `0.90x` height up to `1.00x` with subtle shadow-smoke footstep particles in darkness (no extra 3D body layer).
+  - **Stage 1 — Shadowkin:** `+15%` speed, `8%` natural evasion, passive Night Vision, *Darkness Attack Resistance*, `-10%` Space & Shadow MP/Warp CD, `+10%` Shadow Ambush bonus.
+  - **Stage 2 — Phantom Stalker** (`40,000 EP` + mastered *Umbral Domain* + `3 Resistances`): Grants intrinsic *Shadow Motion*, `+20%` speed, `12%` evasion, `-16%` Shadow MP/CD, `+15%` Ambush.
+  - **Stage 3 — Umbral Lord** (`250,000 EP` + mastered *Shadow Motion* or Shadow Sovereign/Lord + `6 Resistances`): Overcomes Holy/Fire vulnerability, halves Sunlight penalties, grants intrinsic *Spatial Motion*, `+26%` speed, `16%` evasion, `-22%` Shadow MP/CD, `+20%` Ambush.
+  - **Stage 4 — Abyssal Sovereign** (`1,500,000 EP` + Awakening + mastered *Spatial Motion* or Shadow Sovereign/Lord + `9 Resistances`): Awakened Spiritual/Divine form with flight, completely immune to Sunlight Photosensitivity, *Darkness Attack Nullification*, *Magic Sense*, passive SHP recovery in darkness, `+32%` speed, `22%` evasion, `-30%` Shadow MP/CD, and `+25%` Ambush.
+- **New Intrinsic Skill — `Umbral Domain` (`tensura_ali_addon:umbral_domain`):**
+  - Equippable in any Tensura skill slot (native HUD cooldown, Mastery `0 -> 100`, `-20%` MP/CD when mastered, `-15%` MP with *Shadow Sovereign* / *Lord of Shadows*).
+  - Unleashes a darkness aura (`8–14` blocks, `8–14s`) that blinds & slows nearby foes, cancels direct sunlight penalties while active, and grants bonus evasion (`+10%–24%`) and attack damage (`+15%–40%`). Required mastered to evolve into *Phantom Stalker*.
+- **Three Distinct Trade-offs:**
+  - **Fragile Ethereal Body:** Lower base HP (`16 / 22 / 44 / 95`) and Armor (`0 / 2 / 5 / 9`).
+  - **Sunlight Photosensitivity:** Under direct daytime sun (outside *Umbral Domain*), takes `+20%` damage, `-10%` speed, and half evasion at Stages 1–2 (halved at Stage 3, immune at Stage 4).
+  - **Holy & Fire Vulnerability:** `+25%` incoming Holy/Light and Fire/Heat damage at Stages 1–2 until resisted or evolved to Stage 3.
+- **Full Integration:**
+  - Added `/aliran progress race` & `all` support, `/aliran admin unlock_reqs shadowborn_race`, `/aliran admin skill grant umbral_domain`, 2 new Advancements (`Child of the Umbra`, `Abyssal Sovereign`), `Tensura Skill Wiki` entry, Tensura race tags, and full EN-US / PT-BR localization & config.
+
+---
+
+## v1.9.2 — Nova Raça Inicial: Nascido das Sombras e Skill Intrínseca Domínio da Penumbra (Português)
+
+### Adicionado — Linhagem Racial Nascido das Sombras (4 Estágios de Evolução)
+
+- **Raça Inicial Selecionável (`Nascido das Sombras -> Espreitador Fantasma -> Senhor Umbral -> Soberano Abissal`):**
+  - Adicionada automaticamente à lista de raças iniciais da Reencarnação do Tensura (`[shadowborn_race].addShadowbornToStartingRaces`), evoluindo de `0.90x` até `1.00x` de altura com partículas sutis de fumaça/sombra no escuro (sem camada 3D extra).
+  - **Estágio 1 — Nascido das Sombras:** `+15%` velocidade, `8%` esquiva natural, Visão Noturna passiva, *Darkness Attack Resistance*, `-10%` MP/CD em Espaço e Sombras e `+10%` dano de Emboscada.
+  - **Estágio 2 — Espreitador Fantasma** (`40.000 EP` + *Domínio da Penumbra* dominado + `3 Resistências`): Concede *Shadow Motion* intrínseca, `+20%` velocidade, `12%` esquiva, `-16%` MP/CD e `+15%` Emboscada.
+  - **Estágio 3 — Senhor Umbral** (`250.000 EP` + *Shadow Motion* dominada ou Soberano/Senhor das Sombras + `6 Resistências`): Supera a vulnerabilidade a Sagrado/Fogo, corta Fotossensibilidade pela metade, concede *Spatial Motion* intrínseca, `+26%` velocidade, `16%` esquiva, `-22%` MP/CD e `+20%` Emboscada.
+  - **Estágio 4 — Soberano Abissal** (`1.500.000 EP` + Despertar + *Spatial Motion* dominada ou Soberano/Senhor das Sombras + `9 Resistências`): Forma Espiritual/Divina com voo, totalmente imune à Fotossensibilidade, *Darkness Attack Nullification*, *Magic Sense*, recuperação passiva de SHP no escuro, `+32%` velocidade, `22%` esquiva, `-30%` MP/CD e `+25%` Emboscada.
+- **Nova Skill Intrínseca — `Domínio da Penumbra` (`tensura_ali_addon:umbral_domain`):**
+  - Equipável nos slots normais do Tensura (cooldown nativo na HUD, Maestria `0 -> 100`, `-20%` MP/recarga ao dominar, `-15%` MP com *Soberano/Senhor das Sombras*).
+  - Cria uma aura de escuridão (`8–14` blocos, `8–14s`) que aplica Cegueira e Lentidão em inimigos, anula penalidades de luz solar enquanto ativa e concede bônus de esquiva (`+10%–24%`) e dano de ataque (`+15%–40%`). Exigida dominada para evoluir para *Espreitador Fantasma*.
+- **Três Contrapesos Temáticos:**
+  - **Corpo Etéreo Frágil:** Vida máxima (`16 / 22 / 44 / 95`) e Armadura (`0 / 2 / 5 / 9`) reduzidas.
+  - **Fotossensibilidade:** Sob sol direto de dia (fora do *Domínio da Penumbra*), sofre `+20%` dano, `-10%` velocidade e metade da esquiva nos Estágios 1–2 (metade no Estágio 3, imune no Estágio 4).
+  - **Vulnerabilidade a Sagrado e Fogo:** `+25%` dano Sagrado/Luz e Fogo/Calor nos Estágios 1–2 até adquirir resistência ou evoluir ao Estágio 3.
+- **Integração Completa:**
+  - Suporte em `/aliran progress race` e `all`, `/aliran admin unlock_reqs shadowborn_race`, `/aliran admin skill grant umbral_domain`, 2 novas conquistas (`Filho da Penumbra`, `Soberano Abissal`), entrada no `Tensura Skill Wiki`, tags raciais do Tensura e tradução/configuração completa em EN-US e PT-BR.
+
+---
+
 ## v1.9.1 — The Adapter & Adaptive Pulse Progression Rework (English — for CurseForge)
 
 ### Changed & Added — Intrinsic Skill `Adaptive Pulse` & Stage 2->3 Survival Evolution

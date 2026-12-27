@@ -7,6 +7,7 @@ import com.ali.tensuraaliaddon.skill.artifice.LordOfArtificeSkill;
 import com.ali.tensuraaliaddon.skill.command.LordOfCommandSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.AdaptivePulseSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CoreOverloadSkill;
+import com.ali.tensuraaliaddon.skill.intrinsic.UmbralDomainSkill;
 import com.ali.tensuraaliaddon.skill.possession.LordOfPossessionSkill;
 import com.ali.tensuraaliaddon.skill.possession.UsurpingPossessionSkill;
 import com.ali.tensuraaliaddon.skill.shadow.LordOfShadowsSkill;
@@ -50,6 +51,9 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, AdaptivePulseSkill> ADAPTIVE_PULSE =
             SKILLS.register("adaptive_pulse", AdaptivePulseSkill::new);
+
+    public static final DeferredHolder<ManasSkill, UmbralDomainSkill> UMBRAL_DOMAIN =
+            SKILLS.register("umbral_domain", UmbralDomainSkill::new);
 
     private ModSkills() {
     }

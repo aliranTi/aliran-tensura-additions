@@ -664,5 +664,51 @@
   "tensura_ali_addon.configuration.sovereignConstructEp": "Construto Soberano: EP Exigido",
   "tensura_ali_addon.configuration.sovereignConstructResistances": "Construto Soberano: Resistências Exigidas",
   "tensura_ali_addon.configuration.divineAutomatonEp": "Autômato Divino: EP Exigido",
-  "tensura_ali_addon.configuration.divineAutomatonResistances": "Autômato Divino: Resistências Exigidas"
+  "tensura_ali_addon.configuration.divineAutomatonResistances": "Autômato Divino: Resistências Exigidas",
+
+  "tensura_ali_addon.race.shadowkin": "Nascido das Sombras",
+  "tensura_ali_addon.race.shadowkin.description": "Raça inicial Nascido das Sombras (altura 0.90x). Esguio e ágil (+15% velocidade, 8% esquiva natural, Visão Noturna, Resistência a Trevas, -10% MP/CD em Sombra/Warp, +10% Emboscada) com a Skill Intrínseca Domínio da Penumbra (cega/retarda inimigos, anula penalidade solar, aumenta esquiva e ataque). Contrapesos: Corpo Etéreo Frágil (16 HP, 0 Armadura), Fotossensibilidade (+20% dano, -10% vel., metade da esquiva sob sol direto) e +25% vulnerabilidade a Sagrado/Fogo até resistir ou evoluir.",
+  "tensura_ali_addon.race.phantom_stalker": "Espreitador Fantasma",
+  "tensura_ali_addon.race.phantom_stalker.description": "Segundo estágio da linhagem Nascido das Sombras (altura 0.94x). Concede Shadow Motion intrínseca, +20% velocidade, 12% esquiva natural, -16% MP/CD em Sombra/Warp e +15% dano de Emboscada. Mantém Fotossensibilidade e vulnerabilidade Sagrado/Fogo até obter resistência.",
+  "tensura_ali_addon.race.umbral_lord": "Senhor Umbral",
+  "tensura_ali_addon.race.umbral_lord.description": "Terceiro estágio da linhagem Nascido das Sombras (altura 0.97x). Supera a vulnerabilidade a Sagrado/Fogo, corta a Fotossensibilidade pela metade, concede Spatial Motion intrínseca, +26% velocidade, 16% esquiva, -22% MP/CD em Sombra/Warp e +20% Emboscada.",
+  "tensura_ali_addon.race.abyssal_sovereign": "Soberano Abissal",
+  "tensura_ali_addon.race.abyssal_sovereign.description": "Ápice despertado Espiritual e Divino da linhagem Nascido das Sombras (altura 1.00x). Totalmente imune à Fotossensibilidade, recebe voo Divino, Nulificação de Trevas, Magic Sense, recuperação passiva de SHP no escuro, +32% velocidade, 22% esquiva, -30% MP/CD em Sombra/Warp e +25% Emboscada.",
+
+  "tensura_ali_addon.skill.umbral_domain": "Domínio da Penumbra",
+  "tensura_ali_addon.skill.umbral_domain.description": "Skill Intrínseca da linhagem Nascido das Sombras (exigida dominada para evoluir para Espreitador Fantasma). Cria uma zona de escuridão ao redor (8-14 blocos, 8-14s) que cega e retarda inimigos, anula penalidades de luz solar e concede bônus de esquiva (+10%-24%) e dano de ataque (+15%-40%). Ao dominar, reduz MP e recarga em 20%.",
+  "tensura_ali_addon.skill.mode.umbral_domain.activate": "Domínio da Penumbra",
+  "skill.tensura_ali_addon.umbral_domain": "Domínio da Penumbra",
+  "skill.tensura_ali_addon.umbral_domain.description": "Skill Intrínseca de Nascido das Sombras. Cria uma zona sombria que cega/retarda inimigos, anula sol e fortalece esquiva e ataque.",
+
+  "wiki.tensura_ali_addon.skill.umbral_domain.name": "Domínio da Penumbra",
+  "wiki.tensura_ali_addon.skill.umbral_domain.description": "Skill Intrínseca do Aliran Tensura Additions (intrínseca inicial da raça Nascido das Sombras).\n\nAtiva\n[Ativo - Pressionar] Domínio da Penumbra: Consome Magicules (250 * estágio; -15% com Soberano/Senhor das Sombras, -20% dominada) para criar uma aura de escuridão (8-14 blocos, 8-14s) que aplica Cegueira e Lentidão em inimigos, cancela penalidades de sol direto e aumenta sua esquiva (+10%-24%) e dano de ataque (+15%-40%). Dominar Domínio da Penumbra (100%) é pré-requisito para evoluir de Nascido das Sombras para Espreitador Fantasma.",
+
+  "message.tensura_ali_addon.umbral_domain_activated": "Domínio da Penumbra liberado! (%ss de duração, raio de %s blocos)",
+
+  "command.tensura_ali_addon.progress.section.shadowborn_race": "[Raça: Nascido das Sombras]",
+  "command.tensura_ali_addon.progress.shadowborn_current": "Estágio Atual: %s (Estágio %s/4 | Esquiva: %s%% | Sinergia Sombras: -%s%% MP/CD, +%s%% Emboscada)",
+  "command.tensura_ali_addon.progress.shadowborn_maxed": "Evolução Máxima Alcançada: Soberano Abissal!",
+
+  "advancement.tensura_ali_addon.shadowborn_origin.title": "Filho da Penumbra",
+  "advancement.tensura_ali_addon.shadowborn_origin.description": "Caminhe pelas sombras como um Nascido das Sombras.",
+  "advancement.tensura_ali_addon.abyssal_sovereign.title": "Soberano Abissal",
+  "advancement.tensura_ali_addon.abyssal_sovereign.description": "Alcance o estágio despertado Divino da linhagem Nascido das Sombras.",
+
+  "tensura_ali_addon.configuration.shadowborn_race": "Raça: Nascido das Sombras",
+  "tensura_ali_addon.configuration.addShadowbornToStartingRaces": "Adicionar Nascido das Sombras às Raças Iniciais",
+  "tensura_ali_addon.configuration.shadowbornSunlightDamagePenalty": "Penalidade de Dano sob Sol Direto",
+  "tensura_ali_addon.configuration.shadowbornHolyFireVulnerability": "Estágio 1-2: Vulnerabilidade Sagrado/Fogo",
+  "tensura_ali_addon.configuration.stage1ShadowReduction": "Estágio 1 (Shadowkin): Redução MP/CD Sombra",
+  "tensura_ali_addon.configuration.stage2ShadowReduction": "Estágio 2 (Espreitador): Redução MP/CD Sombra",
+  "tensura_ali_addon.configuration.stage3ShadowReduction": "Estágio 3 (Senhor Umbral): Redução MP/CD Sombra",
+  "tensura_ali_addon.configuration.stage4ShadowReduction": "Estágio 4 (Soberano Abissal): Redução MP/CD Sombra",
+  "tensura_ali_addon.configuration.umbralDomainCooldownSeconds": "Recarga do Domínio da Penumbra (s)",
+  "tensura_ali_addon.configuration.umbralDomainMpCostPerStage": "Custo MP Domínio da Penumbra / Estágio",
+  "tensura_ali_addon.configuration.phantomStalkerEp": "Espreitador Fantasma: EP Exigido",
+  "tensura_ali_addon.configuration.phantomStalkerResistances": "Espreitador Fantasma: Resistências Exigidas",
+  "tensura_ali_addon.configuration.umbralLordEp": "Senhor Umbral: EP Exigido",
+  "tensura_ali_addon.configuration.umbralLordResistances": "Senhor Umbral: Resistências Exigidas",
+  "tensura_ali_addon.configuration.abyssalSovereignEp": "Soberano Abissal: EP Exigido",
+  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Soberano Abissal: Resistências Exigidas"
 }

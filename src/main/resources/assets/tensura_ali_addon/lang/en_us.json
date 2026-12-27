@@ -664,5 +664,51 @@
   "tensura_ali_addon.configuration.sovereignConstructEp": "Sovereign Construct: EP Required",
   "tensura_ali_addon.configuration.sovereignConstructResistances": "Sovereign Construct: Resistances Required",
   "tensura_ali_addon.configuration.divineAutomatonEp": "Divine Automaton: EP Required",
-  "tensura_ali_addon.configuration.divineAutomatonResistances": "Divine Automaton: Resistances Required"
+  "tensura_ali_addon.configuration.divineAutomatonResistances": "Divine Automaton: Resistances Required",
+
+  "tensura_ali_addon.race.shadowkin": "Shadowkin",
+  "tensura_ali_addon.race.shadowkin.description": "Starter Shadowborn race (0.90x height). Slender and agile (+15% speed, 8% natural evasion, Night Vision, Darkness Resistance, -10% Shadow/Warp MP & CD, +10% Shadow Ambush) with the Intrinsic Skill Umbral Domain (blinds/slows foes, negates sunlight, boosts dodge & attack). Trade-offs: Fragile Ethereal Body (16 HP, 0 Armor), Sunlight Photosensitivity (+20% dmg, -10% speed, half dodge under direct sun), and +25% Holy/Fire vulnerability until resisted or evolved.",
+  "tensura_ali_addon.race.phantom_stalker": "Phantom Stalker",
+  "tensura_ali_addon.race.phantom_stalker.description": "Second stage of the Shadowborn lineage (0.94x height). Grants intrinsic Shadow Motion, +20% speed, 12% natural evasion, -16% Shadow/Warp MP & CD, and +15% Shadow Ambush damage. Retains Sunlight Photosensitivity and Holy/Fire vulnerability until resisted.",
+  "tensura_ali_addon.race.umbral_lord": "Umbral Lord",
+  "tensura_ali_addon.race.umbral_lord.description": "Third stage of the Shadowborn lineage (0.97x height). Overcomes Holy/Fire vulnerability, halves Sunlight Photosensitivity, grants intrinsic Spatial Motion, +26% speed, 16% evasion, -22% Shadow/Warp MP & CD, and +20% Shadow Ambush.",
+  "tensura_ali_addon.race.abyssal_sovereign": "Abyssal Sovereign",
+  "tensura_ali_addon.race.abyssal_sovereign.description": "Awakened Spiritual and Divine pinnacle of the Shadowborn lineage (1.00x height). Completely immune to Sunlight Photosensitivity, gains Divine flight, Darkness Nullification, Magic Sense, passive SHP recovery in darkness, +32% speed, 22% evasion, -30% Shadow/Warp MP & CD, and +25% Shadow Ambush.",
+
+  "tensura_ali_addon.skill.umbral_domain": "Umbral Domain",
+  "tensura_ali_addon.skill.umbral_domain.description": "Intrinsic Skill of the Shadowborn lineage (required mastered to evolve into Phantom Stalker). Unleashes an expanding zone of darkness (8-14 blocks, 8-14s) that blinds and slows enemies, nullifies direct sunlight penalties, and grants bonus evasion (+10%-24%) and attack damage (+15%-40%). Mastery reduces MP & cooldown by 20%.",
+  "tensura_ali_addon.skill.mode.umbral_domain.activate": "Umbral Domain",
+  "skill.tensura_ali_addon.umbral_domain": "Umbral Domain",
+  "skill.tensura_ali_addon.umbral_domain.description": "Intrinsic Skill of the Shadowborn. Creates a dark zone that blinds/slows enemies, negates sunlight, and boosts dodge and attack.",
+
+  "wiki.tensura_ali_addon.skill.umbral_domain.name": "Umbral Domain",
+  "wiki.tensura_ali_addon.skill.umbral_domain.description": "Intrinsic Skill from Aliran Tensura Additions (starting intrinsic of the Shadowborn race).\n\nActive\n[Active - Press] Umbral Domain: Consumes Magicules (250 * stage; -15% with Shadow Sovereign/Lord of Shadows, -20% when mastered) to create an aura of darkness (8-14 blocks, 8-14s) that inflicts Blindness and Slowness on enemies, cancels direct sunlight penalties, and boosts your evasion (+10%-24%) and attack damage (+15%-40%). Mastering Umbral Domain (100%) is required to evolve from Shadowkin to Phantom Stalker.",
+
+  "message.tensura_ali_addon.umbral_domain_activated": "Umbral Domain unleashed! (%ss duration, %s-block radius)",
+
+  "command.tensura_ali_addon.progress.section.shadowborn_race": "[Race: Shadowborn]",
+  "command.tensura_ali_addon.progress.shadowborn_current": "Current Stage: %s (Stage %s/4 | Evasion: %s%% | Shadow Synergy: -%s%% MP/CD, +%s%% Ambush)",
+  "command.tensura_ali_addon.progress.shadowborn_maxed": "Maximum Evolution Reached: Abyssal Sovereign!",
+
+  "advancement.tensura_ali_addon.shadowborn_origin.title": "Child of the Umbra",
+  "advancement.tensura_ali_addon.shadowborn_origin.description": "Walk the shadows as a Shadowborn (Shadowkin).",
+  "advancement.tensura_ali_addon.abyssal_sovereign.title": "Abyssal Sovereign",
+  "advancement.tensura_ali_addon.abyssal_sovereign.description": "Reach the awakened Divine pinnacle of the Shadowborn lineage.",
+
+  "tensura_ali_addon.configuration.shadowborn_race": "Race: Shadowborn",
+  "tensura_ali_addon.configuration.addShadowbornToStartingRaces": "Add Shadowkin to Starting Races",
+  "tensura_ali_addon.configuration.shadowbornSunlightDamagePenalty": "Sunlight Direct Damage Penalty",
+  "tensura_ali_addon.configuration.shadowbornHolyFireVulnerability": "Stage 1-2 Holy/Fire Vulnerability",
+  "tensura_ali_addon.configuration.stage1ShadowReduction": "Stage 1 (Shadowkin): Shadow MP/CD Reduction",
+  "tensura_ali_addon.configuration.stage2ShadowReduction": "Stage 2 (Phantom Stalker): Shadow MP/CD Reduction",
+  "tensura_ali_addon.configuration.stage3ShadowReduction": "Stage 3 (Umbral Lord): Shadow MP/CD Reduction",
+  "tensura_ali_addon.configuration.stage4ShadowReduction": "Stage 4 (Abyssal Sovereign): Shadow MP/CD Reduction",
+  "tensura_ali_addon.configuration.umbralDomainCooldownSeconds": "Umbral Domain Cooldown (s)",
+  "tensura_ali_addon.configuration.umbralDomainMpCostPerStage": "Umbral Domain MP Cost / Stage",
+  "tensura_ali_addon.configuration.phantomStalkerEp": "Phantom Stalker: EP Required",
+  "tensura_ali_addon.configuration.phantomStalkerResistances": "Phantom Stalker: Resistances Required",
+  "tensura_ali_addon.configuration.umbralLordEp": "Umbral Lord: EP Required",
+  "tensura_ali_addon.configuration.umbralLordResistances": "Umbral Lord: Resistances Required",
+  "tensura_ali_addon.configuration.abyssalSovereignEp": "Abyssal Sovereign: EP Required",
+  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Abyssal Sovereign: Resistances Required"
 }

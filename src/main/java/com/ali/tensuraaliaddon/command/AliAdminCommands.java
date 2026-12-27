@@ -76,7 +76,7 @@ public final class AliAdminCommands {
         String[] lines = {
                 "adaptation", "possession_unique", "possession_ultimate",
                 "command", "shadow_unique", "shadow_ultimate",
-                "artifice", "adapter_race", "construct_race", "all"
+                "artifice", "adapter_race", "construct_race", "shadowborn_race", "all"
         };
         for (String line : lines) {
             unlockReqs.then(Commands.literal(line)
@@ -182,6 +182,7 @@ public final class AliAdminCommands {
             case "artifice" -> applyArtificeReqs(target);
             case "adapter_race" -> applyAdapterRaceReqs(target);
             case "construct_race" -> applyConstructRaceReqs(target);
+            case "shadowborn_race" -> applyShadowbornRaceReqs(target);
             case "all" -> {
                 applyAdaptationReqs(target);
                 applyPossessionUniqueReqs(target);
@@ -192,6 +193,7 @@ public final class AliAdminCommands {
                 applyArtificeReqs(target);
                 applyAdapterRaceReqs(target);
                 applyConstructRaceReqs(target);
+                applyShadowbornRaceReqs(target);
             }
             default -> {
                 return 0;
@@ -288,6 +290,15 @@ public final class AliAdminCommands {
         ensureSkill(player, ExtraSkills.STRENGTHEN_BODY.get(), true);
         ensureSkill(player, ExtraSkills.STEEL_STRENGTH.get(), true);
         grantResistSkills(player, Math.max(AliAddonConfig.CONSTRUCT_EVO4_RESISTANCES.get(), 10), false);
+    }
+
+    private static void applyShadowbornRaceReqs(ServerPlayer player) {
+        ensureAwakened(player);
+        ensureMinEp(player, AliAddonConfig.SHADOWBORN_EVO4_EP.get());
+        ensureSkill(player, ModSkills.UMBRAL_DOMAIN.get(), true);
+        ensureSkill(player, ExtraSkills.SHADOW_MOTION.get(), true);
+        ensureSkill(player, ExtraSkills.SPATIAL_MOTION.get(), true);
+        grantResistSkills(player, Math.max(AliAddonConfig.SHADOWBORN_EVO4_RESISTANCES.get(), 9), false);
     }
 
     // ==================== 2) Artifice Grimoire Enchantment Commands ====================
@@ -652,6 +663,7 @@ public final class AliAdminCommands {
         map.put("lord_of_artifice", ModSkills.LORD_OF_ARTIFICE.get());
         map.put("core_overload", ModSkills.CORE_OVERLOAD.get());
         map.put("adaptive_pulse", ModSkills.ADAPTIVE_PULSE.get());
+        map.put("umbral_domain", ModSkills.UMBRAL_DOMAIN.get());
         return map;
     }
 }
