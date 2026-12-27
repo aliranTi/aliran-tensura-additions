@@ -39,11 +39,6 @@ public class DivineAutomatonRace extends AbstractConstructRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "divine_automaton";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(220000.0D, 320000.0D);
     }

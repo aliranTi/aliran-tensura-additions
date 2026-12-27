@@ -710,5 +710,48 @@
   "tensura_ali_addon.configuration.umbralLordEp": "Senhor Umbral: EP Exigido",
   "tensura_ali_addon.configuration.umbralLordResistances": "Senhor Umbral: Resistências Exigidas",
   "tensura_ali_addon.configuration.abyssalSovereignEp": "Soberano Abissal: EP Exigido",
-  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Soberano Abissal: Resistências Exigidas"
+  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Soberano Abissal: Resistências Exigidas",
+
+  "tensura_ali_addon.race.astral_kin": "Descendente Astral",
+  "tensura_ali_addon.race.astral_kin.description": "Raça inicial de magia pura Glass Cannon (altura 1.00x) com um Halo/Constelação 3D flutuando atrás dos ombros. Altíssimo Magicule Máximo (+25%), Regeneração de Magicule (+0.40), Velocidade de Encantamento (+35%), -8% custo de magias, Magic Sense e Skill Intrínseca Selo Celestial (feixe mágico perfurante que aplica Brilho e Vulnerabilidade Mágica). Recebe bônus extra sob o céu noturno aberto. Contrapesos: Físico Frágil (14 HP, 0 Armadura, -25% dano corpo a corpo), Dependência de Céu (penalidade em cavernas fechadas) e +20% vulnerabilidade física corpo a corpo até resistir ou evoluir.",
+  "tensura_ali_addon.race.starborn": "Nascido das Estrelas",
+  "tensura_ali_addon.race.starborn.description": "Segundo estágio da linhagem Descendente Astral. Concede Thought Acceleration intrínseca, +40% Magicule Máximo, +0.75 Regen de Magicule, +60% Velocidade de Encantamento e -14% custo de magias, mantendo físico frágil e contrapesos de subsolo/melee.",
+  "tensura_ali_addon.race.astral_sage": "Sábio Astral",
+  "tensura_ali_addon.race.astral_sage.description": "Terceiro estágio da linhagem Descendente Astral. Supera a vulnerabilidade física corpo a corpo, corta a penalidade de subsolo pela metade, concede Magic Resistance intrínseca, +60% Magicule Máximo, +1.20 Regen de Magicule, +95% Velocidade de Encantamento e -20% custo de magias.",
+  "tensura_ali_addon.race.celestial_sovereign": "Soberano Celestial",
+  "tensura_ali_addon.race.celestial_sovereign.description": "Ápice despertado Espiritual e Divino da linhagem Descendente Astral. Elimina a dependência de céu aberto, recebe voo Divino, Chant Annulment, Magic Nullification, recuperação passiva de SHP sob céu aberto, +85% Magicule Máximo, +1.80 Regen de Magicule, +140% Velocidade de Encantamento e -28% custo de magias.",
+
+  "tensura_ali_addon.skill.celestial_seal": "Selo Celestial",
+  "tensura_ali_addon.skill.celestial_seal.description": "Skill Intrínseca da linhagem Descendente Astral (exigida dominada para evoluir para Nascido das Estrelas). Dispara um feixe astral perfurante (28-46 blocos) com dano mágico escalado com Magicule Máximo, marcando inimigos atingidos com Brilho e Vulnerabilidade Mágica (+20% a +45% dano mágico recebido). Ao dominar, reduz MP e recarga em 20%.",
+  "tensura_ali_addon.skill.mode.celestial_seal.activate": "Selo Celestial",
+  "skill.tensura_ali_addon.celestial_seal": "Selo Celestial",
+  "skill.tensura_ali_addon.celestial_seal.description": "Skill Intrínseca do Descendente Astral. Feixe mágico perfurante escalado com Magicule Máximo que aplica Brilho e Vulnerabilidade Mágica.",
+
+  "wiki.tensura_ali_addon.skill.celestial_seal.name": "Selo Celestial",
+  "wiki.tensura_ali_addon.skill.celestial_seal.description": "Skill Intrínseca do Aliran Tensura Additions (intrínseca inicial da raça Descendente Astral).\n\nAtiva\n[Ativo - Pressionar] Selo Celestial: Consome Magicules (300 * estágio; -20% dominada) para disparar um feixe astral perfurante (28-46 blocos) causando dano mágico escalado com Magicule Máximo e aplicando Brilho e Vulnerabilidade Mágica (+20% / +28% / +36% / +45% dano mágico recebido por 10-16s). Dominar Selo Celestial (100%) é pré-requisito para evoluir de Descendente Astral para Nascido das Estrelas.",
+
+  "message.tensura_ali_addon.celestial_seal_hit": "Selo Celestial perfurou %s alvo(s) (+%s%% Vulnerabilidade Mágica aplicada)!",
+
+  "command.tensura_ali_addon.progress.section.astral_race": "[Raça: Descendente Astral]",
+  "command.tensura_ali_addon.progress.astral_current": "Estágio Atual: %s (Estágio %s/4 | Max Magicule: +%s%% | Chant Speed: +%s%% | Custo Magias: -%s%%)",
+  "command.tensura_ali_addon.progress.astral_maxed": "Evolução Máxima Alcançada: Soberano Celestial!",
+
+  "advancement.tensura_ali_addon.astral_origin.title": "Filho das Estrelas",
+  "advancement.tensura_ali_addon.astral_origin.description": "Desperte sob as estrelas como um Descendente Astral.",
+  "advancement.tensura_ali_addon.celestial_sovereign.title": "Soberano Celestial",
+  "advancement.tensura_ali_addon.celestial_sovereign.description": "Alcance o estágio despertado Divino da linhagem Descendente Astral.",
+
+  "tensura_ali_addon.configuration.astral_race": "Raça: Descendente Astral",
+  "tensura_ali_addon.configuration.addAstralToStartingRaces": "Adicionar Descendente Astral às Raças Iniciais",
+  "tensura_ali_addon.configuration.renderAstralHalo": "Exibir Halo/Constelação 3D nos Ombros",
+  "tensura_ali_addon.configuration.astralSkyDependencyEnabled": "Ativar Penalidade de Subsolo (Dependência de Céu)",
+  "tensura_ali_addon.configuration.astralMeleeVulnerabilityBonus": "Estágio 1-2: Vulnerabilidade Física Corpo a Corpo",
+  "tensura_ali_addon.configuration.celestialSealCooldownSeconds": "Recarga do Selo Celestial (s)",
+  "tensura_ali_addon.configuration.celestialSealMpCostPerStage": "Custo MP Selo Celestial / Estágio",
+  "tensura_ali_addon.configuration.starbornEp": "Nascido das Estrelas: EP Exigido",
+  "tensura_ali_addon.configuration.starbornResistances": "Nascido das Estrelas: Resistências Exigidas",
+  "tensura_ali_addon.configuration.astralSageEp": "Sábio Astral: EP Exigido",
+  "tensura_ali_addon.configuration.astralSageResistances": "Sábio Astral: Resistências Exigidas",
+  "tensura_ali_addon.configuration.celestialSovereignEp": "Soberano Celestial: EP Exigido",
+  "tensura_ali_addon.configuration.celestialSovereignResistances": "Soberano Celestial: Resistências Exigidas"
 }

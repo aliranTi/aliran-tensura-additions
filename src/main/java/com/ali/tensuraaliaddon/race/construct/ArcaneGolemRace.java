@@ -38,11 +38,6 @@ public class ArcaneGolemRace extends AbstractConstructRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "arcane_golem";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(8000.0D, 13000.0D);
     }

@@ -5,6 +5,10 @@ import com.ali.tensuraaliaddon.race.adapter.AdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.ApexAdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.EvolvedAdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.TrueAdapterRace;
+import com.ali.tensuraaliaddon.race.astral.AstralKinRace;
+import com.ali.tensuraaliaddon.race.astral.AstralSageRace;
+import com.ali.tensuraaliaddon.race.astral.CelestialSovereignRace;
+import com.ali.tensuraaliaddon.race.astral.StarbornRace;
 import com.ali.tensuraaliaddon.race.construct.ArcaneGolemRace;
 import com.ali.tensuraaliaddon.race.construct.DivineAutomatonRace;
 import com.ali.tensuraaliaddon.race.construct.MagisteelAutomatonRace;
@@ -58,6 +62,18 @@ public final class ModRaces {
 
     public static final DeferredHolder<ManasRace, AbyssalSovereignRace> ABYSSAL_SOVEREIGN =
             RACES.register("abyssal_sovereign", AbyssalSovereignRace::new);
+
+    public static final DeferredHolder<ManasRace, AstralKinRace> ASTRAL_KIN =
+            RACES.register("astral_kin", AstralKinRace::new);
+
+    public static final DeferredHolder<ManasRace, StarbornRace> STARBORN =
+            RACES.register("starborn", StarbornRace::new);
+
+    public static final DeferredHolder<ManasRace, AstralSageRace> ASTRAL_SAGE =
+            RACES.register("astral_sage", AstralSageRace::new);
+
+    public static final DeferredHolder<ManasRace, CelestialSovereignRace> CELESTIAL_SOVEREIGN =
+            RACES.register("celestial_sovereign", CelestialSovereignRace::new);
 
     private ModRaces() {
     }

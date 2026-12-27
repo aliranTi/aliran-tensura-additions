@@ -44,11 +44,6 @@ public class TrueAdapterRace extends AbstractAdapterRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "true_adapter";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(40000.0D, 60000.0D);
     }

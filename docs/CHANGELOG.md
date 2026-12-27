@@ -1,5 +1,49 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.9.3 — New Starter Race: Astral Kin, Celestial Seal Skill & 3D Constellation Halo (English — for CurseForge)
+
+### Added — Astral Kin Race Line (4 Evolution Stages — Pure Magic Glass Cannon)
+
+- **Selectable Starter Race (`Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign`):**
+  - Automatically added to Tensura's Reincarnation starting races (`[astral_race].addAstralToStartingRaces`), keeping `1.00x` human height with a subtle floating **3D Constellation Halo** rotating behind the shoulders (multiplayer-synced and toggleable via `[astral_race].renderAstralHalo`).
+  - **Stage 1 — Astral Kin:** Pure magic focus with `+25%` Max Magicule, `+0.40` Magicule Regen, `+35%` Chant Speed, `-8%` Magic Cost, and intrinsic *Magic Sense*.
+  - **Stage 2 — Starborn** (`45,000 EP` + mastered *Celestial Seal* + `3 Resistances`): Grants intrinsic *Thought Acceleration*, `+40%` Max Magicule, `+0.75` Regen, `+60%` Chant Speed, `-14%` Magic Cost.
+  - **Stage 3 — Astral Sage** (`280,000 EP` + mastered *Thought Acceleration* + `6 Resistances`): Overcomes melee physical vulnerability, halves underground penalty, grants intrinsic *Magic Resistance*, `+60%` Max Magicule, `+1.20` Regen, `+95%` Chant Speed, `-20%` Magic Cost.
+  - **Stage 4 — Celestial Sovereign** (`1,500,000 EP` + Awakening + *Magic Resistance/Nullification* + `9 Resistances`): Awakened Spiritual/Divine form with flight, sheds underground sky dependency, grants *Chant Annulment* & *Magic Nullification*, passive SHP recovery under open sky, `+85%` Max Magicule, `+1.80` Regen, `+140%` Chant Speed, and `-28%` Magic Cost.
+- **New Intrinsic Skill — `Celestial Seal` (`tensura_ali_addon:celestial_seal`):**
+  - Equippable in any Tensura skill slot (native HUD cooldown `18s`, Mastery `0 -> 100`, `-20%` MP/CD when mastered).
+  - Fires a piercing astral beam (`28–46` blocks) dealing magic damage scaled by `Max Magicule`, marking all pierced targets with **Glowing** and **Magic Vulnerability** (`+20% / +28% / +36% / +45%` incoming magic damage for `10–16s`). Required mastered to evolve into *Starborn*.
+- **Three Balanced Trade-offs & Starlight Bonus:**
+  - **Fragile Glass Cannon Body:** Low base HP (`14 / 20 / 38 / 85`), low Armor (`0 / 2 / 5 / 8`), and `-25%` to `-10%` melee physical damage.
+  - **Sky / Starlight Dependency:** Gains `+15%` Chant Speed & `+0.30` Magicule Regen under open night sky, but suffers `-25%` Chant Speed & `-0.35` Regen when enclosed underground at Stages 1–2 (halved at Stage 3, removed at Stage 4).
+  - **Melee Physical Vulnerability:** Takes `+20%` direct melee physical damage at Stages 1–2 until *Physical Attack Resistance/Nullification* is acquired or evolved to Stage 3.
+- **Full Integration:**
+  - Added `/aliran progress race` & `all` support, `/aliran admin unlock_reqs astral_race`, `/aliran admin skill grant celestial_seal`, 2 new Advancements (`Child of the Stars`, `Celestial Sovereign`), `Tensura Skill Wiki` entry, Tensura race tags, and full EN-US / PT-BR localization & config.
+
+---
+
+## v1.9.3 — Nova Raça Inicial: Descendente Astral, Selo Celestial e Halo 3D (Português)
+
+### Adicionado — Linhagem Racial Descendente Astral (4 Estágios — Magia Pura Glass Cannon)
+
+- **Raça Inicial Selecionável (`Descendente Astral -> Nascido das Estrelas -> Sábio Astral -> Soberano Celestial`):**
+  - Adicionada automaticamente à lista de raças iniciais da Reencarnação do Tensura (`[astral_race].addAstralToStartingRaces`), mantendo altura `1.00x` com um **Halo/Constelação 3D sutil** girando atrás dos ombros (sincronizado no multiplayer e ocultável em `[astral_race].renderAstralHalo`).
+  - **Estágio 1 — Descendente Astral:** Foco puro em magia com `+25%` Magicule Máximo, `+0.40` Regen de Magicule, `+35%` Velocidade de Encantamento, `-8%` custo de magias e *Magic Sense* intrínseca.
+  - **Estágio 2 — Nascido das Estrelas** (`45.000 EP` + *Selo Celestial* dominado + `3 Resistências`): Concede *Thought Acceleration* intrínseca, `+40%` Max Magicule, `+0.75` Regen, `+60%` Chant Speed e `-14%` custo de magias.
+  - **Estágio 3 — Sábio Astral** (`280.000 EP` + *Thought Acceleration* dominada + `6 Resistências`): Supera vulnerabilidade física corpo a corpo, corta penalidade de subsolo pela metade, concede *Magic Resistance* intrínseca, `+60%` Max Magicule, `+1.20` Regen, `+95%` Chant Speed e `-20%` custo de magias.
+  - **Estágio 4 — Soberano Celestial** (`1.500.000 EP` + Despertar + *Magic Resistance/Nullification* + `9 Resistências`): Forma Espiritual/Divina com voo, elimina penalidade de subsolo, recebe *Chant Annulment* e *Magic Nullification*, recuperação passiva de SHP sob céu aberto, `+85%` Max Magicule, `+1.80` Regen, `+140%` Chant Speed e `-28%` custo de magias.
+- **Nova Skill Intrínseca — `Selo Celestial` (`tensura_ali_addon:celestial_seal`):**
+  - Equipável nos slots normais do Tensura (cooldown nativo `18s`, Maestria `0 -> 100`, `-20%` MP/recarga ao dominar).
+  - Dispara um feixe astral perfurante (`28–46` blocos) com dano mágico escalado com `Magicule Máximo`, marcando alvos atingidos com **Brilho** e **Vulnerabilidade Mágica** (`+20% / +28% / +36% / +45%` dano mágico recebido por `10–16s`). Exigida dominada para evoluir para *Nascido das Estrelas*.
+- **Três Contrapesos e Bônus Estelar:**
+  - **Físico Frágil (Glass Cannon):** Vida máxima baixa (`14 / 20 / 38 / 85`), pouca Armadura (`0 / 2 / 5 / 8`) e `-25%` a `-10%` dano físico corpo a corpo.
+  - **Dependência de Céu/Estrelas:** Ganha `+15%` Chant Speed e `+0.30` Regen sob céu noturno aberto, mas perde `-25%` Chant Speed e `-0.35` Regen em subsolo fechado nos Estágios 1–2 (metade no 3, imune no 4).
+  - **Vulnerabilidade Física Corpo a Corpo:** Recebe `+20%` dano físico corpo a corpo nos Estágios 1–2 até obter *Physical Attack Resistance/Nullification* ou evoluir ao Estágio 3.
+- **Integração Completa:**
+  - Suporte em `/aliran progress race` e `all`, `/aliran admin unlock_reqs astral_race`, `/aliran admin skill grant celestial_seal`, 2 novas conquistas (`Filho das Estrelas`, `Soberano Celestial`), entrada no `Tensura Skill Wiki`, tags raciais do Tensura e tradução/configuração completa em EN-US e PT-BR.
+
+---
+
 ## v1.9.2 — New Starter Race: Shadowborn & Intrinsic Skill Umbral Domain (English — for CurseForge)
 
 ### Added — Shadowborn Race Line (4 Evolution Stages)

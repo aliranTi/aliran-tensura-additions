@@ -40,11 +40,6 @@ public class SovereignConstructRace extends AbstractConstructRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "sovereign_construct";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(45000.0D, 65000.0D);
     }

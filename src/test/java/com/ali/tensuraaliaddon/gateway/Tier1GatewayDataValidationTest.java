@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("1.9.2", props.getProperty("mod_version"));
+        assertEquals("1.9.3", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -229,6 +229,23 @@ class Tier1GatewayDataValidationTest {
                 "advancement.tensura_ali_addon.shadowborn_origin.title",
                 "advancement.tensura_ali_addon.abyssal_sovereign.title",
                 "tensura_ali_addon.configuration.shadowborn_race",
+                "tensura_ali_addon.race.astral_kin",
+                "tensura_ali_addon.race.astral_kin.description",
+                "tensura_ali_addon.race.starborn",
+                "tensura_ali_addon.race.astral_sage",
+                "tensura_ali_addon.race.celestial_sovereign",
+                "tensura_ali_addon.skill.celestial_seal",
+                "tensura_ali_addon.skill.celestial_seal.description",
+                "tensura_ali_addon.skill.mode.celestial_seal.activate",
+                "wiki.tensura_ali_addon.skill.celestial_seal.name",
+                "message.tensura_ali_addon.celestial_seal_hit",
+                "command.tensura_ali_addon.progress.section.astral_race",
+                "command.tensura_ali_addon.progress.astral_current",
+                "command.tensura_ali_addon.progress.astral_maxed",
+                "advancement.tensura_ali_addon.astral_origin.title",
+                "advancement.tensura_ali_addon.celestial_sovereign.title",
+                "tensura_ali_addon.configuration.astral_race",
+                "tensura_ali_addon.configuration.renderAstralHalo",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -249,7 +266,9 @@ class Tier1GatewayDataValidationTest {
                 "construct_origin.json",
                 "divine_automaton.json",
                 "shadowborn_origin.json",
-                "abyssal_sovereign.json"
+                "abyssal_sovereign.json",
+                "astral_origin.json",
+                "celestial_sovereign.json"
         );
         for (String file : newAdvancements) {
             Path path = advDir.resolve(file);
@@ -263,15 +282,8 @@ class Tier1GatewayDataValidationTest {
     }
 
     @Test
-    void constructRaceIconsAndTagsExistAndAreValid() throws IOException {
-        Path iconDir = Path.of("src/main/resources/assets/tensura_ali_addon/textures/race");
-        for (String icon : List.of("magisteel_automaton.png", "arcane_golem.png", "sovereign_construct.png", "divine_automaton.png")) {
-            Path iconPath = iconDir.resolve(icon);
-            assertTrue(Files.exists(iconPath), () -> "Missing race icon: " + icon);
-            assertTrue(Files.size(iconPath) > 0L, () -> "Empty race icon: " + icon);
-        }
-
-        for (String skillIconName : List.of("core_overload.png", "adaptive_pulse.png", "umbral_domain.png")) {
+    void intrinsicSkillIconsAndRaceTagsExistAndAreValid() throws IOException {
+        for (String skillIconName : List.of("core_overload.png", "adaptive_pulse.png", "umbral_domain.png", "celestial_seal.png")) {
             Path skillIcon = Path.of("src/main/resources/assets/tensura_ali_addon/textures/skill/intrinsic/" + skillIconName);
             assertTrue(Files.exists(skillIcon), () -> "Missing intrinsic skill icon: " + skillIconName);
             assertTrue(Files.size(skillIcon) > 0L, () -> "Empty intrinsic skill icon: " + skillIconName);
@@ -283,6 +295,8 @@ class Tier1GatewayDataValidationTest {
         assertTrue(humanLike.contains("tensura_ali_addon:divine_automaton"));
         assertTrue(humanLike.contains("tensura_ali_addon:shadowkin"));
         assertTrue(humanLike.contains("tensura_ali_addon:abyssal_sovereign"));
+        assertTrue(humanLike.contains("tensura_ali_addon:astral_kin"));
+        assertTrue(humanLike.contains("tensura_ali_addon:celestial_sovereign"));
 
         for (String tagFile : List.of("spiritual.json", "divine.json", "has_creative_flight.json")) {
             String content = Files.readString(raceTagsDir.resolve(tagFile), StandardCharsets.UTF_8);
@@ -290,6 +304,8 @@ class Tier1GatewayDataValidationTest {
                     () -> "Expected divine_automaton in " + tagFile);
             assertTrue(content.contains("tensura_ali_addon:abyssal_sovereign"),
                     () -> "Expected abyssal_sovereign in " + tagFile);
+            assertTrue(content.contains("tensura_ali_addon:celestial_sovereign"),
+                    () -> "Expected celestial_sovereign in " + tagFile);
         }
     }
 
@@ -297,7 +313,7 @@ class Tier1GatewayDataValidationTest {
     void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
         String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
 
-        assertTrue(roadmap.contains("1.9.2"), "ROADMAP.md should document v1.9.2");
+        assertTrue(roadmap.contains("1.9.3"), "ROADMAP.md should document v1.9.3");
         assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
         assertTrue(roadmap.contains("/aliran progress relics"),
                 "ROADMAP.md should document /aliran progress relics");

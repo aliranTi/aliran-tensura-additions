@@ -41,11 +41,6 @@ public class EvolvedAdapterRace extends AbstractAdapterRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "evolved_adapter";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(7500.0D, 12500.0D);
     }

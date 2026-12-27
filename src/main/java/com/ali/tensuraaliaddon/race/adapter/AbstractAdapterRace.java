@@ -36,16 +36,6 @@ public abstract class AbstractAdapterRace extends TensuraRace {
      */
     public abstract int getAdapterStage();
 
-    public abstract String getIconPathName();
-
-    @Override
-    public ResourceLocation getRaceIcon() {
-        return ResourceLocation.fromNamespaceAndPath(
-                TensuraAliAddon.MOD_ID,
-                "textures/race/" + getIconPathName() + ".png"
-        );
-    }
-
     @Override
     public Alignment getAlignment() {
         return Alignment.DEFAULT;

@@ -24,6 +24,7 @@ import io.github.manasmods.tensura.ability.subclass.IResearcherEnchanter;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.skill.ExtraSkills;
 import io.github.manasmods.tensura.registry.skill.IntrinsicSkills;
+import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
@@ -76,7 +77,7 @@ public final class AliAdminCommands {
         String[] lines = {
                 "adaptation", "possession_unique", "possession_ultimate",
                 "command", "shadow_unique", "shadow_ultimate",
-                "artifice", "adapter_race", "construct_race", "shadowborn_race", "all"
+                "artifice", "adapter_race", "construct_race", "shadowborn_race", "astral_race", "all"
         };
         for (String line : lines) {
             unlockReqs.then(Commands.literal(line)
@@ -183,6 +184,7 @@ public final class AliAdminCommands {
             case "adapter_race" -> applyAdapterRaceReqs(target);
             case "construct_race" -> applyConstructRaceReqs(target);
             case "shadowborn_race" -> applyShadowbornRaceReqs(target);
+            case "astral_race" -> applyAstralRaceReqs(target);
             case "all" -> {
                 applyAdaptationReqs(target);
                 applyPossessionUniqueReqs(target);
@@ -194,6 +196,7 @@ public final class AliAdminCommands {
                 applyAdapterRaceReqs(target);
                 applyConstructRaceReqs(target);
                 applyShadowbornRaceReqs(target);
+                applyAstralRaceReqs(target);
             }
             default -> {
                 return 0;
@@ -299,6 +302,15 @@ public final class AliAdminCommands {
         ensureSkill(player, ExtraSkills.SHADOW_MOTION.get(), true);
         ensureSkill(player, ExtraSkills.SPATIAL_MOTION.get(), true);
         grantResistSkills(player, Math.max(AliAddonConfig.SHADOWBORN_EVO4_RESISTANCES.get(), 9), false);
+    }
+
+    private static void applyAstralRaceReqs(ServerPlayer player) {
+        ensureAwakened(player);
+        ensureMinEp(player, AliAddonConfig.ASTRAL_EVO4_EP.get());
+        ensureSkill(player, ModSkills.CELESTIAL_SEAL.get(), true);
+        ensureSkill(player, ExtraSkills.THOUGHT_ACCELERATION.get(), true);
+        ensureSkill(player, ResistanceSkills.MAGIC_RESISTANCE.get(), false);
+        grantResistSkills(player, Math.max(AliAddonConfig.ASTRAL_EVO4_RESISTANCES.get(), 9), false);
     }
 
     // ==================== 2) Artifice Grimoire Enchantment Commands ====================
@@ -664,6 +676,7 @@ public final class AliAdminCommands {
         map.put("core_overload", ModSkills.CORE_OVERLOAD.get());
         map.put("adaptive_pulse", ModSkills.ADAPTIVE_PULSE.get());
         map.put("umbral_domain", ModSkills.UMBRAL_DOMAIN.get());
+        map.put("celestial_seal", ModSkills.CELESTIAL_SEAL.get());
         return map;
     }
 }

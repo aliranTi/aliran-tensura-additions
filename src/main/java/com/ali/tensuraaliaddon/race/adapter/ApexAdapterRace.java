@@ -41,11 +41,6 @@ public class ApexAdapterRace extends AbstractAdapterRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "apex_adapter";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(200000.0D, 300000.0D);
     }

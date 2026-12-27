@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:root",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:raw_magicule_crystal"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.astral_origin.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.astral_origin.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

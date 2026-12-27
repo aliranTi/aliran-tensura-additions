@@ -129,8 +129,14 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
   4. **Soberano Abissal (`abyssal_sovereign`):** `1.500.000 EP` + Despertar + `Spatial Motion` dominada (ou *Soberano/Senhor das Sombras*) + `9 Resistências`. Forma Espiritual/Divina com voo (`1.00x`), imune à Fotossensibilidade, `Darkness Attack Nullification`, `Magic Sense`, regen passiva de SHP no escuro, `+32%` velocidade, `22%` esquiva, `-30%` MP/CD e `+25%` Emboscada.
 - [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs shadowborn_race`, `Tensura Skill Wiki`, 2 Advancements (`shadowborn_origin`, `abyssal_sovereign`), tags raciais e `AliAddonConfig`.
 
-### Fase 7C (v1.9.3) — Raça Inicial: `Descendente Astral` *(Planejada)*
-- [ ] **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).
+### Fase 7C (v1.9.3) — Raça Inicial: `Descendente Astral` (`ManasCore Race`) *(Concluída)*
+- [x] **Árvore Evolutiva de 4 Estágios (altura `1.00x`, Glass Cannon de Magia Pura + Halo/Constelação 3D atrás dos ombros):**
+  1. **Descendente Astral (`astral_kin`):** `14 HP`, `0` Armadura, `-25%` dano físico, `+25%` Max Magicule, `+0.40` Regen de Magicule, `+35%` Chant Speed, `-8%` custo de magias, `Magic Sense` e Skill Intrínseca **Selo Celestial** (`celestial_seal`). Bônus sob céu noturno aberto (`+15%` Chant, `+0.30` Regen). Contrapesos: Físico Frágil, Dependência de Céu em cavernas/subsolo e `+20%` vulnerabilidade física corpo a corpo até resistir.
+  2. **Nascido das Estrelas (`starborn`):** `45.000 EP` + **`Selo Celestial` dominado (`100%`)** + `3 Resistências`. Recebe `Thought Acceleration` intrínseca, `+40%` Max Magicule, `+0.75` Regen, `+60%` Chant Speed e `-14%` custo de magias.
+  3. **Sábio Astral (`astral_sage`):** `280.000 EP` + `Thought Acceleration` dominada + `6 Resistências`. Supera vulnerabilidade física corpo a corpo, corta penalidade de subsolo pela metade, recebe `Magic Resistance` intrínseca, `+60%` Max Magicule, `+1.20` Regen, `+95%` Chant Speed e `-20%` custo de magias.
+  4. **Soberano Celestial (`celestial_sovereign`):** `1.500.000 EP` + Despertar + `Magic Resistance` (ou `Nullification`) + `9 Resistências`. Forma Espiritual/Divina com voo, sem penalidade de subsolo, recebe `Chant Annulment` e `Magic Nullification`, regen passiva de SHP sob céu aberto, `+85%` Max Magicule, `+1.80` Regen, `+140%` Chant Speed e `-28%` custo de magias.
+- [x] **Visual 3D (ocultável na config):** Halo/Constelação 3D sutil atrás dos ombros (`AstralHaloRenderLayer` + `AstralHaloSyncPayload`), pulsando ao conjurar *Selo Celestial*.
+- [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs astral_race`, `Tensura Skill Wiki`, 2 Advancements (`astral_origin`, `celestial_sovereign`), tags raciais e `AliAddonConfig`.
 
 ### Fase 7D (v2.0.0) — Raça Inicial: `Quimera Espiritual` *(Planejada)*
 - [ ] **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).

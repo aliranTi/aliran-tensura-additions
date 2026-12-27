@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.advancement;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
@@ -37,6 +38,8 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_DIVINE_AUTOMATON = id("divine_automaton");
     public static final ResourceLocation ADV_SHADOWBORN_ORIGIN = id("shadowborn_origin");
     public static final ResourceLocation ADV_ABYSSAL_SOVEREIGN = id("abyssal_sovereign");
+    public static final ResourceLocation ADV_ASTRAL_ORIGIN = id("astral_origin");
+    public static final ResourceLocation ADV_CELESTIAL_SOVEREIGN = id("celestial_sovereign");
     public static final ResourceLocation ADV_SHADOW_SOVEREIGN = id("shadow_sovereign");
     public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
     public static final ResourceLocation ADV_LORD_OF_ARTIFICE = id("lord_of_artifice");
@@ -120,6 +123,14 @@ public final class AliAdvancementHelper {
             award(player, ADV_SHADOWBORN_ORIGIN);
             if (shadowbornStage >= 4) {
                 award(player, ADV_ABYSSAL_SOVEREIGN);
+            }
+        }
+
+        int astralStage = AstralRaceHandler.getAstralStage(player);
+        if (astralStage > 0) {
+            award(player, ADV_ASTRAL_ORIGIN);
+            if (astralStage >= 4) {
+                award(player, ADV_CELESTIAL_SOVEREIGN);
             }
         }
     }

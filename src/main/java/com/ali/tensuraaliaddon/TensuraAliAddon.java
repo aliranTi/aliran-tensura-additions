@@ -8,6 +8,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
@@ -90,6 +91,9 @@ public final class TensuraAliAddon {
 
         // Register Shadowborn race handler (starter injection + Umbral Domain + evasion + sunlight/holy/fire trade-offs + Shadow synergy)
         ShadowbornRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
+
+        // Register Astral Kin race handler (starter injection + Sky dependency + melee vulnerability + Celestial Seal vulnerability marks)
+        AstralRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
 
         // Register /aliran progress command and mod Advancements sync
         AliAddonCommands.register(NeoForge.EVENT_BUS);

@@ -89,6 +89,7 @@ public final class TensuraSkillWikiCompat {
         putSkillEntry(merged, entryCtor, "adaptive_pulse");
         putSkillEntry(merged, entryCtor, "core_overload");
         putSkillEntry(merged, entryCtor, "umbral_domain");
+        putSkillEntry(merged, entryCtor, "celestial_seal");
         putSkillEntry(merged, entryCtor, "adaptive_resistance");
         putSkillEntry(merged, entryCtor, "lord_of_adaptation");
         putSkillEntry(merged, entryCtor, "usurping_possession");

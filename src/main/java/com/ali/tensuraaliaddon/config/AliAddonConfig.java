@@ -255,6 +255,20 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue SHADOWBORN_EVO4_EP;
     public static final ModConfigSpec.IntValue SHADOWBORN_EVO4_RESISTANCES;
 
+    // Race: Astral Kin (Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign)
+    public static final ModConfigSpec.BooleanValue ASTRAL_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.BooleanValue ASTRAL_RENDER_HALO;
+    public static final ModConfigSpec.BooleanValue ASTRAL_SKY_DEPENDENCY_ENABLED;
+    public static final ModConfigSpec.DoubleValue ASTRAL_MELEE_VULNERABILITY_BONUS;
+    public static final ModConfigSpec.IntValue ASTRAL_SEAL_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ASTRAL_SEAL_MP_COST_PER_STAGE;
+    public static final ModConfigSpec.DoubleValue ASTRAL_EVO2_EP;
+    public static final ModConfigSpec.IntValue ASTRAL_EVO2_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue ASTRAL_EVO3_EP;
+    public static final ModConfigSpec.IntValue ASTRAL_EVO3_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue ASTRAL_EVO4_EP;
+    public static final ModConfigSpec.IntValue ASTRAL_EVO4_RESISTANCES;
+
     // Forge & Creation Line: Lord of Artifice (Ultimate)
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED;
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_AWAKENING;
@@ -1230,6 +1244,59 @@ public final class AliAddonConfig {
         SHADOWBORN_EVO4_RESISTANCES = builder
                 .comment("Real Tensura Resistances required to evolve from Umbral Lord to Abyssal Sovereign.")
                 .defineInRange("abyssalSovereignResistances", 9, 1, 22);
+
+        builder.pop();
+
+        builder.comment("Settings for the Starter Race: Astral Kin (Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign)")
+                .push("astral_race");
+
+        ASTRAL_ADD_TO_STARTING_RACES = builder
+                .comment("If true, automatically adds tensura_ali_addon:astral_kin to Tensura's Reincarnation starting races list.")
+                .define("addAstralToStartingRaces", true);
+
+        ASTRAL_RENDER_HALO = builder
+                .comment("If true, renders the floating 3D Astral Constellation Halo behind Astral Kin players' shoulders.")
+                .define("renderAstralHalo", true);
+
+        ASTRAL_SKY_DEPENDENCY_ENABLED = builder
+                .comment("If true, Astral Kin Stages 1-3 suffer reduced Chant Speed & Magicule Regen when enclosed underground without sky access (shed at Stage 4 Celestial Sovereign).")
+                .define("astralSkyDependencyEnabled", true);
+
+        ASTRAL_MELEE_VULNERABILITY_BONUS = builder
+                .comment("Extra direct melee physical damage taken at Stages 1-2 until Physical Attack Resistance is acquired or evolved to Astral Sage (0.20 = +20%).")
+                .defineInRange("astralMeleeVulnerabilityBonus", 0.20D, 0.0D, 2.0D);
+
+        ASTRAL_SEAL_COOLDOWN_SECONDS = builder
+                .comment("Base cooldown in seconds for the Intrinsic Skill Celestial Seal (-20% when mastered).")
+                .defineInRange("celestialSealCooldownSeconds", 18, 3, 600);
+
+        ASTRAL_SEAL_MP_COST_PER_STAGE = builder
+                .comment("Base Magicule cost per Astral stage for Celestial Seal (300 * stage = 300 / 600 / 900 / 1200 MP).")
+                .defineInRange("celestialSealMpCostPerStage", 300.0D, 0.0D, 1000000.0D);
+
+        ASTRAL_EVO2_EP = builder
+                .comment("EP required to evolve from Astral Kin to Starborn.")
+                .defineInRange("starbornEp", 45000.0D, 0.0D, 1000000000.0D);
+
+        ASTRAL_EVO2_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Astral Kin to Starborn.")
+                .defineInRange("starbornResistances", 3, 1, 22);
+
+        ASTRAL_EVO3_EP = builder
+                .comment("EP required to evolve from Starborn to Astral Sage.")
+                .defineInRange("astralSageEp", 280000.0D, 0.0D, 1000000000.0D);
+
+        ASTRAL_EVO3_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Starborn to Astral Sage.")
+                .defineInRange("astralSageResistances", 6, 1, 22);
+
+        ASTRAL_EVO4_EP = builder
+                .comment("EP required to evolve from Astral Sage to Celestial Sovereign.")
+                .defineInRange("celestialSovereignEp", 1500000.0D, 0.0D, 1000000000.0D);
+
+        ASTRAL_EVO4_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Astral Sage to Celestial Sovereign.")
+                .defineInRange("celestialSovereignResistances", 9, 1, 22);
 
         builder.pop();
 

@@ -28,6 +28,7 @@ public final class TensuraAliAddonClient {
         GatewayProgressClientState.clear();
         ConstructCoreClientState.clear();
         AdaptationTriggerClientState.clear();
+        AstralHaloClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {
@@ -35,6 +36,7 @@ public final class TensuraAliAddonClient {
             if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new AdapterWheelRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new ConstructCoreRenderLayer(playerRenderer));
+                playerRenderer.addLayer(new AstralHaloRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new RelicsRenderLayer(playerRenderer));
             }
         }

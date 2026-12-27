@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.network;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.AdaptationTriggerClientState;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.AstralHaloClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.RelicVisualClientState;
@@ -10,6 +11,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -36,7 +38,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("6");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("7");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -62,6 +64,19 @@ public final class ModNetwork {
                 AdaptationTriggerSyncPayload.STREAM_CODEC,
                 ModNetwork::handleAdaptationTriggerSync
         );
+        registrar.playToClient(
+                AstralHaloSyncPayload.TYPE,
+                AstralHaloSyncPayload.STREAM_CODEC,
+                ModNetwork::handleAstralHaloSync
+        );
+    }
+
+    private static void handleAstralHaloSync(AstralHaloSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> AstralHaloClientState.handlePayload(
+                payload.entityId(),
+                payload.stage(),
+                payload.pulse()
+        ));
     }
 
     private static void handleAdaptationTriggerSync(AdaptationTriggerSyncPayload payload, IPayloadContext context) {
@@ -217,5 +232,29 @@ public final class ModNetwork {
                         AdaptationTriggerHandler.getPeakHarmfulDebuffCount(player)
                 )
         );
+    }
+
+    public static void syncAstralHalo(LivingEntity entity, boolean pulse) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        int stage = AstralRaceHandler.getAstralStage(entity);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                entity,
+                new AstralHaloSyncPayload(entity.getId(), stage, pulse)
+        );
+    }
+
+    public static void syncAstralHaloTo(LivingEntity target, ServerPlayer viewer) {
+        if (target == null || viewer == null || target.level().isClientSide()) {
+            return;
+        }
+        int stage = AstralRaceHandler.getAstralStage(target);
+        if (stage > 0) {
+            PacketDistributor.sendToPlayer(
+                    viewer,
+                    new AstralHaloSyncPayload(target.getId(), stage, false)
+            );
+        }
     }
 }

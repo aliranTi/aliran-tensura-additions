@@ -710,5 +710,48 @@
   "tensura_ali_addon.configuration.umbralLordEp": "Umbral Lord: EP Required",
   "tensura_ali_addon.configuration.umbralLordResistances": "Umbral Lord: Resistances Required",
   "tensura_ali_addon.configuration.abyssalSovereignEp": "Abyssal Sovereign: EP Required",
-  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Abyssal Sovereign: Resistances Required"
+  "tensura_ali_addon.configuration.abyssalSovereignResistances": "Abyssal Sovereign: Resistances Required",
+
+  "tensura_ali_addon.race.astral_kin": "Astral Kin",
+  "tensura_ali_addon.race.astral_kin.description": "Starter pure-magic glass cannon race (1.00x height) with a floating 3D Constellation Halo behind the shoulders. Massive Max Magicule (+25%), Magicule Regen (+0.40), Chant Speed (+35%), -8% Magic Cost, Magic Sense, and Intrinsic Skill Celestial Seal (piercing magic beam applying Glowing + Magic Vulnerability). Gains bonus Chant Speed & Regen under open night sky. Trade-offs: Fragile Body (14 HP, 0 Armor, -25% melee damage), Sky Dependency (underground penalty), and +20% melee physical vulnerability until resisted or evolved.",
+  "tensura_ali_addon.race.starborn": "Starborn",
+  "tensura_ali_addon.race.starborn.description": "Second stage of the Astral Kin lineage. Grants intrinsic Thought Acceleration, +40% Max Magicule, +0.75 Magicule Regen, +60% Chant Speed, and -14% Magic Cost while keeping fragile physical stats and underground/melee trade-offs.",
+  "tensura_ali_addon.race.astral_sage": "Astral Sage",
+  "tensura_ali_addon.race.astral_sage.description": "Third stage of the Astral Kin lineage. Overcomes melee physical vulnerability, halves underground penalty, grants intrinsic Magic Resistance, +60% Max Magicule, +1.20 Magicule Regen, +95% Chant Speed, and -20% Magic Cost.",
+  "tensura_ali_addon.race.celestial_sovereign": "Celestial Sovereign",
+  "tensura_ali_addon.race.celestial_sovereign.description": "Awakened Spiritual and Divine pinnacle of the Astral Kin lineage. Sheds underground sky dependency, gains Divine flight, Chant Annulment, Magic Nullification, passive SHP recovery under open sky, +85% Max Magicule, +1.80 Magicule Regen, +140% Chant Speed, and -28% Magic Cost.",
+
+  "tensura_ali_addon.skill.celestial_seal": "Celestial Seal",
+  "tensura_ali_addon.skill.celestial_seal.description": "Intrinsic Skill of the Astral Kin lineage (required mastered to evolve into Starborn). Fires a piercing astral beam (28-46 blocks) whose magic damage scales with Max Magicule, marking hit enemies with Glowing and Magic Vulnerability (+20% to +45% incoming magic damage). Mastery reduces MP & cooldown by 20%.",
+  "tensura_ali_addon.skill.mode.celestial_seal.activate": "Celestial Seal",
+  "skill.tensura_ali_addon.celestial_seal": "Celestial Seal",
+  "skill.tensura_ali_addon.celestial_seal.description": "Intrinsic Skill of Astral Kin. Piercing magic beam scaling with Max Magicule that applies Glowing and Magic Vulnerability.",
+
+  "wiki.tensura_ali_addon.skill.celestial_seal.name": "Celestial Seal",
+  "wiki.tensura_ali_addon.skill.celestial_seal.description": "Intrinsic Skill from Aliran Tensura Additions (starting intrinsic of the Astral Kin race).\n\nActive\n[Active - Press] Celestial Seal: Spends Magicules (300 * stage; -20% when mastered) to fire a piercing astral beam (28-46 blocks) dealing magic damage scaled by Max Magicule and inflicting Glowing plus Magic Vulnerability (+20% / +28% / +36% / +45% magic damage taken for 10-16s). Mastering Celestial Seal (100%) is required to evolve from Astral Kin to Starborn.",
+
+  "message.tensura_ali_addon.celestial_seal_hit": "Celestial Seal pierced %s target(s) (+%s%% Magic Vulnerability marked)!",
+
+  "command.tensura_ali_addon.progress.section.astral_race": "[Race: Astral Kin]",
+  "command.tensura_ali_addon.progress.astral_current": "Current Stage: %s (Stage %s/4 | Max Magicule: +%s%% | Chant Speed: +%s%% | Magic Cost: -%s%%)",
+  "command.tensura_ali_addon.progress.astral_maxed": "Maximum Evolution Reached: Celestial Sovereign!",
+
+  "advancement.tensura_ali_addon.astral_origin.title": "Child of the Stars",
+  "advancement.tensura_ali_addon.astral_origin.description": "Awaken under the stars as an Astral Kin.",
+  "advancement.tensura_ali_addon.celestial_sovereign.title": "Celestial Sovereign",
+  "advancement.tensura_ali_addon.celestial_sovereign.description": "Reach the awakened Divine pinnacle of the Astral Kin lineage.",
+
+  "tensura_ali_addon.configuration.astral_race": "Race: Astral Kin",
+  "tensura_ali_addon.configuration.addAstralToStartingRaces": "Add Astral Kin to Starting Races",
+  "tensura_ali_addon.configuration.renderAstralHalo": "Render Floating 3D Shoulder Constellation Halo",
+  "tensura_ali_addon.configuration.astralSkyDependencyEnabled": "Enable Underground Sky Dependency Penalty",
+  "tensura_ali_addon.configuration.astralMeleeVulnerabilityBonus": "Stage 1-2 Melee Physical Vulnerability",
+  "tensura_ali_addon.configuration.celestialSealCooldownSeconds": "Celestial Seal Cooldown (s)",
+  "tensura_ali_addon.configuration.celestialSealMpCostPerStage": "Celestial Seal MP Cost / Stage",
+  "tensura_ali_addon.configuration.starbornEp": "Starborn: EP Required",
+  "tensura_ali_addon.configuration.starbornResistances": "Starborn: Resistances Required",
+  "tensura_ali_addon.configuration.astralSageEp": "Astral Sage: EP Required",
+  "tensura_ali_addon.configuration.astralSageResistances": "Astral Sage: Resistances Required",
+  "tensura_ali_addon.configuration.celestialSovereignEp": "Celestial Sovereign: EP Required",
+  "tensura_ali_addon.configuration.celestialSovereignResistances": "Celestial Sovereign: Resistances Required"
 }

@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:astral_origin",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:condensed_magicule_core"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.celestial_sovereign.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.celestial_sovereign.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 400
+  }
+}

@@ -34,11 +34,6 @@ public class MagisteelAutomatonRace extends AbstractConstructRace {
     }
 
     @Override
-    public String getIconPathName() {
-        return "magisteel_automaton";
-    }
-
-    @Override
     public Pair<Double, Double> getBaseAuraRange() {
         return Pair.of(800.0D, 1400.0D);
     }
