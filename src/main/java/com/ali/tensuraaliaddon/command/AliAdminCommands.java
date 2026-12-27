@@ -75,7 +75,7 @@ public final class AliAdminCommands {
         String[] lines = {
                 "adaptation", "possession_unique", "possession_ultimate",
                 "command", "shadow_unique", "shadow_ultimate",
-                "artifice", "adapter_race", "all"
+                "artifice", "adapter_race", "construct_race", "all"
         };
         for (String line : lines) {
             unlockReqs.then(Commands.literal(line)
@@ -180,6 +180,7 @@ public final class AliAdminCommands {
             case "shadow_ultimate" -> applyShadowUltimateReqs(target);
             case "artifice" -> applyArtificeReqs(target);
             case "adapter_race" -> applyAdapterRaceReqs(target);
+            case "construct_race" -> applyConstructRaceReqs(target);
             case "all" -> {
                 applyAdaptationReqs(target);
                 applyPossessionUniqueReqs(target);
@@ -189,6 +190,7 @@ public final class AliAdminCommands {
                 applyShadowUltimateReqs(target);
                 applyArtificeReqs(target);
                 applyAdapterRaceReqs(target);
+                applyConstructRaceReqs(target);
             }
             default -> {
                 return 0;
@@ -273,6 +275,14 @@ public final class AliAdminCommands {
         ensureSkill(player, ModSkills.LORD_OF_ADAPTATION.get(), true);
         grantResistSkills(player, Math.max(AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get(), 10), false);
         grantResistSkills(player, AliAddonConfig.ADAPTER_EVO4_NULLIFICATIONS.get(), true);
+    }
+
+    private static void applyConstructRaceReqs(ServerPlayer player) {
+        ensureAwakened(player);
+        ensureMinEp(player, AliAddonConfig.CONSTRUCT_EVO4_EP.get());
+        ensureSkill(player, ExtraSkills.STRENGTHEN_BODY.get(), true);
+        ensureSkill(player, ExtraSkills.STEEL_STRENGTH.get(), true);
+        grantResistSkills(player, Math.max(AliAddonConfig.CONSTRUCT_EVO4_RESISTANCES.get(), 10), false);
     }
 
     // ==================== 2) Artifice Grimoire Enchantment Commands ====================
@@ -635,6 +645,7 @@ public final class AliAdminCommands {
         map.put("shadow_sovereign", ModSkills.SHADOW_SOVEREIGN.get());
         map.put("lord_of_shadows", ModSkills.LORD_OF_SHADOWS.get());
         map.put("lord_of_artifice", ModSkills.LORD_OF_ARTIFICE.get());
+        map.put("core_overload", ModSkills.CORE_OVERLOAD.get());
         return map;
     }
 }

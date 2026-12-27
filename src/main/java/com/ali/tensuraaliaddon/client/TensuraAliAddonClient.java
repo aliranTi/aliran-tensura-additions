@@ -26,12 +26,14 @@ public final class TensuraAliAddonClient {
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         GatewayProgressClientState.clear();
+        ConstructCoreClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new AdapterWheelRenderLayer(playerRenderer));
+                playerRenderer.addLayer(new ConstructCoreRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new RelicsRenderLayer(playerRenderer));
             }
         }

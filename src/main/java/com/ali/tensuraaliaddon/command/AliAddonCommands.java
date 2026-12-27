@@ -8,6 +8,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -85,7 +86,7 @@ public final class AliAddonCommands {
     private static int showAllProgress(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        if (AdapterRaceHandler.isAdapterRace(player)) {
+        if (AdapterRaceHandler.isAdapterRace(player) || ConstructRaceHandler.isConstructRace(player)) {
             showRaceProgress(player, false);
         }
         showAdaptationProgress(player, false);
@@ -776,13 +777,19 @@ public final class AliAddonCommands {
             player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.banner")
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         }
+
+        int constructStage = ConstructRaceHandler.getConstructStage(player);
+        if (constructStage > 0) {
+            return showConstructRaceProgress(player, constructStage);
+        }
+
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.race")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 
         int stage = AdapterRaceHandler.getAdapterStage(player);
         Optional<ManasRaceInstance> raceOpt = RaceAPI.getRaceFrom(player).getRace();
         if (stage <= 0 || raceOpt.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.race_not_adapter")
+            player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.race_not_addon")
                     .withStyle(ChatFormatting.GRAY));
             return 1;
         }
@@ -842,6 +849,69 @@ public final class AliAddonCommands {
                     "command.tensura_ali_addon.progress.req.skill_unlocked", ModSkills.LORD_OF_ADAPTATION.get().getName()));
             sendChecklistLine(player, nulls >= reqNulls, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.nullifications", nulls, reqNulls));
+        }
+        return 1;
+    }
+
+    private static int showConstructRaceProgress(ServerPlayer player, int stage) {
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.construct_race")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+
+        Optional<ManasRaceInstance> raceOpt = RaceAPI.getRaceFrom(player).getRace();
+        if (raceOpt.isEmpty()) {
+            return 1;
+        }
+        ManasRace currentRace = raceOpt.get().getRace();
+        int forgePct = (int) Math.round(ConstructRaceHandler.getForgeSynergyReduction(player) * 100.0D);
+        int physPct = (int) Math.round(ConstructRaceHandler.getPhysicalMitigation(stage) * 100.0D);
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.construct_current",
+                currentRace.getName(), stage, forgePct, physPct
+        ).withStyle(ChatFormatting.GOLD));
+
+        if (stage >= 4) {
+            sendChecklistLine(player, true, Component.translatable("command.tensura_ali_addon.progress.construct_maxed"));
+            return 1;
+        }
+
+        ManasRace nextRace = ConstructRaceHandler.getNextConstructStage(stage);
+        if (nextRace != null) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal", nextRace.getName()
+            ).withStyle(ChatFormatting.YELLOW));
+        }
+
+        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+
+        if (stage == 1) {
+            double reqEp = AliAddonConfig.CONSTRUCT_EVO2_EP.get();
+            int reqRes = AliAddonConfig.CONSTRUCT_EVO2_RESISTANCES.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 2) {
+            double reqEp = AliAddonConfig.CONSTRUCT_EVO3_EP.get();
+            int reqRes = AliAddonConfig.CONSTRUCT_EVO3_RESISTANCES.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendSkillMasteryLine(player, storage, ExtraSkills.STRENGTHEN_BODY.get(), true);
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        } else if (stage == 3) {
+            double reqEp = AliAddonConfig.CONSTRUCT_EVO4_EP.get();
+            int reqRes = AliAddonConfig.CONSTRUCT_EVO4_RESISTANCES.get();
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, awakened, Component.translatable(
+                    "command.tensura_ali_addon.progress.req.awakened"));
+            sendSkillMasteryLine(player, storage, ExtraSkills.STEEL_STRENGTH.get(), true);
+            sendChecklistLine(player, resists >= reqRes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
         }
         return 1;
     }

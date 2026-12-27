@@ -1,5 +1,55 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.9.0 — New Starter Race: Construct of Magicule (English — for CurseForge)
+
+### Added — Construct of Magicule Race Line (4 Evolution Stages)
+
+- **Selectable Starter Race (`Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton`):**
+  - Automatically added to Tensura's Reincarnation starting races (`[construct_race].addConstructToStartingRaces`), keeping standard human height (`1.00x`) across all 4 stages.
+  - **Stage 1 — Magisteel Automaton:** High Armor (`+6`), Toughness (`+2`), Knockback Resist (`30%`), Spiritual Health (`+35`), `-8%` physical damage taken, `-8%` Forge MP/CD reduction, and intrinsic *Pain* & *Poison Resistance*.
+  - **Stage 2 — Arcane Golem** (`40,000 EP` + `4 Resistances`): Reinforced frame with intrinsic *Strengthen Body*, `-12%` physical damage taken, `-14%` Forge synergy.
+  - **Stage 3 — Sovereign Construct** (`250,000 EP` + mastered *Strengthen Body* + `7 Resistances`): Overcomes Lightning/Corrosion vulnerability, gains *Physical Attack Resistance* & *Steel Strength*, `-16%` physical damage taken, `-20%` Forge synergy.
+  - **Stage 4 — Divine Automaton** (`1,500,000 EP` + Awakening + mastered *Steel Strength* + `10 Resistances`): Awakened Spiritual/Divine form with flight, zero speed/sinking penalties, *Pain/Poison Nullification*, *Magic Sense*, passive SHP recovery, `-20%` physical damage taken, and `-28%` Forge synergy.
+- **Intrinsic Skill — `Core Overload` (`tensura_ali_addon:core_overload`):**
+  - Delivered as a real **Intrinsic Skill** equippable in any Tensura skill slot (with native cooldown display and Mastery progression, rather than the racial keybind).
+  - Spends Magicules (`300 * stage`, `-15%` with any Forge-line skill, `-20%` MP & cooldown when mastered) to grant Absorption (I–IV), Damage Resistance (I–II), partial durability repair to all equipped armor (`10%–30%`), and core HP/SHP self-repair (`12%–28%`).
+- **Balanced Immunities & Three Distinct Trade-offs:**
+  - Immune to Hunger, Drowning (infinite underwater breath), and natural Poison.
+  - **Heavy Body:** `-10% / -8% / -5%` movement speed (Stages 1–3) and heavier underwater sinking (shed at Stage 4).
+  - **Core Maintenance:** Disables free vanilla food-based natural regeneration (keeps food locked at 17 so you never starve and can always sprint, relying on Core Overload, potions, or healing skills).
+  - **Lightning & Corrosion Vulnerability:** `+25%` incoming Electric and Corrosion damage at Stages 1–2 until you acquire the matching Resistance/Nullification or evolve to Stage 3.
+- **Subtle 3D Back-Mounted Magisteel Core (`ConstructCoreRenderLayer`):**
+  - Renders a rotating floating Magicule Crystal & Magisteel Gyro Ring behind the player's back, evolving visually across Stages 1–4, pulsing on Core Overload, synced in multiplayer, and toggleable via `[construct_race].renderConstructCore`.
+- **Full Mod Integration:**
+  - Updated `/aliran progress race`, `/aliran progress all`, `/aliran admin unlock_reqs construct_race`, 2 new Advancements (`Heart of Magisteel`, `Divine Automaton`), 4 custom 32x32 race icons, Tensura race tags, and full EN-US / PT-BR localization & config.
+
+---
+
+## v1.9.0 — Nova Raça Inicial: Construto de Magicule (Português)
+
+### Adicionado — Linhagem Racial Construto de Magicule (4 Estágios de Evolução)
+
+- **Raça Inicial Selecionável (`Autômato de Magisteel -> Golem Arcano -> Construto Soberano -> Autômato Divino`):**
+  - Adicionada automaticamente à lista de raças iniciais da Reencarnação do Tensura (`[construct_race].addConstructToStartingRaces`), mantendo altura humana padrão (`1.00x`) em todos os 4 estágios.
+  - **Estágio 1 — Autômato de Magisteel:** Alta Armadura (`+6`), Tenacidade (`+2`), Resistência a Knockback (`30%`), Vida Espiritual (`+35`), `-8%` dano físico recebido, `-8%` MP/CD na linha de Forja e skills intrínsecas *Pain Resistance* e *Poison Resistance*.
+  - **Estágio 2 — Golem Arcano** (`40.000 EP` + `4 Resistências`): Chassi reforçado com *Strengthen Body*, `-12%` dano físico recebido e `-14%` sinergia de Forja.
+  - **Estágio 3 — Construto Soberano** (`250.000 EP` + *Strengthen Body* dominada + `7 Resistências`): Supera a vulnerabilidade a Raio/Corrosão, recebe *Physical Attack Resistance* e *Steel Strength*, `-16%` dano físico recebido e `-20%` sinergia de Forja.
+  - **Estágio 4 — Autômato Divino** (`1.500.000 EP` + Despertar + *Steel Strength* dominada + `10 Resistências`): Forma Espiritual e Divina com voo, sem penalidades de velocidade ou afundamento, *Pain/Poison Nullification*, *Magic Sense*, recuperação passiva de SHP, `-20%` dano físico recebido e `-28%` sinergia de Forja.
+- **Skill Intrínseca — `Sobrecarga de Núcleo` (`tensura_ali_addon:core_overload`):**
+  - Entregue como uma **Skill Intrínseca** equipável nos slots normais de skill do Tensura (com cooldown nativo na HUD e progressão de Maestria, sem usar a keybind racial).
+  - Consome Magicules (`300 * estágio`, `-15%` com qualquer skill da linha de Forja, `-20%` MP e recarga ao dominar) para conceder Absorção (I–IV), Resistência (I–II), reparo parcial em todas as peças de armadura vestidas (`10%–30%`) e auto-reparo de HP/SHP do núcleo (`12%–28%`).
+- **Imunidades e Contrapesos Temáticos:**
+  - Imune a Fome, Afogamento (respiração infinita debaixo d'água) e Veneno natural.
+  - **Corpo Pesado:** `-10% / -8% / -5%` velocidade de movimento (Estágios 1–3) e afundamento mais rápido na água (superado no Estágio 4).
+  - **Manutenção de Núcleo:** Desativa regeneração natural gratuita por comida do vanilla (mantém fome fixa em 17 para nunca morrer de fome e sempre poder correr, dependendo de Sobrecarga de Núcleo, poções ou skills de cura).
+  - **Vulnerabilidade a Raio e Corrosão:** `+25%` dano Elétrico e Corrosivo nos Estágios 1–2 até adquirir a Resistência/Nulificação correspondente ou evoluir para o Estágio 3.
+- **Núcleo 3D Flutuante nas Costas (`ConstructCoreRenderLayer`):**
+  - Renderiza um cristal de Magicule cercado por anéis giratórios de Magisteel nas costas do jogador, evoluindo visualmente nos 4 estágios, pulsando na Sobrecarga de Núcleo, sincronizado no multiplayer e ocultável em `[construct_race].renderConstructCore`.
+- **Integração Completa:**
+  - Suporte em `/aliran progress race`, `/aliran progress all`, `/aliran admin unlock_reqs construct_race`, 2 novas conquistas (`Coração de Magisteel`, `Autômato Divino`), 4 ícones 32x32 exclusivos, tags raciais do Tensura e tradução/configuração completa em EN-US e PT-BR.
+
+---
+
 ## v1.8.2 — Relics Progress Tracker, Batch Book Extraction, New Advancements & Enriched Wiki (English — for CurseForge)
 
 ### Added

@@ -5,6 +5,7 @@ import com.ali.tensuraaliaddon.skill.adaptation.AdaptiveResistanceSkill;
 import com.ali.tensuraaliaddon.skill.adaptation.LordOfAdaptationSkill;
 import com.ali.tensuraaliaddon.skill.artifice.LordOfArtificeSkill;
 import com.ali.tensuraaliaddon.skill.command.LordOfCommandSkill;
+import com.ali.tensuraaliaddon.skill.intrinsic.CoreOverloadSkill;
 import com.ali.tensuraaliaddon.skill.possession.LordOfPossessionSkill;
 import com.ali.tensuraaliaddon.skill.possession.UsurpingPossessionSkill;
 import com.ali.tensuraaliaddon.skill.shadow.LordOfShadowsSkill;
@@ -42,6 +43,9 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, LordOfArtificeSkill> LORD_OF_ARTIFICE =
             SKILLS.register("lord_of_artifice", LordOfArtificeSkill::new);
+
+    public static final DeferredHolder<ManasSkill, CoreOverloadSkill> CORE_OVERLOAD =
+            SKILLS.register("core_overload", CoreOverloadSkill::new);
 
     private ModSkills() {
     }

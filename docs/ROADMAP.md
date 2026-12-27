@@ -106,14 +106,25 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 ---
 
-## Próximas Etapas (Após a v1.8.2)
+## Próximas Etapas — Expansão das 4 Novas Raças Iniciais (`v1.9.0` a `v2.0.0`)
 
-### Fase 7 (v2.0.0) — Expansão das 4 Novas Raças Iniciais (`ManasCore Race`) *(Planejada)*
-- [ ] **4 Novas Raças Iniciais Completas (selecionáveis ao nascer, com 4 estágios até Awakening):**
-  1. **Construto de Magicule:** *Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton* (resistência, armadura, EP estável, sinergia com Forja/Adaptação).
-  2. **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).
-  3. **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).
-  4. **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).
+### Fase 7A (v1.9.0) — Raça Inicial: `Construto de Magicule` (`ManasCore Race`) *(Concluída)*
+- [x] **Árvore Evolutiva de 4 Estágios (altura 1.00x, selecionável na Reencarnação):**
+  1. **Autômato de Magisteel (`magisteel_automaton`):** alta Armadura/Tenacidade/SHP, mitigação física `-8%`, sinergia de Forja `-8%`, imunidade a fome/afogamento/veneno e skill intrínseca **Sobrecarga de Núcleo** (equipável nos slots de skill: escudo de absorção + resistência + reparo parcial da armadura e do núcleo). Contrapesos: Corpo Pesado (`-10%` velocidade, afunda mais rápido), Manutenção de Núcleo (sem regen natural gratuita por comida) e `+25%` vulnerabilidade a Raio/Corrosão até resistir.
+  2. **Golem Arcano (`arcane_golem`):** `40.000 EP` + `4 Resistências reais`. Recebe `Strengthen Body`, `-12%` dano físico, `-14%` MP/CD na Forja, Corpo Pesado `-8%`.
+  3. **Construto Soberano (`sovereign_construct`):** `250.000 EP` + `Strengthen Body` dominada + `7 Resistências reais`. Supera a vulnerabilidade a Raio/Corrosão, recebe `Physical Attack Resistance` + `Steel Strength`, `-16%` dano físico, `-20%` MP/CD na Forja, Corpo Pesado `-5%`.
+  4. **Autômato Divino (`divine_automaton`):** `1.500.000 EP` + Despertar (`True Demon Lord` / `True Hero`) + `Steel Strength` dominada + `10 Resistências reais`. Forma Espiritual/Divina com voo, sem penalidade de velocidade/afundamento, `Pain/Poison Nullification`, `Magic Sense`, `-20%` dano físico e `-28%` MP/CD na Forja.
+- [x] **Visual 3D (ocultável na config):** Núcleo 3D de Magisteel/Magicule flutuando nas costas com anéis giratórios, pulso em Sobrecarga e sincronização multiplayer (`ConstructCoreSyncPayload`).
+- [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs construct_race`, 2 Advancements (`construct_origin`, `divine_automaton`), ícones 32x32, tags raciais do Tensura e `AliAddonConfig`.
+
+### Fase 7B (v1.9.1) — Raça Inicial: `Nascido das Sombras` *(Planejada)*
+- [ ] **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).
+
+### Fase 7C (v1.9.2) — Raça Inicial: `Descendente Astral` *(Planejada)*
+- [ ] **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).
+
+### Fase 7D (v2.0.0) — Raça Inicial: `Quimera Espiritual` *(Planejada)*
+- [ ] **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).
 
 ---
 

@@ -219,6 +219,25 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue ADAPTER_EVO4_EP;
     public static final ModConfigSpec.IntValue ADAPTER_EVO4_NULLIFICATIONS;
 
+    // Race: Construct of Magicule (Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton)
+    public static final ModConfigSpec.BooleanValue CONSTRUCT_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.BooleanValue CONSTRUCT_RENDER_CORE;
+    public static final ModConfigSpec.BooleanValue CONSTRUCT_CORE_MAINTENANCE_ENABLED;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_VULNERABILITY_BONUS;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_PHYSICAL_MITIGATION_PER_STAGE;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_STAGE1_FORGE_REDUCTION;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_STAGE2_FORGE_REDUCTION;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_STAGE3_FORGE_REDUCTION;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_STAGE4_FORGE_REDUCTION;
+    public static final ModConfigSpec.IntValue CONSTRUCT_OVERLOAD_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_OVERLOAD_MP_COST_PER_STAGE;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_EVO2_EP;
+    public static final ModConfigSpec.IntValue CONSTRUCT_EVO2_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_EVO3_EP;
+    public static final ModConfigSpec.IntValue CONSTRUCT_EVO3_RESISTANCES;
+    public static final ModConfigSpec.DoubleValue CONSTRUCT_EVO4_EP;
+    public static final ModConfigSpec.IntValue CONSTRUCT_EVO4_RESISTANCES;
+
     // Forge & Creation Line: Lord of Artifice (Ultimate)
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED;
     public static final ModConfigSpec.BooleanValue ARTIFICE_REQUIRE_AWAKENING;
@@ -1056,6 +1075,79 @@ public final class AliAddonConfig {
         ADAPTER_EVO4_NULLIFICATIONS = builder
                 .comment("Real Tensura Nullifications required to evolve from True Adapter to Apex Adapter.")
                 .defineInRange("apexAdapterNullifications", 6, 1, 22);
+
+        builder.pop();
+
+        builder.comment("Settings for the Starter Race: Construct of Magicule (Magisteel Automaton -> Arcane Golem -> Sovereign Construct -> Divine Automaton)")
+                .push("construct_race");
+
+        CONSTRUCT_ADD_TO_STARTING_RACES = builder
+                .comment("If true, automatically adds tensura_ali_addon:magisteel_automaton to Tensura's Reincarnation starting races list.")
+                .define("addConstructToStartingRaces", true);
+
+        CONSTRUCT_RENDER_CORE = builder
+                .comment("If true, renders the floating 3D Magisteel & Magicule Core behind Construct of Magicule players' backs.")
+                .define("renderConstructCore", true);
+
+        CONSTRUCT_CORE_MAINTENANCE_ENABLED = builder
+                .comment("If true, disables free vanilla food-based natural health regeneration (keeps food at 17 so you never starve and can always sprint, relying on Core Overload, potions, or skills to repair HP).")
+                .define("coreMaintenanceEnabled", true);
+
+        CONSTRUCT_VULNERABILITY_BONUS = builder
+                .comment("Extra Lightning & Corrosion damage taken at Stages 1-2 until resisted or evolved to Sovereign Construct (0.25 = +25%).")
+                .defineInRange("constructVulnerabilityBonus", 0.25D, 0.0D, 2.0D);
+
+        CONSTRUCT_PHYSICAL_MITIGATION_PER_STAGE = builder
+                .comment("Base factor for extra Physical damage mitigation across Construct stages (0.05 = 8% / 12% / 16% / 20%).")
+                .defineInRange("constructPhysicalMitigationPerStage", 0.05D, 0.0D, 0.15D);
+
+        CONSTRUCT_STAGE1_FORGE_REDUCTION = builder
+                .comment("Stage 1 (Magisteel Automaton): Forge-line (Lord of Artifice) MP & CD reduction (0.08 = -8%).")
+                .defineInRange("stage1ForgeReduction", 0.08D, 0.0D, 0.50D);
+
+        CONSTRUCT_STAGE2_FORGE_REDUCTION = builder
+                .comment("Stage 2 (Arcane Golem): Forge-line MP & CD reduction (0.14 = -14%).")
+                .defineInRange("stage2ForgeReduction", 0.14D, 0.0D, 0.50D);
+
+        CONSTRUCT_STAGE3_FORGE_REDUCTION = builder
+                .comment("Stage 3 (Sovereign Construct): Forge-line MP & CD reduction (0.20 = -20%).")
+                .defineInRange("stage3ForgeReduction", 0.20D, 0.0D, 0.50D);
+
+        CONSTRUCT_STAGE4_FORGE_REDUCTION = builder
+                .comment("Stage 4 (Divine Automaton): Forge-line MP & CD reduction (0.28 = -28%).")
+                .defineInRange("stage4ForgeReduction", 0.28D, 0.0D, 0.50D);
+
+        CONSTRUCT_OVERLOAD_COOLDOWN_SECONDS = builder
+                .comment("Cooldown in seconds for the Construct's racial active ability (Core Overload).")
+                .defineInRange("coreOverloadCooldownSeconds", 45, 5, 600);
+
+        CONSTRUCT_OVERLOAD_MP_COST_PER_STAGE = builder
+                .comment("Magicule cost per Construct evolution stage for Core Overload (300 * stage = 300 / 600 / 900 / 1200 MP).")
+                .defineInRange("coreOverloadMpCostPerStage", 300.0D, 0.0D, 1000000.0D);
+
+        CONSTRUCT_EVO2_EP = builder
+                .comment("EP required to evolve from Magisteel Automaton to Arcane Golem.")
+                .defineInRange("arcaneGolemEp", 40000.0D, 0.0D, 1000000000.0D);
+
+        CONSTRUCT_EVO2_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Magisteel Automaton to Arcane Golem.")
+                .defineInRange("arcaneGolemResistances", 4, 1, 22);
+
+        CONSTRUCT_EVO3_EP = builder
+                .comment("EP required to evolve from Arcane Golem to Sovereign Construct.")
+                .defineInRange("sovereignConstructEp", 250000.0D, 0.0D, 1000000000.0D);
+
+        CONSTRUCT_EVO3_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Arcane Golem to Sovereign Construct.")
+                .defineInRange("sovereignConstructResistances", 7, 1, 22);
+
+        CONSTRUCT_EVO4_EP = builder
+                .comment("EP required to evolve from Sovereign Construct to Divine Automaton.")
+                .defineInRange("divineAutomatonEp", 1500000.0D, 0.0D, 1000000000.0D);
+
+        CONSTRUCT_EVO4_RESISTANCES = builder
+                .comment("Real Tensura Resistances required to evolve from Sovereign Construct to Divine Automaton.")
+                .defineInRange("divineAutomatonResistances", 10, 1, 22);
 
         builder.pop();
 

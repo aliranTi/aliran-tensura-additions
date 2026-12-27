@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.advancement;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -31,6 +32,8 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_GATEWAY_MASTER = id("gateway_master");
     public static final ResourceLocation ADV_ADAPTER_ORIGIN = id("adapter_origin");
     public static final ResourceLocation ADV_APEX_ADAPTER = id("apex_adapter");
+    public static final ResourceLocation ADV_CONSTRUCT_ORIGIN = id("construct_origin");
+    public static final ResourceLocation ADV_DIVINE_AUTOMATON = id("divine_automaton");
     public static final ResourceLocation ADV_SHADOW_SOVEREIGN = id("shadow_sovereign");
     public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
     public static final ResourceLocation ADV_LORD_OF_ARTIFICE = id("lord_of_artifice");
@@ -99,6 +102,14 @@ public final class AliAdvancementHelper {
         }
         if (GatewayCompletionTracker.hasCompletedAllBaseGateways(player)) {
             award(player, ADV_GATEWAY_MASTER);
+        }
+
+        int constructStage = ConstructRaceHandler.getConstructStage(player);
+        if (constructStage > 0) {
+            award(player, ADV_CONSTRUCT_ORIGIN);
+            if (constructStage >= 4) {
+                award(player, ADV_DIVINE_AUTOMATON);
+            }
         }
     }
 

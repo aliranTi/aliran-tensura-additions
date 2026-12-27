@@ -7,6 +7,7 @@ import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.core.Holder;
@@ -254,6 +255,7 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_MP_REDUCTION.get() : 0.12D);
         }
+        reduction += ConstructRaceHandler.getForgeSynergyReduction(entity);
         if (reduction <= 0.0D) {
             return baseCost;
         }
@@ -271,6 +273,7 @@ public final class RelicEffectHandler {
         if (hasCrown(entity)) {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_CD_REDUCTION.get() : 0.15D);
         }
+        reduction += ConstructRaceHandler.getForgeSynergyReduction(entity);
         if (reduction <= 0.0D) {
             return baseSeconds;
         }

@@ -597,5 +597,51 @@
   "advancement.tensura_ali_addon.artifice_grimoire_complete.title": "Grimório Onisciente",
   "advancement.tensura_ali_addon.artifice_grimoire_complete.description": "Desbloqueie 100% dos encantamentos elegíveis no Grimório do Senhor da Forja.",
   "advancement.tensura_ali_addon.gateway_master.title": "Mestre de Todos os Portais",
-  "advancement.tensura_ali_addon.gateway_master.description": "Conclua todos os 16 Gateways principais do Aliran Tensura Additions."
+  "advancement.tensura_ali_addon.gateway_master.description": "Conclua todos os 16 Gateways principais do Aliran Tensura Additions.",
+
+  "tensura_ali_addon.race.magisteel_automaton": "Autômato de Magisteel",
+  "tensura_ali_addon.race.magisteel_automaton.description": "Raça inicial Construto de Magicule (altura 1.00x) com um Núcleo 3D de Magisteel flutuando nas costas. Alta Armadura, Tenacidade, Vida Espiritual, mitigação física (-8%), sinergia de Forja (-8% MP/CD no Senhor da Forja) e Sobrecarga de Núcleo (escudo + reparo de armadura e núcleo). Imune a fome, afogamento e veneno. Contrapesos: Corpo Pesado (-10% velocidade e afunda mais rápido na água), Manutenção de Núcleo (sem regeneração natural gratuita por comida) e +25% vulnerabilidade a Raio/Corrosão até resistir ou evoluir.",
+  "tensura_ali_addon.race.arcane_golem": "Golem Arcano",
+  "tensura_ali_addon.race.arcane_golem.description": "Segundo estágio da linhagem Construto de Magicule. Chassi reforçado com Strengthen Body, mais Armadura/SHP, -12% dano físico recebido, -14% MP/CD na Forja e Corpo Pesado reduzido (-8% velocidade). Mantém Manutenção de Núcleo e vulnerabilidade a Raio/Corrosão até obter resistência.",
+  "tensura_ali_addon.race.sovereign_construct": "Construto Soberano",
+  "tensura_ali_addon.race.sovereign_construct.description": "Terceiro estágio da linhagem Construto de Magicule. Armação dourada soberana que supera a vulnerabilidade a Raio/Corrosão, recebe Physical Attack Resistance e Steel Strength, reduz dano físico em 16%, eleva sinergia de Forja para -20% e alivia o Corpo Pesado (-5% velocidade).",
+  "tensura_ali_addon.race.divine_automaton": "Autômato Divino",
+  "tensura_ali_addon.race.divine_automaton.description": "Ápice despertado Espiritual e Divino da linhagem Construto de Magicule. Elimina penalidades de velocidade e afundamento, recebe voo Divino, Nulificação de Dor/Veneno, Magic Sense, recuperação passiva de Vida Espiritual, -20% dano físico recebido, -28% MP/CD na Forja e Sobrecarga de Núcleo máxima.",
+
+  "tensura_ali_addon.skill.core_overload": "Sobrecarga de Núcleo",
+  "tensura_ali_addon.skill.core_overload.description": "Skill Intrínseca da linhagem Construto de Magicule. Consome Magicules para conceder escudo de Absorção (I-IV), Resistência (I-II), reparo parcial em todas as peças de armadura vestidas (10%-30%) e auto-reparo de HP/SHP do núcleo (12%-28%). Escala com o estágio da raça; skills da linha de Forja reduzem MP em 15%, e a Maestria reduz MP e recarga em 20%.",
+  "skill.tensura_ali_addon.core_overload": "Sobrecarga de Núcleo",
+  "skill.tensura_ali_addon.core_overload.description": "Skill Intrínseca do Construto de Magicule. Consome Magicules para ativar Absorção, Resistência, reparo de armadura e auto-reparo de HP/SHP.",
+
+  "message.tensura_ali_addon.construct_overload_cooldown": "Sobrecarga de Núcleo em recarga (%ss restantes).",
+  "message.tensura_ali_addon.construct_overload_activated": "Sobrecarga de Núcleo! Escudo ativado, núcleo reparado e %s peça(s) de armadura restaurada(s).",
+
+  "command.tensura_ali_addon.progress.race_not_addon": "Você não está jogando atualmente com uma raça do Aliran Tensura Additions.",
+  "command.tensura_ali_addon.progress.section.construct_race": "[Raça: Construto de Magicule]",
+  "command.tensura_ali_addon.progress.construct_current": "Estágio Atual: %s (Estágio %s/4 | Sinergia Forja: -%s%% MP/CD | Mitigação Física: -%s%%)",
+  "command.tensura_ali_addon.progress.construct_maxed": "Evolução Máxima Alcançada: Autômato Divino!",
+
+  "advancement.tensura_ali_addon.construct_origin.title": "Coração de Magisteel",
+  "advancement.tensura_ali_addon.construct_origin.description": "Desperte como um Construto de Magicule (Autômato de Magisteel).",
+  "advancement.tensura_ali_addon.divine_automaton.title": "Autômato Divino",
+  "advancement.tensura_ali_addon.divine_automaton.description": "Alcance o estágio despertado final da linhagem Construto de Magicule.",
+
+  "tensura_ali_addon.configuration.construct_race": "Raça: Construto de Magicule",
+  "tensura_ali_addon.configuration.addConstructToStartingRaces": "Adicionar Autômato às Raças Iniciais",
+  "tensura_ali_addon.configuration.renderConstructCore": "Exibir Núcleo 3D Flutuante nas Costas",
+  "tensura_ali_addon.configuration.coreMaintenanceEnabled": "Manutenção de Núcleo (Sem Regen Natural de Comida)",
+  "tensura_ali_addon.configuration.constructVulnerabilityBonus": "Estágio 1-2: Vulnerabilidade Raio/Corrosão",
+  "tensura_ali_addon.configuration.constructPhysicalMitigationPerStage": "Fator Base de Mitigação Física",
+  "tensura_ali_addon.configuration.stage1ForgeReduction": "Estágio 1 (Autômato): Redução MP/CD Forja",
+  "tensura_ali_addon.configuration.stage2ForgeReduction": "Estágio 2 (Golem Arcano): Redução MP/CD Forja",
+  "tensura_ali_addon.configuration.stage3ForgeReduction": "Estágio 3 (Soberano): Redução MP/CD Forja",
+  "tensura_ali_addon.configuration.stage4ForgeReduction": "Estágio 4 (Divino): Redução MP/CD Forja",
+  "tensura_ali_addon.configuration.coreOverloadCooldownSeconds": "Recarga da Sobrecarga de Núcleo (s)",
+  "tensura_ali_addon.configuration.coreOverloadMpCostPerStage": "Custo de MP da Sobrecarga / Estágio",
+  "tensura_ali_addon.configuration.arcaneGolemEp": "Golem Arcano: EP Exigido",
+  "tensura_ali_addon.configuration.arcaneGolemResistances": "Golem Arcano: Resistências Exigidas",
+  "tensura_ali_addon.configuration.sovereignConstructEp": "Construto Soberano: EP Exigido",
+  "tensura_ali_addon.configuration.sovereignConstructResistances": "Construto Soberano: Resistências Exigidas",
+  "tensura_ali_addon.configuration.divineAutomatonEp": "Autômato Divino: EP Exigido",
+  "tensura_ali_addon.configuration.divineAutomatonResistances": "Autômato Divino: Resistências Exigidas"
 }

@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("1.8.2", props.getProperty("mod_version"));
+        assertEquals("1.9.0", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -177,6 +177,28 @@ class Tier1GatewayDataValidationTest {
                 "advancement.tensura_ali_addon.artifice_grimoire_complete.description",
                 "advancement.tensura_ali_addon.gateway_master.title",
                 "advancement.tensura_ali_addon.gateway_master.description",
+                "tensura_ali_addon.race.magisteel_automaton",
+                "tensura_ali_addon.race.magisteel_automaton.description",
+                "tensura_ali_addon.race.arcane_golem",
+                "tensura_ali_addon.race.arcane_golem.description",
+                "tensura_ali_addon.race.sovereign_construct",
+                "tensura_ali_addon.race.sovereign_construct.description",
+                "tensura_ali_addon.race.divine_automaton",
+                "tensura_ali_addon.race.divine_automaton.description",
+                "tensura_ali_addon.skill.core_overload",
+                "tensura_ali_addon.skill.core_overload.description",
+                "message.tensura_ali_addon.construct_overload_cooldown",
+                "message.tensura_ali_addon.construct_overload_activated",
+                "command.tensura_ali_addon.progress.race_not_addon",
+                "command.tensura_ali_addon.progress.section.construct_race",
+                "command.tensura_ali_addon.progress.construct_current",
+                "command.tensura_ali_addon.progress.construct_maxed",
+                "advancement.tensura_ali_addon.construct_origin.title",
+                "advancement.tensura_ali_addon.construct_origin.description",
+                "advancement.tensura_ali_addon.divine_automaton.title",
+                "advancement.tensura_ali_addon.divine_automaton.description",
+                "tensura_ali_addon.configuration.construct_race",
+                "tensura_ali_addon.configuration.renderConstructCore",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -193,7 +215,9 @@ class Tier1GatewayDataValidationTest {
                 "intermediate_reliquary.json",
                 "crown_of_gateways.json",
                 "artifice_grimoire_complete.json",
-                "gateway_master.json"
+                "gateway_master.json",
+                "construct_origin.json",
+                "divine_automaton.json"
         );
         for (String file : newAdvancements) {
             Path path = advDir.resolve(file);
@@ -207,10 +231,35 @@ class Tier1GatewayDataValidationTest {
     }
 
     @Test
+    void constructRaceIconsAndTagsExistAndAreValid() throws IOException {
+        Path iconDir = Path.of("src/main/resources/assets/tensura_ali_addon/textures/race");
+        for (String icon : List.of("magisteel_automaton.png", "arcane_golem.png", "sovereign_construct.png", "divine_automaton.png")) {
+            Path iconPath = iconDir.resolve(icon);
+            assertTrue(Files.exists(iconPath), () -> "Missing race icon: " + icon);
+            assertTrue(Files.size(iconPath) > 0L, () -> "Empty race icon: " + icon);
+        }
+
+        Path skillIcon = Path.of("src/main/resources/assets/tensura_ali_addon/textures/skill/intrinsic/core_overload.png");
+        assertTrue(Files.exists(skillIcon), "Missing intrinsic skill icon: core_overload.png");
+        assertTrue(Files.size(skillIcon) > 0L, "Empty intrinsic skill icon: core_overload.png");
+
+        Path raceTagsDir = Path.of("src/main/resources/data/tensura/tags/manascore_race/races");
+        String humanLike = Files.readString(raceTagsDir.resolve("human_like.json"), StandardCharsets.UTF_8);
+        assertTrue(humanLike.contains("tensura_ali_addon:magisteel_automaton"));
+        assertTrue(humanLike.contains("tensura_ali_addon:divine_automaton"));
+
+        for (String tagFile : List.of("spiritual.json", "divine.json", "has_creative_flight.json")) {
+            String content = Files.readString(raceTagsDir.resolve(tagFile), StandardCharsets.UTF_8);
+            assertTrue(content.contains("tensura_ali_addon:divine_automaton"),
+                    () -> "Expected divine_automaton in " + tagFile);
+        }
+    }
+
+    @Test
     void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
         String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
 
-        assertTrue(roadmap.contains("1.8.2"), "ROADMAP.md should document v1.8.2");
+        assertTrue(roadmap.contains("1.9.0"), "ROADMAP.md should document v1.9.0");
         assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
         assertTrue(roadmap.contains("/aliran progress relics"),
                 "ROADMAP.md should document /aliran progress relics");

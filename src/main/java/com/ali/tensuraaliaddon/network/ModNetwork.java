@@ -2,12 +2,14 @@ package com.ali.tensuraaliaddon.network;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +34,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("4");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("5");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -48,6 +50,19 @@ public final class ModNetwork {
                 GatewayProgressSyncPayload.STREAM_CODEC,
                 ModNetwork::handleGatewayProgressSync
         );
+        registrar.playToClient(
+                ConstructCoreSyncPayload.TYPE,
+                ConstructCoreSyncPayload.STREAM_CODEC,
+                ModNetwork::handleConstructCoreSync
+        );
+    }
+
+    private static void handleConstructCoreSync(ConstructCoreSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ConstructCoreClientState.handlePayload(
+                payload.entityId(),
+                payload.stage(),
+                payload.pulse()
+        ));
     }
 
     private static void handleGatewayProgressSync(GatewayProgressSyncPayload payload, IPayloadContext context) {
@@ -149,5 +164,29 @@ public final class ModNetwork {
             }
         }
         PacketDistributor.sendToPlayer(player, new GatewayProgressSyncPayload(completedGateways, earnedAdvs));
+    }
+
+    public static void syncConstructCore(LivingEntity entity, boolean pulse) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        int stage = ConstructRaceHandler.getConstructStage(entity);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                entity,
+                new ConstructCoreSyncPayload(entity.getId(), stage, pulse)
+        );
+    }
+
+    public static void syncConstructCoreTo(LivingEntity target, ServerPlayer viewer) {
+        if (target == null || viewer == null || target.level().isClientSide()) {
+            return;
+        }
+        int stage = ConstructRaceHandler.getConstructStage(target);
+        if (stage > 0) {
+            PacketDistributor.sendToPlayer(
+                    viewer,
+                    new ConstructCoreSyncPayload(target.getId(), stage, false)
+            );
+        }
     }
 }

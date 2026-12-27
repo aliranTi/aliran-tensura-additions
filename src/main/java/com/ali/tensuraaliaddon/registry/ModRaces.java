@@ -5,6 +5,10 @@ import com.ali.tensuraaliaddon.race.adapter.AdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.ApexAdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.EvolvedAdapterRace;
 import com.ali.tensuraaliaddon.race.adapter.TrueAdapterRace;
+import com.ali.tensuraaliaddon.race.construct.ArcaneGolemRace;
+import com.ali.tensuraaliaddon.race.construct.DivineAutomatonRace;
+import com.ali.tensuraaliaddon.race.construct.MagisteelAutomatonRace;
+import com.ali.tensuraaliaddon.race.construct.SovereignConstructRace;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.RaceAPI;
 import net.neoforged.bus.api.IEventBus;
@@ -26,6 +30,18 @@ public final class ModRaces {
 
     public static final DeferredHolder<ManasRace, ApexAdapterRace> APEX_ADAPTER =
             RACES.register("apex_adapter", ApexAdapterRace::new);
+
+    public static final DeferredHolder<ManasRace, MagisteelAutomatonRace> MAGISTEEL_AUTOMATON =
+            RACES.register("magisteel_automaton", MagisteelAutomatonRace::new);
+
+    public static final DeferredHolder<ManasRace, ArcaneGolemRace> ARCANE_GOLEM =
+            RACES.register("arcane_golem", ArcaneGolemRace::new);
+
+    public static final DeferredHolder<ManasRace, SovereignConstructRace> SOVEREIGN_CONSTRUCT =
+            RACES.register("sovereign_construct", SovereignConstructRace::new);
+
+    public static final DeferredHolder<ManasRace, DivineAutomatonRace> DIVINE_AUTOMATON =
+            RACES.register("divine_automaton", DivineAutomatonRace::new);
 
     private ModRaces() {
     }
