@@ -53,6 +53,9 @@ public class AstralHaloRenderLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (player == null || player.isInvisible() || player.isSpectator()) {
             return;
         }
+        if (ClientRenderCompat.isLocalFirstPersonBodyView(player)) {
+            return;
+        }
         if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ASTRAL_RENDER_HALO.get()) {
             return;
         }

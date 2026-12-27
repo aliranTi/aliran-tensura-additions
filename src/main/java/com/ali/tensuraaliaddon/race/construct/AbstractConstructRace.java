@@ -147,16 +147,29 @@ public abstract class AbstractConstructRace extends TensuraRace {
 
         // Core Maintenance & Hunger immunity: keep player food at 17 (can sprint, never starves,
         // and disables free vanilla natural health regeneration from >= 18 food/saturation).
-        if (entity instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+        // Throttled to every 10 ticks to avoid AppleSkin / HUD packet churn; optionally allows
+        // Farmer's Delight / Diet / Spice of Life buff foods via [construct_race].constructAllowFoodBuffs.
+        if (entity instanceof Player player && !player.isCreative() && !player.isSpectator() && (entity.tickCount % 10) == 0) {
             boolean coreMaintenance = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CONSTRUCT_CORE_MAINTENANCE_ENABLED.get();
-            if (coreMaintenance) {
+            boolean allowFoodBuffs = AliAddonConfig.SPEC.isLoaded() && AliAddonConfig.CONSTRUCT_ALLOW_FOOD_BUFFS.get();
+            if (coreMaintenance && !allowFoodBuffs) {
                 if (player.getFoodData().getFoodLevel() != 17) {
                     player.getFoodData().setFoodLevel(17);
                 }
                 if (player.getFoodData().getSaturationLevel() > 0.0F) {
                     player.getFoodData().setSaturation(0.0F);
                 }
-                player.getFoodData().setExhaustion(0.0F);
+                if (player.getFoodData().getExhaustionLevel() > 0.0F) {
+                    player.getFoodData().setExhaustion(0.0F);
+                }
+            } else if (allowFoodBuffs) {
+                // Keep immune to starvation without zeroing saturation or blocking modded buff foods
+                if (player.getFoodData().getFoodLevel() < 18) {
+                    player.getFoodData().setFoodLevel(18);
+                }
+                if (player.getFoodData().getExhaustionLevel() > 0.0F) {
+                    player.getFoodData().setExhaustion(0.0F);
+                }
             } else if (player.getFoodData().getFoodLevel() < 20) {
                 player.getFoodData().setFoodLevel(20);
                 player.getFoodData().setSaturation(5.0F);

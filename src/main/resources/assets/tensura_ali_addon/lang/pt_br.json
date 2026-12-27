@@ -80,6 +80,7 @@
   "tensura_ali_addon.configuration.includePainResistance": "Incluir Resistência à Dor",
   "tensura_ali_addon.configuration.autoToggleOnLearn": "Ativar Skills Automaticamente",
   "tensura_ali_addon.configuration.sendProgressActionbar": "Mostrar Progresso na Action Bar",
+  "tensura_ali_addon.configuration.injectCustomRacesIntoReincarnation": "Injetar Raças Iniciais Automaticamente na Reencarnação",
 
   "tensura_ali_addon.configuration.unique_skill": "Unique: Resistência Adaptativa",
   "tensura_ali_addon.configuration.hitsToUnlockResistance": "Golpes p/ Desbloquear Resistência",
@@ -161,6 +162,7 @@
   "tensura_ali_addon.configuration.gateways": "Gateways: Dificuldade e Resistências",
   "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled": "Bloquear Gateways por Conquistas",
   "tensura_ali_addon.configuration.enableGatewayScaling": "Ativar Escalonamento dos Gateways",
+  "tensura_ali_addon.configuration.gatewayScalingUseBaseOperation": "Usar Escalonamento Base (Compat. Modpacks)",
   "tensura_ali_addon.configuration.gatewayGrantResistances": "Garantir Resistências e Nulificações",
   "tensura_ali_addon.configuration.gatewayGrantCombatSkills": "Garantir Skills de Combate e Regen",
   "tensura_ali_addon.configuration.commonWaveHealthBonusPerWave": "Ondas Comuns: Bônus de Vida / Onda",
@@ -651,6 +653,7 @@
   "tensura_ali_addon.configuration.addConstructToStartingRaces": "Adicionar Autômato às Raças Iniciais",
   "tensura_ali_addon.configuration.renderConstructCore": "Exibir Núcleo 3D Flutuante nas Costas",
   "tensura_ali_addon.configuration.coreMaintenanceEnabled": "Manutenção de Núcleo (Sem Regen Natural de Comida)",
+  "tensura_ali_addon.configuration.constructAllowFoodBuffs": "Permitir Comidas com Buff (Farmer's Delight / Diet)",
   "tensura_ali_addon.configuration.constructVulnerabilityBonus": "Estágio 1-2: Vulnerabilidade Raio/Corrosão",
   "tensura_ali_addon.configuration.constructPhysicalMitigationPerStage": "Fator Base de Mitigação Física",
   "tensura_ali_addon.configuration.stage1ForgeReduction": "Estágio 1 (Autômato): Redução MP/CD Forja",
@@ -697,6 +700,7 @@
 
   "tensura_ali_addon.configuration.shadowborn_race": "Raça: Nascido das Sombras",
   "tensura_ali_addon.configuration.addShadowbornToStartingRaces": "Adicionar Nascido das Sombras às Raças Iniciais",
+  "tensura_ali_addon.configuration.shadowbornNightVisionEnabled": "Visão Noturna Passiva do Nascido das Sombras",
   "tensura_ali_addon.configuration.shadowbornSunlightDamagePenalty": "Penalidade de Dano sob Sol Direto",
   "tensura_ali_addon.configuration.shadowbornHolyFireVulnerability": "Estágio 1-2: Vulnerabilidade Sagrado/Fogo",
   "tensura_ali_addon.configuration.stage1ShadowReduction": "Estágio 1 (Shadowkin): Redução MP/CD Sombra",

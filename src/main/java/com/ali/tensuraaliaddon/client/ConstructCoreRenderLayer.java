@@ -53,6 +53,9 @@ public class ConstructCoreRenderLayer extends RenderLayer<AbstractClientPlayer, 
         if (player == null || player.isInvisible() || player.isSpectator()) {
             return;
         }
+        if (ClientRenderCompat.isLocalFirstPersonBodyView(player)) {
+            return;
+        }
         if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.CONSTRUCT_RENDER_CORE.get()) {
             return;
         }

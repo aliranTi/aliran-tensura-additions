@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.race.shadowborn;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -150,8 +151,9 @@ public abstract class AbstractShadowbornRace extends TensuraRace {
         if (entity == null || entity.level().isClientSide() || !entity.isAlive()) {
             return;
         }
-        // Passive flicker-free Night Vision for Shadowborn creatures of the dark
-        if ((entity.tickCount % 40) == 0) {
+        // Passive flicker-free Night Vision for Shadowborn creatures of the dark (optional for shader/gamma users)
+        boolean nightVisionEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.SHADOWBORN_NIGHT_VISION_ENABLED.get();
+        if (nightVisionEnabled && (entity.tickCount % 40) == 0) {
             MobEffectInstance currentNv = entity.getEffect(MobEffects.NIGHT_VISION);
             if (currentNv == null || currentNv.getDuration() < 260) {
                 entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 340, 0, false, false, false));

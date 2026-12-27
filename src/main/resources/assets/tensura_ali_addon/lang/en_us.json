@@ -80,6 +80,7 @@
   "tensura_ali_addon.configuration.includePainResistance": "Include Pain Resistance",
   "tensura_ali_addon.configuration.autoToggleOnLearn": "Auto-Toggle Skills On Learn",
   "tensura_ali_addon.configuration.sendProgressActionbar": "Show Action Bar Progress",
+  "tensura_ali_addon.configuration.injectCustomRacesIntoReincarnation": "Auto-Inject Starter Races into Reincarnation",
 
   "tensura_ali_addon.configuration.unique_skill": "Unique: Adaptive Resistance",
   "tensura_ali_addon.configuration.hitsToUnlockResistance": "Hits to Unlock Resistance",
@@ -161,6 +162,7 @@
   "tensura_ali_addon.configuration.gateways": "Gateways: Difficulty & Resistances",
   "tensura_ali_addon.configuration.gatewayAdvancementLockEnabled": "Lock Gateways by Advancements",
   "tensura_ali_addon.configuration.enableGatewayScaling": "Enable Gateway Mob Scaling",
+  "tensura_ali_addon.configuration.gatewayScalingUseBaseOperation": "Use Base Scaling Operation (Modpack Compat)",
   "tensura_ali_addon.configuration.gatewayGrantResistances": "Grant Resistances & Nullifications",
   "tensura_ali_addon.configuration.gatewayGrantCombatSkills": "Grant Combat & Regen Skills",
   "tensura_ali_addon.configuration.commonWaveHealthBonusPerWave": "Common Waves: HP Bonus / Wave",
@@ -651,6 +653,7 @@
   "tensura_ali_addon.configuration.addConstructToStartingRaces": "Add Magisteel Automaton to Starting Races",
   "tensura_ali_addon.configuration.renderConstructCore": "Render Floating 3D Back Core",
   "tensura_ali_addon.configuration.coreMaintenanceEnabled": "Core Maintenance (Disable Free Food Regen)",
+  "tensura_ali_addon.configuration.constructAllowFoodBuffs": "Allow Modded Food Buffs (Farmer's Delight / Diet)",
   "tensura_ali_addon.configuration.constructVulnerabilityBonus": "Stage 1-2 Lightning/Corrosion Vulnerability",
   "tensura_ali_addon.configuration.constructPhysicalMitigationPerStage": "Physical Mitigation Base Factor",
   "tensura_ali_addon.configuration.stage1ForgeReduction": "Stage 1 (Automaton): Forge MP/CD Reduction",
@@ -697,6 +700,7 @@
 
   "tensura_ali_addon.configuration.shadowborn_race": "Race: Shadowborn",
   "tensura_ali_addon.configuration.addShadowbornToStartingRaces": "Add Shadowkin to Starting Races",
+  "tensura_ali_addon.configuration.shadowbornNightVisionEnabled": "Passive Shadowborn Night Vision",
   "tensura_ali_addon.configuration.shadowbornSunlightDamagePenalty": "Sunlight Direct Damage Penalty",
   "tensura_ali_addon.configuration.shadowbornHolyFireVulnerability": "Stage 1-2 Holy/Fire Vulnerability",
   "tensura_ali_addon.configuration.stage1ShadowReduction": "Stage 1 (Shadowkin): Shadow MP/CD Reduction",

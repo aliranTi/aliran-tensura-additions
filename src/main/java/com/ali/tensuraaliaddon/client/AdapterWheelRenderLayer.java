@@ -53,6 +53,9 @@ public class AdapterWheelRenderLayer extends RenderLayer<AbstractClientPlayer, P
         if (player == null || player.isInvisible() || player.isSpectator()) {
             return;
         }
+        if (ClientRenderCompat.isLocalFirstPersonBodyView(player)) {
+            return;
+        }
         if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ADAPTER_RENDER_WHEEL.get()) {
             return;
         }

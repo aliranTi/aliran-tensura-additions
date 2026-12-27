@@ -199,6 +199,11 @@ public final class GatewayUniqueMarkerHandler {
         living.addTag(TAG_SCALED);
     }
 
+    private static AttributeModifier.Operation scalingOp() {
+        boolean useBase = AliAddonConfig.SPEC.isLoaded() && AliAddonConfig.GATEWAY_SCALING_USE_BASE_OPERATION.get();
+        return useBase ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE : AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+    }
+
     private static void applyCommonWaveScaling(LivingEntity living, int wave) {
         int clampedWave = Math.max(1, Math.min(wave, 5));
         double hpBonus = AliAddonConfig.GATEWAY_COMMON_HP_BONUS_PER_WAVE.get() * clampedWave;
@@ -207,23 +212,19 @@ public final class GatewayUniqueMarkerHandler {
         double armorBonus = AliAddonConfig.GATEWAY_COMMON_ARMOR_PER_WAVE.get() * clampedWave;
         double toughnessBonus = clampedWave >= 3 ? (clampedWave - 1) * 1.5D : 0.0D;
         double kbResist = Math.min(0.45D, clampedWave * 0.08D);
+        AttributeModifier.Operation multOp = scalingOp();
 
-        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus, multOp);
+        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus, multOp);
         applyPermanentModifier(living, Attributes.ARMOR, MOD_ARMOR, armorBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGHNESS, toughnessBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.KNOCKBACK_RESISTANCE, MOD_KB, kbResist,
                 AttributeModifier.Operation.ADD_VALUE);
-        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus, multOp);
     }
 
     private static void applyUniqueScaling(LivingEntity living) {
@@ -234,25 +235,20 @@ public final class GatewayUniqueMarkerHandler {
         double toughnessBonus = AliAddonConfig.GATEWAY_UNIQUE_TOUGHNESS_BONUS.get();
         double kbResist = AliAddonConfig.GATEWAY_UNIQUE_KNOCKBACK_RESIST.get();
         double speedBonus = AliAddonConfig.GATEWAY_UNIQUE_SPEED_BONUS.get();
+        AttributeModifier.Operation multOp = scalingOp();
 
-        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus, multOp);
+        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus, multOp);
         applyPermanentModifier(living, Attributes.ARMOR, MOD_ARMOR, armorBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGHNESS, toughnessBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.KNOCKBACK_RESISTANCE, MOD_KB, kbResist,
                 AttributeModifier.Operation.ADD_VALUE);
-        applyPermanentModifier(living, Attributes.MOVEMENT_SPEED, MOD_SPEED, speedBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, Attributes.MOVEMENT_SPEED, MOD_SPEED, speedBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus, multOp);
     }
 
     private static void applyMidWaveScaling(LivingEntity living, int wave) {
@@ -263,23 +259,19 @@ public final class GatewayUniqueMarkerHandler {
         double armorBonus = Math.min(10.0D, 2.0D * clampedWave);
         double toughnessBonus = Math.min(5.0D, 1.0D * clampedWave);
         double kbResist = Math.min(0.40D, 0.08D * clampedWave);
+        AttributeModifier.Operation multOp = scalingOp();
 
-        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus, multOp);
+        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus, multOp);
         applyPermanentModifier(living, Attributes.ARMOR, MOD_ARMOR, armorBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGHNESS, toughnessBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.KNOCKBACK_RESISTANCE, MOD_KB, kbResist,
                 AttributeModifier.Operation.ADD_VALUE);
-        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus, multOp);
     }
 
     private static void applyBossScaling(LivingEntity living) {
@@ -288,23 +280,19 @@ public final class GatewayUniqueMarkerHandler {
         double epBonus = Math.max(0.0D, AliAddonConfig.GATEWAY_BOSS_EP_MULTIPLIER.get() - 1.0D);
         double armorBonus = AliAddonConfig.GATEWAY_BOSS_ARMOR_BONUS.get();
         double toughnessBonus = AliAddonConfig.GATEWAY_BOSS_TOUGHNESS_BONUS.get();
+        AttributeModifier.Operation multOp = scalingOp();
 
-        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, Attributes.MAX_HEALTH, MOD_HP, hpBonus, multOp);
+        applyPermanentModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK, atkBonus, multOp);
         applyPermanentModifier(living, Attributes.ARMOR, MOD_ARMOR, armorBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGHNESS, toughnessBonus,
                 AttributeModifier.Operation.ADD_VALUE);
         applyPermanentModifier(living, Attributes.KNOCKBACK_RESISTANCE, MOD_KB, 0.55D,
                 AttributeModifier.Operation.ADD_VALUE);
-        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        applyPermanentModifier(living, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_SHP, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_MAGICULE, MOD_MAGICULE, epBonus, multOp);
+        applyPermanentModifier(living, TensuraAttributes.MAX_AURA, MOD_AURA, epBonus, multOp);
     }
 
     private static void grantCombatSkills(LivingEntity living, boolean isUnique, boolean isBoss, boolean isMid, int wave) {

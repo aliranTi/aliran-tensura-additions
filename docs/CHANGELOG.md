@@ -1,5 +1,59 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.9.4 — Modpack Compatibility & API Hardening (English — for CurseForge)
+
+### Changed — Native API Alignment & Performance
+
+- **Shadowborn Dodge Migrated to Native Tensura Attributes:**
+  - Replaced manual `LivingIncomingDamageEvent` RNG dodge cancellation with transient `TensuraAttributes.AUTO_MELEE_DODGE_CHANCE` and `AUTO_PROJECTILE_DODGE_CHANCE` modifiers (0–100 scale, capped at 65%, halved under direct sunlight at Stages 1–3, boosted inside *Umbral Domain*).
+  - Eliminates double-rolling with *Shadow Sovereign* / *Lord of Shadows* and *Apothic Attributes*, surfaces dodge values in Tensura stat screens, and properly respects bosses/skills with `DODGE_NEGATE_CHANCE` (e.g., *Commander*, *Lord of Command*, Hinata).
+- **Single-Pass Curios & Accessories/CCLayer Relic Scan:**
+  - Reworked `CuriosCompat` to scan all Curios slots in a single pass (`scanRelics`) returning both equipped and visibility bitmasks at once (up to 9x fewer reflective inventory lookups per sync tick, preventing TPS drops on Curios/Accessories bridges), with bounds-safe `getRenders()` checks.
+- **First-Person Camera Guards & Client Cache Cleanup:**
+  - Added `ClientRenderCompat.isLocalFirstPersonBodyView(...)` to hide head/neck/back 3D layers (*Crown of Gateways*, *Umbral Cloak*, *Adaptation Wheel*, *Construct Core*, *Astral Halo*) during live first-person gameplay so **First-Person Model** / **Real Camera** never clip, while keeping arm/hand/waist relics and inventory paperdoll previews intact.
+  - Cleared `RelicVisualClientState` and `AdapterWheelClientState` on `ClientPlayerNetworkEvent.LoggingOut`.
+
+### Added — Optional Modpack Integrations & Config Toggles
+
+- **Native Gateways to Eternity `GateEvent.Completed` Hook:**
+  - `GatewayCompletionTracker` now binds `dev.shadowsoffire.gateways.event.GateEvent$Completed` via reflection when `gateways` is loaded (zero hard dependency), guaranteeing completion credit even when modpack mob-capture or despawn tools end a final wave, while keeping the finale-tag death listener as an idempotent fallback.
+- **Optional Apothic Attributes XP Integration:**
+  - When `apothic_attributes` is loaded, Relic XP bonuses (*Forge Gauntlets*, *Sovereign Forge Reliquary*, *Crown of Gateways*) are applied natively via `apothic_attributes:experience_gained` instead of stacking multiplicatively in `PlayerXpEvent.XpChange`.
+- **Modpack Author & Survival Mod Toggles (`ali_addon-common.toml`):**
+  - `[general].injectCustomRacesIntoReincarnation` (default `true`): Master toggle backed by a centralized `ReincarnationRaceInjector` so pack makers can manage `reincarnation.toml` manually if desired.
+  - `[construct_race].constructAllowFoodBuffs` (default `false`): Lets Construct players keep hunger immunity without zeroing saturation or blocking buff foods from **Farmer's Delight**, **Diet**, or **Spice of Life**; default *Core Maintenance* clamp is now also throttled to 10-tick intervals to reduce **AppleSkin** HUD churn.
+  - `[shadowborn_race].shadowbornNightVisionEnabled` (default `true`): Allows disabling passive Night Vision for shader/gamma setups.
+  - `[gateways].gatewayScalingUseBaseOperation` (default `false`): Switches Gateway HP/ATK/EP multipliers from `ADD_MULTIPLIED_TOTAL` to `ADD_MULTIPLIED_BASE` to prevent exponential boss scaling alongside **Champions**, **L2Hostility**, or **Auto Leveling**.
+
+---
+
+## v1.9.4 — Compatibilidade com Modpacks Grandes e Hardening de APIs (Português)
+
+### Alterado — Alinhamento com APIs Nativas e Otimização
+
+- **Esquiva do Nascido das Sombras Migrada para Atributos Nativos do Tensura:**
+  - Substituímos o cancelamento manual por RNG em `LivingIncomingDamageEvent` pelos atributos nativos `TensuraAttributes.AUTO_MELEE_DODGE_CHANCE` e `AUTO_PROJECTILE_DODGE_CHANCE` (escala 0–100, teto de 65%, metade sob sol direto nos Estágios 1–3, bônus no *Domínio da Penumbra*).
+  - Elimina *double-roll* com *Soberano/Senhor das Sombras* e *Apothic Attributes*, exibe a esquiva nos status do Tensura e passa a respeitar `DODGE_NEGATE_CHANCE` de bosses e skills (*Commander*, *Lord of Command*, Hinata).
+- **Varredura Única de Relíquias no `CuriosCompat` (Curios + Accessories/CCLayer):**
+  - O `CuriosCompat` agora faz uma única leitura de inventário (`scanRelics`) retornando simultaneamente os bitmasks de equipadas e visíveis (até 9x menos chamadas reflexivas por ciclo, evitando queda de TPS em bridges de *Accessories/Curios*), com checagem segura de limites em `getRenders()`.
+- **Proteção de Câmera em 1ª Pessoa e Limpeza de Caches:**
+  - Adicionado `ClientRenderCompat.isLocalFirstPersonBodyView(...)` para ocultar ornamentos de cabeça/pescoço/costas (*Coroa dos Portais*, *Capa Umbral*, *Roleta Adaptativa*, *Núcleo do Construto* e *Auréola Astral*) em 1ª pessoa ao vivo com mods como **First-Person Model** e **Real Camera**, preservando braços/mãos/cintura e a prévia completa no inventário.
+  - Adicionada limpeza de `RelicVisualClientState` e `AdapterWheelClientState` no logout do cliente.
+
+### Adicionado — Integrações Opcionais e Toggles para Modpacks
+
+- **Hook Nativo `GateEvent.Completed` do Gateways to Eternity:**
+  - `GatewayCompletionTracker` agora escuta `dev.shadowsoffire.gateways.event.GateEvent$Completed` via reflexão quando `gateways` está instalado (sem dependência obrigatória), garantindo o registro de conclusão mesmo com mods que capturam/despawnam mobs no final da wave, mantendo o fallback por tag de morte idempotente.
+- **Integração Opcional de XP com Apothic Attributes:**
+  - Quando `apothic_attributes` está instalado, o bônus de XP das Relíquias é aplicado nativamente no atributo `apothic_attributes:experience_gained`, evitando empilhamento multiplicativo indesejado com `PlayerXpEvent.XpChange`.
+- **Novos Toggles para Criadores de Modpack (`ali_addon-common.toml`):**
+  - `[general].injectCustomRacesIntoReincarnation` (`true`): Toggle mestre centralizado via `ReincarnationRaceInjector` para quem gerencia `reincarnation.toml` manualmente.
+  - `[construct_race].constructAllowFoodBuffs` (`false`): Permite ao Construto consumir comidas com buff de **Farmer's Delight**, **Diet** e **Spice of Life** sem zerar saturação; o clamp padrão do *Core Maintenance* também foi espaçado para cada 10 ticks para evitar flicker no **AppleSkin**.
+  - `[shadowborn_race].shadowbornNightVisionEnabled` (`true`): Permite desligar a Visão Noturna passiva para quem usa shaders/gamma.
+  - `[gateways].gatewayScalingUseBaseOperation` (`false`): Alterna multiplicadores de Gateway para `ADD_MULTIPLIED_BASE`, evitando escalonamento exponencial com **Champions**, **L2Hostility** ou **Auto Leveling**.
+
+---
+
 ## v1.9.3 — New Starter Race: Astral Kin, Celestial Seal Skill & 3D Constellation Halo (English — for CurseForge)
 
 ### Added — Astral Kin Race Line (4 Evolution Stages — Pure Magic Glass Cannon)

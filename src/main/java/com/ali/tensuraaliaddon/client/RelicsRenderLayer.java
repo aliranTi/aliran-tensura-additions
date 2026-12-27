@@ -87,12 +87,16 @@ public class RelicsRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return;
         }
 
+        // Prevent head/collar clipping under First-Person Model / Real Camera while keeping
+        // hand, wrist, waist, and inventory paperdoll visuals intact.
+        boolean hideHeadAndNeck = ClientRenderCompat.isLocalFirstPersonBodyView(player);
+
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(RELICS_TEXTURE));
 
-        if ((mask & RelicVisualClientState.BIT_CROWN) != 0) {
+        if (!hideHeadAndNeck && (mask & RelicVisualClientState.BIT_CROWN) != 0) {
             renderCrown(poseStack, consumer, packedLight);
         }
-        if ((mask & RelicVisualClientState.BIT_UMBRAL_CLOAK) != 0) {
+        if (!hideHeadAndNeck && (mask & RelicVisualClientState.BIT_UMBRAL_CLOAK) != 0) {
             renderUmbralCloak(poseStack, consumer, packedLight, limbSwingAmount, ageInTicks);
         }
         if ((mask & RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA) != 0) {

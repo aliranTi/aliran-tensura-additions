@@ -12,6 +12,7 @@ import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,10 +24,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Optional;
 
 /**
  * Applies attribute modifiers, incoming damage drawbacks, XP gain bonuses, tier exclusivity,
@@ -64,6 +68,12 @@ public final class RelicEffectHandler {
     // Forge Gauntlets / Sovereign Forge Reliquary modifiers
     private static final ResourceLocation MOD_ARTIFICE_ATTACK_SPEED_PENALTY = id("relic_artifice_attack_speed_penalty");
 
+    // Optional Apothic Attributes XP integration (avoids multiplicative double-stacking with experience_gained)
+    private static final String APOTHIC_ATTRIBUTES_MOD_ID = "apothic_attributes";
+    private static final ResourceLocation APOTHIC_XP_ATTR_ID =
+            ResourceLocation.fromNamespaceAndPath(APOTHIC_ATTRIBUTES_MOD_ID, "experience_gained");
+    private static final ResourceLocation MOD_RELIC_APOTHIC_XP = id("relic_apothic_xp_bonus");
+
     private RelicEffectHandler() {
     }
 
@@ -95,6 +105,11 @@ public final class RelicEffectHandler {
         if (player == null || player.level().isClientSide() || event.getAmount() <= 0) {
             return;
         }
+        // When Apothic Attributes is loaded and its experience_gained attribute exists, the relic XP
+        // bonus is applied natively as an attribute modifier instead (additive & shown on Apothic's sheet).
+        if (getApothicXpAttribute().isPresent()) {
+            return;
+        }
         double bonus = getXpGainBonus(player);
         if (bonus > 0.0D) {
             int extra = (int) Math.round(event.getAmount() * bonus);
@@ -104,41 +119,22 @@ public final class RelicEffectHandler {
         }
     }
 
-    public static int getEquippedRelicMask(LivingEntity entity) {
-        if (entity == null) {
-            return 0;
+    private static Optional<Holder.Reference<Attribute>> getApothicXpAttribute() {
+        if (!ModList.get().isLoaded(APOTHIC_ATTRIBUTES_MOD_ID)) {
+            return Optional.empty();
         }
-        int mask = 0;
-        if (hasCrown(entity)) mask |= RelicVisualClientState.BIT_CROWN;
-        if (hasUmbralCloakRaw(entity)) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
-        if (hasSovereignInsigniaRaw(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
-        if (hasUsurperSealRaw(entity)) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
-        if (hasAdaptationCharmRaw(entity)) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
-        if (hasMagiculeCoreRaw(entity)) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
-        if (hasArtificeGauntletsRaw(entity)) mask |= RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS;
-        if (hasEclipseReliquaryRaw(entity)) mask |= RelicVisualClientState.BIT_ECLIPSE_RELIQUARY;
-        if (hasSovereignForgeReliquaryRaw(entity)) mask |= RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY;
-        return mask;
+        return BuiltInRegistries.ATTRIBUTE.getHolder(APOTHIC_XP_ATTR_ID);
+    }
+
+    public static int getEquippedRelicMask(LivingEntity entity) {
+        return CuriosCompat.scanRelics(entity).equippedMask();
     }
 
     /**
      * Bitmask of equipped relics whose Curios slot visibility toggle is ON.
      */
     public static int getVisibleRelicMask(LivingEntity entity) {
-        if (entity == null) {
-            return 0;
-        }
-        int mask = 0;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get())) mask |= RelicVisualClientState.BIT_CROWN;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.UMBRAL_CLOAK.get())) mask |= RelicVisualClientState.BIT_UMBRAL_CLOAK;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.SOVEREIGN_INSIGNIA.get())) mask |= RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.USURPER_SEAL.get())) mask |= RelicVisualClientState.BIT_USURPER_SEAL;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.ADAPTATION_CHARM.get())) mask |= RelicVisualClientState.BIT_ADAPTATION_CHARM;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.CONDENSED_MAGICULE_CORE.get())) mask |= RelicVisualClientState.BIT_MAGICULE_CORE;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.ARTIFICE_GAUNTLETS.get())) mask |= RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.ECLIPSE_RELIQUARY.get())) mask |= RelicVisualClientState.BIT_ECLIPSE_RELIQUARY;
-        if (CuriosCompat.isRelicVisible(entity, ModItems.SOVEREIGN_FORGE_RELIQUARY.get())) mask |= RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY;
-        return mask;
+        return CuriosCompat.scanRelics(entity).visibleMask();
     }
 
     // ==================== Raw Presence Checks ====================
@@ -516,7 +512,8 @@ public final class RelicEffectHandler {
             return;
         }
 
-        int equippedMask = getEquippedRelicMask(player);
+        CuriosCompat.RelicScanResult scan = CuriosCompat.scanRelics(player);
+        int equippedMask = scan.equippedMask();
 
         // Server-side safety net: if both Intermediate and Basic/Advanced are somehow worn simultaneously,
         // automatically return the conflicting Intermediate(s) to the player's inventory.
@@ -524,7 +521,8 @@ public final class RelicEffectHandler {
         boolean hasBasicOrAdvanced = (equippedMask & (RelicVisualClientState.MASK_BASIC | RelicVisualClientState.MASK_ADVANCED)) != 0;
         if (hasIntermediate && hasBasicOrAdvanced) {
             if (CuriosCompat.unequipConflictingIntermediates(player)) {
-                equippedMask = getEquippedRelicMask(player);
+                scan = CuriosCompat.scanRelics(player);
+                equippedMask = scan.equippedMask();
                 hasIntermediate = (equippedMask & RelicVisualClientState.MASK_INTERMEDIATE) != 0;
                 hasBasicOrAdvanced = (equippedMask & (RelicVisualClientState.MASK_BASIC | RelicVisualClientState.MASK_ADVANCED)) != 0;
             }
@@ -602,8 +600,22 @@ public final class RelicEffectHandler {
         syncModifier(player, Attributes.ATTACK_SPEED, MOD_ARTIFICE_ATTACK_SPEED_PENALTY,
                 appliedAtkSpdPen > 0.0D, -appliedAtkSpdPen, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
+        // 6) Optional Apothic Attributes native experience_gained integration (additive, visible in stat sheet)
+        Optional<Holder.Reference<Attribute>> apothicXpAttr = getApothicXpAttribute();
+        if (apothicXpAttr.isPresent()) {
+            double xpBonus = 0.0D;
+            if (gauntletsRaw || sovForgeEffective) {
+                xpBonus = Math.max(xpBonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_ARTIFICE_XP_BONUS.get() : 0.40D);
+            }
+            if (crown) {
+                xpBonus = Math.max(xpBonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_XP_BONUS.get() : 0.20D);
+            }
+            syncModifier(player, apothicXpAttr.get(), MOD_RELIC_APOTHIC_XP,
+                    xpBonus > 0.0D, xpBonus, AttributeModifier.Operation.ADD_VALUE);
+        }
+
         // Sync 3D Relic visual bitmask cleanly whenever equipped relics or visibility toggles change
-        int visibleMask = equippedMask == 0 ? 0 : getVisibleRelicMask(player);
+        int visibleMask = scan.visibleMask();
         int prevMask = player.getPersistentData().getInt("AliLastSyncedRelicMask");
         if (visibleMask != prevMask) {
             player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);

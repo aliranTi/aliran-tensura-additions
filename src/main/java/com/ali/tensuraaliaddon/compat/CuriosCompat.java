@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.compat;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.item.RelicItem;
 import com.ali.tensuraaliaddon.registry.ModItems;
@@ -15,10 +16,12 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -35,13 +38,21 @@ public final class CuriosCompat {
     private static volatile boolean reflectionInitialized = false;
     private static volatile boolean reflectionFailed = false;
     private static Method getCuriosInventoryMethod;
+    private static Method getCuriosMapMethod;
     private static Method findFirstCurioByItemMethod;
     private static Method findFirstCurioByPredicateMethod;
     private static Method findCuriosByItemMethod;
     private static Method findCuriosByPredicateMethod;
     private static Method getStacksHandlerMethod;
+    private static Method stacksHandlerGetStacksMethod;
+    private static Method stacksHandlerGetRendersMethod;
+    private static Method stacksHandlerIsVisibleMethod;
     private static Method slotResultContextMethod;
     private static Method slotContextVisibleMethod;
+
+    public record RelicScanResult(int equippedMask, int visibleMask) {
+        public static final RelicScanResult EMPTY = new RelicScanResult(0, 0);
+    }
 
     // CurioCanEquipEvent reflection handles
     private static Method canEquipGetStackMethod;
@@ -115,17 +126,159 @@ public final class CuriosCompat {
         if (entity == null || tier == null) {
             return false;
         }
+        int mask = scanRelics(entity).equippedMask();
         return switch (tier) {
-            case BASIC -> isRelicEquipped(entity, ModItems.ADAPTATION_CHARM.get())
-                    || isRelicEquipped(entity, ModItems.USURPER_SEAL.get())
-                    || isRelicEquipped(entity, ModItems.SOVEREIGN_INSIGNIA.get())
-                    || isRelicEquipped(entity, ModItems.CONDENSED_MAGICULE_CORE.get())
-                    || isRelicEquipped(entity, ModItems.UMBRAL_CLOAK.get())
-                    || isRelicEquipped(entity, ModItems.ARTIFICE_GAUNTLETS.get());
-            case INTERMEDIATE -> isRelicEquipped(entity, ModItems.ECLIPSE_RELIQUARY.get())
-                    || isRelicEquipped(entity, ModItems.SOVEREIGN_FORGE_RELIQUARY.get());
-            case ADVANCED -> isRelicEquipped(entity, ModItems.GATEWAY_SOVEREIGN_CROWN.get());
+            case BASIC -> (mask & RelicVisualClientState.MASK_BASIC) != 0;
+            case INTERMEDIATE -> (mask & RelicVisualClientState.MASK_INTERMEDIATE) != 0;
+            case ADVANCED -> (mask & RelicVisualClientState.MASK_ADVANCED) != 0;
         };
+    }
+
+    /**
+     * Maps any of this mod's 9 Relics to its corresponding RelicVisualClientState bitmask flag (0 if not a relic).
+     */
+    public static int relicBitFor(Item item) {
+        if (item == null) {
+            return 0;
+        }
+        if (item == ModItems.GATEWAY_SOVEREIGN_CROWN.get()) return RelicVisualClientState.BIT_CROWN;
+        if (item == ModItems.UMBRAL_CLOAK.get()) return RelicVisualClientState.BIT_UMBRAL_CLOAK;
+        if (item == ModItems.SOVEREIGN_INSIGNIA.get()) return RelicVisualClientState.BIT_SOVEREIGN_INSIGNIA;
+        if (item == ModItems.USURPER_SEAL.get()) return RelicVisualClientState.BIT_USURPER_SEAL;
+        if (item == ModItems.ADAPTATION_CHARM.get()) return RelicVisualClientState.BIT_ADAPTATION_CHARM;
+        if (item == ModItems.CONDENSED_MAGICULE_CORE.get()) return RelicVisualClientState.BIT_MAGICULE_CORE;
+        if (item == ModItems.ARTIFICE_GAUNTLETS.get()) return RelicVisualClientState.BIT_ARTIFICE_GAUNTLETS;
+        if (item == ModItems.ECLIPSE_RELIQUARY.get()) return RelicVisualClientState.BIT_ECLIPSE_RELIQUARY;
+        if (item == ModItems.SOVEREIGN_FORGE_RELIQUARY.get()) return RelicVisualClientState.BIT_SOVEREIGN_FORGE_RELIQUARY;
+        return 0;
+    }
+
+    /**
+     * Performs a single-pass scan of the entity's Curios inventory (or offhand fallback),
+     * returning both the equipped bitmask and the slot-visibility bitmask in one lookup.
+     * Significantly reduces overhead on large modpacks running Curios or Accessories/CCLayer bridges.
+     */
+    public static RelicScanResult scanRelics(LivingEntity entity) {
+        if (entity == null) {
+            return RelicScanResult.EMPTY;
+        }
+        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.RELICS_ENABLED.get()) {
+            return RelicScanResult.EMPTY;
+        }
+
+        if (!isCuriosLoaded()) {
+            boolean allowOffhand = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.RELICS_OFFHAND_FALLBACK.get();
+            if (!allowOffhand) {
+                return RelicScanResult.EMPTY;
+            }
+            ItemStack offhand = entity.getOffhandItem();
+            int bit = offhand.isEmpty() ? 0 : relicBitFor(offhand.getItem());
+            return bit != 0 ? new RelicScanResult(bit, bit) : RelicScanResult.EMPTY;
+        }
+
+        initReflection();
+        if (reflectionFailed || getCuriosInventoryMethod == null) {
+            return RelicScanResult.EMPTY;
+        }
+
+        try {
+            Object invResult = getCuriosInventoryMethod.invoke(null, entity);
+            if (!(invResult instanceof Optional<?> optInv) || optInv.isEmpty()) {
+                return RelicScanResult.EMPTY;
+            }
+            Object handler = optInv.get();
+            if (getCuriosMapMethod == null && findFirstCurioByItemMethod == null && findFirstCurioByPredicateMethod == null) {
+                resolveHandlerMethods(handler.getClass());
+            }
+            if (getCuriosMapMethod != null) {
+                Object mapObj = getCuriosMapMethod.invoke(handler);
+                if (mapObj instanceof Map<?, ?> curiosMap) {
+                    int equippedMask = 0;
+                    int visibleMask = 0;
+                    for (Object stacksHandler : curiosMap.values()) {
+                        if (stacksHandler == null) {
+                            continue;
+                        }
+                        if (stacksHandlerGetStacksMethod == null) {
+                            resolveStacksHandlerMethods(stacksHandler.getClass());
+                        }
+                        if (stacksHandlerGetStacksMethod == null) {
+                            continue;
+                        }
+                        Object stacksObj = stacksHandlerGetStacksMethod.invoke(stacksHandler);
+                        if (!(stacksObj instanceof IItemHandler itemHandler)) {
+                            continue;
+                        }
+
+                        boolean handlerVisible = true;
+                        if (stacksHandlerIsVisibleMethod != null) {
+                            Object visObj = stacksHandlerIsVisibleMethod.invoke(stacksHandler);
+                            if (visObj instanceof Boolean b && !b) {
+                                handlerVisible = false;
+                            }
+                        }
+
+                        List<?> renders = null;
+                        if (handlerVisible && stacksHandlerGetRendersMethod != null) {
+                            Object rendersObj = stacksHandlerGetRendersMethod.invoke(stacksHandler);
+                            if (rendersObj instanceof List<?> list) {
+                                renders = list;
+                            }
+                        }
+
+                        int slotCount = itemHandler.getSlots();
+                        for (int i = 0; i < slotCount; i++) {
+                            ItemStack stack = itemHandler.getStackInSlot(i);
+                            if (stack.isEmpty()) {
+                                continue;
+                            }
+                            int bit = relicBitFor(stack.getItem());
+                            if (bit == 0) {
+                                continue;
+                            }
+                            equippedMask |= bit;
+                            boolean slotVisible = handlerVisible
+                                    && (renders == null || i >= renders.size() || !Boolean.FALSE.equals(renders.get(i)));
+                            if (slotVisible) {
+                                visibleMask |= bit;
+                            }
+                        }
+                    }
+                    return new RelicScanResult(equippedMask, visibleMask);
+                }
+            }
+        } catch (Throwable t) {
+            TensuraAliAddon.LOGGER.debug("Single-pass Curios scan fell back to per-item queries: {}", t.getMessage());
+        }
+
+        // Safe fallback if a non-standard Curios implementation does not expose getCurios()
+        return scanRelicsFallback(entity);
+    }
+
+    private static RelicScanResult scanRelicsFallback(LivingEntity entity) {
+        Item[] relics = {
+                ModItems.GATEWAY_SOVEREIGN_CROWN.get(),
+                ModItems.UMBRAL_CLOAK.get(),
+                ModItems.SOVEREIGN_INSIGNIA.get(),
+                ModItems.USURPER_SEAL.get(),
+                ModItems.ADAPTATION_CHARM.get(),
+                ModItems.CONDENSED_MAGICULE_CORE.get(),
+                ModItems.ARTIFICE_GAUNTLETS.get(),
+                ModItems.ECLIPSE_RELIQUARY.get(),
+                ModItems.SOVEREIGN_FORGE_RELIQUARY.get()
+        };
+        int equipped = 0;
+        int visible = 0;
+        for (Item item : relics) {
+            if (isRelicEquipped(entity, item)) {
+                int bit = relicBitFor(item);
+                equipped |= bit;
+                if (isRelicVisible(entity, item)) {
+                    visible |= bit;
+                }
+            }
+        }
+        return new RelicScanResult(equipped, visible);
     }
 
     /**
@@ -335,6 +488,11 @@ public final class CuriosCompat {
 
     private static synchronized void resolveHandlerMethods(Class<?> handlerClass) {
         try {
+            getCuriosMapMethod = handlerClass.getMethod("getCurios");
+        } catch (NoSuchMethodException ignored) {
+            getCuriosMapMethod = null;
+        }
+        try {
             findFirstCurioByItemMethod = handlerClass.getMethod("findFirstCurio", Item.class);
         } catch (NoSuchMethodException ignored) {
             findFirstCurioByItemMethod = null;
@@ -358,6 +516,24 @@ public final class CuriosCompat {
             getStacksHandlerMethod = handlerClass.getMethod("getStacksHandler", String.class);
         } catch (NoSuchMethodException ignored) {
             getStacksHandlerMethod = null;
+        }
+    }
+
+    private static synchronized void resolveStacksHandlerMethods(Class<?> stacksHandlerClass) {
+        try {
+            stacksHandlerGetStacksMethod = stacksHandlerClass.getMethod("getStacks");
+        } catch (NoSuchMethodException ignored) {
+            stacksHandlerGetStacksMethod = null;
+        }
+        try {
+            stacksHandlerGetRendersMethod = stacksHandlerClass.getMethod("getRenders");
+        } catch (NoSuchMethodException ignored) {
+            stacksHandlerGetRendersMethod = null;
+        }
+        try {
+            stacksHandlerIsVisibleMethod = stacksHandlerClass.getMethod("isVisible");
+        } catch (NoSuchMethodException ignored) {
+            stacksHandlerIsVisibleMethod = null;
         }
     }
 }

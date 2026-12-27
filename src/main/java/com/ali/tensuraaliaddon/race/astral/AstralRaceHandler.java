@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import io.github.manasmods.manascore.config.ConfigRegistry;
 import io.github.manasmods.manascore.race.api.ManasRace;
@@ -82,33 +83,7 @@ public final class AstralRaceHandler {
 
     public static void injectIntoStartingRaces() {
         boolean addRace = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ASTRAL_ADD_TO_STARTING_RACES.get();
-        if (!addRace) {
-            return;
-        }
-        try {
-            ReincarnationConfig config = ConfigRegistry.getConfig(ReincarnationConfig.class);
-            if (config != null && config.Races != null) {
-                config.Races.startingRaces = appendUnique(config.Races.startingRaces, ASTRAL_RACE_ID);
-                config.Races.reincarnationRaces = appendUnique(config.Races.reincarnationRaces, ASTRAL_RACE_ID);
-                config.Races.reincarnationRacesMastered = appendUnique(config.Races.reincarnationRacesMastered, ASTRAL_RACE_ID);
-            }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not inject Astral Kin into Tensura reincarnation config.", t);
-        }
-    }
-
-    private static List<String> appendUnique(List<String> list, String value) {
-        if (list == null) {
-            List<String> created = new ArrayList<>();
-            created.add(value);
-            return created;
-        }
-        if (list.contains(value)) {
-            return list;
-        }
-        List<String> copy = new ArrayList<>(list);
-        copy.add(value);
-        return copy;
+        ReincarnationRaceInjector.injectStartingRace(ASTRAL_RACE_ID, addRace, "Astral Kin");
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {

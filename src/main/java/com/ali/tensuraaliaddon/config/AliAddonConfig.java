@@ -8,12 +8,13 @@ import java.util.List;
 public final class AliAddonConfig {
     public static final ModConfigSpec SPEC;
 
-    // General adaptation behavior
+    // General adaptation behavior & modpack compatibility
     public static final ModConfigSpec.IntValue ADAPTATION_COOLDOWN_TICKS;
     public static final ModConfigSpec.BooleanValue ADAPT_FROM_STATUS_EFFECTS;
     public static final ModConfigSpec.BooleanValue INCLUDE_PAIN_RESISTANCE;
     public static final ModConfigSpec.BooleanValue AUTO_TOGGLE_ON_LEARN;
     public static final ModConfigSpec.BooleanValue SEND_PROGRESS_ACTIONBAR;
+    public static final ModConfigSpec.BooleanValue INJECT_CUSTOM_RACES_INTO_REINCARNATION;
 
     // Unique Skill: Adaptive Resistance (Resistances only — Nullifications require Lord of Adaptation)
     public static final ModConfigSpec.IntValue UNIQUE_HITS_TO_UNLOCK_RESISTANCE;
@@ -104,6 +105,7 @@ public final class AliAddonConfig {
     // Gateway Mob & Unique / Boss Scaling & Advancement Locks
     public static final ModConfigSpec.BooleanValue GATEWAY_ADVANCEMENT_LOCK_ENABLED;
     public static final ModConfigSpec.BooleanValue GATEWAY_SCALING_ENABLED;
+    public static final ModConfigSpec.BooleanValue GATEWAY_SCALING_USE_BASE_OPERATION;
     public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_RESISTANCES;
     public static final ModConfigSpec.BooleanValue GATEWAY_GRANT_COMBAT_SKILLS;
     public static final ModConfigSpec.DoubleValue GATEWAY_COMMON_HP_BONUS_PER_WAVE;
@@ -223,6 +225,7 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.BooleanValue CONSTRUCT_ADD_TO_STARTING_RACES;
     public static final ModConfigSpec.BooleanValue CONSTRUCT_RENDER_CORE;
     public static final ModConfigSpec.BooleanValue CONSTRUCT_CORE_MAINTENANCE_ENABLED;
+    public static final ModConfigSpec.BooleanValue CONSTRUCT_ALLOW_FOOD_BUFFS;
     public static final ModConfigSpec.DoubleValue CONSTRUCT_VULNERABILITY_BONUS;
     public static final ModConfigSpec.DoubleValue CONSTRUCT_PHYSICAL_MITIGATION_PER_STAGE;
     public static final ModConfigSpec.DoubleValue CONSTRUCT_STAGE1_FORGE_REDUCTION;
@@ -240,6 +243,7 @@ public final class AliAddonConfig {
 
     // Race: Shadowborn (Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign)
     public static final ModConfigSpec.BooleanValue SHADOWBORN_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.BooleanValue SHADOWBORN_NIGHT_VISION_ENABLED;
     public static final ModConfigSpec.DoubleValue SHADOWBORN_SUNLIGHT_DAMAGE_PENALTY;
     public static final ModConfigSpec.DoubleValue SHADOWBORN_HOLY_FIRE_VULNERABILITY;
     public static final ModConfigSpec.DoubleValue SHADOWBORN_STAGE1_SHADOW_REDUCTION;
@@ -314,6 +318,10 @@ public final class AliAddonConfig {
         SEND_PROGRESS_ACTIONBAR = builder
                 .comment("If true, shows adaptation progress messages on the action bar.")
                 .define("sendProgressActionbar", true);
+
+        INJECT_CUSTOM_RACES_INTO_REINCARNATION = builder
+                .comment("Master toggle for modpacks: if false, stops automatically adding Aliran Tensura Additions starter races into Tensura's reincarnation.toml so pack makers can curate starting races manually.")
+                .define("injectCustomRacesIntoReincarnation", true);
 
         builder.pop();
 
@@ -663,6 +671,10 @@ public final class AliAddonConfig {
         GATEWAY_SCALING_ENABLED = builder
                 .comment("Master switch for guaranteed attribute scaling and HP/EP refill on mod Gateway mobs.")
                 .define("enableGatewayScaling", true);
+
+        GATEWAY_SCALING_USE_BASE_OPERATION = builder
+                .comment("Modpack compatibility: if true, applies Gateway HP/ATK/EP scaling with ADD_MULTIPLIED_BASE instead of ADD_MULTIPLIED_TOTAL to avoid exponential stacking with difficulty mods like Champions, L2Hostility, or Auto Leveling.")
+                .define("gatewayScalingUseBaseOperation", false);
 
         GATEWAY_GRANT_RESISTANCES = builder
                 .comment("If true, grants tiered Tensura Resistances and thematic Nullifications to Gateway elites, Uniques, and bosses.")
@@ -1124,6 +1136,10 @@ public final class AliAddonConfig {
                 .comment("If true, disables free vanilla food-based natural health regeneration (keeps food at 17 so you never starve and can always sprint, relying on Core Overload, potions, or skills to repair HP).")
                 .define("coreMaintenanceEnabled", true);
 
+        CONSTRUCT_ALLOW_FOOD_BUFFS = builder
+                .comment("Modpack compatibility: if true, stops clamping food/saturation to 17/0 while keeping Constructs immune to starvation (allows Farmer's Delight, Diet, and Spice of Life buff foods without AppleSkin HUD flicker).")
+                .define("constructAllowFoodBuffs", false);
+
         CONSTRUCT_VULNERABILITY_BONUS = builder
                 .comment("Extra Lightning & Corrosion damage taken at Stages 1-2 until resisted or evolved to Sovereign Construct (0.25 = +25%).")
                 .defineInRange("constructVulnerabilityBonus", 0.25D, 0.0D, 2.0D);
@@ -1188,6 +1204,10 @@ public final class AliAddonConfig {
         SHADOWBORN_ADD_TO_STARTING_RACES = builder
                 .comment("If true, automatically adds tensura_ali_addon:shadowkin to Tensura's Reincarnation starting races list.")
                 .define("addShadowbornToStartingRaces", true);
+
+        SHADOWBORN_NIGHT_VISION_ENABLED = builder
+                .comment("If true, grants Shadowborn players passive Night Vision. Set to false if using shaders or gamma/night-vision mods where forced Night Vision is undesirable.")
+                .define("shadowbornNightVisionEnabled", true);
 
         SHADOWBORN_SUNLIGHT_DAMAGE_PENALTY = builder
                 .comment("Extra damage taken under direct daytime sunlight at Stages 1-2 (halved at Stage 3, immune at Stage 4 and inside Umbral Domain; 0.20 = +20%).")

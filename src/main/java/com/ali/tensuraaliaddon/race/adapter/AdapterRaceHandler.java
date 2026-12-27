@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import dev.architectury.event.EventResult;
@@ -135,39 +136,8 @@ public final class AdapterRaceHandler {
     public static void injectIntoStartingRaces() {
         boolean addRace = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ADAPTER_ADD_TO_STARTING_RACES.get();
         boolean addSkill = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ADD_ADAPTIVE_RESISTANCE_TO_REINCARNATION.get();
-        if (!addRace && !addSkill) {
-            return;
-        }
-        try {
-            ReincarnationConfig config = ConfigRegistry.getConfig(ReincarnationConfig.class);
-            if (config == null) {
-                return;
-            }
-            if (addRace && config.Races != null) {
-                config.Races.startingRaces = appendUnique(config.Races.startingRaces, ADAPTER_RACE_ID);
-                config.Races.reincarnationRaces = appendUnique(config.Races.reincarnationRaces, ADAPTER_RACE_ID);
-                config.Races.reincarnationRacesMastered = appendUnique(config.Races.reincarnationRacesMastered, ADAPTER_RACE_ID);
-            }
-            if (addSkill && config.Skills != null) {
-                config.Skills.startingSkills = appendUnique(config.Skills.startingSkills, ADAPTIVE_RESISTANCE_SKILL_ID);
-            }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not inject Adapter race / Adaptive Resistance into Tensura reincarnation config.", t);
-        }
-    }
-
-    private static List<String> appendUnique(List<String> list, String value) {
-        if (list == null) {
-            List<String> created = new ArrayList<>();
-            created.add(value);
-            return created;
-        }
-        if (list.contains(value)) {
-            return list;
-        }
-        List<String> copy = new ArrayList<>(list);
-        copy.add(value);
-        return copy;
+        ReincarnationRaceInjector.injectStartingRace(ADAPTER_RACE_ID, addRace, "Adapter");
+        ReincarnationRaceInjector.injectStartingSkill(ADAPTIVE_RESISTANCE_SKILL_ID, addSkill, "Adaptive Resistance");
     }
 
     public static boolean isAdapterRace(LivingEntity entity) {

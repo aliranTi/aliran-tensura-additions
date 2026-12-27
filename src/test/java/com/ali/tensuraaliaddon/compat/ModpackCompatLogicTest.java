@@ -1,0 +1,96 @@
+package com.ali.tensuraaliaddon.compat;
+
+import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.RelicVisualClientState;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
+import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornDodgeMath;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ModpackCompatLogicTest {
+
+    @Test
+    void shadowbornDodgeUsesTensuraPercentScaleAndRespectsSunlightAndCap() {
+        // Base racial stages (0..100 scale)
+        assertEquals(0.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(0, false, false, 0), 1e-6);
+        assertEquals(8.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(1, false, false, 0), 1e-6);
+        assertEquals(12.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(2, false, false, 0), 1e-6);
+        assertEquals(16.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(3, false, false, 0), 1e-6);
+        assertEquals(22.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(4, false, false, 0), 1e-6);
+
+        // Direct sunlight halves racial dodge at Stages 1-3, but Stage 4 is immune
+        assertEquals(4.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(1, true, false, 0), 1e-6);
+        assertEquals(6.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(2, true, false, 0), 1e-6);
+        assertEquals(8.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(3, true, false, 0), 1e-6);
+        assertEquals(22.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(4, true, false, 0), 1e-6);
+
+        // Umbral Domain negates sunlight halving and adds domain bonus (Stage 4 + Domain 4 = 22 + 24 = 46%)
+        assertEquals(18.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(1, true, true, 1), 1e-6);
+        assertEquals(46.0D, ShadowbornDodgeMath.computeDodgeBonusPercent(4, true, true, 4), 1e-6);
+        assertTrue(ShadowbornDodgeMath.computeDodgeBonusPercent(4, false, true, 4) <= 65.0D);
+    }
+
+    @Test
+    void gatewayNativeEventPathExtractionFiltersForeignNamespaces() {
+        assertEquals("goblin_patrol", GatewayCompletionTracker.extractAddonGatewayPath(
+                ResourceLocation.fromNamespaceAndPath("tensura_ali_addon", "goblin_patrol")));
+        assertEquals("hinata_judgment", GatewayCompletionTracker.extractAddonGatewayPath(
+                ResourceLocation.fromNamespaceAndPath("tensura_ali_addon", "hinata_judgment")));
+
+        assertNull(GatewayCompletionTracker.extractAddonGatewayPath(
+                ResourceLocation.fromNamespaceAndPath("gateways", "basic/zombie")));
+        assertNull(GatewayCompletionTracker.extractAddonGatewayPath(
+                ResourceLocation.fromNamespaceAndPath("tensura_ali_addon", "")));
+        assertNull(GatewayCompletionTracker.extractAddonGatewayPath(null));
+    }
+
+    @Test
+    void reincarnationRaceInjectorAppendsUniquelyWithoutMutatingOriginal() {
+        List<String> created = ReincarnationRaceInjector.appendUnique(null, "tensura_ali_addon:shadowkin");
+        assertEquals(List.of("tensura_ali_addon:shadowkin"), created);
+
+        List<String> unchanged = ReincarnationRaceInjector.appendUnique(created, "tensura_ali_addon:shadowkin");
+        assertEquals(1, unchanged.size());
+
+        List<String> appended = ReincarnationRaceInjector.appendUnique(created, "tensura_ali_addon:astral_kin");
+        assertEquals(List.of("tensura_ali_addon:shadowkin", "tensura_ali_addon:astral_kin"), appended);
+    }
+
+    @Test
+    void clientCachesClearCleanlyOnLogout() {
+        RelicVisualClientState.setMask(42, RelicVisualClientState.BIT_CROWN);
+        assertEquals(RelicVisualClientState.BIT_CROWN, RelicVisualClientState.getMask(42));
+        RelicVisualClientState.clear();
+        assertEquals(-1, RelicVisualClientState.getMask(42));
+
+        AdapterWheelClientState.handlePayload(42, 1, false, 3);
+        assertEquals(3, AdapterWheelClientState.getSyncedTier(42));
+        AdapterWheelClientState.clear();
+        assertEquals(-1, AdapterWheelClientState.getSyncedTier(42));
+    }
+
+    @Test
+    void modpackCompatibilityConfigDefaultsAreSafe() {
+        assertNotNull(AliAddonConfig.INJECT_CUSTOM_RACES_INTO_REINCARNATION);
+        assertTrue(AliAddonConfig.INJECT_CUSTOM_RACES_INTO_REINCARNATION.getDefault());
+
+        assertNotNull(AliAddonConfig.CONSTRUCT_ALLOW_FOOD_BUFFS);
+        assertFalse(AliAddonConfig.CONSTRUCT_ALLOW_FOOD_BUFFS.getDefault());
+
+        assertNotNull(AliAddonConfig.SHADOWBORN_NIGHT_VISION_ENABLED);
+        assertTrue(AliAddonConfig.SHADOWBORN_NIGHT_VISION_ENABLED.getDefault());
+
+        assertNotNull(AliAddonConfig.GATEWAY_SCALING_USE_BASE_OPERATION);
+        assertFalse(AliAddonConfig.GATEWAY_SCALING_USE_BASE_OPERATION.getDefault());
+    }
+}

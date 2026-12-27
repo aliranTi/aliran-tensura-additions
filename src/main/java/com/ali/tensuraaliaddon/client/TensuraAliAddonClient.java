@@ -29,6 +29,8 @@ public final class TensuraAliAddonClient {
         ConstructCoreClientState.clear();
         AdaptationTriggerClientState.clear();
         AstralHaloClientState.clear();
+        RelicVisualClientState.clear();
+        AdapterWheelClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {

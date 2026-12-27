@@ -74,6 +74,10 @@ public final class AdapterWheelClientState {
         return state != null && state.majorFlash && System.currentTimeMillis() < state.flashUntilMs;
     }
 
+    public static void clear() {
+        STATES.clear();
+    }
+
     private static final class WheelState {
         int syncedTier;
         boolean hasSyncedTier;

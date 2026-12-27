@@ -47,4 +47,8 @@ public final class RelicVisualClientState {
     public static int getMask(int entityId) {
         return MASKS.getOrDefault(entityId, -1);
     }
+
+    public static void clear() {
+        MASKS.clear();
+    }
 }

@@ -3,23 +3,21 @@ package com.ali.tensuraaliaddon.race.shadowborn;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModRaces;
-import io.github.manasmods.manascore.config.ConfigRegistry;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.race.api.RaceAPI;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.skill.resist.ResistSkill;
-import io.github.manasmods.tensura.config.ReincarnationConfig;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,7 +27,6 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -39,8 +36,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -63,6 +58,10 @@ public final class ShadowbornRaceHandler {
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "shadowborn_sunlight_slow");
     private static final ResourceLocation MOD_DOMAIN_ATTACK =
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "umbral_domain_attack_bonus");
+    private static final ResourceLocation MOD_SHADOWBORN_MELEE_DODGE =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "shadowborn_melee_dodge");
+    private static final ResourceLocation MOD_SHADOWBORN_PROJ_DODGE =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "shadowborn_proj_dodge");
 
     private static volatile ManasSkillInstance cachedHolyInst;
     private static volatile ManasSkillInstance cachedLightInst;
@@ -90,33 +89,7 @@ public final class ShadowbornRaceHandler {
 
     public static void injectIntoStartingRaces() {
         boolean addRace = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.SHADOWBORN_ADD_TO_STARTING_RACES.get();
-        if (!addRace) {
-            return;
-        }
-        try {
-            ReincarnationConfig config = ConfigRegistry.getConfig(ReincarnationConfig.class);
-            if (config != null && config.Races != null) {
-                config.Races.startingRaces = appendUnique(config.Races.startingRaces, SHADOWBORN_RACE_ID);
-                config.Races.reincarnationRaces = appendUnique(config.Races.reincarnationRaces, SHADOWBORN_RACE_ID);
-                config.Races.reincarnationRacesMastered = appendUnique(config.Races.reincarnationRacesMastered, SHADOWBORN_RACE_ID);
-            }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not inject Shadowkin into Tensura reincarnation config.", t);
-        }
-    }
-
-    private static List<String> appendUnique(List<String> list, String value) {
-        if (list == null) {
-            List<String> created = new ArrayList<>();
-            created.add(value);
-            return created;
-        }
-        if (list.contains(value)) {
-            return list;
-        }
-        List<String> copy = new ArrayList<>(list);
-        copy.add(value);
-        return copy;
+        ReincarnationRaceInjector.injectStartingRace(SHADOWBORN_RACE_ID, addRace, "Shadowkin");
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -183,6 +156,15 @@ public final class ShadowbornRaceHandler {
         double sunSlow = sunlightAffected ? (stage >= 3 ? -0.05D : -0.10D) : 0.0D;
         syncModifier(player, Attributes.MOVEMENT_SPEED, MOD_SUNLIGHT_SLOW,
                 sunlightAffected, sunSlow, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+
+        // 2B) Native Tensura Dodge Attributes (0..100 percentage scale — integrates with DODGE_NEGATE_CHANCE
+        //     and avoids double-rolling with Shadow Sovereign / Lord of Shadows or Apothic Attributes)
+        double dodgePercent = computeDodgeBonusPercent(stage, sunlightAffected, domainActive, domainStage);
+        boolean dodgeActive = dodgePercent > 0.0D;
+        syncModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOWBORN_MELEE_DODGE,
+                dodgeActive, dodgePercent, AttributeModifier.Operation.ADD_VALUE);
+        syncModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOWBORN_PROJ_DODGE,
+                dodgeActive, dodgePercent, AttributeModifier.Operation.ADD_VALUE);
 
         // 3) Active Umbral Domain pulse every 20 ticks: blind/slow nearby enemies + dark particles
         if (domainActive && (player.tickCount % 20) == 0 && player.level() instanceof ServerLevel serverLevel) {
@@ -252,8 +234,7 @@ public final class ShadowbornRaceHandler {
             return;
         }
         int stage = getShadowbornStage(victim);
-        boolean domainActive = isUmbralDomainActive(victim);
-        if (stage <= 0 && !domainActive) {
+        if (stage <= 0) {
             return;
         }
 
@@ -262,66 +243,20 @@ public final class ShadowbornRaceHandler {
             return;
         }
 
-        // 1) Natural Shadowborn evasion + Umbral Domain dodge bonus (halved under direct sunlight at Stages 1-3)
+        boolean domainActive = isUmbralDomainActive(victim);
         boolean inDirectSun = stage >= 1 && stage <= 3 && !domainActive && isUnderDirectSunlight(victim);
-        double dodgeChance = getRacialDodgeChance(stage);
-        if (inDirectSun) {
-            dodgeChance *= 0.5D;
-        }
-        if (domainActive) {
-            int dStage = getUmbralDomainStage(victim);
-            dodgeChance += switch (dStage) {
-                case 1 -> 0.10D;
-                case 2 -> 0.14D;
-                case 3 -> 0.18D;
-                default -> 0.24D;
-            };
-        }
-        dodgeChance = Math.min(0.65D, dodgeChance);
-
-        if (dodgeChance > 0.0D
-                && (source.getEntity() != null || source.is(DamageTypeTags.IS_PROJECTILE))
-                && victim.getRandom().nextDouble() < dodgeChance) {
-            event.setCanceled(true);
-            if (victim.level() instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(
-                        ParticleTypes.SQUID_INK,
-                        victim.getX(),
-                        victim.getY() + 0.8D,
-                        victim.getZ(),
-                        8,
-                        0.3D,
-                        0.4D,
-                        0.3D,
-                        0.05D
-                );
-            }
-            victim.level().playSound(
-                    null,
-                    victim.blockPosition(),
-                    SoundEvents.ENDERMAN_TELEPORT,
-                    SoundSource.PLAYERS,
-                    0.35F,
-                    1.55F
-            );
-            return;
-        }
-
-        if (stage <= 0) {
-            return;
-        }
 
         float amount = event.getAmount();
         double extraMult = 0.0D;
 
-        // 2) Sunlight Photosensitivity extra damage (Stages 1-2 full, Stage 3 halved, Stage 4 immune, negated by Umbral Domain)
+        // 1) Sunlight Photosensitivity extra damage (Stages 1-2 full, Stage 3 halved, Stage 4 immune, negated by Umbral Domain)
         if (inDirectSun) {
             double sunPen = AliAddonConfig.SPEC.isLoaded()
                     ? AliAddonConfig.SHADOWBORN_SUNLIGHT_DAMAGE_PENALTY.get() : 0.20D;
             extraMult += (stage >= 3) ? (sunPen * 0.5D) : sunPen;
         }
 
-        // 3) Holy & Fire vulnerability at Stages 1-2 until resisted or evolved to Stage 3+
+        // 2) Holy & Fire vulnerability at Stages 1-2 until resisted or evolved to Stage 3+
         if (stage <= 2) {
             double vulnBonus = AliAddonConfig.SPEC.isLoaded()
                     ? AliAddonConfig.SHADOWBORN_HOLY_FIRE_VULNERABILITY.get() : 0.25D;
@@ -370,13 +305,15 @@ public final class ShadowbornRaceHandler {
     }
 
     public static double getRacialDodgeChance(int stage) {
-        return switch (stage) {
-            case 1 -> 0.08D;
-            case 2 -> 0.12D;
-            case 3 -> 0.16D;
-            case 4 -> 0.22D;
-            default -> 0.0D;
-        };
+        return ShadowbornDodgeMath.getRacialDodgeChance(stage);
+    }
+
+    /**
+     * Computes the total Shadowborn + Umbral Domain dodge bonus on Tensura's native 0..100 attribute scale.
+     * Direct sunlight halves the racial portion at Stages 1-3 (negated when Umbral Domain is active).
+     */
+    public static double computeDodgeBonusPercent(int stage, boolean underDirectSunlight, boolean domainActive, int domainStage) {
+        return ShadowbornDodgeMath.computeDodgeBonusPercent(stage, underDirectSunlight, domainActive, domainStage);
     }
 
     /**
