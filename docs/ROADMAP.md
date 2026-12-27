@@ -48,10 +48,10 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 ### Fase 3A (v1.5.0) — Raça Inicial de Desafio: `O Adaptador` (`ManasCore Race`) *(Concluída)*
 - [x] **Árvore Evolutiva de 4 Estágios (selecionável ao nascer na tela de Raças do Tensura):**
-  1. **O Adaptador (`adapter`):** nasce com `Adaptive Resistance` como skill intrínseca, aceleração racial de adaptação (`-15%` golpes), atributos sólidos e habilidade racial ativa **Pulso Adaptativo** (purifica 1 efeito negativo e concede breve proteção adaptativa).
-  2. **Adaptador Evoluído (`evolved_adapter`):** exige `20.000 EP` + `5 Resistências reais do Tensura`. Aceleração racial `-25%` golpes e `+5%` mitigação extra ao adaptar.
-  3. **Adaptador Verdadeiro (`true_adapter`):** exige `150.000 EP` + `Adaptive Resistance` dominada + `10 Resistências reais do Tensura`. Aceleração racial `-32%` golpes, `+8%` mitigação extra ao adaptar e regeneração leve de HP/SHP.
-  4. **Adaptador Ápice (`apex_adapter`):** exige `500.000 EP` + Awakening (`True Demon Lord` ou `True Hero`) + `Lord of Adaptation` + `5 Nulificações reais do Tensura`. Aceleração racial `-40%` golpes, `+12%` mitigação extra ao adaptar, voo espiritual/divino e atributos de endgame.
+  1. **O Adaptador (`adapter`):** nasce apenas com `Adaptive Pulse` (Skill Intrínseca equipável nos slots de skill que purifica efeitos negativos, concede Resistência e cura HP) e a Roleta 3D acima da cabeça.
+  2. **Adaptador Evoluído (`evolved_adapter`):** exige `50.000 EP` + `5 Resistências reais do Tensura` + `Adaptive Pulse` dominado (`100%`). Aceleração racial `-15%` golpes e `+5%` mitigação extra ao adaptar.
+  3. **Adaptador Verdadeiro (`true_adapter`):** exige na tela de raça do Tensura `300.000 EP` + os gatilhos de sobrevivência da *Resistência Adaptativa* (`7 Resistências`, `Tipos de Dano Distintos`, `Sobrevivências Quase Morto` e `Efeitos Negativos Simultâneos`) e **desperta a Unique Skill `Adaptive Resistance` ao evoluir**. Aceleração racial `-22%` golpes, `+8%` mitigação extra ao adaptar e regeneração leve de HP/SHP.
+  4. **Adaptador Ápice (`apex_adapter`):** exige `1.500.000 EP` + Awakening (`True Demon Lord` ou `True Hero`) + `Lord of Adaptation` (que também exige `Adaptive Pulse` dominado) + `6 Nulificações reais do Tensura`. Aceleração racial `-30%` golpes, `+12%` mitigação extra ao adaptar, voo espiritual/divino e atributos de endgame.
 - [x] **Restrição Pura da Raça (configurável):** bloqueia o aprendizado, toggle e ativação de qualquer outra **Unique Skill** e **Ultimate Skill** além de `Adaptive Resistance` e `Lord of Adaptation` (mantendo Common, Intrinsic, Extra, Resistências e Nulificações 100% livres).
 - [x] Integração com `/aliran progress`, Advancements, ícones 32x32, tags raciais do Tensura e `AliAddonConfig`.
 
@@ -117,10 +117,14 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [x] **Visual 3D (ocultável na config):** Núcleo 3D de Magisteel/Magicule flutuando nas costas com anéis giratórios, pulso em Sobrecarga e sincronização multiplayer (`ConstructCoreSyncPayload`).
 - [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs construct_race`, 2 Advancements (`construct_origin`, `divine_automaton`), ícones 32x32, tags raciais do Tensura e `AliAddonConfig`.
 
-### Fase 7B (v1.9.1) — Raça Inicial: `Nascido das Sombras` *(Planejada)*
+### Fase 7A.1 (v1.9.1) — Rework de `O Adaptador` & Skill Intrínseca `Pulso Adaptativo` *(Concluída)*
+- [x] **Conversão de `Pulso Adaptativo` (`tensura_ali_addon:adaptive_pulse`)** em Skill Intrínseca equipável nos slots do Tensura (com Maestria, cooldown na HUD e `-20%` MP/CD ao dominar).
+- [x] **Nova progressão de `O Adaptador`:** nasce apenas com `Pulso Adaptativo`; Estágio 1->2 exige `Pulso Adaptativo` dominado; Estágio 2->3 exibe os gatilhos de sobrevivência ao vivo na tela de raça do Tensura (com sync S2C) e desperta `Resistência Adaptativa`; `Senhor da Adaptação` também exige `Pulso Adaptativo` dominado.
+
+### Fase 7B (v1.9.2) — Raça Inicial: `Nascido das Sombras` *(Planejada)*
 - [ ] **Nascido das Sombras:** *Shadowkin -> Phantom Stalker -> Umbral Lord -> Abyssal Sovereign* (velocidade, esquiva, furtividade, sinergia com Espaço/Sombras).
 
-### Fase 7C (v1.9.2) — Raça Inicial: `Descendente Astral` *(Planejada)*
+### Fase 7C (v1.9.3) — Raça Inicial: `Descendente Astral` *(Planejada)*
 - [ ] **Descendente Astral:** *Astral Kin -> Starborn -> Astral Sage -> Celestial Sovereign* (alto Magicule, magia espacial e velocidade de encantamento).
 
 ### Fase 7D (v2.0.0) — Raça Inicial: `Quimera Espiritual` *(Planejada)*

@@ -424,6 +424,9 @@ public final class ResistanceAdaptationHelper {
         if (minResists > 0 && ResistCountEvolutionRequirement.countUnlocked(entity, false) < minResists) {
             return false;
         }
+        if (!SkillUtils.isSkillMastered(entity, ModSkills.ADAPTIVE_PULSE.get())) {
+            return false;
+        }
         return true;
     }
 
@@ -463,6 +466,14 @@ public final class ResistanceAdaptationHelper {
             if (!awakened && !AliAddonConfig.UNIQUE_REQUIRE_AWAKENED_OR_MASTERED_TO_EVOLVE.get()) {
                 sendChat(entity, Component.translatable("command.tensura_ali_addon.progress.req.awakened")
                         .withStyle(ChatFormatting.RED));
+            }
+            if (!SkillUtils.isSkillMastered(entity, ModSkills.ADAPTIVE_PULSE.get())) {
+                sendChat(entity, Component.translatable(
+                        "command.tensura_ali_addon.progress.req.skill_mastery",
+                        ModSkills.ADAPTIVE_PULSE.get().getName(),
+                        0,
+                        100
+                ).withStyle(ChatFormatting.RED));
             }
             return false;
         }

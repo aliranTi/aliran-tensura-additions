@@ -1,13 +1,13 @@
 package com.ali.tensuraaliaddon.race.adapter;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.AdaptationTriggerEvolutionRequirement;
+import com.ali.tensuraaliaddon.race.AdaptationTriggerEvolutionRequirement.TriggerKind;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.registry.ModRaces;
-import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.mojang.datafixers.util.Pair;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
-import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.race.template.EvolutionRequirement;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +20,9 @@ import java.util.Map;
 
 /**
  * Stage 3: True Adapter (Pre-Awakening / Harvest Festival tier).
- * Requires 150,000 EP + Mastered Adaptive Resistance (or Lord of Adaptation) + 10 Resistances.
+ * Evolving from Evolved Adapter (2) -> True Adapter (3) requires completing the Adaptive Resistance
+ * survival triggers (displayed live on Tensura's Race Evolution screen) and awakens the Unique Skill:
+ * Adaptive Resistance as an intrinsic skill!
  */
 public class TrueAdapterRace extends AbstractAdapterRace {
     public TrueAdapterRace() {
@@ -59,15 +61,17 @@ public class TrueAdapterRace extends AbstractAdapterRace {
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
         double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_EP.get() : 300000.0D;
-        int resReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get() : 10;
-        boolean alreadyUltimate = entity != null && SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get());
+        int resReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get() : 7;
+        int dmgTypesReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get() : 5;
+        int nearDeathReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get() : 3;
+        int debuffsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get() : 3;
+
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
-        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 35.0F);
-        reqs.put(new EvolutionRequirement.AbilityRequirement(
-                alreadyUltimate ? ModSkills.LORD_OF_ADAPTATION.get() : ModSkills.ADAPTIVE_RESISTANCE.get(),
-                !alreadyUltimate
-        ), 30.0F);
-        reqs.put(new ResistCountEvolutionRequirement(resReq, false), 35.0F);
+        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 20.0F);
+        reqs.put(new ResistCountEvolutionRequirement(resReq, false), 20.0F);
+        reqs.put(new AdaptationTriggerEvolutionRequirement(TriggerKind.DISTINCT_DAMAGE_TYPES, dmgTypesReq), 20.0F);
+        reqs.put(new AdaptationTriggerEvolutionRequirement(TriggerKind.NEAR_DEATH_SURVIVALS, nearDeathReq), 20.0F);
+        reqs.put(new AdaptationTriggerEvolutionRequirement(TriggerKind.SIMULTANEOUS_DEBUFFS, debuffsReq), 20.0F);
         return reqs;
     }
 

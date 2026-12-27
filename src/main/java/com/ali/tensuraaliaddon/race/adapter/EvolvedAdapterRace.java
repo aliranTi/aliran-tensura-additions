@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.race.adapter;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.registry.ModRaces;
+import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.mojang.datafixers.util.Pair;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
@@ -59,8 +60,9 @@ public class EvolvedAdapterRace extends AbstractAdapterRace {
         double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO2_EP.get() : 50000.0D;
         int resReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_EVO2_RESISTANCES.get() : 5;
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
-        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 50.0F);
-        reqs.put(new ResistCountEvolutionRequirement(resReq, false), 50.0F);
+        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 35.0F);
+        reqs.put(new ResistCountEvolutionRequirement(resReq, false), 35.0F);
+        reqs.put(new EvolutionRequirement.AbilityRequirement(ModSkills.ADAPTIVE_PULSE.get(), true), 30.0F);
         return reqs;
     }
 

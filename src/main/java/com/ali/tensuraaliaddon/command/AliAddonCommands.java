@@ -165,24 +165,32 @@ public final class AliAddonCommands {
                         minResists
                 ));
             }
+            sendSkillMasteryLine(player, storage, ModSkills.ADAPTIVE_PULSE.get(), true);
 
             ResistanceAdaptationHelper.sendAdaptationStatus(player, uniqueInst, false);
             return 1;
         }
 
         // Neither Adaptive Resistance nor Lord of Adaptation yet
-        if (!AliAddonConfig.TRIGGERS_ENABLED.get()) {
+        if (AdapterRaceHandler.isAdapterRace(player) && AdapterRaceHandler.getAdapterStage(player) < 3) {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.adapter_stage3_unlock",
+                    ModSkills.ADAPTIVE_RESISTANCE.get().getName()
+            ).withStyle(ChatFormatting.YELLOW));
+        } else if (!AliAddonConfig.TRIGGERS_ENABLED.get()) {
             player.sendSystemMessage(Component.translatable(
                     "command.tensura_ali_addon.progress.reincarnation_only",
                     ModSkills.ADAPTIVE_RESISTANCE.get().getName()
             ).withStyle(ChatFormatting.GOLD));
             return 1;
+        } else {
+            player.sendSystemMessage(Component.translatable(
+                    "command.tensura_ali_addon.progress.next_goal_all_triggers",
+                    ModSkills.ADAPTIVE_RESISTANCE.get().getName()
+            ).withStyle(ChatFormatting.YELLOW));
         }
 
-        player.sendSystemMessage(Component.translatable(
-                "command.tensura_ali_addon.progress.next_goal_any_trigger",
-                ModSkills.ADAPTIVE_RESISTANCE.get().getName()
-        ).withStyle(ChatFormatting.YELLOW));
+        sendSkillMasteryLine(player, storage, ModSkills.ADAPTIVE_PULSE.get(), true);
 
         if (AliAddonConfig.TRIGGER_RESISTANCE_COUNT_ENABLED.get()) {
             int current = AdaptationTriggerHandler.getUnlockedResistanceCount(player);
@@ -207,7 +215,7 @@ public final class AliAddonCommands {
             ));
         }
         if (AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED.get()) {
-            int current = AdaptationTriggerHandler.getCurrentHarmfulDebuffCount(player);
+            int current = AdaptationTriggerHandler.getPeakHarmfulDebuffCount(player);
             int required = AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get();
             sendChecklistLine(player, current >= required, Component.translatable(
                     "command.tensura_ali_addon.progress.req.trigger_debuffs", current, required
@@ -821,21 +829,33 @@ public final class AliAddonCommands {
         if (stage == 1) {
             double reqEp = AliAddonConfig.ADAPTER_EVO2_EP.get();
             int reqRes = AliAddonConfig.ADAPTER_EVO2_RESISTANCES.get();
+            SkillStorage storage = SkillAPI.getSkillsFrom(player);
             sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
                     "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
             sendChecklistLine(player, resists >= reqRes, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+            sendSkillMasteryLine(player, storage, ModSkills.ADAPTIVE_PULSE.get(), true);
         } else if (stage == 2) {
             double reqEp = AliAddonConfig.ADAPTER_EVO3_EP.get();
             int reqRes = AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get();
-            boolean skillReady = SkillUtils.hasSkillFully(player, ModSkills.LORD_OF_ADAPTATION.get())
-                    || SkillUtils.isSkillMastered(player, ModSkills.ADAPTIVE_RESISTANCE.get());
+            int dmgTypes = AdaptationTriggerHandler.getSurvivedDamageTypeCount(player);
+            int reqDmgTypes = AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get();
+            int nearDeaths = AdaptationTriggerHandler.getNearDeathCount(player);
+            int reqNearDeaths = AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get();
+            int hpPct = (int) Math.round(AliAddonConfig.TRIGGER_NEAR_DEATH_HP_THRESHOLD.get() * 100.0D);
+            int debuffs = AdaptationTriggerHandler.getPeakHarmfulDebuffCount(player);
+            int reqDebuffs = AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get();
+
             sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
                     "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
-            sendChecklistLine(player, skillReady, Component.translatable(
-                    "command.tensura_ali_addon.progress.req.adapter_skill_mastered"));
             sendChecklistLine(player, resists >= reqRes, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+            sendChecklistLine(player, dmgTypes >= reqDmgTypes, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.damage_types", dmgTypes, reqDmgTypes));
+            sendChecklistLine(player, nearDeaths >= reqNearDeaths, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.near_death", nearDeaths, reqNearDeaths, hpPct));
+            sendChecklistLine(player, debuffs >= reqDebuffs, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.simultaneous_debuffs", debuffs, reqDebuffs));
         } else if (stage == 3) {
             double reqEp = AliAddonConfig.ADAPTER_EVO4_EP.get();
             int reqNulls = AliAddonConfig.ADAPTER_EVO4_NULLIFICATIONS.get();

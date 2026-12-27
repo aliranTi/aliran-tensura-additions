@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("1.9.0", props.getProperty("mod_version"));
+        assertEquals("1.9.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -187,6 +187,20 @@ class Tier1GatewayDataValidationTest {
                 "tensura_ali_addon.race.divine_automaton.description",
                 "tensura_ali_addon.skill.core_overload",
                 "tensura_ali_addon.skill.core_overload.description",
+                "tensura_ali_addon.skill.mode.core_overload.activate",
+                "tensura_ali_addon.skill.adaptive_pulse",
+                "tensura_ali_addon.skill.adaptive_pulse.description",
+                "tensura_ali_addon.skill.mode.adaptive_pulse.activate",
+                "tensura_ali_addon.skill.mode.default",
+                "evolution.tensura_ali_addon.requirement.damage_types",
+                "evolution.tensura_ali_addon.requirement.near_death",
+                "evolution.tensura_ali_addon.requirement.simultaneous_debuffs",
+                "message.tensura_ali_addon.trigger.pulse_evolved",
+                "command.tensura_ali_addon.progress.next_goal_all_triggers",
+                "command.tensura_ali_addon.progress.adapter_stage3_unlock",
+                "wiki.tensura_ali_addon.skill.adaptive_pulse.name",
+                "wiki.tensura_ali_addon.skill.core_overload.name",
+                "wiki.tensura_ali_addon.evolution.adaptive_resistance.description",
                 "message.tensura_ali_addon.construct_overload_cooldown",
                 "message.tensura_ali_addon.construct_overload_activated",
                 "command.tensura_ali_addon.progress.race_not_addon",
@@ -239,9 +253,11 @@ class Tier1GatewayDataValidationTest {
             assertTrue(Files.size(iconPath) > 0L, () -> "Empty race icon: " + icon);
         }
 
-        Path skillIcon = Path.of("src/main/resources/assets/tensura_ali_addon/textures/skill/intrinsic/core_overload.png");
-        assertTrue(Files.exists(skillIcon), "Missing intrinsic skill icon: core_overload.png");
-        assertTrue(Files.size(skillIcon) > 0L, "Empty intrinsic skill icon: core_overload.png");
+        for (String skillIconName : List.of("core_overload.png", "adaptive_pulse.png")) {
+            Path skillIcon = Path.of("src/main/resources/assets/tensura_ali_addon/textures/skill/intrinsic/" + skillIconName);
+            assertTrue(Files.exists(skillIcon), () -> "Missing intrinsic skill icon: " + skillIconName);
+            assertTrue(Files.size(skillIcon) > 0L, () -> "Empty intrinsic skill icon: " + skillIconName);
+        }
 
         Path raceTagsDir = Path.of("src/main/resources/data/tensura/tags/manascore_race/races");
         String humanLike = Files.readString(raceTagsDir.resolve("human_like.json"), StandardCharsets.UTF_8);
@@ -259,7 +275,7 @@ class Tier1GatewayDataValidationTest {
     void roadmapDocuments180Tier1AndFutureTier2And3Stages() throws IOException {
         String roadmap = Files.readString(ROADMAP_MD, StandardCharsets.UTF_8);
 
-        assertTrue(roadmap.contains("1.9.0"), "ROADMAP.md should document v1.9.0");
+        assertTrue(roadmap.contains("1.9.1"), "ROADMAP.md should document v1.9.1");
         assertTrue(roadmap.contains("colossus_forge_trial"), "ROADMAP.md should mention colossus_forge_trial");
         assertTrue(roadmap.contains("/aliran progress relics"),
                 "ROADMAP.md should document /aliran progress relics");

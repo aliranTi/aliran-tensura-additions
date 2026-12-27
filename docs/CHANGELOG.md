@@ -1,5 +1,45 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.9.1 — The Adapter & Adaptive Pulse Progression Rework (English — for CurseForge)
+
+### Changed & Added — Intrinsic Skill `Adaptive Pulse` & Stage 2->3 Survival Evolution
+
+- **New Intrinsic Skill — `Adaptive Pulse` (`tensura_ali_addon:adaptive_pulse`):**
+  - Converted *Adaptive Pulse* from the racial keybind into a real **Intrinsic Skill** equippable in any Tensura skill slot, with native HUD cooldown, Mastery (`0 -> 100`, `+5` per use), `-20%` MP/cooldown bonus when mastered, and custom 32x32 icon.
+  - Existing Adapter saves automatically receive `Adaptive Pulse` on login.
+- **Reworked *The Adapter* Race Evolution Tree:**
+  - **Stage 1 (`The Adapter`):** Starts with only *Adaptive Pulse* (no free *Adaptive Resistance* at spawn); the 3D Adaptation Wheel remains active for the race.
+  - **Stage 1 -> Stage 2 (`Evolved Adapter`):** Now requires `50,000 EP`, `5 Resistances`, and **mastered `Adaptive Pulse` (`100%`)**.
+  - **Stage 2 -> Stage 3 (`True Adapter`):** Now displays all *Adaptive Resistance* survival triggers live on Tensura's Race Evolution screen (`300,000 EP`, `7 Resistances`, `Distinct Damage Types Survived`, `Near-Death Survivals`, and `Simultaneous Harmful Effects Reached`, synced S2C via `AdaptationTriggerSyncPayload`) and **awakens the Unique Skill `Adaptive Resistance` upon evolving to Stage 3**.
+- **Updated Adaptation Skill Evolution Chain (`Adaptive Pulse -> Adaptive Resistance -> Lord of Adaptation`):**
+  - Outside *The Adapter* race, mastering `Adaptive Pulse` + completing **all** enabled survival triggers evolves `Adaptive Pulse` into `Adaptive Resistance` (`[acquisition_triggers].enabled` now defaults to `true`).
+  - Evolving `Adaptive Resistance` into `Lord of Adaptation` now also requires **mastered `Adaptive Pulse` (`100%`)**.
+- **Wiki, Commands & Admin Support:**
+  - Added *Adaptive Pulse* and *Core Overload* entries plus the `Adaptive Pulse -> Adaptive Resistance -> Lord of Adaptation` route in `Tensura Skill Wiki`.
+  - Updated `/aliran progress race`, `/aliran progress adaptation`, `/aliran admin unlock_reqs`, and `/aliran admin skill grant adaptive_pulse`.
+
+---
+
+## v1.9.1 — Rework de O Adaptador e Skill Intrínseca Pulso Adaptativo (Português)
+
+### Alterado e Adicionado — Skill Intrínseca `Pulso Adaptativo` e Evolução Estágio 2->3
+
+- **Nova Skill Intrínseca — `Pulso Adaptativo` (`tensura_ali_addon:adaptive_pulse`):**
+  - *Pulso Adaptativo* foi convertido da keybind racial para uma **Skill Intrínseca** equipável nos slots normais de skill do Tensura, com cooldown nativo na HUD, Maestria (`0 -> 100`, `+5` por uso), `-20%` de MP e recarga ao dominar e ícone 32x32 próprio.
+  - Saves existentes da raça O Adaptador recebem `Pulso Adaptativo` automaticamente no login.
+- **Nova Progressão da Raça *O Adaptador*:**
+  - **Estágio 1 (`O Adaptador`):** nasce apenas com *Pulso Adaptativo* (sem *Resistência Adaptativa* gratuita ao nascer), mantendo a Roleta 3D ativa pela própria raça.
+  - **Estágio 1 -> Estágio 2 (`Adaptador Evoluído`):** agora exige `50.000 EP`, `5 Resistências` e **`Pulso Adaptativo` dominado (`100%`)**.
+  - **Estágio 2 -> Estágio 3 (`Adaptador Verdadeiro`):** agora exibe os gatilhos de sobrevivência da *Resistência Adaptativa* ao vivo na tela de evolução de raça do Tensura (`300.000 EP`, `7 Resistências`, `Tipos de Dano Distintos`, `Sobrevivências Quase Morto` e `Efeitos Negativos Simultâneos`, sincronizados via `AdaptationTriggerSyncPayload`) e **desperta a Unique Skill `Resistência Adaptativa` ao concluir a evolução para o Estágio 3**.
+- **Cadeia de Evolução de Skills (`Pulso Adaptativo -> Resistência Adaptativa -> Senhor da Adaptação`):**
+  - Fora da raça O Adaptador, dominar `Pulso Adaptativo` + concluir **todos** os gatilhos ativos evolui `Pulso Adaptativo` para `Resistência Adaptativa` (`[acquisition_triggers].enabled` agora é `true` por padrão).
+  - Evoluir `Resistência Adaptativa` para `Senhor da Adaptação` agora também exige **`Pulso Adaptativo` dominado (`100%`)**.
+- **Wiki, Comandos e Admin:**
+  - Adicionadas as entradas de *Pulso Adaptativo* e *Sobrecarga de Núcleo* + rota `Pulso Adaptativo -> Resistência Adaptativa -> Senhor da Adaptação` no `Tensura Skill Wiki`.
+  - Atualizados `/aliran progress race`, `/aliran progress adaptation`, `/aliran admin unlock_reqs` e `/aliran admin skill grant adaptive_pulse`.
+
+---
+
 ## v1.9.0 — New Starter Race: Construct of Magicule (English — for CurseForge)
 
 ### Added — Construct of Magicule Race Line (4 Evolution Stages)

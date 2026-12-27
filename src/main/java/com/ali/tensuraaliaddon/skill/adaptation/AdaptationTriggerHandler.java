@@ -1,6 +1,8 @@
 package com.ali.tensuraaliaddon.skill.adaptation;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import dev.architectury.event.EventResult;
 import dev.architectury.registry.registries.Registrar;
@@ -40,27 +42,41 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Handles natural gameplay triggers for awakening the Unique Skill: Adaptive Resistance.
+ * Handles the evolution of mastered Intrinsic Skill [Adaptive Pulse] into Unique Skill [Adaptive Resistance]
+ * once ALL enabled survival triggers are completed:
+ * 0) Mastered Adaptive Pulse (100% mastery)
  * 1) Unlocking X real Tensura Resistances
  * 2A) Surviving X distinct damage resistance categories
  * 2B) Surviving X near-death blows (dropping to <= threshold% HP and living)
- * 3) Being afflicted by X simultaneous harmful status effects
+ * 3) Reaching X simultaneous harmful status effects (persisted once achieved)
  */
 public final class AdaptationTriggerHandler {
     private static final String TAG_ROOT = "TensuraAliAddonTriggers";
     private static final String TAG_SURVIVED_TYPES = "SurvivedDamageTypes";
     private static final String TAG_NEAR_DEATH_COUNT = "NearDeathCount";
     private static final String TAG_NEAR_DEATH_LAST_TICK = "NearDeathLastTick";
+    private static final String TAG_PEAK_DEBUFFS = "PeakHarmfulDebuffs";
 
     private AdaptationTriggerHandler() {
     }
 
     public static void register(IEventBus forgeEventBus) {
-        // Trigger 1: Unlocking real Tensura Resistances
+        // Trigger 0 & 1: Mastering Adaptive Pulse or unlocking real Tensura Resistances
+        SkillEvents.SKILL_MASTERY.register((instance, entity, newMastery) -> {
+            if (entity instanceof ServerPlayer player && isEligible(player) && instance != null) {
+                if (instance.getSkill().equals(ModSkills.ADAPTIVE_PULSE.get())
+                        && newMastery != null && newMastery.get() != null
+                        && newMastery.get() >= instance.getMaxMastery()) {
+                    tryEvolveAdaptivePulse(player, null, true);
+                }
+            }
+            return EventResult.pass();
+        });
+
         SkillEvents.UNLOCK_SKILL.register((instance, entity, message) -> {
             if (entity instanceof ServerPlayer player && isEligible(player)) {
-                if (AliAddonConfig.TRIGGER_RESISTANCE_COUNT_ENABLED.get() && isResistanceSkill(instance)) {
-                    checkResistanceCountTrigger(player, instance.getSkillId());
+                if (isResistanceSkill(instance)) {
+                    tryEvolveAdaptivePulse(player, instance.getSkillId(), false);
                 }
             }
             return EventResult.pass();
@@ -74,6 +90,20 @@ public final class AdaptationTriggerHandler {
 
         // Keep trigger progress across player death / dimension respawn
         forgeEventBus.addListener(AdaptationTriggerHandler::onPlayerClone);
+        forgeEventBus.addListener(AdaptationTriggerHandler::onPlayerLoggedIn);
+        forgeEventBus.addListener(AdaptationTriggerHandler::onPlayerRespawn);
+    }
+
+    private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ModNetwork.syncAdaptationTriggers(player);
+        }
+    }
+
+    private static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ModNetwork.syncAdaptationTriggers(player);
+        }
     }
 
     private static void onPlayerClone(PlayerEvent.Clone event) {
@@ -83,24 +113,41 @@ public final class AdaptationTriggerHandler {
         }
     }
 
-    private static boolean isEligible(ServerPlayer player) {
+    private static boolean shouldTrackProgress(ServerPlayer player) {
         if (player == null || player.level().isClientSide() || player.isSpectator() || !player.isAlive()) {
+            return false;
+        }
+        if (player.isCreative() && (!AliAddonConfig.SPEC.isLoaded() || !AliAddonConfig.TRIGGERS_ALLOW_CREATIVE.get())) {
+            return false;
+        }
+        // Always track while playing Adapter Stages 1-2 (needed for Stage 2 -> 3 race evolution),
+        // or whenever natural skill triggers are enabled and Adaptive Resistance is not yet owned.
+        if (AdapterRaceHandler.getAdapterStage(player) >= 1 && AdapterRaceHandler.getAdapterStage(player) <= 2) {
+            return true;
+        }
+        if (!AliAddonConfig.SPEC.isLoaded() || !AliAddonConfig.TRIGGERS_ENABLED.get()) {
+            return false;
+        }
+        return !SkillUtils.hasSkill(player, ModSkills.ADAPTIVE_RESISTANCE.get())
+                && !SkillUtils.hasSkill(player, ModSkills.LORD_OF_ADAPTATION.get());
+    }
+
+    private static boolean isEligible(ServerPlayer player) {
+        if (!shouldTrackProgress(player)) {
             return false;
         }
         if (!AliAddonConfig.SPEC.isLoaded() || !AliAddonConfig.TRIGGERS_ENABLED.get()) {
             return false;
         }
-        if (player.isCreative() && !AliAddonConfig.TRIGGERS_ALLOW_CREATIVE.get()) {
-            return false;
-        }
-        if (SkillUtils.hasSkill(player, ModSkills.ADAPTIVE_RESISTANCE.get())
-                || SkillUtils.hasSkill(player, ModSkills.LORD_OF_ADAPTATION.get())) {
-            return false;
-        }
-        return true;
+        return !SkillUtils.hasSkill(player, ModSkills.ADAPTIVE_RESISTANCE.get())
+                && !SkillUtils.hasSkill(player, ModSkills.LORD_OF_ADAPTATION.get());
     }
 
     public static int getUnlockedResistanceCount(ServerPlayer player) {
+        return getUnlockedResistanceCount(player, null);
+    }
+
+    private static int getUnlockedResistanceCount(ServerPlayer player, ResourceLocation newlyUnlockedId) {
         if (player == null) {
             return 0;
         }
@@ -110,6 +157,9 @@ public final class AdaptationTriggerHandler {
             if (isResistanceSkill(inst) && inst.getMastery() >= 0.0D && inst.getSkillId() != null) {
                 unlockedResists.add(inst.getSkillId());
             }
+        }
+        if (newlyUnlockedId != null) {
+            unlockedResists.add(newlyUnlockedId);
         }
         return unlockedResists.size();
     }
@@ -154,34 +204,105 @@ public final class AdaptationTriggerHandler {
         return harmfulEffects.size();
     }
 
+    public static int getPeakHarmfulDebuffCount(ServerPlayer player) {
+        if (player == null) {
+            return 0;
+        }
+        int peak = 0;
+        CompoundTag persistent = player.getPersistentData();
+        if (persistent.contains(TAG_ROOT)) {
+            peak = persistent.getCompound(TAG_ROOT).getInt(TAG_PEAK_DEBUFFS);
+        }
+        return Math.max(peak, getCurrentHarmfulDebuffCount(player));
+    }
+
+    /**
+     * Admin helper: marks all survival trigger milestones complete so Adaptive Pulse can evolve immediately.
+     */
+    public static void markAllTriggersComplete(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        CompoundTag persistent = player.getPersistentData();
+        CompoundTag data = persistent.getCompound(TAG_ROOT);
+
+        int reqTypes = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get() : 5;
+        ListTag list = new ListTag();
+        for (int i = 1; i <= reqTypes; i++) {
+            list.add(StringTag.valueOf("admin:category_" + i));
+        }
+        data.put(TAG_SURVIVED_TYPES, list);
+
+        int reqNearDeath = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get() : 3;
+        data.putInt(TAG_NEAR_DEATH_COUNT, reqNearDeath);
+
+        int reqDebuffs = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get() : 3;
+        data.putInt(TAG_PEAK_DEBUFFS, reqDebuffs);
+
+        persistent.put(TAG_ROOT, data);
+        ModNetwork.syncAdaptationTriggers(player);
+    }
+
     private static boolean isResistanceSkill(ManasSkillInstance instance) {
         return instance != null
                 && instance.getSkill() instanceof ResistSkill resistSkill
                 && resistSkill.getResistType() == ResistSkill.ResistType.RESISTANCE;
     }
 
-    private static void checkResistanceCountTrigger(ServerPlayer player, ResourceLocation newlyUnlockedId) {
-        SkillStorage storage = SkillAPI.getSkillsFrom(player);
-        Set<ResourceLocation> unlockedResists = new HashSet<>();
+    /**
+     * Checks whether mastered Adaptive Pulse + ALL enabled survival triggers are complete,
+     * and if so awakens Unique Skill: Adaptive Resistance.
+     */
+    public static boolean tryEvolveAdaptivePulse(ServerPlayer player, ResourceLocation newlyUnlockedResist, boolean assumePulseMastered) {
+        if (!isEligible(player)) {
+            return false;
+        }
+        // Adapter race players unlock Adaptive Resistance by evolving from Evolved Adapter (2) -> True Adapter (3)
+        // directly through Tensura's Race Evolution screen using these survival triggers.
+        if (AdapterRaceHandler.isAdapterRace(player)) {
+            return false;
+        }
 
-        for (ManasSkillInstance inst : storage.getLearnedSkills()) {
-            if (isResistanceSkill(inst) && inst.getMastery() >= 0.0D && inst.getSkillId() != null) {
-                unlockedResists.add(inst.getSkillId());
+        // Core prerequisite: Adaptive Pulse must be mastered (100%)
+        if (!assumePulseMastered && !SkillUtils.isSkillMastered(player, ModSkills.ADAPTIVE_PULSE.get())) {
+            return false;
+        }
+
+        if (AliAddonConfig.TRIGGER_RESISTANCE_COUNT_ENABLED.get()) {
+            int req = AliAddonConfig.TRIGGER_RESISTANCE_COUNT_REQUIRED.get();
+            if (getUnlockedResistanceCount(player, newlyUnlockedResist) < req) {
+                return false;
             }
         }
-        if (newlyUnlockedId != null) {
-            unlockedResists.add(newlyUnlockedId);
+
+        if (AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_ENABLED.get()) {
+            int req = AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get();
+            if (getSurvivedDamageTypeCount(player) < req) {
+                return false;
+            }
         }
 
-        int required = AliAddonConfig.TRIGGER_RESISTANCE_COUNT_REQUIRED.get();
-        if (unlockedResists.size() >= required) {
-            grantAdaptiveResistance(player, "message.tensura_ali_addon.trigger.resistances");
+        if (AliAddonConfig.TRIGGER_NEAR_DEATH_ENABLED.get()) {
+            int req = AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get();
+            if (getNearDeathCount(player) < req) {
+                return false;
+            }
         }
+
+        if (AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED.get()) {
+            int req = AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get();
+            if (getPeakHarmfulDebuffCount(player) < req) {
+                return false;
+            }
+        }
+
+        grantAdaptiveResistance(player, "message.tensura_ali_addon.trigger.pulse_evolved");
+        return true;
     }
 
     private static void onLivingDamagePost(LivingDamageEvent.Post event) {
         LivingEntity entity = event.getEntity();
-        if (!(entity instanceof ServerPlayer player) || !isEligible(player)) {
+        if (!(entity instanceof ServerPlayer player) || !shouldTrackProgress(player)) {
             return;
         }
         if (event.getNewDamage() <= 0.0F || player.getHealth() <= 0.0F || !player.isAlive()) {
@@ -190,6 +311,7 @@ public final class AdaptationTriggerHandler {
 
         CompoundTag persistent = player.getPersistentData();
         CompoundTag data = persistent.getCompound(TAG_ROOT);
+        boolean progressed = false;
 
         // Trigger 2A: Surviving distinct damage types
         if (AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_ENABLED.get()) {
@@ -201,23 +323,16 @@ public final class AdaptationTriggerHandler {
                     survived.add(list.getString(i));
                 }
 
-                boolean addedNew = false;
                 for (String category : matchedCategories) {
                     if (survived.add(category)) {
                         list.add(StringTag.valueOf(category));
-                        addedNew = true;
+                        progressed = true;
                     }
                 }
 
-                if (addedNew) {
+                if (progressed) {
                     data.put(TAG_SURVIVED_TYPES, list);
                     persistent.put(TAG_ROOT, data);
-
-                    int required = AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get();
-                    if (survived.size() >= required) {
-                        grantAdaptiveResistance(player, "message.tensura_ali_addon.trigger.damage_types");
-                        return;
-                    }
                 }
             }
         }
@@ -238,19 +353,20 @@ public final class AdaptationTriggerHandler {
                     data.putInt(TAG_NEAR_DEATH_COUNT, count);
                     data.putLong(TAG_NEAR_DEATH_LAST_TICK, now);
                     persistent.put(TAG_ROOT, data);
-
-                    int required = AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get();
-                    if (count >= required) {
-                        grantAdaptiveResistance(player, "message.tensura_ali_addon.trigger.near_death");
-                    }
+                    progressed = true;
                 }
             }
+        }
+
+        if (progressed) {
+            ModNetwork.syncAdaptationTriggers(player);
+            tryEvolveAdaptivePulse(player, null, false);
         }
     }
 
     private static void onMobEffectAdded(MobEffectEvent.Added event) {
         LivingEntity entity = event.getEntity();
-        if (!(entity instanceof ServerPlayer player) || !isEligible(player)) {
+        if (!(entity instanceof ServerPlayer player) || !shouldTrackProgress(player)) {
             return;
         }
         if (!AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_ENABLED.get()) {
@@ -270,9 +386,15 @@ public final class AdaptationTriggerHandler {
             }
         }
 
-        int required = AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get();
-        if (harmfulEffects.size() >= required) {
-            grantAdaptiveResistance(player, "message.tensura_ali_addon.trigger.debuffs");
+        int currentCount = harmfulEffects.size();
+        CompoundTag persistent = player.getPersistentData();
+        CompoundTag data = persistent.getCompound(TAG_ROOT);
+        int prevPeak = data.getInt(TAG_PEAK_DEBUFFS);
+        if (currentCount > prevPeak) {
+            data.putInt(TAG_PEAK_DEBUFFS, currentCount);
+            persistent.put(TAG_ROOT, data);
+            ModNetwork.syncAdaptationTriggers(player);
+            tryEvolveAdaptivePulse(player, null, false);
         }
     }
 
@@ -290,7 +412,6 @@ public final class AdaptationTriggerHandler {
             if (resistSkill.getResistType() != ResistSkill.ResistType.RESISTANCE) {
                 continue;
             }
-            // Skip PainResistanceSkill so generic pain doesn't inflate distinct element/damage variety
             if (resistSkill instanceof PainResistanceSkill) {
                 continue;
             }
@@ -307,7 +428,6 @@ public final class AdaptationTriggerHandler {
             }
         }
 
-        // Fallback to raw damage type id if no specific ResistSkill matched (e.g. fall, drown, cactus, starve)
         if (categories.isEmpty()) {
             String msgId = source.getMsgId();
             if (msgId != null && !msgId.isBlank()) {

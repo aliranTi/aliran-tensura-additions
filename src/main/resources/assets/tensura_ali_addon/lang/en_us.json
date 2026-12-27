@@ -250,7 +250,8 @@
   "wiki.tensura_ali_addon.skill.lord_of_command.name": "Lord of Command",
   "wiki.tensura_ali_addon.skill.lord_of_command.description": "Ultimate Skill from Aliran Tensura Additions.\n\nEvolution\n- Automatically fuses mastered Commander + unlocked Spearhead once Awakened (True Demon Lord / True Hero) with 1,000,000 EP (Spearhead mastery is not required).\n\nPassive\n[Passive - Toggle] Sovereign War Aura: Combines and upgrades Commander and Spearhead passives—boosts chant speed (2.5x), Thought Acceleration, melee/projectile auto-dodge (+15%), dodge negation (+60%), and resistance degradation (+2), while radiating Spearhead + Inspiration II (III when mastered) to allies and subordinates within 35 blocks. Automatically inherits eligible non-Ultimate skills from fallen subordinates.\n\nActive Modes\n[Active - Press] Formation Command: Cycles subordinates within 35 blocks through Stay / Follow / Wander / Meat Shield.\n[Active - Press] Targeting Command: Directs subordinates to focus a target.\n[Active - Press] Thought Domination: Dominates weakened targets.\n[Active - Press] Sovereign Rally: Heals 15% max HP, cleanses debuffs, and empowers self and allies in range (50,000 MP, 90s cooldown).\n\nRelics & Related Gateways\n- Relics: Sovereign's Insignia, Sovereign Forge Reliquary, Crown of Gateways.\n- Material (Sovereign Crest): Dwargon's Retaliation, Otherworlder Gauntlet, Hinata's Judgment.\n- Track live status with /aliran progress relics and /aliran progress gateways.",
 
-  "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description": "Master Adaptive Resistance, Awaken as True Demon Lord / True Hero, reach 1,000,000 EP, and unlock 12 real Tensura Resistances.",
+  "wiki.tensura_ali_addon.evolution.adaptive_resistance.description": "Master Adaptive Pulse (100%) and complete all enabled survival triggers (Resistances, Distinct Damage Types, Near-Death Survivals, Simultaneous Debuffs), or evolve The Adapter race from Stage 2 (Evolved Adapter) to Stage 3 (True Adapter).",
+  "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description": "Master Adaptive Resistance and Adaptive Pulse, Awaken as True Demon Lord / True Hero, reach 1,000,000 EP, and unlock 12 real Tensura Resistances.",
   "wiki.tensura_ali_addon.evolution.usurping_possession.description": "Master Possession and Absorb & Dissolve, obtain Demon Lord Seed or Hero Egg, reach 200,000 EP, and unlock Sage, Paralysing Breath, and Poisonous Breath.",
   "wiki.tensura_ali_addon.evolution.lord_of_possession.description": "Master Usurping Possession, Awaken as True Demon Lord or True Hero, reach 1,000,000 EP, absorb 10 skills with Usurping Possession, and unlock Body Double.",
   "wiki.tensura_ali_addon.evolution.lord_of_command.description": "Master Commander, unlock Spearhead (no mastery needed), Awaken as True Demon Lord / True Hero, and reach 1,000,000 EP.",
@@ -330,16 +331,19 @@
   "tensura_ali_addon.configuration.crownShadowHealBonus": "Crown of Gateways: Shadow Rest Healing Bonus",
 
   "tensura_ali_addon.race.adapter": "The Adapter",
-  "tensura_ali_addon.race.adapter.description": "Pure Adaptation challenge race marked by a floating golden Adaptation Wheel. Begins towering (1.55x height) with fragile health (12 HP), Adaptive Resistance, -10% adaptation hits, and Adaptive Pulse. Shrinks and refines as it evolves. Cannot use any other Unique or Ultimate Skill.",
+  "tensura_ali_addon.race.adapter.description": "Pure Adaptation challenge race marked by a floating golden Adaptation Wheel. Begins towering (1.55x height) with fragile health (12 HP), -10% adaptation hits, and the Intrinsic Skill Adaptive Pulse (required mastered to evolve). Shrinks and refines as it evolves, awakening Adaptive Resistance at Stage 3 (True Adapter). Cannot use any other Unique or Ultimate Skill.",
   "tensura_ali_addon.race.evolved_adapter": "Evolved Adapter",
-  "tensura_ali_addon.race.evolved_adapter.description": "Second stage of the Adapter lineage. Condenses to 1.35x height with low HP (18 HP), reduces required adaptation hits by 15%, adds 5% extra mitigation while adapting, and strengthens Adaptive Pulse.",
+  "tensura_ali_addon.race.evolved_adapter.description": "Second stage of the Adapter lineage. Condenses to 1.35x height with low HP (18 HP), reduces required adaptation hits by 15%, adds 5% extra mitigation while adapting, and strengthens Adaptive Pulse. Complete the survival triggers on the race evolution screen to evolve into True Adapter and awaken Adaptive Resistance.",
   "tensura_ali_addon.race.true_adapter": "True Adapter",
-  "tensura_ali_addon.race.true_adapter.description": "Third stage of the Adapter lineage. Refines to 1.15x height with modest HP (40 HP), passive HP/SHP regeneration, 22% faster adaptation, 8% extra mitigation while adapting, and a radiant dual-ring Adaptation Wheel.",
+  "tensura_ali_addon.race.true_adapter.description": "Third stage of the Adapter lineage. Awakens the Unique Skill Adaptive Resistance upon evolving from Evolved Adapter! Refines to 1.15x height with modest HP (40 HP), passive HP/SHP regeneration, 22% faster adaptation, 8% extra mitigation while adapting, and a radiant dual-ring Adaptation Wheel.",
   "tensura_ali_addon.race.apex_adapter": "Apex Adapter",
   "tensura_ali_addon.race.apex_adapter.description": "Awakened pinnacle of the Adapter lineage. Compresses to compact human height (1.00x) with low endgame HP (100 HP), Spiritual/Divine flight, strong passive regeneration, 30% faster adaptation, 12% extra mitigation while adapting, and full debuff cleanse on Adaptive Pulse.",
 
   "evolution.tensura_ali_addon.requirement.resistances": "Unlocked Tensura Resistances (%s / %s)",
   "evolution.tensura_ali_addon.requirement.nullifications": "Unlocked Tensura Nullifications (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.damage_types": "Distinct Damage Types Survived (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.near_death": "Near-Death Survivals (%s / %s, <= %s%% HP)",
+  "evolution.tensura_ali_addon.requirement.simultaneous_debuffs": "Simultaneous Harmful Effects Reached (%s / %s)",
 
   "message.tensura_ali_addon.adapter_skill_blocked": "Your Adapter nature rejects %s! Only the Adaptation Unique/Ultimate line is permitted.",
   "message.tensura_ali_addon.adapter_pulse_cooldown": "Adaptive Pulse is recharging (%ss remaining).",
@@ -610,8 +614,25 @@
 
   "tensura_ali_addon.skill.core_overload": "Core Overload",
   "tensura_ali_addon.skill.core_overload.description": "Intrinsic Skill of the Construct of Magicule lineage. Consumes Magicules to grant an Absorption shield (I-IV), Damage Resistance (I-II), partial durability repair to all equipped armor (10%-30%), and Core HP/SHP self-repair (12%-28%). Scales with Construct stage; Forge-line skills reduce MP by 15%, and Mastery reduces MP & cooldown by 20%.",
+  "tensura_ali_addon.skill.mode.core_overload.activate": "Core Overload",
   "skill.tensura_ali_addon.core_overload": "Core Overload",
   "skill.tensura_ali_addon.core_overload.description": "Intrinsic Skill of the Construct of Magicule. Consumes Magicules for Absorption, Resistance, armor repair, and core HP/SHP self-repair.",
+
+  "tensura_ali_addon.skill.adaptive_pulse": "Adaptive Pulse",
+  "tensura_ali_addon.skill.adaptive_pulse.description": "Intrinsic Skill of The Adapter lineage (required mastered to evolve into Evolved Adapter). Consumes Magicules to cleanse harmful status effects (1 / 2 / 3 / ALL by stage), grant Damage Resistance (I-II), and heal Max HP. Mastery reduces MP cost & cooldown by 20%.",
+  "tensura_ali_addon.skill.mode.adaptive_pulse.activate": "Adaptive Pulse",
+  "tensura_ali_addon.skill.mode.default": "Activate",
+  "skill.tensura_ali_addon.adaptive_pulse": "Adaptive Pulse",
+  "skill.tensura_ali_addon.adaptive_pulse.description": "Intrinsic Skill of The Adapter. Cleanses debuffs, grants Resistance, and heals Max HP.",
+
+  "message.tensura_ali_addon.trigger.pulse_evolved": "Notice. Mastered Adaptive Pulse and your endured trials have awakened a higher adaptive instinct.",
+  "command.tensura_ali_addon.progress.next_goal_all_triggers": "Evolve Adaptive Pulse -> %s (complete ALL requirements):",
+  "command.tensura_ali_addon.progress.adapter_stage3_unlock": "Unlock %s by evolving Evolved Adapter (Stage 2) -> True Adapter (Stage 3) on the Race screen:",
+
+  "wiki.tensura_ali_addon.skill.adaptive_pulse.name": "Adaptive Pulse",
+  "wiki.tensura_ali_addon.skill.adaptive_pulse.description": "Intrinsic Skill from Aliran Tensura Additions (starting intrinsic of The Adapter race).\n\nActive\n[Active - Press] Adaptive Pulse: Spends Magicules (250 * stage; -20% when mastered) to cleanse harmful status effects (1 / 2 / 3 / ALL by stage), grant Damage Resistance (I-II), and heal 5% * stage Max HP. Mastering Adaptive Pulse (100%) is required to evolve into Evolved Adapter (Stage 2) and Lord of Adaptation, and unlocks evolution into Adaptive Resistance when all survival triggers are met.",
+  "wiki.tensura_ali_addon.skill.core_overload.name": "Core Overload",
+  "wiki.tensura_ali_addon.skill.core_overload.description": "Intrinsic Skill from Aliran Tensura Additions (starting intrinsic of the Construct of Magicule race).\n\nActive\n[Active - Press] Core Overload: Spends Magicules (300 * stage; -15% with any Forge-line skill, -20% when mastered) to grant Absorption (I-IV), Damage Resistance (I-II), partial durability repair to all equipped armor (10%-30%), and Core HP/SHP self-repair (12%-28%).",
 
   "message.tensura_ali_addon.construct_overload_cooldown": "Core Overload is recharging (%ss remaining).",
   "message.tensura_ali_addon.construct_overload_activated": "Core Overload! Shield fortified, core repaired, and %s armor piece(s) restored.",

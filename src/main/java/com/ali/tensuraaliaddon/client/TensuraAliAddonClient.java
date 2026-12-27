@@ -27,6 +27,7 @@ public final class TensuraAliAddonClient {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         GatewayProgressClientState.clear();
         ConstructCoreClientState.clear();
+        AdaptationTriggerClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {

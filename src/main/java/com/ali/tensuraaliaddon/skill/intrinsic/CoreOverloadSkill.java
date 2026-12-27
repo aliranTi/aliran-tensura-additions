@@ -69,6 +69,11 @@ public class CoreOverloadSkill extends Skill {
     }
 
     @Override
+    public String getModeId(ManasSkillInstance instance, int mode) {
+        return "core_overload.activate";
+    }
+
+    @Override
     public void onPressed(ManasSkillInstance instance, LivingEntity entity, int keyNumber, int mode) {
         if (entity == null || entity.level().isClientSide() || !entity.isAlive()) {
             return;

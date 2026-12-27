@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import com.ali.tensuraaliaddon.skill.artifice.ArtificeEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.artifice.LordOfArtificeSkill;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
@@ -203,6 +204,8 @@ public final class AliAdminCommands {
     }
 
     private static void applyAdaptationReqs(ServerPlayer player) {
+        ensureSkill(player, ModSkills.ADAPTIVE_PULSE.get(), true);
+        AdaptationTriggerHandler.markAllTriggersComplete(player);
         ensureSkill(player, ModSkills.ADAPTIVE_RESISTANCE.get(), true);
         ensureAwakened(player);
         ensureMinEp(player, AliAddonConfig.UNIQUE_EVOLVE_MIN_EP.get());
@@ -272,6 +275,8 @@ public final class AliAdminCommands {
     private static void applyAdapterRaceReqs(ServerPlayer player) {
         ensureAwakened(player);
         ensureMinEp(player, AliAddonConfig.ADAPTER_EVO4_EP.get());
+        ensureSkill(player, ModSkills.ADAPTIVE_PULSE.get(), true);
+        AdaptationTriggerHandler.markAllTriggersComplete(player);
         ensureSkill(player, ModSkills.LORD_OF_ADAPTATION.get(), true);
         grantResistSkills(player, Math.max(AliAddonConfig.ADAPTER_EVO3_RESISTANCES.get(), 10), false);
         grantResistSkills(player, AliAddonConfig.ADAPTER_EVO4_NULLIFICATIONS.get(), true);
@@ -646,6 +651,7 @@ public final class AliAdminCommands {
         map.put("lord_of_shadows", ModSkills.LORD_OF_SHADOWS.get());
         map.put("lord_of_artifice", ModSkills.LORD_OF_ARTIFICE.get());
         map.put("core_overload", ModSkills.CORE_OVERLOAD.get());
+        map.put("adaptive_pulse", ModSkills.ADAPTIVE_PULSE.get());
         return map;
     }
 }

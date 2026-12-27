@@ -360,7 +360,7 @@ public final class AliAddonConfig {
 
         builder.pop();
 
-        builder.comment("Acquisition settings for Unique Skill: Adaptive Resistance (limited to Reincarnation / The Adapter race by default)")
+        builder.comment("Acquisition settings for Unique Skill: Adaptive Resistance (evolves from mastered Adaptive Pulse + all enabled survival triggers, or rolled in Reincarnation)")
                 .push("acquisition_triggers");
 
         ADD_ADAPTIVE_RESISTANCE_TO_REINCARNATION = builder
@@ -368,8 +368,8 @@ public final class AliAddonConfig {
                 .define("addAdaptiveResistanceToReincarnation", true);
 
         TRIGGERS_ENABLED = builder
-                .comment("Master switch for natural Survival acquisition triggers for Adaptive Resistance. Disabled by default so the skill is limited to Reincarnation or The Adapter race.")
-                .define("enabled", false);
+                .comment("Master switch for evolving mastered Adaptive Pulse into Adaptive Resistance when all enabled Survival triggers are completed.")
+                .define("enabled", true);
 
         TRIGGERS_ALLOW_CREATIVE = builder
                 .comment("If true, acquisition triggers can also fire for players in Creative mode.")
@@ -1066,7 +1066,7 @@ public final class AliAddonConfig {
 
         ADAPTER_EVO3_RESISTANCES = builder
                 .comment("Real Tensura Resistances required to evolve from Evolved Adapter to True Adapter.")
-                .defineInRange("trueAdapterResistances", 10, 1, 22);
+                .defineInRange("trueAdapterResistances", 7, 1, 22);
 
         ADAPTER_EVO4_EP = builder
                 .comment("EP required to evolve from True Adapter to Apex Adapter.")

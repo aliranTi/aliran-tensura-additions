@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.network;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.client.AdaptationTriggerClientState;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
@@ -11,6 +12,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
+import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +36,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("5");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("6");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -55,6 +57,19 @@ public final class ModNetwork {
                 ConstructCoreSyncPayload.STREAM_CODEC,
                 ModNetwork::handleConstructCoreSync
         );
+        registrar.playToClient(
+                AdaptationTriggerSyncPayload.TYPE,
+                AdaptationTriggerSyncPayload.STREAM_CODEC,
+                ModNetwork::handleAdaptationTriggerSync
+        );
+    }
+
+    private static void handleAdaptationTriggerSync(AdaptationTriggerSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> AdaptationTriggerClientState.update(
+                payload.survivedDamageTypes(),
+                payload.nearDeathCount(),
+                payload.peakDebuffs()
+        ));
     }
 
     private static void handleConstructCoreSync(ConstructCoreSyncPayload payload, IPayloadContext context) {
@@ -188,5 +203,19 @@ public final class ModNetwork {
                     new ConstructCoreSyncPayload(target.getId(), stage, false)
             );
         }
+    }
+
+    public static void syncAdaptationTriggers(ServerPlayer player) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(
+                player,
+                new AdaptationTriggerSyncPayload(
+                        AdaptationTriggerHandler.getSurvivedDamageTypeCount(player),
+                        AdaptationTriggerHandler.getNearDeathCount(player),
+                        AdaptationTriggerHandler.getPeakHarmfulDebuffCount(player)
+                )
+        );
     }
 }

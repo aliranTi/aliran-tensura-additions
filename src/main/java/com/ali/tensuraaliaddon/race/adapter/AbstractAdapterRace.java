@@ -1,8 +1,6 @@
 package com.ali.tensuraaliaddon.race.adapter;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
-import com.ali.tensuraaliaddon.config.AliAddonConfig;
-import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -17,24 +15,10 @@ import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.storage.Alignment;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,8 +27,6 @@ import java.util.Optional;
  * Adapter (1) -> Evolved Adapter (2) -> True Adapter (3) -> Apex Adapter (4).
  */
 public abstract class AbstractAdapterRace extends TensuraRace {
-    private static final String TAG_PULSE_LAST_TICK = "AliAdapterPulseLastTick";
-
     protected AbstractAdapterRace(Difficulty difficulty) {
         super(difficulty);
     }
@@ -71,10 +53,17 @@ public abstract class AbstractAdapterRace extends TensuraRace {
 
     @Override
     public List<ManasSkill> getIntrinsicSkills(ManasRaceInstance instance, LivingEntity entity) {
-        if (getAdapterStage() >= 4 || (entity != null && SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get()))) {
-            return List.of(ModSkills.LORD_OF_ADAPTATION.get());
+        int stage = getAdapterStage();
+        if (stage >= 4) {
+            return List.of(ModSkills.LORD_OF_ADAPTATION.get(), ModSkills.ADAPTIVE_PULSE.get());
         }
-        return List.of(ModSkills.ADAPTIVE_RESISTANCE.get());
+        if (stage == 3) {
+            if (entity != null && SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get())) {
+                return List.of(ModSkills.LORD_OF_ADAPTATION.get(), ModSkills.ADAPTIVE_PULSE.get());
+            }
+            return List.of(ModSkills.ADAPTIVE_RESISTANCE.get(), ModSkills.ADAPTIVE_PULSE.get());
+        }
+        return List.of(ModSkills.ADAPTIVE_PULSE.get());
     }
 
     @Override
@@ -82,7 +71,7 @@ public abstract class AbstractAdapterRace extends TensuraRace {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
-        ensureAdaptationSkill(entity);
+        ensureAdapterIntrinsicSkills(entity);
     }
 
     @Override
@@ -92,7 +81,7 @@ public abstract class AbstractAdapterRace extends TensuraRace {
             return;
         }
         AdapterRaceHandler.enforcePureSkillPool(entity);
-        ensureAdaptationSkill(entity);
+        ensureAdapterIntrinsicSkills(entity);
         clampHealthToMax(entity);
     }
 
@@ -103,7 +92,7 @@ public abstract class AbstractAdapterRace extends TensuraRace {
             return;
         }
         AdapterRaceHandler.enforcePureSkillPool(entity);
-        ensureAdaptationSkill(entity);
+        ensureAdapterIntrinsicSkills(entity);
         clampHealthToMax(entity);
     }
 
@@ -114,31 +103,37 @@ public abstract class AbstractAdapterRace extends TensuraRace {
         }
     }
 
-    private void ensureAdaptationSkill(LivingEntity entity) {
+    public void ensureAdapterIntrinsicSkills(LivingEntity entity) {
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
-        ManasSkill targetSkill = (getAdapterStage() >= 4 || SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get()))
-                ? ModSkills.LORD_OF_ADAPTATION.get()
-                : ModSkills.ADAPTIVE_RESISTANCE.get();
+        ensureLearned(entity, storage, ModSkills.ADAPTIVE_PULSE.get(), false);
+        int stage = getAdapterStage();
+        if (stage >= 4) {
+            ensureLearned(entity, storage, ModSkills.LORD_OF_ADAPTATION.get(), true);
+        } else if (stage == 3 && !SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get())) {
+            ensureLearned(entity, storage, ModSkills.ADAPTIVE_RESISTANCE.get(), true);
+        }
+        storage.markDirty();
+    }
 
-        if (!SkillUtils.hasSkillFully(entity, targetSkill)) {
-            TensuraSkillInstance skillInst = new TensuraSkillInstance(targetSkill);
+    private static void ensureLearned(LivingEntity entity, SkillStorage storage, ManasSkill skill, boolean autoToggle) {
+        if (!SkillUtils.hasSkillFully(entity, skill)) {
+            TensuraSkillInstance skillInst = new TensuraSkillInstance(skill);
             skillInst.setMastery(0.0D);
             if (!SkillHelper.learnSkill(entity, skillInst, -1, Component.empty())) {
                 storage.learnSkill(skillInst, Component.empty());
             }
         }
 
-        Optional<ManasSkillInstance> finalInst = storage.getSkill(targetSkill);
+        Optional<ManasSkillInstance> finalInst = storage.getSkill(skill);
         finalInst.ifPresent(inst -> {
             if (inst.getMastery() < 0.0D) {
                 inst.setMastery(0.0D);
             }
-            if (!inst.isToggled()) {
+            if (autoToggle && inst.canBeToggled(entity) && !inst.isToggled()) {
                 inst.setToggled(true);
                 inst.onToggleOn(entity);
             }
             inst.markDirty();
-            storage.markDirty();
         });
     }
 
@@ -171,114 +166,8 @@ public abstract class AbstractAdapterRace extends TensuraRace {
 
     @Override
     public boolean canActivateAbility(ManasRaceInstance instance, LivingEntity entity) {
-        return entity != null && entity.isAlive();
-    }
-
-    /**
-     * Racial Active Ability: Adaptive Pulse
-     * Cleanses harmful status effects (1 / 2 / 3 / ALL by stage), grants Resistance I/II,
-     * and restores a percentage of Max HP.
-     */
-    @Override
-    public void onActivateAbility(ManasRaceInstance instance, LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide() || !entity.isAlive()) {
-            return;
-        }
-        long now = entity.level().getGameTime();
-        int cooldownSeconds = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_PULSE_COOLDOWN_SECONDS.get() : 45;
-        long cooldownTicks = cooldownSeconds * 20L;
-
-        CompoundTag data = entity.getPersistentData();
-        long lastTick = data.getLong(TAG_PULSE_LAST_TICK);
-        if (lastTick > 0L && (now - lastTick) < cooldownTicks) {
-            long remainingSec = Math.max(1L, (cooldownTicks - (now - lastTick) + 19L) / 20L);
-            if (entity instanceof ServerPlayer player) {
-                player.displayClientMessage(
-                        Component.translatable("message.tensura_ali_addon.adapter_pulse_cooldown", remainingSec)
-                                .withStyle(ChatFormatting.YELLOW),
-                        true
-                );
-            }
-            return;
-        }
-
-        int stage = getAdapterStage();
-        double mpPerStage = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.ADAPTER_PULSE_MP_COST_PER_STAGE.get() : 250.0D;
-        double mpCost = mpPerStage * stage;
-        boolean isCreative = entity instanceof Player p && p.isCreative();
-        if (mpCost > 0.0D && !isCreative) {
-            IExistence existence = TensuraStorages.getExistenceFrom(entity);
-            if (existence.getMagicule() < mpCost) {
-                if (entity instanceof ServerPlayer player) {
-                    player.displayClientMessage(
-                            Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)
-                                    .withStyle(ChatFormatting.RED),
-                            true
-                    );
-                }
-                return;
-            }
-            existence.setMagicule(Math.max(0.0D, existence.getMagicule() - mpCost));
-            existence.markDirty();
-        }
-
-        data.putLong(TAG_PULSE_LAST_TICK, now);
-
-        int maxCleanse = (stage >= 4) ? Integer.MAX_VALUE : stage;
-        int cleansed = 0;
-
-        List<Holder<MobEffect>> harmful = new ArrayList<>();
-        for (MobEffectInstance effectInst : entity.getActiveEffects()) {
-            if (effectInst.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
-                harmful.add(effectInst.getEffect());
-            }
-        }
-        for (Holder<MobEffect> eff : harmful) {
-            if (cleansed >= maxCleanse) {
-                break;
-            }
-            if (entity.removeEffect(eff)) {
-                cleansed++;
-            }
-        }
-
-        int durationTicks = (5 + (stage * 2)) * 20;
-        int resistAmp = (stage >= 3) ? 1 : 0; // Resistance I (stage 1-2) or II (stage 3-4)
-        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, durationTicks, resistAmp, false, true, true));
-
-        float healPct = 0.05F * stage;
-        entity.heal(entity.getMaxHealth() * healPct);
-
-        if (entity.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(
-                    ParticleTypes.END_ROD,
-                    entity.getX(),
-                    entity.getY() + entity.getBbHeight() * 0.5D,
-                    entity.getZ(),
-                    14 + stage * 4,
-                    0.5D,
-                    0.6D,
-                    0.5D,
-                    0.08D
-            );
-        }
-
-        entity.level().playSound(
-                null,
-                entity.blockPosition(),
-                SoundEvents.BEACON_POWER_SELECT,
-                SoundSource.PLAYERS,
-                0.85F,
-                1.1F + (stage * 0.08F)
-        );
-        ModNetwork.sendWheelSpin(entity, 2, true);
-
-        if (entity instanceof ServerPlayer player) {
-            player.displayClientMessage(
-                    Component.translatable("message.tensura_ali_addon.adapter_pulse_activated", cleansed)
-                            .withStyle(ChatFormatting.AQUA),
-                    true
-            );
-        }
+        // Adaptive Pulse is delivered as a proper Intrinsic Skill (tensura_ali_addon:adaptive_pulse)
+        // equippable in Tensura skill slots rather than bound to the racial ability keybind.
+        return false;
     }
 }

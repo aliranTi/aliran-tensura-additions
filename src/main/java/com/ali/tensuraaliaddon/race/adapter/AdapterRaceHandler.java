@@ -97,6 +97,12 @@ public final class AdapterRaceHandler {
         int stage = getAdapterStage(player);
         if (stage > 0) {
             enforcePureSkillPool(player);
+            // Ensure existing Adapter saves automatically receive the Adaptive Pulse Intrinsic Skill
+            RaceAPI.getRaceFrom(player).getRace().ifPresent(inst -> {
+                if (inst.getRace() instanceof AbstractAdapterRace adapterRace) {
+                    adapterRace.ensureAdapterIntrinsicSkills(player);
+                }
+            });
             AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_ADAPTER_ORIGIN);
             if (stage >= 4) {
                 AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_APEX_ADAPTER);

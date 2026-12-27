@@ -86,6 +86,8 @@ public final class TensuraSkillWikiCompat {
         entryCtor.setAccessible(true);
 
         Map<String, Object> merged = new HashMap<>(existing);
+        putSkillEntry(merged, entryCtor, "adaptive_pulse");
+        putSkillEntry(merged, entryCtor, "core_overload");
         putSkillEntry(merged, entryCtor, "adaptive_resistance");
         putSkillEntry(merged, entryCtor, "lord_of_adaptation");
         putSkillEntry(merged, entryCtor, "usurping_possession");
@@ -137,12 +139,24 @@ public final class TensuraSkillWikiCompat {
 
         boolean changed = false;
 
-        // 1) Adaptive Resistance -> Lord of Adaptation
+        // 1A) Adaptive Pulse -> Adaptive Resistance
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl(TensuraAliAddon.MOD_ID, "adaptive_pulse"),
+                rl(TensuraAliAddon.MOD_ID, "adaptive_resistance"),
+                "wiki.tensura_ali_addon.evolution.adaptive_resistance.description",
+                "", "", false, false);
+
+        // 1B) Adaptive Resistance (+ mastered Adaptive Pulse) -> Lord of Adaptation
         changed |= addRoute(rawRoutes, routeCtor,
                 rl(TensuraAliAddon.MOD_ID, "adaptive_resistance"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_adaptation"),
                 "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description",
-                "", "", false, false);
+                "adaptive_resistance", "lord_of_adaptation", false, false);
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl(TensuraAliAddon.MOD_ID, "adaptive_pulse"),
+                rl(TensuraAliAddon.MOD_ID, "lord_of_adaptation"),
+                "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description",
+                "adaptive_pulse", "lord_of_adaptation", true, true);
 
         // 2) Possession + Absorb & Dissolve (+ Extra skills) -> Usurping Possession
         String usurpingDesc = "wiki.tensura_ali_addon.evolution.usurping_possession.description";

@@ -250,7 +250,8 @@
   "wiki.tensura_ali_addon.skill.lord_of_command.name": "Senhor do Comando",
   "wiki.tensura_ali_addon.skill.lord_of_command.description": "Ultimate Skill do Aliran Tensura Additions.\n\nEvolução\n- Funde automaticamente Commander dominada + Spearhead desbloqueada ao despertar como True Demon Lord / True Hero com 1.000.000 EP (Spearhead não exige maestria).\n\nPassiva\n[Passiva - Alternar] Aura de Guerra Soberana: Combina e amplia Commander e Spearhead—aumenta velocidade de encantamento (2.5x), Aceleração de Pensamento, esquiva corpo a corpo e projétil (+15%), negação de esquiva (+60%) e degradação de resistência (+2), irradiando Spearhead + Inspiração II (III se dominada) para aliados e subordinados em 35 blocos. Herda automaticamente skills não-Ultimate elegíveis de subordinados caídos.\n\nModos Ativos\n[Ativo - Pressionar] Comando de Formação: Alterna subordinados em 35 blocos entre Ficar / Seguir / Vagar / Escudo Humano.\n[Ativo - Pressionar] Comando de Alvo: Ordena subordinados a focar um alvo.\n[Ativo - Pressionar] Dominação de Pensamento: Domina alvos enfraquecidos.\n[Ativo - Pressionar] Chamado Soberano: Cura 15% da vida máxima, purifica debuffs e fortalece você e aliados próximos (50.000 MP, 90s recarga).\n\nRelíquias e Portais Relacionados\n- Relíquias: Insígnia do Soberano, Relicário da Forja Soberana, Coroa dos Portais.\n- Material (Emblema do Soberano): Retaliação de Dwargon, Desafio dos Outromundanos, Julgamento de Hinata.\n- Acompanhe em tempo real com /aliran progress relics e /aliran progress gateways.",
 
-  "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description": "Domine Resistência Adaptativa, desperte como True Demon Lord / True Hero, alcance 1.000.000 EP e tenha 12 Resistências reais.",
+  "wiki.tensura_ali_addon.evolution.adaptive_resistance.description": "Domine Pulso Adaptativo (100%) e conclua todos os gatilhos de sobrevivência ativos (Resistências, Tipos de Dano Distintos, Sobrevivências Quase Morto e Debuffs Simultâneos), ou evolua a raça O Adaptador do Estágio 2 (Adaptador Evoluído) para o Estágio 3 (Adaptador Verdadeiro).",
+  "wiki.tensura_ali_addon.evolution.lord_of_adaptation.description": "Domine Resistência Adaptativa e Pulso Adaptativo, desperte como True Demon Lord / True Hero, alcance 1.000.000 EP e tenha 12 Resistências reais.",
   "wiki.tensura_ali_addon.evolution.usurping_possession.description": "Domine Possession e Absorb & Dissolve, obtenha Demon Lord Seed ou Hero Egg, alcance 200.000 EP e desbloqueie Sage, Paralysing Breath e Poisonous Breath.",
   "wiki.tensura_ali_addon.evolution.lord_of_possession.description": "Domine Possessão Usurpadora, desperte como True Demon Lord ou True Hero, alcance 1.000.000 EP, absorva 10 skills com Possessão Usurpadora e desbloqueie Body Double.",
   "wiki.tensura_ali_addon.evolution.lord_of_command.description": "Domine Commander, desbloqueie Spearhead (sem precisar dominar), desperte como True Demon Lord / True Hero e alcance 1.000.000 EP.",
@@ -330,16 +331,19 @@
   "tensura_ali_addon.configuration.crownShadowHealBonus": "Coroa dos Portais: Bônus Cura na Sombra",
 
   "tensura_ali_addon.race.adapter": "O Adaptador",
-  "tensura_ali_addon.race.adapter.description": "Raça inicial de desafio marcada por uma Roleta Dourada flutuante de Adaptação. Começa alto (1.55x altura) e com pouca vida (12 HP), Resistência Adaptativa, -10% golpes para adaptar e Pulso Adaptativo. Encolhe e se refina a cada evolução. Não pode usar nenhuma outra Unique ou Ultimate Skill.",
+  "tensura_ali_addon.race.adapter.description": "Raça inicial de desafio marcada por uma Roleta Dourada flutuante de Adaptação. Começa alto (1.55x altura) com pouca vida (12 HP), -10% golpes para adaptar e a Skill Intrínseca Pulso Adaptativo (exigida dominada para evoluir). Encolhe e se refina a cada evolução, despertando Resistência Adaptativa no Estágio 3 (Adaptador Verdadeiro). Não pode usar nenhuma outra Unique ou Ultimate Skill.",
   "tensura_ali_addon.race.evolved_adapter": "Adaptador Evoluído",
-  "tensura_ali_addon.race.evolved_adapter.description": "Segundo estágio da linhagem Adaptadora. Condensa para 1.35x de altura com pouca vida (18 HP), reduz em 15% os golpes para adaptar, adiciona 5% de mitigação extra ao adaptar e fortalece o Pulso Adaptativo.",
+  "tensura_ali_addon.race.evolved_adapter.description": "Segundo estágio da linhagem Adaptadora. Condensa para 1.35x de altura com pouca vida (18 HP), reduz em 15% os golpes para adaptar, adiciona 5% de mitigação extra ao adaptar e fortalece Pulso Adaptativo. Conclua os gatilhos de sobrevivência na tela de evolução de raça para evoluir para Adaptador Verdadeiro e despertar Resistência Adaptativa.",
   "tensura_ali_addon.race.true_adapter": "Adaptador Verdadeiro",
-  "tensura_ali_addon.race.true_adapter.description": "Terceiro estágio da linhagem Adaptadora. Refina para 1.15x de altura com vida baixa para o tier (40 HP), regeneração passiva de HP/SHP, 22% menos golpes para adaptar, 8% de mitigação extra e Roleta de duplo anel luminoso.",
+  "tensura_ali_addon.race.true_adapter.description": "Terceiro estágio da linhagem Adaptadora. Desperta a Unique Skill Resistência Adaptativa ao evoluir de Adaptador Evoluído! Refina para 1.15x de altura com vida baixa para o tier (40 HP), regeneração passiva de HP/SHP, 22% menos golpes para adaptar, 8% de mitigação extra e Roleta de duplo anel luminoso.",
   "tensura_ali_addon.race.apex_adapter": "Adaptador Ápice",
   "tensura_ali_addon.race.apex_adapter.description": "Ápice despertado da linhagem Adaptadora. Comprime para altura humana (1.00x) com vida reduzida de endgame (100 HP), forma Espiritual e Divina com voo, regeneração contínua, 30% menos golpes para adaptar, 12% de mitigação extra e purificação total no Pulso Adaptativo.",
 
   "evolution.tensura_ali_addon.requirement.resistances": "Resistências reais do Tensura (%s / %s)",
   "evolution.tensura_ali_addon.requirement.nullifications": "Nulificações reais do Tensura (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.damage_types": "Tipos de Dano Distintos Sobrevividos (%s / %s)",
+  "evolution.tensura_ali_addon.requirement.near_death": "Sobrevivências Quase Morto (%s / %s, <= %s%% HP)",
+  "evolution.tensura_ali_addon.requirement.simultaneous_debuffs": "Efeitos Negativos Simultâneos Atingidos (%s / %s)",
 
   "message.tensura_ali_addon.adapter_skill_blocked": "Sua natureza de Adaptador rejeita %s! Apenas a linha Unique/Ultimate da Adaptação é permitida.",
   "message.tensura_ali_addon.adapter_pulse_cooldown": "Pulso Adaptativo em recarga (%ss restantes).",
@@ -610,8 +614,25 @@
 
   "tensura_ali_addon.skill.core_overload": "Sobrecarga de Núcleo",
   "tensura_ali_addon.skill.core_overload.description": "Skill Intrínseca da linhagem Construto de Magicule. Consome Magicules para conceder escudo de Absorção (I-IV), Resistência (I-II), reparo parcial em todas as peças de armadura vestidas (10%-30%) e auto-reparo de HP/SHP do núcleo (12%-28%). Escala com o estágio da raça; skills da linha de Forja reduzem MP em 15%, e a Maestria reduz MP e recarga em 20%.",
+  "tensura_ali_addon.skill.mode.core_overload.activate": "Sobrecarga de Núcleo",
   "skill.tensura_ali_addon.core_overload": "Sobrecarga de Núcleo",
   "skill.tensura_ali_addon.core_overload.description": "Skill Intrínseca do Construto de Magicule. Consome Magicules para ativar Absorção, Resistência, reparo de armadura e auto-reparo de HP/SHP.",
+
+  "tensura_ali_addon.skill.adaptive_pulse": "Pulso Adaptativo",
+  "tensura_ali_addon.skill.adaptive_pulse.description": "Skill Intrínseca da linhagem O Adaptador (exigida dominada para evoluir para Adaptador Evoluído). Consome Magicules para purificar efeitos negativos (1 / 2 / 3 / TODOS por estágio), conceder Resistência (I-II) e curar Vida Máxima. Ao dominar, reduz MP e recarga em 20%.",
+  "tensura_ali_addon.skill.mode.adaptive_pulse.activate": "Pulso Adaptativo",
+  "tensura_ali_addon.skill.mode.default": "Ativar",
+  "skill.tensura_ali_addon.adaptive_pulse": "Pulso Adaptativo",
+  "skill.tensura_ali_addon.adaptive_pulse.description": "Skill Intrínseca de O Adaptador. Purifica debuffs, concede Resistência e cura Vida Máxima.",
+
+  "message.tensura_ali_addon.trigger.pulse_evolved": "Aviso. Pulso Adaptativo dominado e suas provações de sobrevivência despertaram um instinto adaptativo superior.",
+  "command.tensura_ali_addon.progress.next_goal_all_triggers": "Evoluir Pulso Adaptativo -> %s (complete TODOS os requisitos):",
+  "command.tensura_ali_addon.progress.adapter_stage3_unlock": "Desbloqueie %s evoluindo Adaptador Evoluído (Estágio 2) -> Adaptador Verdadeiro (Estágio 3) na tela de Raça:",
+
+  "wiki.tensura_ali_addon.skill.adaptive_pulse.name": "Pulso Adaptativo",
+  "wiki.tensura_ali_addon.skill.adaptive_pulse.description": "Skill Intrínseca do Aliran Tensura Additions (intrínseca inicial da raça O Adaptador).\n\nAtiva\n[Ativo - Pressionar] Pulso Adaptativo: Consome Magicules (250 * estágio; -20% dominada) para purificar efeitos negativos (1 / 2 / 3 / TODOS por estágio), conceder Resistência (I-II) e curar 5% * estágio da Vida Máxima. Dominar Pulso Adaptativo (100%) é pré-requisito para evoluir para Adaptador Evoluído (Estágio 2) e Senhor da Adaptação, além de liberar a evolução para Resistência Adaptativa ao concluir todos os gatilhos de sobrevivência.",
+  "wiki.tensura_ali_addon.skill.core_overload.name": "Sobrecarga de Núcleo",
+  "wiki.tensura_ali_addon.skill.core_overload.description": "Skill Intrínseca do Aliran Tensura Additions (intrínseca inicial da raça Construto de Magicule).\n\nAtiva\n[Ativo - Pressionar] Sobrecarga de Núcleo: Consome Magicules (300 * estágio; -15% com qualquer skill da linha de Forja, -20% dominada) para conceder Absorção (I-IV), Resistência (I-II), reparo parcial em todas as peças de armadura vestidas (10%-30%) e auto-reparo de HP/SHP do núcleo (12%-28%).",
 
   "message.tensura_ali_addon.construct_overload_cooldown": "Sobrecarga de Núcleo em recarga (%ss restantes).",
   "message.tensura_ali_addon.construct_overload_activated": "Sobrecarga de Núcleo! Escudo ativado, núcleo reparado e %s peça(s) de armadura restaurada(s).",
