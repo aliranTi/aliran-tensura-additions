@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.compat;
 
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.HudStatusClientState;
 import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
@@ -9,6 +10,8 @@ import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornDodgeMath;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -92,5 +95,53 @@ class ModpackCompatLogicTest {
 
         assertNotNull(AliAddonConfig.GATEWAY_SCALING_USE_BASE_OPERATION);
         assertFalse(AliAddonConfig.GATEWAY_SCALING_USE_BASE_OPERATION.getDefault());
+
+        assertNotNull(AliAddonConfig.HUD_OVERLAY_ENABLED);
+        assertTrue(AliAddonConfig.HUD_OVERLAY_ENABLED.getDefault());
+        assertEquals("ABOVE_HOTBAR", AliAddonConfig.HUD_OVERLAY_POSITION.getDefault());
+        assertTrue(AliAddonConfig.GUI_SHOW_TENSURA_MENU_BUTTON.getDefault());
+    }
+
+    @Test
+    void hudStatusClientStateTicksDownAndClearsCleanly() {
+        HudStatusClientState.update(40, 3, 20, true, HudStatusClientState.ENV_ASTRAL_STARLIGHT,
+                "Fire Resistance", 15, 60, false, 2, 7);
+        assertEquals(40, HudStatusClientState.getUmbralDomainTicks());
+        assertEquals(3, HudStatusClientState.getUmbralDomainStage());
+        assertEquals(20, HudStatusClientState.getShadowAmbushTicks());
+        assertTrue(HudStatusClientState.isShadowAmbushUltimate());
+        assertEquals(HudStatusClientState.ENV_ASTRAL_STARLIGHT, HudStatusClientState.getEnvState());
+        assertTrue(HudStatusClientState.hasActiveAdaptationIndicator());
+        assertEquals(7, HudStatusClientState.getAbsorbedSkillsCount());
+
+        HudStatusClientState.tickDown();
+        assertEquals(39, HudStatusClientState.getUmbralDomainTicks());
+        assertEquals(19, HudStatusClientState.getShadowAmbushTicks());
+        assertEquals(1, HudStatusClientState.getAdaptDisplayTicks());
+
+        HudStatusClientState.tickDown();
+        assertFalse(HudStatusClientState.hasActiveAdaptationIndicator());
+
+        HudStatusClientState.clear();
+        assertEquals(0, HudStatusClientState.getUmbralDomainTicks());
+        assertEquals(HudStatusClientState.ENV_NONE, HudStatusClientState.getEnvState());
+    }
+
+    @Test
+    void visualOverhaulAssetsAndAnimatedMcmetaExist() {
+        Path assetsRoot = Path.of("src/main/resources/assets/tensura_ali_addon");
+        Path texRoot = assetsRoot.resolve("textures");
+        assertTrue(Files.exists(texRoot.resolve("gui/progress_gui.png")));
+        assertTrue(Files.exists(texRoot.resolve("item/eclipse_reliquary.png.mcmeta")));
+        assertTrue(Files.exists(texRoot.resolve("item/sovereign_forge_reliquary.png.mcmeta")));
+        assertTrue(Files.exists(texRoot.resolve("item/gateway_sovereign_crown.png.mcmeta")));
+
+        // GeckoLib 4.7.5 Blockbench-compatible models & animations for 3D racial ornaments
+        assertTrue(Files.exists(assetsRoot.resolve("geo/adapter_wheel.geo.json")));
+        assertTrue(Files.exists(assetsRoot.resolve("animations/adapter_wheel.animation.json")));
+        assertTrue(Files.exists(assetsRoot.resolve("geo/construct_core.geo.json")));
+        assertTrue(Files.exists(assetsRoot.resolve("animations/construct_core.animation.json")));
+        assertTrue(Files.exists(assetsRoot.resolve("geo/astral_halo.geo.json")));
+        assertTrue(Files.exists(assetsRoot.resolve("animations/astral_halo.animation.json")));
     }
 }

@@ -245,6 +245,19 @@ public final class ShadowEvolutionHelper {
         data.putBoolean(TAG_AMBUSH_ULTIMATE, isUltimate);
     }
 
+    public static int getAmbushRemainingTicks(LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        long until = entity.getPersistentData().getLong(TAG_AMBUSH_UNTIL);
+        long rem = until - entity.level().getGameTime();
+        return rem > 0L ? (int) Math.min(Integer.MAX_VALUE, rem) : 0;
+    }
+
+    public static boolean isAmbushUltimate(LivingEntity entity) {
+        return entity != null && entity.getPersistentData().getBoolean(TAG_AMBUSH_ULTIMATE);
+    }
+
     // ==================== Evolution Requirements ====================
 
     public static boolean meetsUniqueRequirements(LivingEntity entity) {

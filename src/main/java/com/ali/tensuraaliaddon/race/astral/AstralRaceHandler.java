@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.race.astral;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
+import com.ali.tensuraaliaddon.client.HudStatusClientState;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
@@ -222,6 +223,25 @@ public final class AstralRaceHandler {
 
     public static boolean isAstralRace(LivingEntity entity) {
         return getAstralStage(entity) > 0;
+    }
+
+    public static int getEnvironmentalStateCode(LivingEntity entity) {
+        int stage = getAstralStage(entity);
+        if (stage <= 0) {
+            return HudStatusClientState.ENV_NONE;
+        }
+        boolean seesSky = entity.level().canSeeSky(entity.blockPosition().above());
+        boolean isNight = !entity.level().isDay();
+        if (seesSky && isNight) {
+            return HudStatusClientState.ENV_ASTRAL_STARLIGHT;
+        }
+        if (!seesSky && stage <= 3) {
+            boolean skyDepEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.ASTRAL_SKY_DEPENDENCY_ENABLED.get();
+            if (skyDepEnabled) {
+                return HudStatusClientState.ENV_ASTRAL_UNDERGROUND;
+            }
+        }
+        return HudStatusClientState.ENV_NONE;
     }
 
     public static ManasRace getNextAstralStage(int currentStage) {

@@ -138,8 +138,28 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [x] **Visual 3D (ocultável na config):** Halo/Constelação 3D sutil atrás dos ombros (`AstralHaloRenderLayer` + `AstralHaloSyncPayload`), pulsando ao conjurar *Selo Celestial*.
 - [x] Integração com `/aliran progress race`, `/aliran admin unlock_reqs astral_race`, `Tensura Skill Wiki`, 2 Advancements (`astral_origin`, `celestial_sovereign`), tags raciais e `AliAddonConfig`.
 
+### Fase 7C.1 (v1.9.4) — Compatibilidade com Modpacks Grandes e Hardening de APIs *(Concluída)*
+- [x] Esquiva do Nascido das Sombras migrada para `TensuraAttributes.AUTO_MELEE_DODGE_CHANCE` / `AUTO_PROJECTILE_DODGE_CHANCE`, varredura única no `CuriosCompat` (Curios + Accessories/CCLayer), guarda de 1ª pessoa nas 4 camadas 3D, hook nativo `GateEvent.Completed`, integração opcional de XP com `Apothic Attributes` e novos toggles para criadores de modpack.
+
+### Fase 7C.2 (v1.10.0) — Repaginação Visual Estilo Tensura, Nova GUI de Progresso e Overlay/HUD *(Concluída)*
+- [x] **Ícones Quadrados das 12 Skills (`32x32`):** moldura chanfrada idêntica ao Tensura (`#9C6031` Intrínsecas, `#11727A` Unique, `#B8860B` dourado-carmesim com cantos rubi nas Ultimates) + símbolos centrais redesenhados em fluxo híbrido (IA -> pixel art).
+- [x] **16 Sprites de Itens (`16x16`) + Texturas 3D:** contornos coloridos suaves estilo Tensura e brilho animado `.mcmeta` nas 2 Relíquias Intermediárias e na Coroa dos Portais.
+- [x] **Nova GUI de Progresso (`AliranProgressScreen`):** janela própria no estilo azul-abissal/grafite do Tensura com 2 abas (*Raça & Skills* e *Gateways & Relíquias*), aberta via keybind configurável, botão injetado sem Mixin no menu do Tensura (`ScreenEvent`) ou `/aliran gui`.
+- [x] **Overlay / HUD Dinâmico (`AliranHudOverlay`):** compacto acima da hotbar (posição e indicadores configuráveis), exibindo apenas estados ativos (*Domínio da Penumbra*, *Emboscada das Sombras*, *Estado Ambiental Racial* e *Progresso Rápido de Adaptação*).
+- [x] **Adoção de APIs Oficiais (sem dependências extras ao jogador):** `ICurioRenderer` + ponte tipada do Curios, modelos 3D em **GeckoLib 4.7.5** (`.geo.json` + `.animation.json` editáveis no Blockbench), ponte tipada opcional para `Gateways to Eternity` e plugin opcional de **JEI / EMI** com páginas de informação de drops, relíquias e travas dos portais.
+- [ ] **Revisão Posterior dos Sprites de Itens *(Pendência planejada)*:** revisitar e refinar novamente os sprites dos itens (relíquias e materiais) após avaliação detalhada in-game para ajustes finos de silhueta e acabamento.
+
 ### Fase 7D (v2.0.0) — Raça Inicial: `Quimera Espiritual` *(Planejada)*
 - [ ] **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).
+
+---
+
+## Fase 8 (Futura) — Integração com Apotheosis *(Planejada)*
+**Objetivo:** Integrar de forma opcional os sistemas do mod com o ecossistema **Apotheosis** (`Apotheosis`, `Apothic Attributes` e `Apothic Enchanting` na 1.21.1), evitando duplicações/conflitos em modpacks grandes e adicionando sinergias nativas.
+
+- [ ] **`Apothic Attributes`:** harmonizar bônus de ganho de XP, cura/regeneração, esquiva e modificadores de atributos das Relíquias e Raças com os atributos nativos do Apothic Attributes quando presente.
+- [ ] **`Apothic Enchanting`:** compatibilizar `Lord of Artifice` (grimório, extração em lote, Descoberta e Sobreforja Suprema) com os limites expandidos e encantamentos do Apothic Enchanting.
+- [ ] **`Apotheosis` (World Tiers, Afixos e Gemas):** garantir coexistência limpa com os 19 Gateways (evitando conflito de escalamento em chefes/ondas) e explorar sinergias/recompensas opcionais temáticas sem exigir dependência obrigatória.
 
 ---
 

@@ -131,6 +131,20 @@ public final class ShadowbornRaceHandler {
         return Math.max(1, entity.getPersistentData().getInt(TAG_DOMAIN_STAGE));
     }
 
+    public static int getUmbralDomainRemainingTicks(LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        long until = entity.getPersistentData().getLong(TAG_DOMAIN_UNTIL);
+        long rem = until - entity.level().getGameTime();
+        return rem > 0L ? (int) Math.min(Integer.MAX_VALUE, rem) : 0;
+    }
+
+    public static boolean isSunlightPenaltyActive(LivingEntity entity) {
+        int stage = getShadowbornStage(entity);
+        return stage >= 1 && stage <= 3 && !isUmbralDomainActive(entity) && isUnderDirectSunlight(entity);
+    }
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) {
             return;

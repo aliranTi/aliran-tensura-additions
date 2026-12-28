@@ -87,7 +87,8 @@ public final class RelicEffectHandler {
     }
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        // When Curios is loaded, ICurioRenderer handles multiplayer visual sync natively.
+        if (!CuriosCompat.isCuriosLoaded() && event.getEntity() instanceof ServerPlayer player) {
             int visibleMask = getVisibleRelicMask(player);
             player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);
             ModNetwork.syncRelicVisuals(player);
@@ -95,7 +96,9 @@ public final class RelicEffectHandler {
     }
 
     private static void onStartTracking(PlayerEvent.StartTracking event) {
-        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof LivingEntity target) {
+        if (!CuriosCompat.isCuriosLoaded()
+                && event.getEntity() instanceof ServerPlayer viewer
+                && event.getTarget() instanceof LivingEntity target) {
             ModNetwork.syncRelicVisualsTo(target, viewer);
         }
     }
@@ -614,12 +617,15 @@ public final class RelicEffectHandler {
                     xpBonus > 0.0D, xpBonus, AttributeModifier.Operation.ADD_VALUE);
         }
 
-        // Sync 3D Relic visual bitmask cleanly whenever equipped relics or visibility toggles change
-        int visibleMask = scan.visibleMask();
-        int prevMask = player.getPersistentData().getInt("AliLastSyncedRelicMask");
-        if (visibleMask != prevMask) {
-            player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);
-            ModNetwork.syncRelicVisuals(player);
+        // When Curios is absent (offhand fallback), keep manual relic visual sync active;
+        // when Curios is loaded, ICurioRenderer syncs visuals & hide-button toggles natively with zero extra packets!
+        if (!CuriosCompat.isCuriosLoaded()) {
+            int visibleMask = scan.visibleMask();
+            int prevMask = player.getPersistentData().getInt("AliLastSyncedRelicMask");
+            if (visibleMask != prevMask) {
+                player.getPersistentData().putInt("AliLastSyncedRelicMask", visibleMask);
+                ModNetwork.syncRelicVisuals(player);
+            }
         }
 
         // Grant Relic progression advancements cleanly (equipped or in inventory)

@@ -6,6 +6,7 @@ import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
 import com.ali.tensuraaliaddon.client.AstralHaloClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
+import com.ali.tensuraaliaddon.client.HudStatusClientState;
 import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
@@ -28,9 +29,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 public final class ModNetwork {
+    private static volatile IntConsumer clientOpenGuiCallback;
+
     private ModNetwork() {
+    }
+
+    public static void setClientOpenGuiCallback(IntConsumer callback) {
+        clientOpenGuiCallback = callback;
     }
 
     public static void register(IEventBus modBus) {
@@ -38,7 +46,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("7");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("8");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -69,6 +77,41 @@ public final class ModNetwork {
                 AstralHaloSyncPayload.STREAM_CODEC,
                 ModNetwork::handleAstralHaloSync
         );
+        registrar.playToClient(
+                HudStatusSyncPayload.TYPE,
+                HudStatusSyncPayload.STREAM_CODEC,
+                ModNetwork::handleHudStatusSync
+        );
+        registrar.playToClient(
+                OpenProgressGuiPayload.TYPE,
+                OpenProgressGuiPayload.STREAM_CODEC,
+                ModNetwork::handleOpenProgressGui
+        );
+    }
+
+    private static void handleHudStatusSync(HudStatusSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> HudStatusClientState.update(
+                payload.umbralDomainTicks(),
+                payload.umbralDomainStage(),
+                payload.shadowAmbushTicks(),
+                payload.shadowAmbushUltimate(),
+                payload.envState(),
+                payload.adaptSkillKey(),
+                payload.adaptCurrent(),
+                payload.adaptRequired(),
+                payload.adaptIsNullification(),
+                payload.adaptDisplayTicks(),
+                payload.absorbedSkillsCount()
+        ));
+    }
+
+    private static void handleOpenProgressGui(OpenProgressGuiPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            IntConsumer cb = clientOpenGuiCallback;
+            if (cb != null) {
+                cb.accept(payload.initialTab());
+            }
+        });
     }
 
     private static void handleAstralHaloSync(AstralHaloSyncPayload payload, IPayloadContext context) {
@@ -256,5 +299,19 @@ public final class ModNetwork {
                     new AstralHaloSyncPayload(target.getId(), stage, false)
             );
         }
+    }
+
+    public static void syncHudStatus(ServerPlayer player, HudStatusSyncPayload payload) {
+        if (player == null || payload == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    public static void sendOpenProgressGui(ServerPlayer player, int initialTab) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new OpenProgressGuiPayload(initialTab));
     }
 }

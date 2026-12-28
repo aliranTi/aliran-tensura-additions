@@ -4,7 +4,6 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -15,21 +14,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * Persistently tracks which Aliran Tensura Additions Gateways each player has completed.
@@ -80,87 +74,30 @@ public final class GatewayCompletionTracker {
     }
 
     /**
-     * Optionally hooks Gateways to Eternity's native GateEvent.Completed via reflection (zero hard dependency).
-     * Guarantees completion credit even if a modpack mob-capture or despawn tool ends the final wave without
-     * firing a standard LivingDeathEvent. Remains fully idempotent alongside the finale-tag death fallback.
+     * Hooks Gateways to Eternity's native GateEvent.Completed via the isolated typed bridge
+     * when Gateways is installed (optional at runtime). Guarantees completion credit even if a
+     * modpack mob-capture or despawn tool ends the final wave without firing a normal LivingDeathEvent.
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void registerNativeGatewaysCompletedHook(IEventBus forgeBus) {
         if (!isGatewaysModLoaded()) {
             return;
         }
-        try {
-            Class<? extends Event> completedClass = (Class<? extends Event>)
-                    Class.forName("dev.shadowsoffire.gateways.event.GateEvent$Completed");
-            Method getEntityMethod = completedClass.getMethod("getEntity");
-            Consumer listener = event -> handleNativeGateCompleted(event, getEntityMethod);
-            forgeBus.addListener(EventPriority.NORMAL, false, (Class) completedClass, listener);
-            TensuraAliAddon.LOGGER.info("Registered native Gateways to Eternity GateEvent.Completed completion hook.");
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.debug("Native GateEvent.Completed hook unavailable (using finale-tag fallback): {}", t.getMessage());
-        }
+        GatewaysTypedBridge.registerCompletedListener(forgeBus, GatewayCompletionTracker::onNativeGateCompleted);
     }
 
-    private static void handleNativeGateCompleted(Object event, Method getEntityMethod) {
-        try {
-            Object entityObj = getEntityMethod.invoke(event);
-            if (!(entityObj instanceof Entity gateEntity) || gateEntity.level().isClientSide()) {
-                return;
-            }
-            ResourceLocation gatewayRl = resolveGatewayIdFromEntity(gateEntity);
-            String gatewayPath = extractAddonGatewayPath(gatewayRl);
-            if (gatewayPath == null) {
-                return;
-            }
-            List<ServerPlayer> nearby = gateEntity.level().getEntitiesOfClass(
-                    ServerPlayer.class,
-                    gateEntity.getBoundingBox().inflate(CREDIT_RADIUS),
-                    player -> player.isAlive() && !player.isSpectator()
-            );
-            for (ServerPlayer player : nearby) {
-                recordCompletion(player, gatewayPath);
-            }
-        } catch (Throwable ignored) {
+    private static void onNativeGateCompleted(Entity gateEntity, ResourceLocation gatewayRl) {
+        String gatewayPath = extractAddonGatewayPath(gatewayRl);
+        if (gatewayPath == null) {
+            return;
         }
-    }
-
-    private static ResourceLocation resolveGatewayIdFromEntity(Entity gateEntity) {
-        try {
-            // Try gateEntity.getGateway() (returns DynamicHolder<Gateway> or Holder<Gateway> depending on version)
-            Method getGatewayMethod = gateEntity.getClass().getMethod("getGateway");
-            Object holderObj = getGatewayMethod.invoke(gateEntity);
-            if (holderObj == null) {
-                return null;
-            }
-            if (holderObj instanceof ResourceLocation rl) {
-                return rl;
-            }
-            if (holderObj instanceof Holder<?> holder) {
-                return holder.unwrapKey().map(key -> key.location()).orElse(null);
-            }
-            try {
-                Method getId = holderObj.getClass().getMethod("getId");
-                Object idObj = getId.invoke(holderObj);
-                if (idObj instanceof ResourceLocation rl) {
-                    return rl;
-                }
-            } catch (NoSuchMethodException ignored) {
-            }
-            try {
-                Method unwrapKey = holderObj.getClass().getMethod("unwrapKey");
-                Object keyOpt = unwrapKey.invoke(holderObj);
-                if (keyOpt instanceof Optional<?> opt && opt.isPresent()) {
-                    Method locMethod = opt.get().getClass().getMethod("location");
-                    Object loc = locMethod.invoke(opt.get());
-                    if (loc instanceof ResourceLocation rl) {
-                        return rl;
-                    }
-                }
-            } catch (NoSuchMethodException ignored) {
-            }
-        } catch (Throwable ignored) {
+        List<ServerPlayer> nearby = gateEntity.level().getEntitiesOfClass(
+                ServerPlayer.class,
+                gateEntity.getBoundingBox().inflate(CREDIT_RADIUS),
+                player -> player.isAlive() && !player.isSpectator()
+        );
+        for (ServerPlayer player : nearby) {
+            recordCompletion(player, gatewayPath);
         }
-        return null;
     }
 
     /**

@@ -1,5 +1,104 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.10.1 — Clickable GUI Requirement Checklists, Sequential Wiki Skill Trees & Polish (English — for CurseForge)
+
+### Added
+
+- **Interactive Clickable Requirement Checklists in `AliranProgressScreen`:**
+  - All 5 Skill Line rows (*Adaptation*, *Possession*, *Command*, *Space & Shadow*, *Forge & Creation*) and the Race Card (for custom starter races) on Tab 1 are now clickable!
+  - Clicking opens an in-window detail panel with a live green/red (`✔` / `✘`) checklist matching `/aliran progress` (mastery, EP, Awakening / Seed-Egg, Resistances/Nullifications, absorbed skills, survival triggers, and configured prerequisite skills), a live completion progress bar, mouse-wheel scrolling, and a `← Back` button (or `ESC` to return).
+
+### Fixed & Improved
+
+- **Progress GUI Rendering Layer Order:** Fixed MC 1.21.1 menu blur rendering over `AliranProgressScreen` by calling `super.render(...)` before drawing the window.
+- **GeckoLib 3D Adapter Wheel Rotation:** Fixed `main_wheel` accumulating rotation every frame instead of setting the absolute spin angle (`setRotY`), restoring stationary Stage 1 click-steps (`+45°`) and gentle Stage 2–4 idle drift.
+- **Complete Sequential Skill Trees in `Tensura Skill Wiki`:** Added `Researcher -> Godly Craftsman` to complete the 3-step Forge tree (`Researcher -> Godly Craftsman -> Lord of Artifice`), enabled outgoing Skill Tree buttons on prerequisite skills (*Black Flame*, *Spatial Domination*, *Body Double*), and ensured Skill Tree routes persist across language changes and resource reloads.
+
+---
+
+## v1.10.1 — Checklist Clicável de Requisitos na GUI, Skill Trees Sequenciais no Wiki e Polimento (Português)
+
+### Adicionado
+
+- **Checklist Interativo de Requisitos na `AliranProgressScreen`:**
+  - Todas as 5 linhas de skills (*Adaptação*, *Possessão*, *Comando*, *Espaço e Sombras*, *Forja e Criação*) e o card da Raça (para raças iniciais do addon) na Aba 1 agora são clicáveis!
+  - Clicar abre um painel interno com checklist ao vivo (`✔` verde / `✘` vermelho) igual ao `/aliran progress` (maestria, EP, Despertar / Seed-Egg, Resistências/Nulificações, skills absorvidas, gatilhos de sobrevivência e skills configuradas), barra de progresso, rolagem pelo scroll e botão `← Voltar` (ou `ESC` para voltar).
+
+### Corrigido e Melhorado
+
+- **Ordem do Desfoque na GUI de Progresso:** Corrigido o desfoque de menu do Minecraft 1.21.1 que renderizava por cima da `AliranProgressScreen`.
+- **Rotação da Roleta 3D (GeckoLib):** Corrigido o acúmulo por frame no osso `main_wheel`, restaurando o giro exato de `+45°` ao adaptar no Estágio 1 e o giro suave nos Estágios 2–4.
+- **Skill Trees Sequenciais Completas no `Tensura Skill Wiki`:** Conectada a cadeia completa de 3 passos da Forja (`Researcher -> Godly Craftsman -> Lord of Artifice`), liberadas as saídas de árvore nas skills pré-requisito (*Black Flame*, *Spatial Domination*, *Body Double*) e garantida persistência após troca de idioma ou recarga de recursos.
+
+---
+
+## v1.10.0 — Tensura-Style Visual Overhaul, 2-Tab Progress GUI & Dynamic HUD (English — for CurseForge)
+
+### Changed — Tensura-Native Visual Overhaul
+
+- **12 Redesigned Square Skill Icons (`32x32`):**
+  - Rebuilt all 4 Intrinsic, 3 Unique, and 5 Ultimate skill icons on Tensura: Reincarnated's exact `32x32` chamfered square frame geometry so they fit natively inside Tensura's square skill slots:
+    - **Intrinsic (4):** Warm bronze frame (`#9C6031`) matching Tensura's native Intrinsics (*Adaptive Pulse*, *Core Overload*, *Umbral Domain*, *Celestial Seal*).
+    - **Unique (3):** Teal-jade frame (`#11727A`) matching Tensura's native Uniques (*Adaptive Resistance*, *Usurping Possession*, *Shadow Sovereign*).
+    - **Ultimate (5):** Distinct crimson-gold frame (`#B8860B`) with ruby corner studs (*Lord of Adaptation*, *Lord of Possession*, *Lord of Command*, *Lord of Shadows*, *Lord of Artifice*).
+- **16 Redesigned Item Sprites (`16x16`) + Animated High-Tier Relics:**
+  - Redrew all 9 Relics and 7 Gateway materials using soft colored outlines and Tensura-aligned metallic/crystalline shading.
+  - Added smooth 4-frame `.png.mcmeta` shimmer animations for *Eclipse Reliquary*, *Sovereign Forge Reliquary*, and *Crown of Gateways*.
+- **Refined 3D Entity Textures & Native API Renderers (Curios `ICurioRenderer` + GeckoLib 4.7.5):**
+  - Migrated all 9 Relic 3D visualizers to Curios's official `ICurioRenderer` (`CuriosRelicRenderers` + typed `CuriosTypedBridge`, zero reflection), letting Curios handle multiplayer visual sync, the per-slot hide toggle, and `Accessories / CCLayer` rendering natively.
+  - Migrated the 3 floating racial 3D ornaments (*Adapter Wheel*, *Construct Core*, and *Astral Constellation Halo*) to Blockbench-compatible **GeckoLib 4.7.5** `.geo.json` + `.animation.json` models rendered via `RacialOrnamentGeoRenderer` (already required by Tensura, zero extra dependency).
+  - Updated `adaptation_wheel.png` and `relics_3d.png` with brushed metallic bevels, obsidian-indigo cloth folds, faceted crystal highlights, and amethyst-gold trim.
+- **Typed `Gateways to Eternity` Bridge & Optional JEI/EMI Info Pages:**
+  - Replaced reflective Gateways inspection with a typed optional bridge (`GatewaysTypedBridge` using `GateEvent.Completed`, `GatewayRegistry.INSTANCE.getKey`, and `GatePearlItem.getGate`).
+  - Added optional `@JeiPlugin` (`AliJeiPlugin`, also auto-loaded by EMI) providing in-game Info Pages for all 7 Gateway materials (drop sources), all 9 Relics (tier exclusivity, bonuses, drawbacks), and all 19 Gateway Pearls (required advancements & prerequisite Gateways).
+
+### Added — Tensura-Style Progress GUI & Dynamic Real-Time HUD
+
+- **Custom 2-Tab Progress GUI (`AliranProgressScreen`):**
+  - Styled directly after Tensura's gunmetal & abyssal-navy windows (`textures/gui/progress_gui.png`) with emerald progress bars:
+    - **Tab 1 — Race & Skills:** Shows current race/stage, EP, Resistance/Nullification counts, next evolution EP bar, and all 5 skill lines with their new square icons, mastery bars, and requirement tooltips.
+    - **Tab 2 — Gateways & Relics:** Displays completion progress (`X/16` or `X/19`), scrollable Gateway list (`✔` completed / `○` unlocked / `✘` locked with live requirement tooltips), and a `3x3` Relic showcase rendering live animated sprites.
+  - **3 Ways to Open:** Configurable keybind (default `K`), non-Mixin quick-access button injected into Tensura's `MainScreen` (`ScreenEvent.Init.Post`), or `/aliran gui` (`/aliran gui gateways` / `/aliran gui relics`).
+- **Compact Dynamic HUD Overlay (`AliranHudOverlay`):**
+  - Positioned above the hotbar by default (configurable to `ABOVE_HOTBAR`, `TOP_LEFT`, or `TOP_RIGHT`) and draws zero clutter when idle.
+  - Displays active pills for **Umbral Domain** (stage + countdown), **Shadow Ambush** strike window, **Racial Environmental State** (*Direct Sunlight* / *Starlight* / *Underground*), and **Adaptation Progress** (latest Resistance/Nullification adapting + hits bar), synchronized via lightweight change-only `HudStatusSyncPayload`.
+  - Full `[hud_and_gui]` config section and EN-US / PT-BR localization.
+
+---
+
+## v1.10.0 — Repaginação Visual Estilo Tensura, GUI de Progresso e HUD Dinâmica (Português)
+
+### Alterado — Repaginação Visual Nativa ao Tensura
+
+- **12 Ícones Quadrados de Skills (`32x32`):**
+  - Todos os 12 ícones foram redesenhados com a moldura quadrada chanfrada exata do Tensura (`32x32`), encaixando nativamente nos slots quadrados de skills:
+    - **Intrínsecas (4):** borda bronze `#9C6031` (*Pulso Adaptativo*, *Sobrecarga do Núcleo*, *Domínio da Penumbra*, *Selo Celestial*).
+    - **Unique (3):** borda teal `#11727A` (*Resistência Adaptativa*, *Possessão Usurpadora*, *Soberano das Sombras*).
+    - **Ultimate (5):** borda dourado-carmesim `#B8860B` com cantos rubi (*Senhor da Adaptação*, *Senhor da Possessão*, *Senhor do Comando*, *Senhor das Sombras*, *Senhor do Artífice*).
+- **16 Sprites de Itens (`16x16`) + Animação `.mcmeta`:**
+  - Todas as 9 Relíquias e 7 materiais redesenhados com contornos coloridos suaves e sombreamento metálico/cristalino alinhado ao Tensura.
+  - Adicionado brilho animado `.png.mcmeta` (4 frames) no *Relicário do Eclipse*, *Relicário da Forja Soberana* e na *Coroa dos Portais*.
+- **Renderizadores Nativos (`ICurioRenderer` + GeckoLib 4.7.5) e Texturas 3D Refinadas:**
+  - Os 9 visuais 3D de Relíquias agora usam o `ICurioRenderer` oficial do Curios (`CuriosRelicRenderers` + `CuriosTypedBridge` tipado sem reflexão), delegando sync multiplayer, botão de visibilidade e compatibilidade com `Accessories / CCLayer` diretamente à API.
+  - Os 3 ornamentos raciais 3D (*Roleta Adaptativa*, *Núcleo do Construto* e *Auréola Astral*) foram migrados para modelos `.geo.json` + `.animation.json` do **GeckoLib 4.7.5** (editáveis no Blockbench, já exigido pelo Tensura).
+  - Atualizadas `adaptation_wheel.png` e `relics_3d.png` com acabamento metálico escovado, tecido índigo-obsidiana e gemas facetadas.
+- **Ponte Tipada para `Gateways to Eternity` e Plugin Opcional de JEI / EMI:**
+  - Substituímos a reflexão de Gateways pela ponte tipada opcional (`GatewaysTypedBridge` com `GateEvent.Completed`, `GatewayRegistry.INSTANCE.getKey` e `GatePearlItem.getGate`).
+  - Adicionado `@JeiPlugin` opcional (`AliJeiPlugin`, carregado também pelo EMI) com páginas de informação para todos os 7 materiais de Gateway (fontes de drop), 9 Relíquias (regras de tier, bônus e drawbacks) e 19 Pérolas de Gateway (conquistas e pré-requisitos).
+
+### Adicionado — GUI de Progresso (2 Abas) e Overlay/HUD Dinâmico
+
+- **Nova GUI de Progresso (`AliranProgressScreen`):**
+  - Janela própria no estilo grafite e azul-abissal do Tensura (`textures/gui/progress_gui.png`) com barras verde-esmeralda:
+    - **Aba 1 — Raça & Skills:** raça/estágio atual, EP, contagem de Resistências/Nulificações, barra da próxima evolução e as 5 linhas de skills com os novos ícones quadrados, maestria e tooltips de requisitos.
+    - **Aba 2 — Gateways & Relíquias:** contador `X/16` (ou `X/19`), lista rolável de Gateways (`✔` concluído / `○` liberado / `✘` travado com tooltips dos requisitos faltantes) e vitrine `3x3` das Relíquias com sprites animados ao vivo.
+  - **3 Formas de Abrir:** tecla configurável (padrão `K`), botão rápido sem Mixin injetado no menu principal do Tensura (`ScreenEvent`) ou `/aliran gui`.
+- **Overlay / HUD Dinâmico (`AliranHudOverlay`):**
+  - Compacto acima da hotbar por padrão (configurável em `ABOVE_HOTBAR`, `TOP_LEFT` ou `TOP_RIGHT`), invisível quando nada está ativo.
+  - Exibe pílulas em tempo real para **Domínio da Penumbra**, janela de **Emboscada das Sombras**, **Estado Ambiental Racial** (*Sol Direto* / *Luz Estelar* / *Subsolo*) e **Progresso de Adaptação** (última resistência em progresso + hits/barra), com configuração completa em `[hud_and_gui]` e tradução EN-US / PT-BR.
+
+---
+
 ## v1.9.4 — Modpack Compatibility & API Hardening (English — for CurseForge)
 
 ### Changed — Native API Alignment & Performance

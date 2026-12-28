@@ -6,6 +6,8 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.network.HudStatusSyncHandler;
+import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
@@ -82,8 +84,23 @@ public final class AliAddonCommands {
                                 .then(Commands.literal("race")
                                         .executes(ctx -> showRaceProgress(ctx.getSource().getPlayerOrException(), true)))
                         )
+                        .then(Commands.literal("gui")
+                                .executes(ctx -> openProgressGui(ctx.getSource().getPlayerOrException(), 0))
+                                .then(Commands.literal("gateways")
+                                        .executes(ctx -> openProgressGui(ctx.getSource().getPlayerOrException(), 1)))
+                                .then(Commands.literal("relics")
+                                        .executes(ctx -> openProgressGui(ctx.getSource().getPlayerOrException(), 1)))
+                        )
                         .then(AliAdminCommands.buildAdminNode())
         );
+    }
+
+    private static int openProgressGui(ServerPlayer player, int initialTab) {
+        ModNetwork.syncGatewayProgress(player);
+        ModNetwork.syncAdaptationTriggers(player);
+        HudStatusSyncHandler.pushNow(player, true);
+        ModNetwork.sendOpenProgressGui(player, initialTab);
+        return 1;
     }
 
     private static int showAllProgress(ServerPlayer player) {

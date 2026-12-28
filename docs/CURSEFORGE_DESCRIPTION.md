@@ -1,7 +1,7 @@
 # Aliran Tensura Additions — CurseForge Description
 
-**Summary (CurseForge short description):**
-Tensura: Reincarnated addon (1.21.1 NeoForge) adding The Adapter race, 3D Adaptation Wheel, 7 Unique/Ultimate Skills across 4 lines, 6 Curios Relics rendered in 3D, 18 scaled Gateways with wave loot, /aliran progress, and Advancements.
+**Summary (CurseForge short description — 242 / 256 chars):**
+Expand Tensura: Reincarnated (1.21.1 NeoForge) with 4 playable starter races, 12 new Intrinsic/Unique/Ultimate skills, 9 3D Curios Relics, 19 Gateway boss trials, a Tensura-style Progress Menu, live HUD timers, and full in-game customization.
 
 ---
 
@@ -9,110 +9,82 @@ Tensura: Reincarnated addon (1.21.1 NeoForge) adding The Adapter race, 3D Adapta
 
 # Aliran Tensura Additions
 
-Addon for **[Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated)** on **Minecraft 1.21.1 ([NeoForge](https://neoforged.net/))**. Adds a 4-stage pure-adaptation challenge race, 7 Unique and Ultimate Skills across 4 evolution lines, a floating 3D Adaptation Wheel, 6 craftable **[Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)** Relics rendered in 3D on players, 18 built-in **[Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity)** trials with wave loot and scaling, live in-game progress tracking, a dedicated Advancements tab, optional **[Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki)** integration, and a full in-game config menu.
+A major content expansion for **[Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated)** on **Minecraft 1.21.1 (NeoForge)**. Choose from **4 brand-new starter races** with animated 3D character visuals, master **12 new skills** across 5 evolution paths, forge **9 tiered Curios Relics** with risk-reward builds, challenge **19 Gateway boss & horde trials**, and track every evolution effortlessly with a **Tensura-style Progress Menu** and **live HUD**.
 
-Supports English (`en_us`) and Brazilian Portuguese (`pt_br`).
+Available in **English (`en_us`)** and **Brazilian Portuguese (`pt_br`)**.
 
-## Starter Challenge Race: The Adapter
+---
 
-Selectable directly on Tensura's Reincarnation screen (`tensura_ali_addon:adapter` -> `evolved_adapter` -> `true_adapter` -> `apex_adapter`):
+## 4 New Playable Starter Races
 
-- **Pure Adaptation Identity:** Starts with *Adaptive Resistance* as an intrinsic skill and blocks learning, toggling, or activating any other Unique or Ultimate Skill outside the Adaptation line (Common, Intrinsic, Extra, Resistances, Nullifications, Magic, and Battlewill remain unrestricted; configurable).
-- **Towering-to-Compact Body & Fragile HP:** Begins tall (`1.55x` scale) with low HP (`12 HP`) and gradually condenses toward human height (`1.35x` -> `1.15x` -> `1.00x`) with low tier-relative HP (`18` -> `40` -> `100 HP`), relying on resistances, nullifications, and adaptation rather than raw health.
-- **Racial Scaling & Active Ability:** Accelerates adaptation (`-10%` / `-15%` / `-22%` / `-30%` hits), adds extra damage mitigation while adapting, passive HP/SHP regeneration at Stages 3–4, flight and spiritual/divine tags at Stage 4, and the **Adaptive Pulse** active ability (cleanses debuffs, grants Resistance, and heals).
+Pick any of the 4 new lineages directly on the Reincarnation screen — each with **4 evolution stages**, its own equippable signature skill, meaningful strengths & trade-offs, and custom 3D visuals:
 
-## Skills (4 Evolution Lines — 7 Skills)
+- **The Adapter** — Start towering and fragile, relying on pure survival and adaptation. Features a floating **3D Golden Adaptation Wheel** above your head that physically turns whenever you adapt to incoming damage, and unlocks *Adaptive Pulse* -> *Adaptive Resistance* -> *Lord of Adaptation*.
+- **Construct of Magicule** — Play as a heavily armored magisteel golem immune to hunger, drowning, and poison. Features a rotating **3D Magicule Core** behind your back, synergy with crafting/forging skills, and the *Core Overload* shield & repair skill.
+- **Shadowborn** — Fast, elusive creature of darkness with natural evasion, night vision, and shadow-combat synergy. Unleash *Umbral Domain* to blind nearby foes, empower your attacks, and negate your weakness to direct sunlight.
+- **Astral Kin** — Pure-magic glass cannon that commands the power of starlight. Features a glowing **3D Constellation Halo** behind your shoulders, massive casting speed & magicule pools under the night sky, and the piercing *Celestial Seal* beam.
 
-### Adaptation Line (with 3D Adaptation Wheel)
-- **3D Adaptation Wheel:** Rendered automatically above any player using *Adaptive Resistance* or *Lord of Adaptation* (on any race) as well as *The Adapter* race. Visually upgrades across 4 tiers and physically rotates (`+45°` / `+90°` / `+180°`) synced in multiplayer whenever you adapt.
-- **Adaptive Resistance (Unique)**
-  - Obtained by default through Reincarnation (added to Tensura's starting Unique Skill pool) or by choosing *The Adapter* starter race. Optional Survival awakening triggers can be re-enabled in config.
-  - Passively unlocks real Tensura Resistances after enduring repeated hits or status effects (`60` hits, `80`-tick cooldown per type, `300 MP` per step, `-5%` damage on adapting hits). Cannot evolve into Nullifications.
-- **Lord of Adaptation (Ultimate)**
-  - Requires mastered *Adaptive Resistance*, True Demon Lord or True Hero Awakening, `1,000,000 EP`, and `12` real Tensura Resistances.
-  - Unlocks Resistances (`25` hits) and evolves them into real Nullifications (`65` hits, `1,000 MP` per step), reduces adapting hit damage by `15%`, heals `2%` max HP on completion, and adds *Adaptation Surge* (`100,000 MP`, `300s` cooldown — instantly evolves 1 Resistance into a Nullification).
+---
 
-### Possession Line
-- **Usurping Possession (Unique)**
-  - Requires mastered *Possession*, mastered *Absorb and Dissolve*, Demon Lord Seed or Hero Egg, `200,000 EP`, and specific mob/extra skills (*Sage*, *Paralysing Breath*, *Poisonous Breath* by default).
-  - Follows base Possession targeting rules while permanently absorbing non-Unique, non-Resistance, non-Ultimate skills from possessed targets. Leftover bodies are permanent by default (configurable).
-- **Lord of Possession (Ultimate)**
-  - Requires mastered *Usurping Possession*, True Demon Lord or True Hero Awakening, `1,000,000 EP`, `10` skills absorbed with the Unique, and *Body Double*.
-  - Expands possession to most living and spiritual beings, including bosses, adds a direct possession mode, and permanently absorbs all target skills except Resistances and Ultimate Skills.
+## 12 New Skills (5 Evolution Paths)
 
-### Command Line
-- **Lord of Command (Ultimate)**
-  - Fuses mastered *Commander* + unlocked *Spearhead* (*Spearhead* mastery not required) once Awakened as True Demon Lord or True Hero with `1,000,000 EP`.
-  - Grants personal buffs (`2.5x` chant speed, Thought Acceleration, `+2` resistance degradation, `+15%` melee/projectile dodge, `+60%` dodge negation), a `35`-block *Spearhead + Inspiration* aura, formation/targeting commands, *Thought Domination*, fallen subordinate skill inheritance, and *Sovereign Rally* (`50,000 MP`, `90s` cooldown, `15%` heal, debuff cleanse, and temporary army buffs).
+Every skill comes with handcrafted square icons matching Tensura's native look:
 
-### Space & Shadow Line
-- **Shadow Sovereign (Unique)**
-  - Requires mastered *Shadow Motion*, mastered *Spatial Motion*, unlocked *Black Flame*, Demon Lord Seed or Hero Egg, and `350,000 EP` (replaces *Shadow Motion* and *Spatial Motion*; keeps *Black Flame*).
-  - Separates **Shadow Walk (Hold)** (no air drain / no light-level restriction) from **Shadow Step** (teleport behind target, `18` blocks), adds toggleable *Shadow Veil* (Night Vision + speed & dodge stronger in darkness) and **Shadow Ambush** (`+35%` damage on the first attack within `3s` after leaving Shadow Step).
-  - Army-focused **Shadow Storage** stores subordinates, allies, humans, and summons within `15` blocks; full `ISpatialMovement` support (`+4` Warp Points, Warp & Portal, Dimensional Travel when mastered, `24`-block Spatial Blink).
-- **Lord of Shadows (Ultimate)**
-  - Requires mastered *Shadow Sovereign*, mastered *Spatial Domination*, Awakening (True Demon Lord or True Hero), and `1,500,000 EP` (keeps *Spatial Domination*).
-  - Adds **Shadow Army** (`40`-block area recall; Sneak+Press to deploy your entire stored army in formation) and passive **Shadow Rest** healing (`2.5%` Max HP/SHP every `2s`) for subordinates inside `Shadow Storage`.
-  - Upgrades *Abyssal Ambush* (`+60%` damage + Blindness/Slowness II), `32`-block Shadow Step, `48`-block Spatial Blink (`72` mastered), and near-instant Spatial Dominion (`+8` Warp Points, Dimensional Travel unlocked, `5`-tick charge / `0` mastered, `3s` cooldown, `50%` MP cost).
+- **Adaptation (`Adaptive Pulse` -> `Adaptive Resistance` -> `Lord of Adaptation`):** Endure hits and status effects to permanently unlock real Tensura Resistances — and eventually evolve them into full **Nullifications**, crowned by the floating 3D Adaptation Wheel.
+- **Possession (`Usurping Possession` -> `Lord of Possession`):** Upgrade Possession to permanently absorb skills from your targets, expand targeting up to bosses and spiritual beings, and keep your leftover bodies intact.
+- **Command (`Lord of Command`):** Fuse *Commander* and *Spearhead* into the ultimate general's skill — massive ally auras, formation orders, fallen subordinate skill inheritance, and *Sovereign Rally* to heal and surge your entire army.
+- **Space & Shadow (`Umbral Domain` + `Shadow Sovereign` -> `Lord of Shadows`):** Walk freely through shadows, ambush enemies out of stealth, store and heal your entire subordinate army inside your shadow, and warp across dimensions almost instantaneously.
+- **Forge & Creation (`Core Overload` + `Lord of Artifice`):** Evolve *Godly Craftsman* into the pinnacle of crafting — expanded spatial storage, an enchantment grimoire with batch book absorption & discovery radar, *Arcane Repair*, *Supreme Overforge* to push enchantments beyond normal limits, and a portable Smithing Workshop.
 
-## Curios Relics & 3D Visuals
+---
 
-All 6 Relics are crafted from exclusive Gateway materials (*Adaptive Essence*, *Usurper Fragment*, *Sovereign Crest*, *Raw Magicule Crystal*, *Umbral Shard*, and *Heart of Gateways*), automatically register their Curios slots (`head`, `necklace`, `back`, `ring`, `charm` x2), render in **3D on the player model** (synced in multiplayer), and respect Curios's per-slot visibility toggle button without disabling effects:
+## 9 Craftable 3D Relics (Curios)
 
-- **Adaptation Charm (`charm`):** `-10%` adaptation hits | Drawback: `+100%` incoming damage taken.
-- **Usurper's Seal (`ring`):** removes HP/SHP weakening requirement on Possession and adds `+4` blocks range | Drawback: `+50%` Possession MP cost.
-- **Sovereign's Insignia (`necklace`):** `+15` blocks Command aura, `-25%` Rally cooldown, `+15%` Chant Speed | Drawback: `-35%` personal Attack Damage and `+35%` Rally MP cost.
-- **Condensed Magicule Core (`charm`):** `+25%` Max Magicule & Aura, `+50%` Regen | Drawback: `-50%` Max Health.
-- **Umbral Cloak (`back`):** `+8` blocks Shadow Storage/Army radius, `-15%` Shadow/Warp MP cost, `-20%` Warp cooldown, `+10%` Shadow Ambush damage (`+1s` window), `+35%` Shadow Rest healing | Drawback: `+20%` damage taken under direct sunlight and `-15%` personal Armor.
-- **Crown of Gateways (`head` — Final Fused Relic):** crafted by fusing all **5** Relics + *Heart of Gateways* + 3x *Pure Magisteel Block*. Combines milder versions of all 5 bonuses plus Armor and Toughness with **zero drawbacks**.
+Earn rare materials from Gateway trials to forge powerful Relics that render directly in **3D on your character** (and can be hidden anytime using Curios's eye toggle):
 
-## In-Game Progress, Advancements & Skill Wiki
+- **6 Basic Relics (High Risk, High Reward):** *Adaptation Charm*, *Usurper's Seal*, *Sovereign's Insignia*, *Condensed Magicule Core*, *Umbral Cloak*, and *Forge Gauntlets* — each offering strong build-defining bonuses paired with a bold drawback.
+- **2 Intermediate Reliquaries (Animated):** *Eclipse Reliquary* and *Sovereign Forge Reliquary* — fuse 3 Basic Relics at full power while cutting their drawbacks in half.
+- **Crown of Gateways (Animated Final Relic):** Unite all 6 Basic Relics and the *Gateway Heart* into a radiant royal crown combining balanced bonuses from every line with **zero drawbacks**.
 
-- **`/aliran progress [all|adaptation|possession|command|shadow|gateways|race]`:** available to any Survival player (no OP required). Prints a live color-coded checklist matching your active config.
-- **Advancements Tab:** dedicated *Aliran Tensura Additions* advancement tree with 12 Advancements covering all 4 skill lines, Relics, Gateways, and *The Adapter* race (vanilla XP only, synced automatically on login and unlock).
-- **[Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) Support (`foxablazeaqzl_wiki`):** injects full descriptions (EN-US & PT-BR) for all 7 custom skills and 6 connected evolution trees.
+---
 
-## Built-In Gateways to Eternity Trials
+## 19 Gateway Trials (Optional)
 
-If **[Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity)** is installed, this mod adds **18** Tensura trials under the `tensura_ali_addon:` namespace without overriding vanilla gateways or other packs:
+With **[Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity)** installed, unlock **19 Tensura trials** packed with scaling waves, Unique monster finales (including the *Tempest Star Wolf* and *Elemental Colossus*), progressive treasure waves, and guaranteed Relic materials. Trials progress naturally through your Tensura advancements (can be toggled anytime in config), plus 3 extra endgame boss trials when **[Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses)** is installed.
 
-- **Horde Trials (with scaled Unique finales):** Goblin Patrol, Orc Raiders, Forest Hunt, Spider Swarm, Barghest Pack, **Direwolf Pack** (finale: **Tempest Star Wolf**), Lizardman Warband, Creature Horde, and Venomous Nest.
-- **Tensura Boss & Faction Trials:** Slime Surge, Dwargon's Retaliation, Orc Disaster, Otherworlder Gauntlet, Elemental Sanctum, and Hinata's Judgment.
-- **Endgame Trials (loaded only when [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) is installed):** Carrion's Hunt, Rimuru's Challenge, and Queen of Nightmares (Luminous).
+*Tip: Remove standalone `Tensura-Gateways` or `ZS-Tensura-Gateways` datapacks to avoid duplicate portals.*
 
-All 18 gateways feature configurable stat/EP scaling, combat skills, thematic Tensura Resistances/Nullifications, progressive wave loot (`1`–`3` rolls per wave), **4 rolls** of tiered treasure caches + **2 rolls** of thematic Tensura structure chests on every final wave, and guaranteed Relic Material drops. When **[Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters)** is installed, Unique finales also receive `tr_unique_monsters:unique_marker`.
+---
 
-*Note: Remove standalone `Tensura-Gateways` or `ZS-Tensura-Gateways` datapacks to avoid duplicate gateways.*
+## Built-In Progress Menu, Live HUD & Modpack Friendly
 
-## Configuration
+- **Tensura-Style Progress Menu:** Press **`K`** (configurable), click the quick button on Tensura's main menu, or run `/aliran gui` to see your Race, Skill lines, Gateway unlocks, and Relics at a glance.
+- **Clean Dynamic HUD:** Compact indicators appear above your hotbar only when active (*Umbral Domain*, *Shadow Ambush*, *Sunlight/Starlight/Underground* status, and live *Adaptation* progress) — customizable or toggleable in config.
+- **22 Custom Advancements & Full Config:** Track your journey with a dedicated Advancements tab and tweak any balance number right inside **Mods -> Aliran Tensura Additions -> Config**.
+- **Works Great in Modpacks:** Optional support for **JEI / EMI** (shows material drops, relic rules, and Gateway unlocks), **Tensura Skill Wiki**, **Apothic Attributes**, **Tensura: Unique Monsters**, and **Accessories**.
 
-Every threshold, cooldown, MP cost, EP requirement, skill list, relic modifier, visual toggle (`renderAdapterWheel`, `renderEquippedRelics`), and gateway multiplier can be customized in-game via **Mods -> Aliran Tensura Additions -> Config** (or `config/tensura_ali_addon-common.toml`).
+---
 
 ## Dependencies
 
 **Required:**
 - Minecraft 1.21.1 / [NeoForge](https://neoforged.net/) 21.1+
-- [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) (2.0.1.0+)
-- [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore) (4.0.0.0+)
-- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (NeoForge 1.21.1)
+- [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) (2.0.1.5+)
+- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (1.21.1 NeoForge)
 
-**Optional:**
-- [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) (5.1.0+) — enables all 18 built-in gateway trials, wave loot, scaling, and relic material drops
-- [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) (`foxablazeaqzl_wiki`) — displays custom skill descriptions and evolution trees in-game
-- [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters) (1.0.2+) — enables Unique monster marking on horde finales
-- [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) (`tensura_neb`) — enables the Carrion, Rimuru, and Luminous gateways
+**Recommended Optional Mods:**
+- [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) — unlocks all 19 Gateway trials and Relic crafting materials
+- [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) or [EMI](https://www.curseforge.com/minecraft/mc-mods/emi) — view drop locations, Relic details, and Gateway unlock requirements
+- [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) — browse all 12 new skills and evolution paths in-game
+- [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters) & [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) — extra Unique marking and 3 endgame boss trials
 
 ## Credits
 
-- **ManasMods** — authors of [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated), [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore), and [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses).
-- **TheIllusiveC4** — author of [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios).
-- **Shadows_of_Fire** — author of [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity).
-- **AblazeAQZL** — author of [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki).
-- **Noilib** — author of [Tensura: Gateways](https://www.curseforge.com/minecraft/data-packs/tensura-gateways) (MIT License), base for the boss trials and gear sets.
-- **Zeefski** — author of [ZS Tensura Gateways](https://www.curseforge.com/minecraft/data-packs/zs-tensura-gateways) (MIT License), inspiration for the horde trials, Unique monster finales, and Slime Surge recipe balance.
-- **Madtrent** — author of [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters).
+- **ManasMods** ([Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated), [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore), [Tensura: NEB](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses))
+- **TheIllusiveC4** ([Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)) · **Shadows_of_Fire** ([Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity)) · **AblazeAQZL** ([Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki))
+- **Noilib** & **Zeefski** ([Tensura: Gateways](https://www.curseforge.com/minecraft/data-packs/tensura-gateways) & [ZS Tensura Gateways](https://www.curseforge.com/minecraft/data-packs/zs-tensura-gateways), MIT License) · **Madtrent** ([Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters))
 
-This is an independent addon and is not affiliated with ManasMods. No third-party mod jars are bundled.
+*Independent community addon — not affiliated with ManasMods.*
 
 ---
 
@@ -120,19 +92,15 @@ This is an independent addon and is not affiliated with ManasMods. No third-part
 
 # Aliran Tensura Additions
 
-Addon para **[Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated)** no **Minecraft 1.21.1 ([NeoForge](https://neoforged.net/))**. Adiciona a raça inicial de desafio **O Adaptador** (4 estágios), **Roleta 3D de Adaptação**, **7 novas Unique e Ultimate Skills** em 4 linhas evolutivas, **6 Relíquias do [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)** com modelos 3D no jogador, **18 portais do [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity)** com loots por onda e escalonamento, `/aliran progress`, 12 Conquistas, integração opcional com o **[Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki)** e config completa dentro do jogo (`en_us` e `pt_br`).
+Uma grande expansão para **[Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated)** no **Minecraft 1.21.1 (NeoForge)**. Escolha entre **4 novas raças iniciais jogáveis** com visuais 3D animados no personagem, domine **12 novas skills** em 5 caminhos evolutivos, forje **9 Relíquias do Curios** com mecânicas de risco e recompensa, enfrente **19 portais de chefes e hordas** e acompanhe toda a sua jornada pelo **Menu de Progresso no estilo do Tensura** e **HUD dinâmica** (`en_us` e `pt_br`).
 
-### Conteúdo
-- **Raça Inicial — O Adaptador (4 estágios):** começa alto (`1.55x`) com pouca vida (`12 HP`) e encolhe até altura humana (`1.00x`, `100 HP`) conforme evolui; nasce com *Resistência Adaptativa*, bloqueia outras Unique/Ultimate Skills, acelera a adaptação e libera *Pulso Adaptativo*.
-- **Linha da Adaptação + Roleta 3D:** *Resistência Adaptativa* (obtida via Reencarnação ou raça *O Adaptador* por padrão; gatilhos naturais opcionais na config) -> *Senhor da Adaptação* (exige Maestria + Despertar + `1M EP` + `12` Resistências). Qualquer jogador com a linha ativa recebe a **Roleta 3D dourada** acima da cabeça, que gira ao adaptar (sincronizada no multiplayer).
-- **Linha da Possessão:** *Possessão Usurpadora* -> *Senhor da Possessão*, com absorção permanente de skills, modo Direto e corpos deixados permanentes por padrão.
-- **Linha do Comando:** *Senhor do Comando* (fusão de *Commander* dominada + *Spearhead* + Despertar + `1M EP`), com aura de `35` blocos, buffs pessoais, comandos, herança de subordinados e *Chamado Soberano*.
-- **Linha de Espaço e Sombras:** *Soberano das Sombras* (*Shadow Motion* + *Spatial Motion* dominadas + *Black Flame* + Seed/Egg + `350k EP`) -> *Senhor das Sombras* (*Soberano* + *Spatial Domination* dominadas + Despertar + `1.5M EP`), com *Caminhada Sombria* (sem sufocar/sem trava de luz), *Passo das Sombras*, *Emboscada das Sombras*, *Armazenamento Sombrio* para exército, *Exército em Área* (recolher/desdobrar + cura passiva na sombra) e `ISpatialMovement` completo.
-- **6 Relíquias Curios com Visual 3D:** *Amuleto da Adaptação*, *Selo do Usurpador*, *Insígnia do Soberano*, *Núcleo de Magicule Concentrado*, *Manto Umbral* (5 relíquias risco/recompensa) + *Coroa dos Portais* (funde todas as 5 sem colaterais). Renderizam em 3D no jogador e respeitam o botão de ocultar visual por slot do Curios.
-- **18 Portais do Gateways to Eternity:** 9 Hordas com finais Unique (incluindo *Alcateia de Direwolves* com chefe **Tempest Star Wolf**), 6 portais do Tensura base e 3 portais endgame (`tensura_neb`), com loots progressivos por onda, **4 rolls** de tesouro + **2 rolls** de baú temático na onda final e drops de materiais das Relíquias.
-- **Progresso, Conquistas e Wiki:** `/aliran progress` (sem OP), aba com 12 Advancements, suporte opcional ao *Tensura Skill Wiki* e config completa em **Mods -> Aliran Tensura Additions -> Config**.
-
-### Dependências e Créditos
-- **Obrigatórias:** [Tensura: Reincarnated](https://www.curseforge.com/minecraft/mc-mods/tensura-reincarnated) e [ManasCore](https://www.curseforge.com/minecraft/mc-mods/manascore) (ManasMods), [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) (TheIllusiveC4), [NeoForge](https://neoforged.net/) 1.21.1.
-- **Opcionais:** [Gateways to Eternity](https://www.curseforge.com/minecraft/mc-mods/gateways-to-eternity) (Shadows_of_Fire), [Tensura Skill Wiki](https://www.curseforge.com/minecraft/mc-mods/tensura-skill-wiki) (AblazeAQZL), [Tensura: Unique Monsters](https://www.curseforge.com/minecraft/mc-mods/tensura-unique-monsters) (Madtrent), [Tensura: Not Enough Bosses](https://www.curseforge.com/minecraft/mc-mods/tensura-not-enough-bosses) (ManasMods).
-- **Créditos dos portais (MIT):** Baseado em [Tensura: Gateways](https://www.curseforge.com/minecraft/data-packs/tensura-gateways) (Noilib) e [ZS Tensura Gateways](https://www.curseforge.com/minecraft/data-packs/zs-tensura-gateways) (Zeefski).
+### Principais Destaques
+- **4 Novas Raças Iniciais (4 estágios cada):**
+  - **O Adaptador:** começa gigante e frágil, evoluindo através da pura adaptação com a icônica **Roleta Dourada 3D** girando acima da cabeça.
+  - **Construto de Magicule:** golem blindado de magisteel com **Núcleo 3D** girando nas costas, sinergia de forja e escudo de *Sobrecarga*.
+  - **Nascido das Sombras:** ágil, evasivo e mortal na escuridão, capaz de invocar o *Domínio da Penumbra* para cegar inimigos e anular sua fraqueza ao sol.
+  - **Descendente Astral:** mago puro de alto dano com **Auréola de Constelação 3D** nos ombros, bônus sob o céu estrelado e o feixe perfurante *Selo Celestial*.
+- **12 Novas Skills (Ícones no estilo do Tensura):** desbloqueie Resistências e Nulificações reais com a linha da **Adaptação**, roube skills permanentemente com **Possessão**, lidere exércitos com **Comando**, caminhe e guarde subordinados nas **Sombras** e leve equipamentos além do limite com **Forja e Criação**.
+- **9 Relíquias em 3D (Curios):** 6 Relíquias Básicas (alto poder com contrapesos), 2 Relicários Intermediários animados (combinam 3 básicas com metade dos contrapesos) e a **Coroa dos Portais** (fusão final sem nenhum lado negativo).
+- **19 Portais de Desafio (Gateways to Eternity):** hordas com chefes Unique (como *Lobo Estrela da Tempestade* e *Colosso Elemental*), desbloqueio progressivo por conquistas, loots a cada onda e 3 desafios endgame extras com *Tensura: Not Enough Bosses*.
+- **Menu de Progresso (`K`) + HUD Limpa:** acompanhe raças, skills, portais e relíquias dentro do jogo, com suporte opcional a **JEI / EMI** e **Tensura Skill Wiki**.

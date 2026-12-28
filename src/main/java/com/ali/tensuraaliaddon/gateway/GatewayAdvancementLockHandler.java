@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -126,12 +127,19 @@ public final class GatewayAdvancementLockHandler {
     }
 
     /**
-     * Extracts the target Gateway ResourceLocation from a gateways:gate_pearl ItemStack
-     * without requiring a compile-time dependency on Gateways to Eternity.
+     * Extracts the target Gateway ResourceLocation from a gateways:gate_pearl ItemStack.
+     * Uses the typed Gateways bridge when Gateways to Eternity is installed, falling back to
+     * DataComponent NBT inspection cleanly in unit tests or standalone environments.
      */
     public static ResourceLocation extractGatewayId(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
+        }
+        if (ModList.get().isLoaded("gateways")) {
+            ResourceLocation typedId = GatewaysTypedBridge.extractGatewayId(stack);
+            if (typedId != null) {
+                return typedId;
+            }
         }
         if (!GATE_PEARL_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
             return null;

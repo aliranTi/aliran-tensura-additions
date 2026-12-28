@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.skill.adaptation;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.HudStatusSyncHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.registry.ModSkills;
@@ -276,6 +277,10 @@ public final class ResistanceAdaptationHelper {
                     ).withStyle(ChatFormatting.AQUA);
                 } else {
                     int pct = Math.max(1, Math.min(99, (int) Math.round(((requirement + resistInstance.getMastery()) / requirement) * 100.0D)));
+                    if (entity instanceof ServerPlayer sp) {
+                        int approxHits = Math.max(1, Math.min(hitsToUnlock, (int) Math.round((pct / 100.0D) * hitsToUnlock)));
+                        HudStatusSyncHandler.recordAdaptationProgress(sp, resistSkill.getName().getString(), approxHits, hitsToUnlock, false);
+                    }
                     lastActionBar = Component.translatable(
                             "message.tensura_ali_addon.adapting_resistance",
                             resistSkill.getName(),
@@ -307,6 +312,9 @@ public final class ResistanceAdaptationHelper {
                     }
                 } else {
                     nullifyProgress.putInt(key, currentHits);
+                    if (entity instanceof ServerPlayer sp) {
+                        HudStatusSyncHandler.recordAdaptationProgress(sp, nullificationSkill.getName().getString(), currentHits, hitsToNullify, true);
+                    }
                     lastActionBar = Component.translatable(
                             "message.tensura_ali_addon.adapting_nullification",
                             nullificationSkill.getName(),

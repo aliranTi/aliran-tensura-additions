@@ -34,7 +34,8 @@ public final class TensuraSkillWikiCompat {
         }
         forgeBus.addListener(TensuraSkillWikiCompat::onClientLoggingIn);
         forgeBus.addListener(TensuraSkillWikiCompat::onScreenOpening);
-        TensuraAliAddon.LOGGER.info("Detected {} — enabled optional Tensura Skill Wiki integration.", WIKI_MOD_ID);
+        forgeBus.addListener(TensuraSkillWikiCompat::onScreenInit);
+        TensuraAliAddon.LOGGER.info("Detected {} — enabled optional Tensura Skill Wiki & Skill Tree integration.", WIKI_MOD_ID);
     }
 
     private static void onClientLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -46,6 +47,16 @@ public final class TensuraSkillWikiCompat {
             return;
         }
         String className = event.getNewScreen().getClass().getName();
+        if (className.startsWith("com.foxablazeaqzl.wiki.")) {
+            ensureInjected();
+        }
+    }
+
+    private static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (event.getScreen() == null) {
+            return;
+        }
+        String className = event.getScreen().getClass().getName();
         if (className.startsWith("com.foxablazeaqzl.wiki.")) {
             ensureInjected();
         }
@@ -120,6 +131,13 @@ public final class TensuraSkillWikiCompat {
         if (!loadedField.getBoolean(null)) {
             Method reloadMethod = evoClass.getMethod("reload");
             reloadMethod.invoke(null);
+        } else {
+            // Trigger any pending language/resource reload BEFORE checking RAW_ROUTES so our routes are never wiped
+            try {
+                Method revisionMethod = evoClass.getMethod("revision");
+                revisionMethod.invoke(null);
+            } catch (NoSuchMethodException ignored) {
+            }
         }
 
         Field rawRoutesField = evoClass.getDeclaredField("RAW_ROUTES");
@@ -183,7 +201,7 @@ public final class TensuraSkillWikiCompat {
                 rl(TensuraAliAddon.MOD_ID, "usurping_possession"),
                 usurpingDesc, "poisonous_breath", "usurping_possession", true, true);
 
-        // 3) Usurping Possession (+ Body Double) -> Lord of Possession
+        // 3) Usurping Possession + Body Double -> Lord of Possession (full sequential tree)
         String lordPossDesc = "wiki.tensura_ali_addon.evolution.lord_of_possession.description";
         changed |= addRoute(rawRoutes, routeCtor,
                 rl(TensuraAliAddon.MOD_ID, "usurping_possession"),
@@ -192,7 +210,7 @@ public final class TensuraSkillWikiCompat {
         changed |= addRoute(rawRoutes, routeCtor,
                 rl("tensura", "body_double"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_possession"),
-                lordPossDesc, "body_double", "lord_of_possession", true, true);
+                lordPossDesc, "body_double", "lord_of_possession", true, false);
 
         // 4) Commander + Spearhead -> Lord of Command
         String lordCmdDesc = "wiki.tensura_ali_addon.evolution.lord_of_command.description";
@@ -205,7 +223,7 @@ public final class TensuraSkillWikiCompat {
                 rl(TensuraAliAddon.MOD_ID, "lord_of_command"),
                 lordCmdDesc, "spearhead", "lord_of_command", false, false);
 
-        // 5) Shadow Motion + Spatial Motion (+ Black Flame) -> Shadow Sovereign
+        // 5) Shadow Motion + Spatial Motion + Black Flame -> Shadow Sovereign (full sequential tree)
         String shadowUniqueDesc = "wiki.tensura_ali_addon.evolution.shadow_sovereign.description";
         changed |= addRoute(rawRoutes, routeCtor,
                 rl("tensura", "shadow_motion"),
@@ -218,9 +236,9 @@ public final class TensuraSkillWikiCompat {
         changed |= addRoute(rawRoutes, routeCtor,
                 rl("tensura", "black_flame"),
                 rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
-                shadowUniqueDesc, "black_flame", "shadow_sovereign", true, true);
+                shadowUniqueDesc, "black_flame", "shadow_sovereign", true, false);
 
-        // 6) Shadow Sovereign + Spatial Domination -> Lord of Shadows
+        // 6) Shadow Sovereign + Spatial Domination -> Lord of Shadows (connects Spatial tree to Lord of Shadows)
         String lordShadowDesc = "wiki.tensura_ali_addon.evolution.lord_of_shadows.description";
         changed |= addRoute(rawRoutes, routeCtor,
                 rl(TensuraAliAddon.MOD_ID, "shadow_sovereign"),
@@ -229,14 +247,19 @@ public final class TensuraSkillWikiCompat {
         changed |= addRoute(rawRoutes, routeCtor,
                 rl("tensura", "spatial_domination"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_shadows"),
-                lordShadowDesc, "spatial_domination", "lord_of_shadows", true, true);
+                lordShadowDesc, "spatial_domination", "lord_of_shadows", true, false);
 
-        // 7) Godly Craftsman -> Lord of Artifice
+        // 7) Researcher -> Godly Craftsman -> Lord of Artifice (complete 3-step Forge sequential tree)
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "researcher"),
+                rl("tensura", "godly_craftsman"),
+                "wiki.tensura_ali_addon.evolution.godly_craftsman.description",
+                "", "godly_craftsman_from_researcher", true, false);
         changed |= addRoute(rawRoutes, routeCtor,
                 rl("tensura", "godly_craftsman"),
                 rl(TensuraAliAddon.MOD_ID, "lord_of_artifice"),
                 "wiki.tensura_ali_addon.evolution.lord_of_artifice.description",
-                "", "", false, false);
+                "", "lord_of_artifice", false, false);
 
         if (changed) {
             Method rebuildMethod = evoClass.getDeclaredMethod("rebuildVisibleRoutes");

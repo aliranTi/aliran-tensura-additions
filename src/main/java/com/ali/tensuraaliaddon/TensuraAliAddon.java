@@ -6,6 +6,7 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.gateway.GatewayUniqueMarkerHandler;
+import com.ali.tensuraaliaddon.network.HudStatusSyncHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
@@ -95,8 +96,9 @@ public final class TensuraAliAddon {
         // Register Astral Kin race handler (starter injection + Sky dependency + melee vulnerability + Celestial Seal vulnerability marks)
         AstralRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
 
-        // Register /aliran progress command and mod Advancements sync
+        // Register /aliran progress & /aliran gui command, HUD status sync, and mod Advancements sync
         AliAddonCommands.register(NeoForge.EVENT_BUS);
+        HudStatusSyncHandler.register(NeoForge.EVENT_BUS);
         AliAdvancementHelper.register(NeoForge.EVENT_BUS);
 
         // Automatically evolve mastered Adaptive Resistance during Awakening if configured.

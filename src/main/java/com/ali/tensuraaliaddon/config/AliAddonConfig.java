@@ -293,6 +293,15 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue ARTIFICE_EXTRACT_COOLDOWN_SECONDS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ARTIFICE_ENCHANTMENT_BLACKLIST;
 
+    // Visual Overhaul, Progress GUI & Dynamic HUD Overlay (v1.10.0)
+    public static final ModConfigSpec.BooleanValue HUD_OVERLAY_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> HUD_OVERLAY_POSITION;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_UMBRAL_DOMAIN;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_SHADOW_AMBUSH;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_ENV_STATE;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_ADAPTATION_PROGRESS;
+    public static final ModConfigSpec.BooleanValue GUI_SHOW_TENSURA_MENU_BUTTON;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -1414,6 +1423,42 @@ public final class AliAddonConfig {
                         () -> "tensura:tsukumogami",
                         obj -> obj instanceof String s && ResourceLocation.tryParse(s) != null
                 );
+
+        builder.pop();
+
+        builder.comment("Settings for the Tensura-style Progress GUI and dynamic real-time HUD overlay")
+                .push("hud_and_gui");
+
+        HUD_OVERLAY_ENABLED = builder
+                .comment("If true, renders the compact dynamic HUD overlay for active Aliran Tensura Additions timers and states.")
+                .define("hudOverlayEnabled", true);
+
+        HUD_OVERLAY_POSITION = builder
+                .comment("HUD overlay anchor position: ABOVE_HOTBAR (default), TOP_LEFT, or TOP_RIGHT.")
+                .define("hudOverlayPosition", "ABOVE_HOTBAR",
+                        obj -> obj instanceof String s && ("ABOVE_HOTBAR".equalsIgnoreCase(s)
+                                || "TOP_LEFT".equalsIgnoreCase(s)
+                                || "TOP_RIGHT".equalsIgnoreCase(s)));
+
+        HUD_SHOW_UMBRAL_DOMAIN = builder
+                .comment("If true, displays active Umbral Domain stage and countdown on the HUD.")
+                .define("hudShowUmbralDomain", true);
+
+        HUD_SHOW_SHADOW_AMBUSH = builder
+                .comment("If true, displays the active Shadow Ambush strike window timer on the HUD.")
+                .define("hudShowShadowAmbush", true);
+
+        HUD_SHOW_ENV_STATE = builder
+                .comment("If true, displays active racial environmental states (Shadowborn direct sunlight penalty, Astral night starlight bonus, or Astral underground penalty) on the HUD.")
+                .define("hudShowEnvState", true);
+
+        HUD_SHOW_ADAPTATION_PROGRESS = builder
+                .comment("If true, displays the latest Resistance/Nullification currently adapting and hits remaining on the HUD.")
+                .define("hudShowAdaptationProgress", true);
+
+        GUI_SHOW_TENSURA_MENU_BUTTON = builder
+                .comment("If true, adds a non-Mixin quick-access button to Tensura's Main Menu screen to open Aliran's Progress GUI.")
+                .define("guiShowTensuraMenuButton", true);
 
         builder.pop();
 

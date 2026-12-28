@@ -29,10 +29,41 @@ neoForge {
 repositories {
     mavenLocal()
     mavenCentral()
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+    maven {
+        name = 'BlameJared JEI'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'Shadows of Fire'
+        url = 'https://maven.shadowsoffire.dev/releases'
+        content {
+            includeGroup 'dev.shadowsoffire'
+        }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
 }
 
 dependencies {
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly 'top.theillusivec4.curios:curios-neoforge:9.6.0+1.21.1'
+    compileOnly 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5'
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.21.2.313'
+    compileOnly 'dev.shadowsoffire:Placebo:1.21.1-9.9.1'
+    compileOnly 'curse.maven:gateways-to-eternity-417802:6926284'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
