@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.race.astral;
 
 import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.StaticRaceDisplayConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -10,7 +11,8 @@ import io.github.manasmods.manascore.skill.impl.SkillStorage;
 import io.github.manasmods.tensura.ability.SkillHelper;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.TensuraSkillInstance;
-import io.github.manasmods.tensura.race.TensuraRace;
+import io.github.manasmods.tensura.config.race.RaceConfig;
+import io.github.manasmods.tensura.race.template.DefaultRace;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.skill.ExtraSkills;
 import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
@@ -28,9 +30,22 @@ import java.util.Optional;
  * Shared base class for the 4-stage "Astral Kin" (Descendente Astral) starter race line:
  * Astral Kin (1) -> Starborn (2) -> Astral Sage (3) -> Celestial Sovereign (4).
  */
-public abstract class AbstractAstralRace extends TensuraRace {
+public abstract class AbstractAstralRace extends DefaultRace {
+    private final RaceConfig.Default displayConfig;
+
     protected AbstractAstralRace(Difficulty difficulty) {
         super(difficulty);
+        this.displayConfig = new StaticRaceDisplayConfig(this::getBaseAuraRange, this::getBaseMagiculeRange, 0.0D);
+    }
+
+    @Override
+    public RaceConfig.Default getDefaultConfig() {
+        return displayConfig;
+    }
+
+    @Override
+    public void applyDefaultAttributeModifiers() {
+        // Modifiers are explicitly defined per stage in each concrete Astral race constructor.
     }
 
     /**

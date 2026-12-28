@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.race.adapter;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.race.StaticRaceDisplayConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -10,7 +11,8 @@ import io.github.manasmods.manascore.skill.impl.SkillStorage;
 import io.github.manasmods.tensura.ability.SkillHelper;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.TensuraSkillInstance;
-import io.github.manasmods.tensura.race.TensuraRace;
+import io.github.manasmods.tensura.config.race.RaceConfig;
+import io.github.manasmods.tensura.race.template.DefaultRace;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.storage.Alignment;
 import io.github.manasmods.tensura.storage.TensuraStorages;
@@ -26,9 +28,28 @@ import java.util.Optional;
  * Shared base class for the 4-stage "The Adapter" starter challenge race line:
  * Adapter (1) -> Evolved Adapter (2) -> True Adapter (3) -> Apex Adapter (4).
  */
-public abstract class AbstractAdapterRace extends TensuraRace {
+public abstract class AbstractAdapterRace extends DefaultRace {
+    private final RaceConfig.Default displayConfig;
+
     protected AbstractAdapterRace(Difficulty difficulty) {
         super(difficulty);
+        double previewSize = switch (getAdapterStage()) {
+            case 1 -> 0.55D;
+            case 2 -> 0.35D;
+            case 3 -> 0.15D;
+            default -> 0.0D;
+        };
+        this.displayConfig = new StaticRaceDisplayConfig(this::getBaseAuraRange, this::getBaseMagiculeRange, previewSize);
+    }
+
+    @Override
+    public RaceConfig.Default getDefaultConfig() {
+        return displayConfig;
+    }
+
+    @Override
+    public void applyDefaultAttributeModifiers() {
+        // Modifiers are explicitly defined per stage in each concrete Adapter race constructor.
     }
 
     /**

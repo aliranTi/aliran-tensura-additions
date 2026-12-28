@@ -1,5 +1,29 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.10.2 — Reincarnation Race Menu Visibility & Full Race Info Fix (English — for CurseForge)
+
+### Fixed
+
+- **Custom Starter Races & Skill Persisted in Tensura's Reincarnation Menu:**
+  - Fixed `ReincarnationRaceInjector` only mutating `ReincarnationConfig` in memory without calling `config.save()`. Because `ManasCoreConfig` reloads `config/tensura/reincarnation_config.toml` from disk on every `PlayerJoin` before syncing configs to clients (`SyncConfigToClientPayload`), all 4 custom starter races (*The Adapter*, *Magisteel Automaton*, *Shadowkin*, *Astral Kin*) and *Adaptive Resistance* (`startingSkills`) were being wiped out as soon as a player joined a world.
+  - Also added all 4 custom starter races to Tensura's random reincarnation race pools (`randomRaces`, `reincarnationRandomRaces`, `reincarnationRandomRacesMastered`) so the Random Race option can roll them too.
+- **Full Info Box & Scale Preview in Tensura's `ReincarnationScreen`:**
+  - Migrated all 4 custom race lines from `TensuraRace` to `DefaultRace` (with a lightweight `StaticRaceDisplayConfig` adapter) so Tensura's Reincarnation screen renders Difficulty, Min/Max Aura & Magicule, Intrinsic Skills, full Race Descriptions, and accurate model preview scaling instead of leaving the info panel blank.
+
+---
+
+## v1.10.2 — Correção das Raças no Menu de Reencarnação do Tensura (Português)
+
+### Corrigido
+
+- **Raças Iniciais e Skill Persistidas no Menu de Reencarnação do Tensura:**
+  - Corrigido o `ReincarnationRaceInjector`, que antes alterava `ReincarnationConfig` apenas em memória sem chamar `config.save()`. Como o `ManasCoreConfig` recarrega `config/tensura/reincarnation_config.toml` do disco a cada entrada no mundo (`PlayerJoin`) antes de sincronizar as configs para os clientes (`SyncConfigToClientPayload`), as 4 raças iniciais (*The Adapter*, *Magisteel Automaton*, *Shadowkin*, *Astral Kin*) e *Adaptive Resistance* (`startingSkills`) eram apagadas no instante em que o jogador entrava no mundo.
+  - As 4 raças iniciais também foram incluídas nas listas de raça aleatória (`randomRaces`, `reincarnationRandomRaces`, `reincarnationRandomRacesMastered`) para poderem cair na opção Aleatória do menu.
+- **Painel de Informações Completo e Escala na `ReincarnationScreen`:**
+  - Migradas as 4 linhas de raças de `TensuraRace` para `DefaultRace` (com adaptador leve `StaticRaceDisplayConfig`), garantindo que a tela de Reencarnação do Tensura exiba Dificuldade, Aura/Magícula Mín-Máx, Skills Intrínsecas, Descrição completa da raça e a escala correta na prévia do personagem em vez de deixar o painel em branco.
+
+---
+
 ## v1.10.1 — Clickable GUI Requirement Checklists, Sequential Wiki Skill Trees & Polish (English — for CurseForge)
 
 ### Added

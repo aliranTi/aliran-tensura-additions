@@ -150,7 +150,7 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [ ] **Revisão Posterior dos Sprites de Itens *(Pendência planejada)*:** revisitar e refinar novamente os sprites dos itens (relíquias e materiais) após avaliação detalhada in-game para ajustes finos de silhueta e acabamento.
 
 ### Fase 7D (v2.0.0) — Raça Inicial: `Quimera Espiritual` *(Planejada)*
-- [ ] **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera* (evolução híbrida, sinergia com Adaptação/Possessão).
+- [ ] **Quimera Espiritual:** *Lesser Chimera -> Greater Chimera -> Prime Chimera -> Apex Chimera -> Absolute Being* (evolução híbrida, sinergia com Adaptação/Possessão).
 
 ---
 

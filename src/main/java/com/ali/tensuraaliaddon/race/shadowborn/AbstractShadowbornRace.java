@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.race.shadowborn;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.StaticRaceDisplayConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
@@ -11,7 +12,8 @@ import io.github.manasmods.manascore.skill.impl.SkillStorage;
 import io.github.manasmods.tensura.ability.SkillHelper;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.ability.TensuraSkillInstance;
-import io.github.manasmods.tensura.race.TensuraRace;
+import io.github.manasmods.tensura.config.race.RaceConfig;
+import io.github.manasmods.tensura.race.template.DefaultRace;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.skill.ExtraSkills;
 import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
@@ -32,9 +34,28 @@ import java.util.Optional;
  * Shared base class for the 4-stage "Shadowborn" (Nascido das Sombras) starter race line:
  * Shadowkin (1) -> Phantom Stalker (2) -> Umbral Lord (3) -> Abyssal Sovereign (4).
  */
-public abstract class AbstractShadowbornRace extends TensuraRace {
+public abstract class AbstractShadowbornRace extends DefaultRace {
+    private final RaceConfig.Default displayConfig;
+
     protected AbstractShadowbornRace(Difficulty difficulty) {
         super(difficulty);
+        double previewSize = switch (getShadowbornStage()) {
+            case 1 -> -0.10D;
+            case 2 -> -0.06D;
+            case 3 -> -0.03D;
+            default -> 0.0D;
+        };
+        this.displayConfig = new StaticRaceDisplayConfig(this::getBaseAuraRange, this::getBaseMagiculeRange, previewSize);
+    }
+
+    @Override
+    public RaceConfig.Default getDefaultConfig() {
+        return displayConfig;
+    }
+
+    @Override
+    public void applyDefaultAttributeModifiers() {
+        // Modifiers are explicitly defined per stage in each concrete Shadowborn race constructor.
     }
 
     /**
