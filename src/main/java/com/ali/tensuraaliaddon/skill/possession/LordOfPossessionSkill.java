@@ -119,8 +119,7 @@ public class LordOfPossessionSkill extends Skill implements ICloning {
             if (target == null) {
                 return;
             }
-            if (!PossessionEvolutionHelper.canPossessUltimate(target, player)) {
-                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            if (!PossessionEvolutionHelper.canPossessUltimate(target, player, true)) {
                 PossessionEvolutionHelper.playFailSound(level, player);
                 return;
             }
@@ -129,12 +128,7 @@ public class LordOfPossessionSkill extends Skill implements ICloning {
                 return;
             }
 
-            // Seamlessly leave the current body behind if not yet in Spiritual Form
-            if (!existence.isSpiritualForm()) {
-                PossessionSkill.turnSpiritual(instance, player, existence, bodyDespawnSeconds);
-            }
-
-            if (PossessionEvolutionHelper.possess(instance, player, existence, target, true)) {
+            if (PossessionEvolutionHelper.possess(instance, player, existence, target, true, true, bodyDespawnSeconds)) {
                 int cooldown = AliAddonConfig.POSSESSION_EVO_COOLDOWN_SECONDS.get();
                 if (cooldown > 0) {
                     instance.setCoolDown(cooldown, MODE_DIRECT_POSSESSION);
@@ -149,8 +143,7 @@ public class LordOfPossessionSkill extends Skill implements ICloning {
             if (target == null) {
                 return;
             }
-            if (!PossessionEvolutionHelper.canPossessUltimate(target, player)) {
-                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            if (!PossessionEvolutionHelper.canPossessUltimate(target, player, true)) {
                 PossessionEvolutionHelper.playFailSound(level, player);
                 return;
             }

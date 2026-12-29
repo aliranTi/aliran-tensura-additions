@@ -59,7 +59,7 @@ public abstract class AbstractAdapterRace extends DefaultRace {
 
     @Override
     public Alignment getAlignment() {
-        return Alignment.DEFAULT;
+        return Alignment.MAJIN;
     }
 
     @Override
@@ -116,18 +116,21 @@ public abstract class AbstractAdapterRace extends DefaultRace {
 
     public void ensureAdapterIntrinsicSkills(LivingEntity entity) {
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
-        ensureLearned(entity, storage, ModSkills.ADAPTIVE_PULSE.get(), false);
+        boolean modified = ensureLearned(entity, storage, ModSkills.ADAPTIVE_PULSE.get(), false);
         int stage = getAdapterStage();
         if (stage >= 4) {
-            ensureLearned(entity, storage, ModSkills.LORD_OF_ADAPTATION.get(), true);
+            modified |= ensureLearned(entity, storage, ModSkills.LORD_OF_ADAPTATION.get(), true);
         } else if (stage == 3 && !SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_ADAPTATION.get())) {
-            ensureLearned(entity, storage, ModSkills.ADAPTIVE_RESISTANCE.get(), true);
+            modified |= ensureLearned(entity, storage, ModSkills.ADAPTIVE_RESISTANCE.get(), true);
         }
-        storage.markDirty();
+        if (modified) {
+            storage.markDirty();
+        }
     }
 
-    private static void ensureLearned(LivingEntity entity, SkillStorage storage, ManasSkill skill, boolean autoToggle) {
-        if (!SkillUtils.hasSkillFully(entity, skill)) {
+    private static boolean ensureLearned(LivingEntity entity, SkillStorage storage, ManasSkill skill, boolean autoToggle) {
+        boolean newlyUnlocked = !SkillUtils.hasSkillFully(entity, skill);
+        if (newlyUnlocked) {
             TensuraSkillInstance skillInst = new TensuraSkillInstance(skill);
             skillInst.setMastery(0.0D);
             if (!SkillHelper.learnSkill(entity, skillInst, -1, Component.empty())) {
@@ -136,16 +139,24 @@ public abstract class AbstractAdapterRace extends DefaultRace {
         }
 
         Optional<ManasSkillInstance> finalInst = storage.getSkill(skill);
-        finalInst.ifPresent(inst -> {
-            if (inst.getMastery() < 0.0D) {
-                inst.setMastery(0.0D);
-            }
-            if (autoToggle && inst.canBeToggled(entity) && !inst.isToggled()) {
-                inst.setToggled(true);
-                inst.onToggleOn(entity);
-            }
+        if (finalInst.isEmpty()) {
+            return newlyUnlocked;
+        }
+        ManasSkillInstance inst = finalInst.get();
+        boolean changed = newlyUnlocked;
+        if (inst.getMastery() < 0.0D) {
+            inst.setMastery(0.0D);
+            changed = true;
+        }
+        // Only auto-toggle ON when the skill was just unlocked/restored, respecting manual toggle-OFF across relogs
+        if (changed && autoToggle && inst.canBeToggled(entity) && !inst.isToggled()) {
+            inst.setToggled(true);
+            inst.onToggleOn(entity);
+        }
+        if (changed) {
             inst.markDirty();
-        });
+        }
+        return changed;
     }
 
     @Override

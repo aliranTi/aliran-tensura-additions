@@ -129,8 +129,7 @@ public class UsurpingPossessionSkill extends Skill implements ICloning {
                 PossessionEvolutionHelper.playFailSound(level, player);
                 return;
             }
-            if (!PossessionEvolutionHelper.canPossessUnique(target, player, this)) {
-                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            if (!PossessionEvolutionHelper.canPossessUnique(target, player, this, true)) {
                 PossessionEvolutionHelper.playFailSound(level, player);
                 return;
             }

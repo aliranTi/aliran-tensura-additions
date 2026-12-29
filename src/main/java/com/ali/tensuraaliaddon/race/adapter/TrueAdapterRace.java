@@ -26,7 +26,7 @@ import java.util.Map;
  */
 public class TrueAdapterRace extends AbstractAdapterRace {
     public TrueAdapterRace() {
-        super(Difficulty.HARD);
+        super(Difficulty.EXTREME);
         // Refined form (1.15x scale) with low HP for its tier (40 HP = 20 hearts)
         addAttributeModifier(Attributes.SCALE, DEFAULT_RACE_ID, 0.15D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, 20.0D, AttributeModifier.Operation.ADD_VALUE);

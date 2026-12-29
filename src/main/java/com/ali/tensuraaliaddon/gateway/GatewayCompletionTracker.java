@@ -67,10 +67,12 @@ public final class GatewayCompletionTracker {
     }
 
     public static void register(IEventBus forgeBus) {
-        forgeBus.addListener(GatewayCompletionTracker::onLivingDeath);
         forgeBus.addListener(GatewayCompletionTracker::onPlayerClone);
         forgeBus.addListener(GatewayCompletionTracker::onPlayerLoggedIn);
-        registerNativeGatewaysCompletedHook(forgeBus);
+        if (isGatewaysModLoaded()) {
+            forgeBus.addListener(GatewayCompletionTracker::onLivingDeath);
+            registerNativeGatewaysCompletedHook(forgeBus);
+        }
     }
 
     /**

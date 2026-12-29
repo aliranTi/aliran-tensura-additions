@@ -113,9 +113,11 @@ public class LordOfCommandSkill extends Skill {
     @Override
     public void onToggleOn(ManasSkillInstance instance, LivingEntity entity) {
         double chantSpeed = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.COMMAND_EVO_CHANT_SPEED.get() : 3.0D;
+        // AttributeHelper.multiplyChantSpeed is idempotent (addPermanentAttributeIfHigher); always re-apply
+        // on toggle-on so CHANT_SPEED is restored after player death/respawn when transient attributes clear.
+        AttributeHelper.multiplyChantSpeed(entity, chantSpeed);
         CompoundTag tag = instance.getOrCreateTag();
-        if (!tag.contains(TAG_APPLIED_CHANT_SPEED)) {
-            AttributeHelper.multiplyChantSpeed(entity, chantSpeed);
+        if (!tag.contains(TAG_APPLIED_CHANT_SPEED) || Math.abs(tag.getDouble(TAG_APPLIED_CHANT_SPEED) - chantSpeed) > 1.0e-6D) {
             tag.putDouble(TAG_APPLIED_CHANT_SPEED, chantSpeed);
             instance.markDirty();
         }

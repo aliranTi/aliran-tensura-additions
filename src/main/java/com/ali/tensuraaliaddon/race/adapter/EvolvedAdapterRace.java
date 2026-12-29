@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public class EvolvedAdapterRace extends AbstractAdapterRace {
     public EvolvedAdapterRace() {
-        super(Difficulty.HARD);
+        super(Difficulty.EXTREME);
         // Condensing form (1.35x scale) with low HP (18 HP = 9 hearts)
         addAttributeModifier(Attributes.SCALE, DEFAULT_RACE_ID, 0.35D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.STEP_HEIGHT, DEFAULT_RACE_ID, 0.20D, AttributeModifier.Operation.ADD_VALUE);

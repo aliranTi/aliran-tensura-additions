@@ -69,6 +69,7 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue POSSESSION_EVO_BODY_DESPAWN_SECONDS;
     public static final ModConfigSpec.BooleanValue POSSESSION_EVO_RESPECT_NO_PLUNDERING_TAG;
     public static final ModConfigSpec.BooleanValue POSSESSION_EVO_PRESERVE_TARGET_MASTERY;
+    public static final ModConfigSpec.BooleanValue POSSESSION_REQUIRE_TARGET_PLAYER_POSSESSION_SKILL;
 
     // Ultimate Skill: Lord of Command (Commander + Spearhead)
     public static final ModConfigSpec.BooleanValue COMMAND_EVO_REQUIRE_AWAKENING;
@@ -602,6 +603,10 @@ public final class AliAddonConfig {
         POSSESSION_EVO_PRESERVE_TARGET_MASTERY = builder
                 .comment("If true, absorbed skills keep the target's positive mastery value instead of starting at 0.")
                 .define("preserveTargetMastery", false);
+
+        POSSESSION_REQUIRE_TARGET_PLAYER_POSSESSION_SKILL = builder
+                .comment("If true, Usurping Possession and Lord of Possession can only possess another player if that target player also owns a Possession skill/magic (so they are not stranded in Spiritual Form).")
+                .define("requireTargetPlayerPossessionSkill", true);
 
         builder.pop();
 

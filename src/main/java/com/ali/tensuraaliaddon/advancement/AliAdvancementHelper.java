@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.advancement;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
@@ -110,6 +111,14 @@ public final class AliAdvancementHelper {
             award(player, ADV_GATEWAY_MASTER);
         }
 
+        int adapterStage = AdapterRaceHandler.getAdapterStage(player);
+        if (adapterStage > 0) {
+            award(player, ADV_ADAPTER_ORIGIN);
+            if (adapterStage >= 4) {
+                award(player, ADV_APEX_ADAPTER);
+            }
+        }
+
         int constructStage = ConstructRaceHandler.getConstructStage(player);
         if (constructStage > 0) {
             award(player, ADV_CONSTRUCT_ORIGIN);
@@ -167,6 +176,21 @@ public final class AliAdvancementHelper {
             award(player, ADV_ROOT);
             award(player, ADV_LORD_OF_ARTIFICE);
         }
+    }
+
+    public static boolean isDone(ServerPlayer player, ResourceLocation advancementId) {
+        if (player == null || advancementId == null) {
+            return false;
+        }
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return false;
+        }
+        AdvancementHolder holder = server.getAdvancements().get(advancementId);
+        if (holder == null) {
+            return false;
+        }
+        return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     public static void award(ServerPlayer player, ResourceLocation advancementId) {

@@ -1,12 +1,15 @@
 package com.ali.tensuraaliaddon.compat;
 
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
+import com.ali.tensuraaliaddon.client.AstralHaloClientState;
+import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.HudStatusClientState;
-import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornDodgeMath;
+import com.ali.tensuraaliaddon.relic.RelicBitmasks;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -70,16 +73,33 @@ class ModpackCompatLogicTest {
     }
 
     @Test
-    void clientCachesClearCleanlyOnLogout() {
-        RelicVisualClientState.setMask(42, RelicVisualClientState.BIT_CROWN);
-        assertEquals(RelicVisualClientState.BIT_CROWN, RelicVisualClientState.getMask(42));
-        RelicVisualClientState.clear();
-        assertEquals(-1, RelicVisualClientState.getMask(42));
+    void clientCachesClearAndRemoveCleanly() {
+        assertEquals(0, RelicBitmasks.MASK_BASIC & RelicBitmasks.MASK_INTERMEDIATE);
+        assertEquals(0, RelicBitmasks.MASK_INTERMEDIATE & RelicBitmasks.MASK_ADVANCED);
 
         AdapterWheelClientState.handlePayload(42, 1, false, 3);
         assertEquals(3, AdapterWheelClientState.getSyncedTier(42));
-        AdapterWheelClientState.clear();
+        AdapterWheelClientState.remove(42);
         assertEquals(-1, AdapterWheelClientState.getSyncedTier(42));
+
+        ConstructCoreClientState.handlePayload(43, 2, true);
+        assertEquals(2, ConstructCoreClientState.getSyncedStage(43));
+        ConstructCoreClientState.remove(43);
+        assertEquals(-1, ConstructCoreClientState.getSyncedStage(43));
+
+        AstralHaloClientState.handlePayload(44, 4, true);
+        assertEquals(4, AstralHaloClientState.getSyncedStage(44));
+        AstralHaloClientState.clear();
+        assertEquals(-1, AstralHaloClientState.getSyncedStage(44));
+    }
+
+    @Test
+    void trackedGatewayAdvancementsFilterUnrelatedVanillaRecipes() {
+        assertTrue(GatewayAdvancementLockManager.isTrackedAdvancement(
+                ResourceLocation.fromNamespaceAndPath("tensura", "spirit_protector")));
+        assertFalse(GatewayAdvancementLockManager.isTrackedAdvancement(
+                ResourceLocation.fromNamespaceAndPath("minecraft", "recipes/tools/wooden_pickaxe")));
+        assertFalse(GatewayAdvancementLockManager.isTrackedAdvancement(null));
     }
 
     @Test
@@ -104,8 +124,14 @@ class ModpackCompatLogicTest {
 
     @Test
     void hudStatusClientStateTicksDownAndClearsCleanly() {
+        HudStatusClientState.clear();
+        int v0 = HudStatusClientState.getVersion();
+        assertFalse(HudStatusClientState.hasAnyActiveStatus());
+
         HudStatusClientState.update(40, 3, 20, true, HudStatusClientState.ENV_ASTRAL_STARLIGHT,
                 "Fire Resistance", 15, 60, false, 2, 7);
+        assertTrue(HudStatusClientState.getVersion() > v0);
+        assertTrue(HudStatusClientState.hasAnyActiveStatus());
         assertEquals(40, HudStatusClientState.getUmbralDomainTicks());
         assertEquals(3, HudStatusClientState.getUmbralDomainStage());
         assertEquals(20, HudStatusClientState.getShadowAmbushTicks());

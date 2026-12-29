@@ -7,14 +7,12 @@ import com.ali.tensuraaliaddon.client.AstralHaloClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.HudStatusClientState;
-import com.ali.tensuraaliaddon.client.RelicVisualClientState;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
-import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,9 +24,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.IntConsumer;
 
 public final class ModNetwork {
@@ -46,16 +42,11 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("8");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("9");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
                 ModNetwork::handleAdapterWheelSpin
-        );
-        registrar.playToClient(
-                RelicVisualSyncPayload.TYPE,
-                RelicVisualSyncPayload.STREAM_CODEC,
-                ModNetwork::handleRelicVisualSync
         );
         registrar.playToClient(
                 GatewayProgressSyncPayload.TYPE,
@@ -145,10 +136,6 @@ public final class ModNetwork {
         ));
     }
 
-    private static void handleRelicVisualSync(RelicVisualSyncPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> RelicVisualClientState.setMask(payload.entityId(), payload.mask()));
-    }
-
     private static void handleAdapterWheelSpin(AdapterWheelSpinPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> AdapterWheelClientState.handlePayload(
                 payload.entityId(),
@@ -196,41 +183,13 @@ public final class ModNetwork {
         }
     }
 
-    public static void syncRelicVisuals(LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) {
-            return;
-        }
-        int mask = RelicEffectHandler.getVisibleRelicMask(entity);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-                entity,
-                new RelicVisualSyncPayload(entity.getId(), mask)
-        );
-    }
-
-    public static void syncRelicVisualsTo(LivingEntity target, ServerPlayer viewer) {
-        if (target == null || viewer == null || target.level().isClientSide()) {
-            return;
-        }
-        int mask = RelicEffectHandler.getVisibleRelicMask(target);
-        if (mask > 0) {
-            PacketDistributor.sendToPlayer(
-                    viewer,
-                    new RelicVisualSyncPayload(target.getId(), mask)
-            );
-        }
-    }
-
     public static void syncGatewayProgress(ServerPlayer player) {
         if (player == null || player.level().isClientSide()) {
             return;
         }
         List<String> completedGateways = new ArrayList<>(GatewayCompletionTracker.getCompletedGateways(player));
-        Set<String> trackedAdvs = new LinkedHashSet<>();
-        for (GatewayAdvancementLockManager.GatewayLockRule rule : GatewayAdvancementLockManager.getDefaultRules().values()) {
-            trackedAdvs.addAll(rule.requiredAdvancements());
-        }
         List<String> earnedAdvs = new ArrayList<>();
-        for (String advStr : trackedAdvs) {
+        for (String advStr : GatewayAdvancementLockManager.getTrackedAdvancementStrings()) {
             ResourceLocation advId = ResourceLocation.tryParse(advStr);
             if (advId != null && GatewayAdvancementLockHandler.hasServerAdvancement(player, advId)) {
                 earnedAdvs.add(advStr);

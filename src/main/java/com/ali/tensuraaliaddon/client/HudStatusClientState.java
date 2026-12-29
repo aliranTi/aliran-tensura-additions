@@ -21,6 +21,7 @@ public final class HudStatusClientState {
     private static volatile boolean adaptIsNullification = false;
     private static volatile int adaptDisplayTicks = 0;
     private static volatile int absorbedSkillsCount = 0;
+    private static volatile int version = 0;
 
     private HudStatusClientState() {
     }
@@ -49,25 +50,33 @@ public final class HudStatusClientState {
         adaptIsNullification = adaptNull;
         adaptDisplayTicks = Math.max(0, adaptDispTicks);
         absorbedSkillsCount = Math.max(0, absorbed);
+        version++;
     }
 
     /**
      * Smoothly decrements client-side countdown timers each client tick between server syncs.
      */
     public static void tickDown() {
+        boolean changed = false;
         if (umbralDomainTicks > 0) {
             umbralDomainTicks--;
+            changed = true;
         }
         if (shadowAmbushTicks > 0) {
             shadowAmbushTicks--;
+            changed = true;
         }
         if (adaptDisplayTicks > 0) {
             adaptDisplayTicks--;
+            changed = true;
             if (adaptDisplayTicks == 0) {
                 adaptSkillKey = "";
                 adaptCurrent = 0;
                 adaptRequired = 0;
             }
+        }
+        if (changed) {
+            version++;
         }
     }
 
@@ -83,6 +92,18 @@ public final class HudStatusClientState {
         adaptIsNullification = false;
         adaptDisplayTicks = 0;
         absorbedSkillsCount = 0;
+        version++;
+    }
+
+    public static int getVersion() {
+        return version;
+    }
+
+    public static boolean hasAnyActiveStatus() {
+        return umbralDomainTicks > 0
+                || shadowAmbushTicks > 0
+                || envState != ENV_NONE
+                || hasActiveAdaptationIndicator();
     }
 
     public static int getUmbralDomainTicks() {

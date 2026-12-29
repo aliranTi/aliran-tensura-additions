@@ -33,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.Optional;
@@ -91,8 +92,16 @@ public final class GatewayUniqueMarkerHandler {
     }
 
     public static void register(IEventBus forgeBus) {
+        if (ModList.get() == null || !ModList.get().isLoaded("gateways")) {
+            return;
+        }
         forgeBus.addListener(GatewayUniqueMarkerHandler::onEntityJoinLevel);
         forgeBus.addListener(GatewayUniqueMarkerHandler::onServerTick);
+        forgeBus.addListener(GatewayUniqueMarkerHandler::onServerStopping);
+    }
+
+    private static void onServerStopping(ServerStoppingEvent event) {
+        PENDING_QUEUE.clear();
     }
 
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {

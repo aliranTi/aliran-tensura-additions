@@ -11,15 +11,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lightweight server-side coordinator that pushes HudStatusSyncPayload to clients
- * only when HUD timers, environmental states, or adaptation progress actually change.
+ * only when discrete HUD states change or active timer endpoints shift (zero redundant
+ * packets while timers count down smoothly on the client).
  */
 public final class HudStatusSyncHandler {
     private static final int ADAPT_HUD_DISPLAY_TICKS = 160; // 8 seconds after last adaptation hit
+    private static final long TIMER_DRIFT_TOLERANCE_TICKS = 3L;
 
     private record AdaptSnapshot(
             String skillKey,
@@ -30,8 +33,50 @@ public final class HudStatusSyncHandler {
     ) {
     }
 
+    private record SyncSnapshot(
+            boolean umbralActive,
+            int umbralStage,
+            long umbralEndTick,
+            boolean ambushActive,
+            boolean ambushUlt,
+            long ambushEndTick,
+            int envState,
+            boolean adaptActive,
+            String adaptKey,
+            int adaptCur,
+            int adaptReq,
+            boolean adaptNull,
+            int absorbed
+    ) {
+        boolean matchesWithoutDrift(SyncSnapshot other) {
+            if (other == null) {
+                return false;
+            }
+            if (umbralActive != other.umbralActive
+                    || umbralStage != other.umbralStage
+                    || ambushActive != other.ambushActive
+                    || ambushUlt != other.ambushUlt
+                    || envState != other.envState
+                    || adaptActive != other.adaptActive
+                    || adaptCur != other.adaptCur
+                    || adaptReq != other.adaptReq
+                    || adaptNull != other.adaptNull
+                    || absorbed != other.absorbed
+                    || !Objects.equals(adaptKey, other.adaptKey)) {
+                return false;
+            }
+            if (umbralActive && Math.abs(umbralEndTick - other.umbralEndTick) > TIMER_DRIFT_TOLERANCE_TICKS) {
+                return false;
+            }
+            if (ambushActive && Math.abs(ambushEndTick - other.ambushEndTick) > TIMER_DRIFT_TOLERANCE_TICKS) {
+                return false;
+            }
+            return true;
+        }
+    }
+
     private static final Map<UUID, AdaptSnapshot> LAST_ADAPT = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> LAST_SYNC_SIGNATURE = new ConcurrentHashMap<>();
+    private static final Map<UUID, SyncSnapshot> LAST_SYNC = new ConcurrentHashMap<>();
 
     private HudStatusSyncHandler() {
     }
@@ -69,12 +114,9 @@ public final class HudStatusSyncHandler {
         int ambushTicks = ShadowEvolutionHelper.getAmbushRemainingTicks(player);
         boolean ambushUlt = ambushTicks > 0 && ShadowEvolutionHelper.isAmbushUltimate(player);
 
-        int envState = HudStatusClientState.ENV_NONE;
-        if (ShadowbornRaceHandler.isSunlightPenaltyActive(player)) {
-            envState = HudStatusClientState.ENV_SHADOWBORN_SUNLIGHT;
-        } else {
-            envState = AstralRaceHandler.getEnvironmentalStateCode(player);
-        }
+        int envState = ShadowbornRaceHandler.isSunlightPenaltyActive(player)
+                ? HudStatusClientState.ENV_SHADOWBORN_SUNLIGHT
+                : AstralRaceHandler.getEnvironmentalStateCode(player);
 
         String adaptKey = "";
         int adaptCur = 0;
@@ -97,24 +139,27 @@ public final class HudStatusSyncHandler {
 
         int absorbed = PossessionEvolutionHelper.getAbsorbedSkillsCount(player);
 
-        // Coarse bucketed signature (buckets timers by 10 ticks) so idle players receive 0 packets
-        int sig = (umbralTicks / 10) * 31
-                + umbralStage * 7
-                + (ambushTicks / 10) * 13
-                + (ambushUlt ? 3 : 0)
-                + envState * 97
-                + adaptKey.hashCode()
-                + adaptCur * 17
-                + adaptReq * 19
-                + (adaptNull ? 5 : 0)
-                + (adaptDisp > 0 ? 1 : 0) * 23
-                + absorbed * 29;
+        SyncSnapshot current = new SyncSnapshot(
+                umbralTicks > 0,
+                umbralStage,
+                umbralTicks > 0 ? gameTime + umbralTicks : 0L,
+                ambushTicks > 0,
+                ambushUlt,
+                ambushTicks > 0 ? gameTime + ambushTicks : 0L,
+                envState,
+                adaptDisp > 0,
+                adaptKey,
+                adaptCur,
+                adaptReq,
+                adaptNull,
+                absorbed
+        );
 
-        Integer prevSig = LAST_SYNC_SIGNATURE.get(player.getUUID());
-        if (!force && prevSig != null && prevSig == sig) {
+        SyncSnapshot prev = LAST_SYNC.get(player.getUUID());
+        if (!force && current.matchesWithoutDrift(prev)) {
             return;
         }
-        LAST_SYNC_SIGNATURE.put(player.getUUID(), sig);
+        LAST_SYNC.put(player.getUUID(), current);
 
         ModNetwork.syncHudStatus(player, new HudStatusSyncPayload(
                 umbralTicks, umbralStage, ambushTicks, ambushUlt, envState,
@@ -134,13 +179,15 @@ public final class HudStatusSyncHandler {
 
     private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            LAST_SYNC.remove(player.getUUID());
             pushNow(player, true);
         }
     }
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID id = event.getEntity().getUUID();
-        LAST_ADAPT.remove(id);
-        LAST_SYNC_SIGNATURE.remove(id);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            LAST_ADAPT.remove(player.getUUID());
+            LAST_SYNC.remove(player.getUUID());
+        }
     }
 }

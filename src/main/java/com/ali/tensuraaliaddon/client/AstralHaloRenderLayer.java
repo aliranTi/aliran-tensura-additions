@@ -6,6 +6,7 @@ import com.ali.tensuraaliaddon.client.geo.RacialOrnamentGeoRenderer;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -18,8 +19,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * Renders the Blockbench/GeckoLib floating 3D Astral Constellation Halo behind Astral Kin shoulders.
+ * Renders the Blockbench/GeckoLib floating 3D Astral Constellation Halo above Astral Kin heads.
  * Backed by geo/astral_halo.geo.json and animations/astral_halo.animation.json.
+ * When the player also has the Adaptation Wheel active, this layer yields to AdapterWheelRenderLayer
+ * so both ornaments fuse seamlessly into the orbital Astral-Adaptation Wheel.
  */
 public class AstralHaloRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation HALO_TEXTURE = ResourceLocation.fromNamespaceAndPath(
@@ -27,15 +30,33 @@ public class AstralHaloRenderLayer extends RenderLayer<AbstractClientPlayer, Pla
             "textures/entity/adaptation_wheel.png"
     );
 
+    private static int cachedLocalEntityId = Integer.MIN_VALUE;
+    private static int cachedLocalTick = Integer.MIN_VALUE;
+    private static int cachedLocalStage = 0;
+
     private final RacialOrnamentAnimatable animatable = new RacialOrnamentAnimatable("astral_halo");
     private final RacialOrnamentGeoRenderer geoRenderer = new RacialOrnamentGeoRenderer();
 
-    private int cachedLocalEntityId = Integer.MIN_VALUE;
-    private int cachedLocalTick = Integer.MIN_VALUE;
-    private int cachedLocalStage = 0;
-
     public AstralHaloRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
         super(renderer);
+    }
+
+    static int resolveEffectiveStage(AbstractClientPlayer player) {
+        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ASTRAL_RENDER_HALO.get()) {
+            return 0;
+        }
+        if (player == Minecraft.getInstance().player) {
+            int pid = player.getId();
+            int tick = player.tickCount;
+            if (pid != cachedLocalEntityId || (tick - cachedLocalTick) >= 4 || tick < cachedLocalTick) {
+                cachedLocalEntityId = pid;
+                cachedLocalTick = tick;
+                cachedLocalStage = AstralRaceHandler.getAstralStage(player);
+            }
+            return cachedLocalStage;
+        }
+        int synced = AstralHaloClientState.getSyncedStage(player.getId());
+        return Math.max(0, synced);
     }
 
     @Override
@@ -57,25 +78,13 @@ public class AstralHaloRenderLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (ClientRenderCompat.isLocalFirstPersonBodyView(player)) {
             return;
         }
-        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ASTRAL_RENDER_HALO.get()) {
+
+        int stage = resolveEffectiveStage(player);
+        if (stage <= 0) {
             return;
         }
-
-        int stage;
-        if (player == Minecraft.getInstance().player) {
-            int pid = player.getId();
-            int tick = player.tickCount;
-            if (pid != cachedLocalEntityId || (tick - cachedLocalTick) >= 4 || tick < cachedLocalTick) {
-                cachedLocalEntityId = pid;
-                cachedLocalTick = tick;
-                cachedLocalStage = AstralRaceHandler.getAstralStage(player);
-            }
-            stage = cachedLocalStage;
-        } else {
-            int synced = AstralHaloClientState.getSyncedStage(player.getId());
-            stage = synced >= 0 ? synced : 0;
-        }
-        if (stage <= 0) {
+        // Yield when the player also has the Adaptation Wheel active; AdapterWheelRenderLayer renders the fused form.
+        if (AdapterWheelRenderLayer.resolveEffectiveTier(player) > 0) {
             return;
         }
 
@@ -109,13 +118,20 @@ public class AstralHaloRenderLayer extends RenderLayer<AbstractClientPlayer, Pla
         int frameArgb = (0xFF << 24) | (ringR << 16) | (ringG << 8) | ringB;
         int coreArgb = (0xFF << 24) | (starR << 16) | (starG << 8) | starB;
 
-        double animTime = ageInTicks * (1.0D + (stage - 1) * 0.25D + pulse * 2.0D);
-        animatable.prepareFrame(stage, frameArgb, coreArgb, LightTexture.FULL_BRIGHT, 0.0F, animTime);
+        // Use a strictly monotonic level-shared clock so GeckoLib never rewinds on pulse decay or stutters across multiplayer players
+        double levelClock = player.level().getGameTime() + partialTick;
+        animatable.prepareFrame(stage, frameArgb, coreArgb, LightTexture.FULL_BRIGHT, 0.0F, levelClock);
+
+        float scale = (1.05F + (stage - 1) * 0.05F) * (1.0F + pulse * 0.16F);
 
         poseStack.pushPose();
-        this.getParentModel().body.translateAndRotate(poseStack);
-        poseStack.translate(0.0F, 0.08F, 0.24F);
-        float scale = (0.95F + (stage - 1) * 0.05F) * (1.0F + pulse * 0.16F);
+        this.getParentModel().head.translateAndRotate(poseStack);
+        poseStack.translate(0.0F, -0.70F, 0.04F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(10.0F));
+        float extraStageDeg = stage > 1 ? (ageInTicks * (stage - 1) * 0.40F) : 0.0F;
+        if (extraStageDeg != 0.0F) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(extraStageDeg));
+        }
         poseStack.scale(scale, scale, scale);
 
         RenderType renderType = RenderType.entityCutoutNoCull(HALO_TEXTURE);

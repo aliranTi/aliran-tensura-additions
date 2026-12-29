@@ -24,6 +24,9 @@ import java.util.function.BiConsumer;
  * when Gateways to Eternity is absent.
  */
 public final class GatewaysTypedBridge {
+    private static final ResourceLocation GATE_PEARL_ID =
+            ResourceLocation.fromNamespaceAndPath("gateways", "gate_pearl");
+
     private GatewaysTypedBridge() {
     }
 
@@ -58,7 +61,7 @@ public final class GatewaysTypedBridge {
             return ItemStack.EMPTY;
         }
         try {
-            Item pearlItem = BuiltInRegistries.ITEM.get(GatewayAdvancementLockHandler.GATE_PEARL_ID);
+            Item pearlItem = BuiltInRegistries.ITEM.get(GATE_PEARL_ID);
             if (pearlItem == Items.AIR) {
                 return ItemStack.EMPTY;
             }
@@ -66,7 +69,8 @@ public final class GatewaysTypedBridge {
             ItemStack pearl = new ItemStack(pearlItem);
             GatePearlItem.setGate(pearl, holder);
             return pearl;
-        } catch (Throwable t) {
+        } catch (RuntimeException | LinkageError e) {
+            TensuraAliAddon.LOGGER.warn("Failed to create Gate Pearl stack for {}", gatewayId, e);
             return ItemStack.EMPTY;
         }
     }

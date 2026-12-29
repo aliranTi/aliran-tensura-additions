@@ -13,11 +13,11 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Compact, dynamic Tensura-styled HUD overlay rendered above the hotbar by default
- * (configurable to TOP_LEFT or TOP_RIGHT). Draws nothing when no tracked state is active.
+ * (configurable to TOP_LEFT or TOP_RIGHT). Zero per-frame allocations when idle, and
+ * caches built pills + widths until HudStatusClientState's version changes.
  */
 public final class AliranHudOverlay {
     public static final ResourceLocation LAYER_ID =
@@ -39,12 +39,18 @@ public final class AliranHudOverlay {
     private record HudPill(
             ResourceLocation icon,
             String text,
+            int width,
             int borderColor,
             int textColor,
             float progressRatio, // < 0 means no mini progress bar
             int barColor
     ) {
     }
+
+    private static int lastBuiltVersion = Integer.MIN_VALUE;
+    private static String lastLangCode = "";
+    private static List<HudPill> cachedPills = List.of();
+    private static int cachedTotalWidth = 0;
 
     private AliranHudOverlay() {
     }
@@ -61,13 +67,24 @@ public final class AliranHudOverlay {
         if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.HUD_OVERLAY_ENABLED.get()) {
             return;
         }
-
-        List<HudPill> pills = collectActivePills();
-        if (pills.isEmpty()) {
+        if (!HudStatusClientState.hasAnyActiveStatus()) {
             return;
         }
 
         Font font = mc.font;
+        int stateVersion = HudStatusClientState.getVersion();
+        String langCode = mc.getLanguageManager().getSelected();
+        if (stateVersion != lastBuiltVersion || !langCode.equals(lastLangCode)) {
+            rebuildCache(font);
+            lastBuiltVersion = stateVersion;
+            lastLangCode = langCode;
+        }
+
+        List<HudPill> pills = cachedPills;
+        if (pills.isEmpty()) {
+            return;
+        }
+
         String pos = AliAddonConfig.SPEC.isLoaded()
                 ? AliAddonConfig.HUD_OVERLAY_POSITION.get()
                 : "ABOVE_HOTBAR";
@@ -80,52 +97,45 @@ public final class AliranHudOverlay {
         if ("TOP_LEFT".equalsIgnoreCase(pos) || "TOP_RIGHT".equalsIgnoreCase(pos)) {
             boolean right = "TOP_RIGHT".equalsIgnoreCase(pos);
             int y = right ? 32 : 8;
-            for (HudPill pill : pills) {
-                int w = measurePillWidth(font, pill);
-                int x = right ? (screenW - w - 8) : 8;
-                drawPill(graphics, font, pill, x, y, w, pillH);
+            for (int i = 0; i < pills.size(); i++) {
+                HudPill pill = pills.get(i);
+                int x = right ? (screenW - pill.width() - 8) : 8;
+                drawPill(graphics, font, pill, x, y, pill.width(), pillH);
                 y += pillH + 3;
             }
         } else {
-            // Default: compact horizontal row centered neatly above the hotbar & survival bars
-            int totalW = 0;
-            int[] widths = new int[pills.size()];
-            for (int i = 0; i < pills.size(); i++) {
-                widths[i] = measurePillWidth(font, pills.get(i));
-                totalW += widths[i];
-                if (i > 0) totalW += gap;
-            }
-            int x = (screenW - totalW) / 2;
-            // Place cleanly above health/armor/food rows (creative has no survival bars)
+            int x = (screenW - cachedTotalWidth) / 2;
             int y = mc.player.isCreative() ? (screenH - 44) : (screenH - 64);
             for (int i = 0; i < pills.size(); i++) {
-                drawPill(graphics, font, pills.get(i), x, y, widths[i], pillH);
-                x += widths[i] + gap;
+                HudPill pill = pills.get(i);
+                drawPill(graphics, font, pill, x, y, pill.width(), pillH);
+                x += pill.width() + gap;
             }
         }
     }
 
-    private static List<HudPill> collectActivePills() {
+    private static void rebuildCache(Font font) {
         List<HudPill> list = new ArrayList<>(4);
 
         boolean showUmbral = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_UMBRAL_DOMAIN.get();
-        if (showUmbral && HudStatusClientState.getUmbralDomainTicks() > 0) {
-            double secs = HudStatusClientState.getUmbralDomainTicks() / 20.0D;
+        int umbralTicks = HudStatusClientState.getUmbralDomainTicks();
+        if (showUmbral && umbralTicks > 0) {
             String roman = toRoman(HudStatusClientState.getUmbralDomainStage());
             String label = Component.translatable("hud.tensura_ali_addon.umbral_domain",
-                    roman, String.format(Locale.ROOT, "%.1f", secs)).getString();
-            list.add(new HudPill(ICON_UMBRAL, label, 0xFF9E56D8, 0xFFEAD4FF, -1.0F, 0));
+                    roman, formatTenthsSeconds(umbralTicks)).getString();
+            list.add(new HudPill(ICON_UMBRAL, label, measurePillWidth(font, label), 0xFF9E56D8, 0xFFEAD4FF, -1.0F, 0));
         }
 
         boolean showAmbush = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_SHADOW_AMBUSH.get();
-        if (showAmbush && HudStatusClientState.getShadowAmbushTicks() > 0) {
-            double secs = HudStatusClientState.getShadowAmbushTicks() / 20.0D;
+        int ambushTicks = HudStatusClientState.getShadowAmbushTicks();
+        if (showAmbush && ambushTicks > 0) {
             boolean ult = HudStatusClientState.isShadowAmbushUltimate();
             String label = Component.translatable("hud.tensura_ali_addon.shadow_ambush",
-                    String.format(Locale.ROOT, "%.1f", secs)).getString();
+                    formatTenthsSeconds(ambushTicks)).getString();
             list.add(new HudPill(
                     ult ? ICON_SHADOW_ULT : ICON_SHADOW_UNIQUE,
                     label,
+                    measurePillWidth(font, label),
                     ult ? 0xFFD9A028 : 0xFF8B42D8,
                     ult ? 0xFFFFE694 : 0xFFE4C8FF,
                     -1.0F,
@@ -138,13 +148,13 @@ public final class AliranHudOverlay {
             int env = HudStatusClientState.getEnvState();
             if (env == HudStatusClientState.ENV_SHADOWBORN_SUNLIGHT) {
                 String label = Component.translatable("hud.tensura_ali_addon.env.sunlight").getString();
-                list.add(new HudPill(ICON_UMBRAL, label, 0xFFD85C3A, 0xFFFFB496, -1.0F, 0));
+                list.add(new HudPill(ICON_UMBRAL, label, measurePillWidth(font, label), 0xFFD85C3A, 0xFFFFB496, -1.0F, 0));
             } else if (env == HudStatusClientState.ENV_ASTRAL_STARLIGHT) {
                 String label = Component.translatable("hud.tensura_ali_addon.env.starlight").getString();
-                list.add(new HudPill(ICON_CELESTIAL, label, 0xFF4EC4F0, 0xFFD6F8FF, -1.0F, 0));
+                list.add(new HudPill(ICON_CELESTIAL, label, measurePillWidth(font, label), 0xFF4EC4F0, 0xFFD6F8FF, -1.0F, 0));
             } else if (env == HudStatusClientState.ENV_ASTRAL_UNDERGROUND) {
                 String label = Component.translatable("hud.tensura_ali_addon.env.underground").getString();
-                list.add(new HudPill(ICON_CELESTIAL, label, 0xFFB84C58, 0xFFFFB8C0, -1.0F, 0));
+                list.add(new HudPill(ICON_CELESTIAL, label, measurePillWidth(font, label), 0xFFB84C58, 0xFFFFB8C0, -1.0F, 0));
             }
         }
 
@@ -159,6 +169,7 @@ public final class AliranHudOverlay {
             list.add(new HudPill(
                     isNull ? ICON_ADAPT_ULT : ICON_ADAPT_UNIQUE,
                     label,
+                    measurePillWidth(font, label),
                     isNull ? 0xFFC89020 : 0xFF1A8C96,
                     isNull ? 0xFFFFE89A : 0xFFA8F8FF,
                     ratio,
@@ -166,29 +177,38 @@ public final class AliranHudOverlay {
             ));
         }
 
-        return list;
+        int totalW = 0;
+        for (int i = 0; i < list.size(); i++) {
+            totalW += list.get(i).width();
+            if (i > 0) {
+                totalW += 4;
+            }
+        }
+        cachedPills = list;
+        cachedTotalWidth = totalW;
     }
 
-    private static int measurePillWidth(Font font, HudPill pill) {
-        return 22 + font.width(pill.text()) + 6;
+    private static String formatTenthsSeconds(int ticks) {
+        int tenths = (Math.max(0, ticks) + 1) / 2;
+        return (tenths / 10) + "." + (tenths % 10);
+    }
+
+    private static int measurePillWidth(Font font, String text) {
+        return 22 + font.width(text) + 6;
     }
 
     private static void drawPill(GuiGraphics g, Font font, HudPill pill, int x, int y, int w, int h) {
-        // Tensura dark-abyssal navy card with metallic bevel border
         g.fill(x, y, x + w, y + h, 0xD8081C26);
         g.fill(x, y, x + w, y + 1, pill.borderColor());
         g.fill(x, y + h - 1, x + w, y + h, 0xE021262B);
         g.fill(x, y, x + 1, y + h, pill.borderColor());
         g.fill(x + w - 1, y, x + w, y + h, 0xE021262B);
 
-        // Crisp 12x12 square skill icon on left
         g.blit(pill.icon(), x + 3, y + 3, 12, 12, 0.0F, 0.0F, 32, 32, 32, 32);
 
-        // Label text
         int textY = pill.progressRatio() >= 0.0F ? (y + 3) : (y + 5);
         g.drawString(font, pill.text(), x + 19, textY, pill.textColor(), true);
 
-        // Optional micro progress bar along bottom inside pill
         if (pill.progressRatio() >= 0.0F) {
             int barX = x + 19;
             int barY = y + h - 4;

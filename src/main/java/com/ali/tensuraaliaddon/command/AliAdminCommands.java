@@ -400,7 +400,6 @@ public final class AliAdminCommands {
         }
         Holder.Reference<Enchantment> holder = holderOpt.get();
         ManasSkillInstance inst = ensureArtificeInstance(target);
-        LordOfArtificeSkill skill = ModSkills.LORD_OF_ARTIFICE.get();
 
         // Write directly into StoredEnchantments so admin can even set higher/exact levels cleanly
         ItemEnchantments current = IResearcherEnchanter.getAllEnchantments(target, inst);
@@ -663,20 +662,19 @@ public final class AliAdminCommands {
         }
     }
 
+    private static volatile Map<String, ManasSkill> cachedModSkillMap;
+
     private static Map<String, ManasSkill> getModSkillMap() {
+        Map<String, ManasSkill> cached = cachedModSkillMap;
+        if (cached != null) {
+            return cached;
+        }
         Map<String, ManasSkill> map = new LinkedHashMap<>();
-        map.put("adaptive_resistance", ModSkills.ADAPTIVE_RESISTANCE.get());
-        map.put("lord_of_adaptation", ModSkills.LORD_OF_ADAPTATION.get());
-        map.put("usurping_possession", ModSkills.USURPING_POSSESSION.get());
-        map.put("lord_of_possession", ModSkills.LORD_OF_POSSESSION.get());
-        map.put("lord_of_command", ModSkills.LORD_OF_COMMAND.get());
-        map.put("shadow_sovereign", ModSkills.SHADOW_SOVEREIGN.get());
-        map.put("lord_of_shadows", ModSkills.LORD_OF_SHADOWS.get());
-        map.put("lord_of_artifice", ModSkills.LORD_OF_ARTIFICE.get());
-        map.put("core_overload", ModSkills.CORE_OVERLOAD.get());
-        map.put("adaptive_pulse", ModSkills.ADAPTIVE_PULSE.get());
-        map.put("umbral_domain", ModSkills.UMBRAL_DOMAIN.get());
-        map.put("celestial_seal", ModSkills.CELESTIAL_SEAL.get());
-        return map;
+        for (var entry : ModSkills.SKILLS.getEntries()) {
+            map.put(entry.getId().getPath(), entry.get());
+        }
+        Map<String, ManasSkill> unmodifiable = java.util.Collections.unmodifiableMap(map);
+        cachedModSkillMap = unmodifiable;
+        return unmodifiable;
     }
 }

@@ -32,11 +32,10 @@ public final class AdapterWheelClientState {
             state.lastUpdatedMs = now;
             return state;
         });
+    }
 
-        // Periodic lightweight cleanup to prevent stale IDs across long sessions
-        if (STATES.size() > 128) {
-            STATES.entrySet().removeIf(entry -> (now - entry.getValue().lastUpdatedMs) > 60_000L);
-        }
+    public static void remove(int entityId) {
+        STATES.remove(entityId);
     }
 
     public static int getSyncedTier(int entityId) {

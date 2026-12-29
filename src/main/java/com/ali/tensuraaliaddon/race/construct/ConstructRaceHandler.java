@@ -103,14 +103,18 @@ public final class ConstructRaceHandler {
         if (player == null || !player.isAlive()) {
             return;
         }
+        boolean needsSink = player.isInWater()
+                && !player.getAbilities().flying
+                && !player.isSpectator()
+                && !player.isSwimming();
+        boolean needsSync = player instanceof ServerPlayer && (player.tickCount % 20) == 0;
+        if (!needsSink && !needsSync) {
+            return;
+        }
         int stage = getConstructStage(player);
 
         // Heavy Body underwater sinking (Stages 1-3, runs on both sides for smooth client physics)
-        if (stage >= 1 && stage <= 3
-                && player.isInWater()
-                && !player.getAbilities().flying
-                && !player.isSpectator()
-                && !player.isSwimming()) {
+        if (needsSink && stage >= 1 && stage <= 3) {
             double sinkPull = switch (stage) {
                 case 1 -> 0.024D;
                 case 2 -> 0.018D;
@@ -122,7 +126,7 @@ public final class ConstructRaceHandler {
             }
         }
 
-        if (player instanceof ServerPlayer serverPlayer && (serverPlayer.tickCount % 20) == 0) {
+        if (needsSync && player instanceof ServerPlayer serverPlayer) {
             int prev = serverPlayer.getPersistentData().getInt(TAG_LAST_SYNCED_STAGE);
             if (stage != prev) {
                 serverPlayer.getPersistentData().putInt(TAG_LAST_SYNCED_STAGE, stage);

@@ -139,8 +139,38 @@ public class CelestialSealSkill extends Skill {
             default -> 0.45D;
         };
 
-        // Sample along the beam for particles & piercing entity hits
-        Set<LivingEntity> hitTargets = new HashSet<>();
+        // Single enclosing AABB query + ray-clip test for piercing hits (avoids up to 69 getEntitiesOfClass calls/cast)
+        Vec3 beamEnd = start.add(look.scale(beamLen));
+        AABB beamBounds = new AABB(start, beamEnd).inflate(1.25D);
+        List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(
+                LivingEntity.class,
+                beamBounds,
+                target -> target != entity && target.isAlive() && !isAllied(entity, target)
+        );
+        int hitCount = 0;
+        for (LivingEntity target : candidates) {
+            if (target.getBoundingBox().inflate(0.85D).clip(start, beamEnd).isEmpty()) {
+                continue;
+            }
+            hitCount++;
+            target.hurt(serverLevel.damageSources().indirectMagic(entity, entity), damage);
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, markDurationSeconds * 20, 0, false, true, true));
+            AstralRaceHandler.applyMagicVulnerabilityMark(target, markDurationSeconds, vulnBonus);
+
+            serverLevel.sendParticles(
+                    ParticleTypes.ENCHANT,
+                    target.getX(),
+                    target.getY() + target.getBbHeight() * 0.55D,
+                    target.getZ(),
+                    16,
+                    0.45D,
+                    0.5D,
+                    0.45D,
+                    0.15D
+            );
+        }
+
+        // Sample along the beam for particles only
         int steps = Math.max(8, (int) Math.ceil(beamLen * 1.5D));
         for (int i = 1; i <= steps; i++) {
             double dist = (beamLen * i) / steps;
@@ -151,30 +181,6 @@ public class CelestialSealSkill extends Skill {
             }
             if ((i % 3) == 0) {
                 serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, pt.x, pt.y, pt.z, 1, 0.08D, 0.08D, 0.08D, 0.01D);
-            }
-
-            AABB probe = new AABB(pt, pt).inflate(0.85D);
-            List<LivingEntity> nearby = serverLevel.getEntitiesOfClass(LivingEntity.class, probe);
-            for (LivingEntity target : nearby) {
-                if (target == entity || !target.isAlive() || hitTargets.contains(target) || isAllied(entity, target)) {
-                    continue;
-                }
-                hitTargets.add(target);
-                target.hurt(serverLevel.damageSources().indirectMagic(entity, entity), damage);
-                target.addEffect(new MobEffectInstance(MobEffects.GLOWING, markDurationSeconds * 20, 0, false, true, true));
-                AstralRaceHandler.applyMagicVulnerabilityMark(target, markDurationSeconds, vulnBonus);
-
-                serverLevel.sendParticles(
-                        ParticleTypes.ENCHANT,
-                        target.getX(),
-                        target.getY() + target.getBbHeight() * 0.55D,
-                        target.getZ(),
-                        16,
-                        0.45D,
-                        0.5D,
-                        0.45D,
-                        0.15D
-                );
             }
         }
 
@@ -211,7 +217,7 @@ public class CelestialSealSkill extends Skill {
         if (entity instanceof ServerPlayer player) {
             int vulnPct = (int) Math.round(vulnBonus * 100.0D);
             player.displayClientMessage(
-                    Component.translatable("message.tensura_ali_addon.celestial_seal_hit", hitTargets.size(), vulnPct)
+                    Component.translatable("message.tensura_ali_addon.celestial_seal_hit", hitCount, vulnPct)
                             .withStyle(ChatFormatting.AQUA),
                     true
             );

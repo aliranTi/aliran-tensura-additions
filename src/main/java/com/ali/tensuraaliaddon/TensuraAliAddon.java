@@ -61,8 +61,9 @@ public final class TensuraAliAddon {
         // also unlock resistances and evolve them into Nullifications.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, this::onEffectApplicable);
 
-        // Register natural acquisition triggers for Adaptive Resistance
+        // Register natural acquisition triggers and deferred awakening evolution for Adaptive Resistance
         AdaptationTriggerHandler.register(NeoForge.EVENT_BUS);
+        ResistanceAdaptationHelper.registerEvents(NeoForge.EVENT_BUS);
 
         // Register evolution triggers for Lord of Possession (mastered Possession + Great Sage + Gluttony)
         PossessionEvolutionHelper.registerEvents(NeoForge.EVENT_BUS);
@@ -101,10 +102,11 @@ public final class TensuraAliAddon {
         HudStatusSyncHandler.register(NeoForge.EVENT_BUS);
         AliAdvancementHelper.register(NeoForge.EVENT_BUS);
 
-        // Automatically evolve mastered Adaptive Resistance during Awakening if configured.
+        // Defer Adaptive Resistance awakening evolution by 1 tick so RaceHelper.awakening
+        // applies the post-awakening EP multiplier and checks event cancellation first.
         TensuraEntityEvents.AWAKENING_EVENT.register((entity, canAwaken) -> {
             if (entity != null && !entity.level().isClientSide() && AliAddonConfig.UNIQUE_EVOLVE_ON_AWAKENING.get()) {
-                ResistanceAdaptationHelper.tryEvolveOnAwakening(entity);
+                ResistanceAdaptationHelper.scheduleAwakeningCheck(entity);
             }
             return EventResult.pass();
         });

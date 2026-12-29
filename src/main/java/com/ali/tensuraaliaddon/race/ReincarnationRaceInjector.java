@@ -73,8 +73,8 @@ public final class ReincarnationRaceInjector {
                 config.save();
                 TensuraAliAddon.LOGGER.info("Saved {} ({}) into Tensura reincarnation_config.toml.", displayName, raceId);
             }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not inject {} into Tensura reincarnation config.", displayName, t);
+        } catch (Exception e) {
+            TensuraAliAddon.LOGGER.warn("Could not inject {} into Tensura reincarnation config.", displayName, e);
         }
     }
 
@@ -98,8 +98,8 @@ public final class ReincarnationRaceInjector {
                     TensuraAliAddon.LOGGER.info("Saved {} ({}) into Tensura reincarnation startingSkills.", displayName, skillId);
                 }
             }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not inject {} into Tensura reincarnation starting skills.", displayName, t);
+        } catch (Exception e) {
+            TensuraAliAddon.LOGGER.warn("Could not inject {} into Tensura reincarnation starting skills.", displayName, e);
         }
     }
 

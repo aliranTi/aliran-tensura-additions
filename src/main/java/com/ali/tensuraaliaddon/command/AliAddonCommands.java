@@ -34,6 +34,7 @@ import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
+import io.github.manasmods.tensura.util.EnergyHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -528,13 +529,15 @@ public final class AliAddonCommands {
         if (AliAddonConfig.ARTIFICE_REQUIRE_GODLY_CRAFTSMAN_MASTERED.get()) {
             sendSkillMasteryLine(player, storage, UniqueSkills.GODLY_CRAFTSMAN.get(), true);
         } else {
-            boolean ok = SkillUtils.isSkillMastered(player, UniqueSkills.RESEARCHER.get())
-                    || SkillUtils.hasSkillFully(player, UniqueSkills.GODLY_CRAFTSMAN.get());
-            if (ok) {
+            boolean hasCraftsman = SkillUtils.hasSkillFully(player, UniqueSkills.GODLY_CRAFTSMAN.get());
+            boolean hasMasteredResearcher = SkillUtils.isSkillMastered(player, UniqueSkills.RESEARCHER.get());
+            if (hasCraftsman) {
                 sendChecklistLine(player, true, Component.translatable(
                         "command.tensura_ali_addon.progress.req.skill_unlocked",
                         UniqueSkills.GODLY_CRAFTSMAN.get().getName()
                 ));
+            } else if (hasMasteredResearcher) {
+                sendSkillMasteryLine(player, storage, UniqueSkills.RESEARCHER.get(), true);
             } else {
                 sendSkillMasteryLine(player, storage, UniqueSkills.RESEARCHER.get(), true);
             }
@@ -854,7 +857,7 @@ public final class AliAddonCommands {
             ).withStyle(ChatFormatting.YELLOW));
         }
 
-        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        double currentEp = EnergyHelper.getBaseMaxEP(player);
         int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
         int nulls = ResistCountEvolutionRequirement.countUnlocked(player, true);
         IExistence existence = TensuraStorages.getExistenceFrom(player);
@@ -934,7 +937,7 @@ public final class AliAddonCommands {
             ).withStyle(ChatFormatting.YELLOW));
         }
 
-        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        double currentEp = EnergyHelper.getBaseMaxEP(player);
         int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
         IExistence existence = TensuraStorages.getExistenceFrom(player);
         SkillStorage storage = SkillAPI.getSkillsFrom(player);
@@ -998,7 +1001,7 @@ public final class AliAddonCommands {
             ).withStyle(ChatFormatting.YELLOW));
         }
 
-        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        double currentEp = EnergyHelper.getBaseMaxEP(player);
         int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
         IExistence existence = TensuraStorages.getExistenceFrom(player);
         SkillStorage storage = SkillAPI.getSkillsFrom(player);
@@ -1096,7 +1099,7 @@ public final class AliAddonCommands {
             ).withStyle(ChatFormatting.YELLOW));
         }
 
-        double currentEp = PossessionEvolutionHelper.getEffectiveEp(player);
+        double currentEp = EnergyHelper.getBaseMaxEP(player);
         int resists = ResistCountEvolutionRequirement.countUnlocked(player, false);
         IExistence existence = TensuraStorages.getExistenceFrom(player);
         SkillStorage storage = SkillAPI.getSkillsFrom(player);

@@ -1,5 +1,7 @@
 package com.ali.tensuraaliaddon.client.geo;
 
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -13,6 +15,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  */
 public final class RacialOrnamentAnimatable implements GeoAnimatable {
     private final String ornamentId;
+    private final ResourceLocation modelResource;
+    private final ResourceLocation animationResource;
     private final RawAnimation idleAnimation;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, false);
 
@@ -26,11 +30,21 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
 
     public RacialOrnamentAnimatable(String ornamentId) {
         this.ornamentId = ornamentId;
+        this.modelResource = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "geo/" + ornamentId + ".geo.json");
+        this.animationResource = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "animations/" + ornamentId + ".animation.json");
         this.idleAnimation = RawAnimation.begin().thenLoop("animation." + ornamentId + ".idle");
     }
 
     public String getOrnamentId() {
         return ornamentId;
+    }
+
+    public ResourceLocation getModelResource() {
+        return modelResource;
+    }
+
+    public ResourceLocation getAnimationResource() {
+        return animationResource;
     }
 
     public void prepareFrame(int stage, int frameArgb, int coreArgb, int frameLight, float extraSpinDeg, double tickTime) {

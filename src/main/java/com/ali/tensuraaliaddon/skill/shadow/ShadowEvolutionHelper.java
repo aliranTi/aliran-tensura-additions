@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
+import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
 import dev.architectury.event.EventResult;
 import io.github.manasmods.manascore.skill.api.ManasSkill;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
@@ -63,6 +64,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.List;
@@ -135,6 +137,14 @@ public final class ShadowEvolutionHelper {
 
         forgeBus.addListener(ShadowEvolutionHelper::onPlayerTick);
         forgeBus.addListener(ShadowEvolutionHelper::onLivingIncomingDamage);
+        forgeBus.addListener(ShadowEvolutionHelper::onPlayerLoggedOut);
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            PENDING_CHECKS.remove(event.getEntity().getUUID());
+            IN_EVOLUTION.remove(event.getEntity().getUUID());
+        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -142,10 +152,11 @@ public final class ShadowEvolutionHelper {
             return;
         }
 
-        // Refresh Shadow Ambush window while inside Shadow Step
-        if (player.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.SHADOW_STEP))) {
+        // Refresh Shadow Ambush window every 10 ticks while inside Shadow Step (window lasts 60+ ticks)
+        if ((player.tickCount % 10) == 0
+                && player.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.SHADOW_STEP))) {
             boolean hasUlt = hasToggledOrUnlocked(player, ModSkills.LORD_OF_SHADOWS.get(), false);
-            boolean hasUnique = hasToggledOrUnlocked(player, ModSkills.SHADOW_SOVEREIGN.get(), false);
+            boolean hasUnique = !hasUlt && hasToggledOrUnlocked(player, ModSkills.SHADOW_SOVEREIGN.get(), false);
             if (hasUlt || hasUnique) {
                 primeAmbushWindow(player, hasUlt);
             }
@@ -507,16 +518,16 @@ public final class ShadowEvolutionHelper {
             instance.markDirty();
         }
 
-        // No air drain, no light-level restriction!
-        entity.addEffect(new MobEffectInstance(
-                TensuraMobEffects.getReference(TensuraMobEffects.SHADOW_STEP),
-                10,
-                isUltimate ? 1 : 0,
-                false,
-                false,
-                false
-        ));
-        primeAmbushWindow(entity, isUltimate);
+        // No air drain, no light-level restriction — refresh effect only when missing or low duration
+        var shadowStepRef = TensuraMobEffects.getReference(TensuraMobEffects.SHADOW_STEP);
+        int amp = isUltimate ? 1 : 0;
+        MobEffectInstance existingStep = entity.getEffect(shadowStepRef);
+        if (existingStep == null || existingStep.getAmplifier() < amp || existingStep.getDuration() <= 5) {
+            entity.addEffect(new MobEffectInstance(shadowStepRef, 12, amp, false, false, false));
+        }
+        if (heldTicks == 0 || (heldTicks % 10) == 0) {
+            primeAmbushWindow(entity, isUltimate);
+        }
         return true;
     }
 
@@ -839,33 +850,39 @@ public final class ShadowEvolutionHelper {
             if (customData == null || bucketData == null) {
                 continue;
             }
+            // Read-only fast-path via getUnsafe() to avoid deep-copying full entity NBT for healthy subordinates
+            @SuppressWarnings("deprecation")
+            CompoundTag roCustom = customData.getUnsafe();
+            @SuppressWarnings("deprecation")
+            CompoundTag roEntity = bucketData.getUnsafe();
+
+            double maxHp = roCustom.getDouble(TAG_SHADOW_MAX_HP);
+            double curHp = roEntity.contains("Health") ? roEntity.getFloat("Health") : roCustom.getDouble("ShadowHP");
+            double maxShp = roCustom.getDouble(TAG_SHADOW_MAX_SHP);
+            double curShp = roCustom.getDouble("ShadowSHP");
+
+            boolean needsHp = maxHp > 0.0D && curHp < maxHp;
+            boolean needsShp = maxShp > 0.0D && curShp < maxShp;
+            if (!needsHp && !needsShp) {
+                continue;
+            }
+
             CompoundTag customTag = customData.copyTag();
             CompoundTag entityTag = bucketData.copyTag();
 
-            double maxHp = customTag.getDouble(TAG_SHADOW_MAX_HP);
-            double curHp = entityTag.contains("Health") ? entityTag.getFloat("Health") : customTag.getDouble("ShadowHP");
-            boolean updated = false;
-
-            if (maxHp > 0.0D && curHp < maxHp) {
+            if (needsHp) {
                 double newHp = Math.min(maxHp, curHp + maxHp * healPct);
                 entityTag.putFloat("Health", (float) newHp);
                 customTag.putDouble("ShadowHP", newHp);
-                updated = true;
             }
-
-            double maxShp = customTag.getDouble(TAG_SHADOW_MAX_SHP);
-            double curShp = customTag.getDouble("ShadowSHP");
-            if (maxShp > 0.0D && curShp < maxShp) {
+            if (needsShp) {
                 double newShp = Math.min(maxShp, curShp + maxShp * healPct);
                 customTag.putDouble("ShadowSHP", newShp);
-                updated = true;
             }
 
-            if (updated) {
-                stack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(entityTag));
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(customTag));
-                anyChanged = true;
-            }
+            stack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(entityTag));
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(customTag));
+            anyChanged = true;
         }
         if (anyChanged) {
             player.getInventory().setChanged();
@@ -921,14 +938,17 @@ public final class ShadowEvolutionHelper {
         boolean active = ultActive || uniqueActive;
 
         if (!active) {
-            syncModifier(player, Attributes.MOVEMENT_SPEED, MOD_SHADOW_SPEED, false, 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            syncModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOW_MELEE_DODGE, false, 0.0D, AttributeModifier.Operation.ADD_VALUE);
-            syncModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOW_PROJ_DODGE, false, 0.0D, AttributeModifier.Operation.ADD_VALUE);
+            AttributeModifierHelper.syncTransientModifier(player, Attributes.MOVEMENT_SPEED, MOD_SHADOW_SPEED, false, 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOW_MELEE_DODGE, false, 0.0D, AttributeModifier.Operation.ADD_VALUE);
+            AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOW_PROJ_DODGE, false, 0.0D, AttributeModifier.Operation.ADD_VALUE);
             return;
         }
 
-        // Night Vision while Shadow Veil is toggled ON
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false, false));
+        // Night Vision while Shadow Veil is toggled ON (20s refreshed at 12s to avoid vanilla's 10s blink)
+        MobEffectInstance existingNv = player.getEffect(MobEffects.NIGHT_VISION);
+        if (existingNv == null || existingNv.getDuration() <= 240) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, false, false));
+        }
 
         boolean inDarkOrShadow = player.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.SHADOW_STEP))
                 || player.level().getMaxLocalRawBrightness(player.blockPosition()) <= 9;
@@ -936,9 +956,9 @@ public final class ShadowEvolutionHelper {
         double speedBonus = ultActive ? (inDarkOrShadow ? 0.22D : 0.12D) : (inDarkOrShadow ? 0.14D : 0.06D);
         double dodgeBonus = ultActive ? (inDarkOrShadow ? 18.0D : 10.0D) : (inDarkOrShadow ? 10.0D : 5.0D);
 
-        syncModifier(player, Attributes.MOVEMENT_SPEED, MOD_SHADOW_SPEED, true, speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        syncModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOW_MELEE_DODGE, true, dodgeBonus, AttributeModifier.Operation.ADD_VALUE);
-        syncModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOW_PROJ_DODGE, true, dodgeBonus, AttributeModifier.Operation.ADD_VALUE);
+        AttributeModifierHelper.syncTransientModifier(player, Attributes.MOVEMENT_SPEED, MOD_SHADOW_SPEED, true, speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOW_MELEE_DODGE, true, dodgeBonus, AttributeModifier.Operation.ADD_VALUE);
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOW_PROJ_DODGE, true, dodgeBonus, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static boolean hasToggledOrUnlocked(LivingEntity entity, ManasSkill skill, boolean requireToggled) {
@@ -960,31 +980,6 @@ public final class ShadowEvolutionHelper {
         existence.setMagicule(Math.max(0.0D, existence.getMagicule() - cost));
         existence.markDirty();
         return true;
-    }
-
-    private static void syncModifier(
-            LivingEntity entity,
-            Holder<Attribute> attribute,
-            ResourceLocation id,
-            boolean active,
-            double amount,
-            AttributeModifier.Operation op
-    ) {
-        AttributeInstance inst = entity.getAttribute(attribute);
-        if (inst == null) {
-            return;
-        }
-        AttributeModifier existing = inst.getModifier(id);
-        if (active) {
-            if (existing == null || Double.compare(existing.amount(), amount) != 0 || existing.operation() != op) {
-                if (existing != null) {
-                    inst.removeModifier(id);
-                }
-                inst.addTransientModifier(new AttributeModifier(id, amount, op));
-            }
-        } else if (existing != null) {
-            inst.removeModifier(id);
-        }
     }
 
     private static void playEvolutionSound(LivingEntity entity) {

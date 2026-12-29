@@ -20,6 +20,7 @@ import io.github.manasmods.tensura.ability.subclass.ISpatialStorage;
 import io.github.manasmods.tensura.block.SmithingBenchBlock;
 import io.github.manasmods.tensura.data.TensuraTags;
 import io.github.manasmods.tensura.event.TensuraEntityEvents;
+import io.github.manasmods.tensura.menu.ResearcherEnchantingMenu;
 import io.github.manasmods.tensura.menu.SmithingBenchMenu;
 import io.github.manasmods.tensura.menu.container.SpatialStorageContainer;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
@@ -52,6 +53,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
@@ -73,6 +75,10 @@ public final class ArtificeEvolutionHelper {
     private static final Set<UUID> PENDING_CHECKS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> IN_EVOLUTION = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> IN_MASTERY_SYNC = ConcurrentHashMap.newKeySet();
+
+    private static volatile Registry<Enchantment> cachedPoolRegistry;
+    private static volatile Set<String> cachedPoolBlacklist;
+    private static volatile List<Holder.Reference<Enchantment>> cachedEligiblePool;
 
     private ArtificeEvolutionHelper() {
     }
@@ -119,6 +125,16 @@ public final class ArtificeEvolutionHelper {
 
         forgeBus.addListener(ArtificeEvolutionHelper::onPlayerTick);
         forgeBus.addListener(ArtificeEvolutionHelper::onContainerClosed);
+        forgeBus.addListener(ArtificeEvolutionHelper::onPlayerLoggedOut);
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            UUID id = event.getEntity().getUUID();
+            PENDING_CHECKS.remove(id);
+            IN_EVOLUTION.remove(id);
+            IN_MASTERY_SYNC.remove(id);
+        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -126,10 +142,13 @@ public final class ArtificeEvolutionHelper {
             return;
         }
 
-        if ((player.tickCount % MASTERY_SYNC_INTERVAL_TICKS) == 0) {
+        // Only poll enchantment mastery while the player actually has the Researcher Enchanting Menu open
+        // and hasn't mastered the grimoire yet (container close, active modes, and unlock events already sync).
+        if ((player.tickCount % MASTERY_SYNC_INTERVAL_TICKS) == 0
+                && player.containerMenu instanceof ResearcherEnchantingMenu) {
             SkillStorage storage = SkillAPI.getSkillsFrom(player);
             storage.getSkill(ModSkills.LORD_OF_ARTIFICE.get()).ifPresent(inst -> {
-                if (inst.getMastery() >= 0.0D) {
+                if (inst.getMastery() >= 0.0D && inst.getMastery() < 100.0D) {
                     syncEnchantmentMastery(player, inst, true);
                 }
             });
@@ -327,9 +346,12 @@ public final class ArtificeEvolutionHelper {
 
     public static List<Holder.Reference<Enchantment>> getEligibleEnchantmentPool(LivingEntity entity) {
         Registry<Enchantment> registry = entity.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        Set<String> blacklist = new HashSet<>(ModSkills.LORD_OF_ARTIFICE.get().getBlacklistEnchantments());
+        Set<String> blacklist = Set.copyOf(ModSkills.LORD_OF_ARTIFICE.get().getBlacklistEnchantments());
+        List<Holder.Reference<Enchantment>> cached = cachedEligiblePool;
+        if (cached != null && cachedPoolRegistry == registry && blacklist.equals(cachedPoolBlacklist)) {
+            return cached;
+        }
         List<Holder.Reference<Enchantment>> pool = new ArrayList<>();
-
         registry.holders().forEach(holder -> {
             if (holder.is(EnchantmentTags.CURSE) || holder.is(TensuraTags.Enchantments.SEALING_CURSE)) {
                 return;
@@ -339,7 +361,11 @@ public final class ArtificeEvolutionHelper {
             }
             pool.add(holder);
         });
-        return pool;
+        List<Holder.Reference<Enchantment>> immutable = List.copyOf(pool);
+        cachedPoolRegistry = registry;
+        cachedPoolBlacklist = blacklist;
+        cachedEligiblePool = immutable;
+        return immutable;
     }
 
     public static EnchantmentProgress getEnchantmentProgress(LivingEntity entity, ManasSkillInstance instance) {
@@ -368,17 +394,18 @@ public final class ArtificeEvolutionHelper {
         return getEnchantmentProgress(entity, instance).masteryPercent();
     }
 
-    public static void syncEnchantmentMastery(LivingEntity entity, ManasSkillInstance instance, boolean announceOnMastered) {
+    public static EnchantmentProgress syncEnchantmentMastery(LivingEntity entity, ManasSkillInstance instance, boolean announceOnMastered) {
         if (entity == null || instance == null || entity.level().isClientSide()) {
-            return;
+            return new EnchantmentProgress(0, 0, 0.0D);
         }
         UUID uuid = entity.getUUID();
         if (!IN_MASTERY_SYNC.add(uuid)) {
-            return;
+            return getEnchantmentProgress(entity, instance);
         }
         try {
             double oldMastery = instance.getMastery();
-            double targetMastery = computeEnchantmentMastery(entity, instance);
+            EnchantmentProgress progress = getEnchantmentProgress(entity, instance);
+            double targetMastery = progress.masteryPercent();
             if (Math.abs(oldMastery - targetMastery) >= 0.001D) {
                 instance.setMastery(targetMastery);
                 instance.markDirty();
@@ -407,6 +434,7 @@ public final class ArtificeEvolutionHelper {
                     );
                 }
             }
+            return progress;
         } finally {
             IN_MASTERY_SYNC.remove(uuid);
         }
@@ -752,7 +780,7 @@ public final class ArtificeEvolutionHelper {
             return;
         }
 
-        if (!consumeMagicules(player, mpCost)) {
+        if (!hasEnoughMagicules(player, mpCost)) {
             sendActionBar(player, Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)
                     .withStyle(ChatFormatting.RED));
             return;
@@ -765,6 +793,7 @@ public final class ArtificeEvolutionHelper {
                     .withStyle(ChatFormatting.GRAY));
             return;
         }
+        consumeMagicules(player, mpCost);
 
         // Strip absorbed enchantments from the held item (matching Researcher GUI slot behavior)
         ItemEnchantments remaining = mutable.toImmutable();
@@ -779,8 +808,7 @@ public final class ArtificeEvolutionHelper {
             EnchantmentHelper.setEnchantments(held, remaining);
         }
 
-        syncEnchantmentMastery(player, instance, true);
-        EnchantmentProgress progress = getEnchantmentProgress(player, instance);
+        EnchantmentProgress progress = syncEnchantmentMastery(player, instance, true);
 
         instance.setCoolDown(AliAddonConfig.ARTIFICE_EXTRACT_COOLDOWN_SECONDS.get(), modeIndex);
         instance.markDirty();
@@ -805,6 +833,7 @@ public final class ArtificeEvolutionHelper {
         int booksProcessed = 0;
         int totalEnchantsAbsorbed = 0;
         boolean stoppedByMp = false;
+        ItemEnchantments stored = IResearcherEnchanter.getAllEnchantments(player, instance);
 
         int invSize = player.getInventory().items.size();
         for (int slot = 0; slot < invSize; slot++) {
@@ -820,7 +849,6 @@ public final class ArtificeEvolutionHelper {
                 continue;
             }
 
-            ItemEnchantments stored = IResearcherEnchanter.getAllEnchantments(player, instance);
             int eligible = 0;
             for (Holder<Enchantment> holder : current.keySet()) {
                 if (blacklist.contains(holder.getRegisteredName())) {
@@ -837,13 +865,14 @@ public final class ArtificeEvolutionHelper {
                 continue;
             }
 
-            if (!consumeMagicules(player, mpPerBook)) {
+            if (!hasEnoughMagicules(player, mpPerBook)) {
                 stoppedByMp = true;
                 break;
             }
 
             ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(current);
             if (IResearcherEnchanter.addEnchantments(player, mutable, skill)) {
+                consumeMagicules(player, mpPerBook);
                 ItemEnchantments remaining = mutable.toImmutable();
                 if (remaining.isEmpty()) {
                     player.getInventory().items.set(slot, new ItemStack(Items.BOOK, stack.getCount()));
@@ -852,6 +881,7 @@ public final class ArtificeEvolutionHelper {
                 }
                 booksProcessed++;
                 totalEnchantsAbsorbed += eligible;
+                stored = IResearcherEnchanter.getAllEnchantments(player, instance);
             }
         }
 
@@ -866,8 +896,7 @@ public final class ArtificeEvolutionHelper {
             return;
         }
 
-        syncEnchantmentMastery(player, instance, true);
-        EnchantmentProgress progress = getEnchantmentProgress(player, instance);
+        EnchantmentProgress progress = syncEnchantmentMastery(player, instance, true);
         instance.setCoolDown(AliAddonConfig.ARTIFICE_EXTRACT_COOLDOWN_SECONDS.get(), modeIndex);
         instance.markDirty();
 
@@ -920,6 +949,16 @@ public final class ArtificeEvolutionHelper {
     }
 
     // ==================== Utility ====================
+
+    private static boolean hasEnoughMagicules(LivingEntity entity, double amount) {
+        if (amount <= 0.0D) {
+            return true;
+        }
+        if (entity instanceof Player player && player.getAbilities().instabuild) {
+            return true;
+        }
+        return TensuraStorages.getExistenceFrom(entity).getMagicule() >= amount;
+    }
 
     private static boolean consumeMagicules(LivingEntity entity, double amount) {
         if (amount <= 0.0D) {

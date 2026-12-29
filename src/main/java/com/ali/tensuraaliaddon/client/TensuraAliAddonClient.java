@@ -21,6 +21,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.lwjgl.glfw.GLFW;
 
 @Mod(value = TensuraAliAddon.MOD_ID, dist = Dist.CLIENT)
@@ -38,6 +39,7 @@ public final class TensuraAliAddonClient {
         GatewayPearlTooltipHandler.register(NeoForge.EVENT_BUS);
         TensuraMenuButtonHook.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(TensuraAliAddonClient::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(TensuraAliAddonClient::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(TensuraAliAddonClient::onClientTick);
 
         ModNetwork.setClientOpenGuiCallback(tab -> {
@@ -77,12 +79,21 @@ public final class TensuraAliAddonClient {
         }
     }
 
+    private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide()) {
+            return;
+        }
+        int id = event.getEntity().getId();
+        AdapterWheelClientState.remove(id);
+        ConstructCoreClientState.remove(id);
+        AstralHaloClientState.remove(id);
+    }
+
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         GatewayProgressClientState.clear();
         ConstructCoreClientState.clear();
         AdaptationTriggerClientState.clear();
         AstralHaloClientState.clear();
-        RelicVisualClientState.clear();
         AdapterWheelClientState.clear();
         HudStatusClientState.clear();
     }
@@ -93,10 +104,6 @@ public final class TensuraAliAddonClient {
                 playerRenderer.addLayer(new AdapterWheelRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new ConstructCoreRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new AstralHaloRenderLayer(playerRenderer));
-                // Fallback only when Curios is absent (when Curios is present, CuriosRelicRenderers handles all 9 relics natively)
-                if (!CuriosCompat.isCuriosLoaded()) {
-                    playerRenderer.addLayer(new RelicsRenderLayer(playerRenderer));
-                }
             }
         }
     }

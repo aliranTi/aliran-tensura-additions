@@ -33,7 +33,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -41,19 +46,51 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ResistanceAdaptationHelper {
     public static final String TAG_LAST_ADAPT_TICK = "AliLastAdaptTick";
     private static final String TAG_COOLDOWNS = "AliAdaptCooldowns";
     private static final String TAG_NULLIFY_PROGRESS = "AliNullifyProgress";
 
+    private static final Set<UUID> PENDING_AWAKENING_CHECKS = ConcurrentHashMap.newKeySet();
     private static volatile Map<ManasSkill, ManasSkill> vanillaNullificationMap;
+    private static final Map<ResistSkill, Optional<ManasSkill>> ADDON_NULLIFICATION_CACHE = new ConcurrentHashMap<>();
     private static volatile List<CachedResistance> cachedResistances;
-    private static Method getNullificationFormMethod;
-    private static Method getImmuneEffectsMethod;
-    private static boolean reflectionInitialized = false;
+    private static volatile Map<Holder<MobEffect>, List<ResistSkill>> cachedEffectResistances;
+    private static volatile Method getNullificationFormMethod;
+    private static volatile Method getImmuneEffectsMethod;
+    private static volatile boolean reflectionInitialized = false;
 
     private ResistanceAdaptationHelper() {
+    }
+
+    public static void registerEvents(IEventBus forgeBus) {
+        forgeBus.addListener(ResistanceAdaptationHelper::onPlayerTick);
+        forgeBus.addListener(ResistanceAdaptationHelper::onPlayerLoggedOut);
+    }
+
+    public static void scheduleAwakeningCheck(LivingEntity entity) {
+        if (entity instanceof ServerPlayer player && !player.level().isClientSide()) {
+            PENDING_AWAKENING_CHECKS.add(player.getUUID());
+        }
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
+        }
+        if (PENDING_AWAKENING_CHECKS.remove(player.getUUID())) {
+            tryEvolveOnAwakening(player);
+        }
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            PENDING_AWAKENING_CHECKS.remove(event.getEntity().getUUID());
+        }
     }
 
     public record ActiveAdaptor(ManasSkillInstance instance, boolean isUltimate) {
@@ -101,6 +138,10 @@ public final class ResistanceAdaptationHelper {
         if (entity == null || effectHolder == null || entity.level().isClientSide()) {
             return;
         }
+        // Beneficial buffs (Shadow Step, Night Vision, War Aura, beacons) are never resisted — skip O(1)
+        if (effectHolder.value().getCategory() == MobEffectCategory.BENEFICIAL) {
+            return;
+        }
         Optional<ActiveAdaptor> activeOpt = findActiveAdaptor(entity);
         if (activeOpt.isEmpty()) {
             return;
@@ -134,9 +175,12 @@ public final class ResistanceAdaptationHelper {
     }
 
     private static List<ResistSkill> findMatchingResistancesForDamage(LivingEntity entity, DamageSource source) {
+        return findMatchingResistancesForDamage(entity, source, AliAddonConfig.INCLUDE_PAIN_RESISTANCE.get());
+    }
+
+    static List<ResistSkill> findMatchingResistancesForDamage(LivingEntity entity, DamageSource source, boolean includePain) {
         List<ResistSkill> matches = new ArrayList<>();
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
-        boolean includePain = AliAddonConfig.INCLUDE_PAIN_RESISTANCE.get();
 
         for (CachedResistance entry : getCachedResistances()) {
             ResistSkill resistSkill = entry.skill();
@@ -149,13 +193,15 @@ public final class ResistanceAdaptationHelper {
             } else {
                 try {
                     matched = resistSkill.isDamageResisted(entity, source, testInstance);
-                } catch (Throwable ignored) {
+                } catch (Exception e) {
+                    TensuraAliAddon.LOGGER.debug("Ignoring exception in ResistSkill#isDamageResisted for {}", resistSkill.getRegistryName(), e);
                     matched = false;
                 }
                 if (!matched && resistSkill instanceof ParalysisResistanceSkill) {
                     try {
                         matched = entity.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.PARALYSIS));
-                    } catch (Throwable ignored) {
+                    } catch (Exception e) {
+                        TensuraAliAddon.LOGGER.debug("Ignoring exception checking paralysis effect", e);
                         matched = false;
                     }
                 }
@@ -169,20 +215,27 @@ public final class ResistanceAdaptationHelper {
     }
 
     private static List<ResistSkill> findMatchingResistancesForEffect(LivingEntity entity, Holder<MobEffect> effectHolder) {
-        List<ResistSkill> matches = new ArrayList<>();
-        SkillStorage storage = SkillAPI.getSkillsFrom(entity);
-
-        for (CachedResistance entry : getCachedResistances()) {
-            ResistSkill resistSkill = entry.skill();
-            ManasSkillInstance existing = storage.getSkill(resistSkill).orElse(null);
-            ManasSkillInstance testInstance = existing != null ? existing : entry.defaultInstance();
-
-            List<Holder<MobEffect>> immuneEffects = invokeGetImmuneEffects(resistSkill, testInstance, entity);
-            if (immuneEffects != null && immuneEffects.contains(effectHolder)) {
-                matches.add(resistSkill);
+        Map<Holder<MobEffect>, List<ResistSkill>> map = cachedEffectResistances;
+        if (map == null) {
+            Map<Holder<MobEffect>, List<ResistSkill>> built = new HashMap<>();
+            for (CachedResistance entry : getCachedResistances()) {
+                List<Holder<MobEffect>> immuneEffects = invokeGetImmuneEffects(entry.skill(), entry.defaultInstance(), entity);
+                if (immuneEffects != null) {
+                    for (Holder<MobEffect> eff : immuneEffects) {
+                        if (eff != null) {
+                            built.computeIfAbsent(eff, k -> new ArrayList<>()).add(entry.skill());
+                        }
+                    }
+                }
             }
+            Map<Holder<MobEffect>, List<ResistSkill>> frozen = new HashMap<>(built.size());
+            for (Map.Entry<Holder<MobEffect>, List<ResistSkill>> e : built.entrySet()) {
+                frozen.put(e.getKey(), List.copyOf(e.getValue()));
+            }
+            cachedEffectResistances = frozen;
+            map = frozen;
         }
-        return matches;
+        return map.getOrDefault(effectHolder, List.of());
     }
 
     private static void processResistances(LivingEntity entity, ActiveAdaptor active, List<ResistSkill> matchedResistances) {
@@ -328,7 +381,9 @@ public final class ResistanceAdaptationHelper {
         if (adaptedAny) {
             tag.putLong(TAG_LAST_ADAPT_TICK, now);
             tag.put(TAG_COOLDOWNS, cooldowns);
-            tag.put(TAG_NULLIFY_PROGRESS, nullifyProgress);
+            if (canEvolveNullification) {
+                tag.put(TAG_NULLIFY_PROGRESS, nullifyProgress);
+            }
             adaptorInstance.addMasteryPoint(entity);
             adaptorInstance.markDirty();
             storage.markDirty();
@@ -397,13 +452,18 @@ public final class ResistanceAdaptationHelper {
     }
 
     public static void tryEvolveOnAwakening(LivingEntity entity) {
+        if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+            return;
+        }
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
         Optional<ManasSkillInstance> uniqueOpt = storage.getSkill(ModSkills.ADAPTIVE_RESISTANCE.get());
         if (uniqueOpt.isEmpty()) {
             return;
         }
         ManasSkillInstance uniqueInstance = uniqueOpt.get();
-        if (meetsUltimateEvolutionRequirements(entity, uniqueInstance, true)) {
+        // Deferred to the tick after AWAKENING_EVENT so RaceHelper.awakening has finished applying
+        // the post-awakening EP multiplier and any cancellation by other mods has taken effect.
+        if (meetsUltimateEvolutionRequirements(entity, uniqueInstance, false)) {
             evolveToUltimate(entity, uniqueInstance);
         }
     }
@@ -476,11 +536,14 @@ public final class ResistanceAdaptationHelper {
                         .withStyle(ChatFormatting.RED));
             }
             if (!SkillUtils.isSkillMastered(entity, ModSkills.ADAPTIVE_PULSE.get())) {
+                Optional<ManasSkillInstance> pulseOpt = SkillAPI.getSkillsFrom(entity).getSkill(ModSkills.ADAPTIVE_PULSE.get());
+                int pulseCur = pulseOpt.map(i -> (int) Math.max(0.0D, i.getMastery())).orElse(0);
+                int pulseMax = pulseOpt.map(ManasSkillInstance::getMaxMastery).orElse(ModSkills.ADAPTIVE_PULSE.get().getMaxMastery());
                 sendChat(entity, Component.translatable(
                         "command.tensura_ali_addon.progress.req.skill_mastery",
                         ModSkills.ADAPTIVE_PULSE.get().getName(),
-                        0,
-                        100
+                        pulseCur,
+                        pulseMax
                 ).withStyle(ChatFormatting.RED));
             }
             return false;
@@ -719,54 +782,60 @@ public final class ResistanceAdaptationHelper {
         if (mapped != null) {
             return mapped;
         }
-        initReflection();
-        if (getNullificationFormMethod != null) {
-            try {
-                Object result = getNullificationFormMethod.invoke(resistSkill);
-                if (result instanceof ManasSkill manasSkill) {
-                    return manasSkill;
+        return ADDON_NULLIFICATION_CACHE.computeIfAbsent(resistSkill, skill -> {
+            initReflection();
+            Method method = getNullificationFormMethod;
+            if (method != null) {
+                try {
+                    Object result = method.invoke(skill);
+                    if (result instanceof ManasSkill manasSkill) {
+                        return Optional.of(manasSkill);
+                    }
+                } catch (Exception e) {
+                    TensuraAliAddon.LOGGER.debug("Addon ResistSkill {} has no nullification form", skill.getRegistryName(), e);
                 }
-            } catch (Throwable ignored) {
-                // Addon skill without nullification form
             }
-        }
-        return null;
+            return Optional.empty();
+        }).orElse(null);
     }
 
     @SuppressWarnings("unchecked")
     private static List<Holder<MobEffect>> invokeGetImmuneEffects(ResistSkill resistSkill, ManasSkillInstance instance, LivingEntity entity) {
         initReflection();
-        if (getImmuneEffectsMethod == null) {
+        Method method = getImmuneEffectsMethod;
+        if (method == null) {
             return List.of();
         }
         try {
-            Object result = getImmuneEffectsMethod.invoke(resistSkill, instance, entity);
+            Object result = method.invoke(resistSkill, instance, entity);
             if (result instanceof List<?> list) {
                 return (List<Holder<MobEffect>>) list;
             }
-        } catch (Throwable ignored) {
-            // Safe fallback
+        } catch (Exception e) {
+            TensuraAliAddon.LOGGER.debug("Failed to invoke ResistSkill#getImmuneEffects for {}", resistSkill.getRegistryName(), e);
         }
         return List.of();
     }
 
-    private static void initReflection() {
+    private static synchronized void initReflection() {
         if (reflectionInitialized) {
             return;
         }
+        try {
+            Method nullForm = ResistSkill.class.getDeclaredMethod("getNullificationForm");
+            nullForm.setAccessible(true);
+            getNullificationFormMethod = nullForm;
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("Could not access ResistSkill#getNullificationForm reflectively: {}", e.getMessage());
+        }
+        try {
+            Method immuneEff = ResistSkill.class.getDeclaredMethod("getImmuneEffects", ManasSkillInstance.class, LivingEntity.class);
+            immuneEff.setAccessible(true);
+            getImmuneEffectsMethod = immuneEff;
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("Could not access ResistSkill#getImmuneEffects reflectively: {}", e.getMessage());
+        }
         reflectionInitialized = true;
-        try {
-            getNullificationFormMethod = ResistSkill.class.getDeclaredMethod("getNullificationForm");
-            getNullificationFormMethod.setAccessible(true);
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not access ResistSkill#getNullificationForm reflectively: {}", t.getMessage());
-        }
-        try {
-            getImmuneEffectsMethod = ResistSkill.class.getDeclaredMethod("getImmuneEffects", ManasSkillInstance.class, LivingEntity.class);
-            getImmuneEffectsMethod.setAccessible(true);
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.warn("Could not access ResistSkill#getImmuneEffects reflectively: {}", t.getMessage());
-        }
     }
 
     private static Map<ManasSkill, ManasSkill> getVanillaNullificationMap() {
@@ -807,12 +876,15 @@ public final class ResistanceAdaptationHelper {
     }
 
     private static boolean hasEnoughMagicules(LivingEntity entity, double cost) {
+        if (cost <= 0.0D || (entity instanceof Player p && p.isCreative())) {
+            return true;
+        }
         IExistence existence = TensuraStorages.getExistenceFrom(entity);
         return existence.getMagicule() >= cost;
     }
 
     private static boolean consumeMagicules(LivingEntity entity, double cost) {
-        if (cost <= 0.0D) {
+        if (cost <= 0.0D || (entity instanceof Player p && p.isCreative())) {
             return true;
         }
         IExistence existence = TensuraStorages.getExistenceFrom(entity);

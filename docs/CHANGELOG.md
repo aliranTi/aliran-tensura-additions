@@ -1,5 +1,70 @@
 # Changelog — Aliran Tensura Additions
 
+## v1.10.3 — Performance, Dead-Code Cleanup & Bugfix Pass (English — for CurseForge)
+
+### Performance & Efficiency
+
+- **Hot-Path Server TPS Optimizations:**
+  - **Adaptation Effect Filtering:** `ResistanceAdaptationHelper` now skips beneficial `MobEffect`s immediately and uses a lazy `Map<Holder<MobEffect>, List<ResistSkill>>` cache instead of running 22+ reflective calls per effect refresh (eliminating 440+ reflective invocations/sec during *Shadow Walk*).
+  - **Single-Pass Relic Queries:** Refactored `RelicEffectHandler` to evaluate all 9 relics via a single `CuriosCompat.scanEquippedRelicMask(...)` bitmask scan per hit, XP orb, or skill cast (replacing up to 11–12 Curios scans per call), cached the optional Apothic `experience_gained` attribute lookup, and reduced inventory advancement scans to a single pass every 40 ticks only while relic advancements remain locked.
+  - **Artifice & Adaptation Scans:** `ArtificeEvolutionHelper` now caches the eligible enchantment pool and only polls mastery while the Researcher Enchanting Menu is open and mastery is `< 100%`; `AdaptationTriggerHandler` reuses cached `ResistSkill` instances and early-skips already-completed triggers; `PossessionEvolutionHelper` caches configured skill lists; `CelestialSealSkill` uses a single enclosing AABB query + ray clip instead of up to 69 world entity queries per cast.
+  - **Shadow & Race Tick Throttling:** `ShadowEvolutionHelper.healStoredShadowArmy` inspects read-only NBT before copying full entity tags (zero deep copies for healthy subordinates); `ShadowbornRaceHandler` throttles attribute syncs to every 10 ticks (with instant sync on *Umbral Domain* activation); `ConstructRaceHandler` skips `RaceAPI` lookups on dry land between sync ticks; `Shadow Step`, `Night Vision`, `Spearhead`, and `Inspiration` only re-apply when missing or low duration.
+  - **Gateway & HUD Network Efficiency:** `GatewayAdvancementLockHandler` fast-paths pearl checks directly through `GatewaysTypedBridge` (zero registry lookup on non-pearls), filters `AdvancementEarnEvent` strictly to tracked Tensura lock advancements (eliminating recipe-unlock packet bursts), and skips registering optional Gateway listeners when Gateways to Eternity is absent; `HudStatusSyncHandler` compares exact state snapshots + timer endpoint drift instead of sending 2 packets/sec while timers count down smoothly on the client.
+- **Client FPS & Rendering Optimizations:**
+  - **Progress GUI & HUD Caching:** `AliranProgressScreen` now caches static icons, relic `ItemStack`s, and dynamic view-model snapshots refreshed every 10 ticks (eliminating 369 inventory slot scans/frame and O(N²) string clipping); `AliranHudOverlay` performs zero allocations when idle and caches rendered pills until HUD state changes; `RacialOrnamentAnimatable` precomputes GeckoLib model/animation `ResourceLocation`s once.
+  - **Wiki Compat Fast-Path:** `TensuraSkillWikiCompat` caches reflective handles, checks `FoxSkillEvolutionData.revision()` + marker route presence in O(1), re-injects right after `FoxWikiScreen.init()` resets evolution data (`ScreenEvent.Init.Post`), and isolates description vs. skill-tree injection errors.
+
+### Fixed
+
+- **Deferred Awakening Auto-Evolution:** Deferred `Adaptive Resistance` awakening evolution by 1 tick (matching all other skill lines) so `RaceHelper.awakening` finishes applying the post-awakening EP multiplier and checks event cancellation first.
+- **3D Ornament Animations & Multiplayer Cleanup:** Fixed `ConstructCoreRenderLayer` and `AstralHaloRenderLayer` spinning backward during pulse decay and fixed multiplayer GeckoLib clock thrashing by using a monotonic level clock; added `EntityLeaveLevelEvent` cleanup for 3D ornament caches and removed the 60-second eviction that hid ornaments on idle nearby players.
+- **Skill & Race Correctness Fixes:**
+  - `LordOfCommandSkill.onToggleOn` now always re-applies `CHANT_SPEED` cleanly after death/respawn.
+  - `LordOfPossessionSkill` Direct Possession now verifies `POSSESSION_EVENT` before leaving the player's body so a cancelled event never strands the player in Spiritual Form.
+  - `ShadowbornRaceHandler` shadow-smoke footsteps now use `ServerPlayer.getKnownMovement()` (fixing invisible walking footsteps).
+  - `AbstractAdapterRace` no longer forces manually toggled-off Adaptation skills back ON at login, and Adapter advancements now grant even when `adapterEnforcePureRestriction` is disabled.
+  - `/aliran progress race` and the Progress GUI race detail card now check `EnergyHelper.getBaseMaxEP(...)` matching Tensura's actual race evolution requirements; fixed `showArtificeProgress` label when `Researcher` satisfies the alternate config path; fixed `tryManualEvolveToUltimate` displaying actual *Adaptive Pulse* mastery; added Creative MP bypass to `ResistanceAdaptationHelper`; `ArtificeEvolutionHelper` now consumes MP only after `addEnchantments` succeeds.
+  - Holding a locked Gate Pearl no longer blocks opening interactive blocks (chests, furnaces, crafting tables).
+  - `CuriosTypedBridge.unequipConflictingIntermediates` now scans all Curios slots instead of only `"belt"`/`"bracelet"`.
+  - **Race Metadata, Overhead Astral Halo & Fused Astral-Adaptation Wheel:** Set the entire *Adapter* lineage to `Difficulty.EXTREME`; updated both *Adapter* and *Shadowborn* lineages to `Alignment.MAJIN`; increased passive *Night Vision* (*Shadowborn* & *Shadow Veil*) to `20s` refreshed at `12s` so it never drops to Minecraft's `10s` blink threshold; shortened all 16 custom race descriptions (`en_us` & `pt_br`) to read cleanly inside Tensura's Reincarnation screen; repositioned the *Astral Kin* 3D Constellation Halo horizontally above the head, anchored overhead ornaments to full head rotation, and added a dedicated fused 3D **Astral-Adaptation Wheel** (`astral_adapter_wheel.geo.json`) with orbiting celestial light beams when an *Astral Kin* also has *Adaptive Resistance* / *Lord of Adaptation*.
+  - **PvP Player Possession & Curios Relic Visuals:** Added a configurable check (`requireTargetPlayerPossessionSkill`, default `true`) verifying whether a target player owns any Possession skill/magic (*Possession*, *Possession Magic*, *Usurping Possession*, or *Lord of Possession*) before allowing PvP possession under Tensura's 2-of-3 HP/SHP/EP + Spiritual Resistance rules (fixing the strict `<` Usurper's Seal bug and adding clear failure feedback); enlarged all 9 Curios 3D relic models so they sit cleanly outside Minecraft's 2nd player skin layers (`hat`, `jacket`, `sleeves`).
+
+### Removed / Refactored
+
+- Removed ~500 lines of dead non-Curios relic rendering & network sync code (`RelicsRenderLayer`, `RelicVisualSyncPayload`, `RelicVisualClientState` cache, and unreachable `!isCuriosLoaded()` listeners) now that Curios is a required dependency; moved shared relic bitmasks into `RelicBitmasks` and bumped network payload protocol to `"9"`.
+- Hardened `CloneEntity` reflection in `PossessionEvolutionHelper` (thread-safe volatile initialization + explicit warning logs instead of silent `Throwable` catches) and removed dead reflection/NBT fallbacks in `GatewayAdvancementLockHandler`.
+- Extracted shared `AttributeModifierHelper` (removing 4 duplicate `syncModifier` / `isUnderDirectSunlight` copies) and cleaned up `PENDING_CHECKS` sets on `PlayerLoggedOutEvent`.
+
+---
+
+## v1.10.3 — Otimização, Limpeza de Código Morto e Correções (Português)
+
+### Performance e Eficiência
+
+- **Otimizações de TPS no Servidor:**
+  - **Filtro de Efeitos da Adaptação:** `ResistanceAdaptationHelper` agora ignora efeitos benéficos imediatamente e usa um cache `Map<Holder<MobEffect>, List<ResistSkill>>` (eliminando 440+ chamadas de reflection/s durante *Shadow Walk*).
+  - **Scan Único de Relíquias:** `RelicEffectHandler` agora usa 1 único scan de bitmask do Curios por hit, orb de XP ou cast (em vez de até 11–12 scans), cacheia o atributo opcional do Apothic e reduz a verificação de conquistas de inventário para 1 passe a cada 40 ticks somente enquanto faltar alguma conquista.
+  - **Artifice, Gatilhos e Raios:** `ArtificeEvolutionHelper` cacheia o pool de encantamentos e só consulta maestria enquanto o menu de encantamento estiver aberto e abaixo de 100%; `AdaptationTriggerHandler` reutiliza instâncias cacheadas e pula gatilhos já concluídos; `PossessionEvolutionHelper` cacheia skills configuradas; `CelestialSealSkill` faz 1 única consulta AABB + ray-clip por cast em vez de até 69 consultas no mundo.
+  - **Sombras e Raças:** `healStoredShadowArmy` lê NBT somente-leitura antes de copiar subordinados já com HP/SHP cheios; `ShadowbornRaceHandler` sincroniza modificadores a cada 10 ticks (com sync imediato ao ativar *Umbral Domain*); `ConstructRaceHandler` evita consultar `RaceAPI` em terra firme; efeitos de duração (`Shadow Step`, `Night Vision`, `Spearhead`, `Inspiration`) só reaplicam quando ausentes ou perto de expirar.
+  - **Gateways e Rede:** `GatewayAdvancementLockHandler` evita lookup de registro em cliques/tooltips comuns, filtra `AdvancementEarnEvent` apenas para conquistas rastreadas (eliminando rajadas de pacotes em receitas) e não registra listeners opcionais sem Gateways instalado; `HudStatusSyncHandler` usa snapshot exato em vez de enviar 2 pacotes/s durante contagem regressiva.
+- **Otimizações de FPS no Cliente:**
+  - `AliranProgressScreen` cacheia ícones, `ItemStack`s e snapshots a cada 10 ticks (eliminando 369 checagens de inventário por frame e recorte O(N²)); `AliranHudOverlay` faz zero alocações quando ocioso; `RacialOrnamentAnimatable` pré-calcula os `ResourceLocation`s uma vez; `TensuraSkillWikiCompat` cacheia reflection e valida revisão em O(1).
+
+### Corrigido
+
+- Evolução automática de *Adaptive Resistance* no Despertar adiada em 1 tick para respeitar o multiplicador de EP do despertar e cancelamentos de evento.
+- Corrigida rotação reversa nos pulsos 3D do *Construct Core* / *Astral Halo* e conflito de relógio GeckoLib no multiplayer; adicionada limpeza em `EntityLeaveLevelEvent` sem expulsar jogadores visíveis após 60s.
+- `LordOfCommandSkill` agora reaplica `CHANT_SPEED` corretamente após morte/respawn; *Direct Possession* só sai do corpo após validar `POSSESSION_EVENT`; partículas de passos do Shadowborn corrigidas com `getKnownMovement()`; login do Adapter não religa mais skills desligadas manualmente e concede conquistas mesmo sem `adapterEnforcePureRestriction`; `/aliran progress race` e a GUI agora usam `EnergyHelper.getBaseMaxEP` (igual à evolução real do Tensura); segurar pérola bloqueada não impede mais abrir baús/mesas; `unequipConflictingIntermediates` agora cobre todos os slots do Curios.
+- **Polimento de Raças, Visão Noturna e Halo Astral Fundido:** Toda a linha *Adaptador* agora usa dificuldade `EXTREME`; as linhagens *Adaptador* e *Nascido das Sombras* agora têm alinhamento `MAJIN`; a *Visão Noturna* passiva (*Nascido das Sombras* e *Véu Sombrio*) foi ajustada para `20s` recarregando em `12s` para não piscar nos `10s`; todas as 16 descrições de raças (`en_us` e `pt_br`) foram encurtadas para melhor leitura na tela de Reencarnação; o Halo 3D do *Astral Kin* foi reposicionado horizontalmente acima da cabeça, os ornamentos de cabeça agora acompanham toda a rotação da cabeça e foi criada uma **Roleta Astral com feixes celestiais em órbita** (`astral_adapter_wheel.geo.json`) quando um *Astral Kin* também possui *Resistência Adaptativa* / *Senhor da Adaptação*.
+- **Possessão em Jogadores e Visuais das Relíquias:** Adicionada verificação configurável (`requireTargetPlayerPossessionSkill`, padrão `true`) que checa se o jogador alvo possui alguma skill/magia de Possessão (*Possession*, *Possession Magic*, *Usurping Possession* ou *Lord of Possession*) e aplica as regras de PvP do Tensura (2 de 3 condições de HP/SHP/EP + Resistência/Nulificação Espiritual, corrigindo o bug do `<` estrito com o Selo do Usurpador e exibindo feedback claro); todos os 9 modelos 3D das relíquias no Curios foram ampliados para ficar acima da segunda camada da skin (`hat`, `jacket`, `sleeves`).
+
+### Removido e Refatorado
+
+- Removidas ~500 linhas de código morto de renderização/rede sem Curios (`RelicsRenderLayer`, `RelicVisualSyncPayload`, cache `RelicVisualClientState` e listeners `!isCuriosLoaded()`); bitmasks movidos para `RelicBitmasks` e protocolo de rede atualizado para `"9"`.
+- Corrigida a inicialização concorrente e o tratamento de erros da reflection de `CloneEntity` em `PossessionEvolutionHelper` e removidos fallbacks mortos em `GatewayAdvancementLockHandler`; extraído `AttributeModifierHelper` compartilhado e adicionada limpeza de `PENDING_CHECKS` no logout.
+
+---
+
 ## v1.10.2 — Reincarnation Race Menu Visibility & Full Race Info Fix (English — for CurseForge)
 
 ### Fixed

@@ -1,6 +1,5 @@
 package com.ali.tensuraaliaddon.item;
 
-import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,26 +25,20 @@ public class RelicItem extends Item {
     }
 
     public enum RelicType {
-        ADAPTATION_CHARM("charm", RelicTier.BASIC),
-        USURPER_SEAL("ring", RelicTier.BASIC),
-        SOVEREIGN_INSIGNIA("necklace", RelicTier.BASIC),
-        CONDENSED_MAGICULE_CORE("charm", RelicTier.BASIC),
-        UMBRAL_CLOAK("back", RelicTier.BASIC),
-        ARTIFICE_GAUNTLETS("hands", RelicTier.BASIC),
-        ECLIPSE_RELIQUARY("belt", RelicTier.INTERMEDIATE),
-        SOVEREIGN_FORGE_RELIQUARY("bracelet", RelicTier.INTERMEDIATE),
-        GATEWAY_SOVEREIGN_CROWN("head", RelicTier.ADVANCED);
+        ADAPTATION_CHARM(RelicTier.BASIC),
+        USURPER_SEAL(RelicTier.BASIC),
+        SOVEREIGN_INSIGNIA(RelicTier.BASIC),
+        CONDENSED_MAGICULE_CORE(RelicTier.BASIC),
+        UMBRAL_CLOAK(RelicTier.BASIC),
+        ARTIFICE_GAUNTLETS(RelicTier.BASIC),
+        ECLIPSE_RELIQUARY(RelicTier.INTERMEDIATE),
+        SOVEREIGN_FORGE_RELIQUARY(RelicTier.INTERMEDIATE),
+        GATEWAY_SOVEREIGN_CROWN(RelicTier.ADVANCED);
 
-        private final String curioSlot;
         private final RelicTier tier;
 
-        RelicType(String curioSlot, RelicTier tier) {
-            this.curioSlot = curioSlot;
+        RelicType(RelicTier tier) {
             this.tier = tier;
-        }
-
-        public String getCurioSlot() {
-            return curioSlot;
         }
 
         public RelicTier getTier() {
@@ -60,10 +53,6 @@ public class RelicItem extends Item {
         this.relicType = relicType;
     }
 
-    public RelicType getRelicType() {
-        return relicType;
-    }
-
     public RelicTier getTier() {
         return relicType.getTier();
     }
@@ -76,11 +65,6 @@ public class RelicItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-
-        if (!CuriosCompat.isCuriosLoaded()) {
-            tooltip.add(Component.translatable("tooltip.tensura_ali_addon.relic.slot_offhand", relicType.getCurioSlot())
-                    .withStyle(ChatFormatting.DARK_AQUA));
-        }
 
         switch (relicType) {
             case ADAPTATION_CHARM -> {

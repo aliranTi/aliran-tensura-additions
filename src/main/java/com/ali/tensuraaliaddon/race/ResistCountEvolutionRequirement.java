@@ -41,14 +41,6 @@ public class ResistCountEvolutionRequirement extends EvolutionRequirement {
         return Component.translatable(key, current, required);
     }
 
-    public int getRequired() {
-        return required;
-    }
-
-    public boolean isNullificationsOnly() {
-        return nullificationsOnly;
-    }
-
     public static int countUnlocked(LivingEntity entity, boolean nullificationsOnly) {
         if (entity == null) {
             return 0;

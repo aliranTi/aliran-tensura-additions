@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class AdapterRace extends AbstractAdapterRace {
     public AdapterRace() {
-        super(Difficulty.HARD);
+        super(Difficulty.EXTREME);
         // Towering raw form (1.55x scale) with deliberately low HP (12 HP = 6 hearts)
         addAttributeModifier(Attributes.SCALE, DEFAULT_RACE_ID, 0.55D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.STEP_HEIGHT, DEFAULT_RACE_ID, 0.40D, AttributeModifier.Operation.ADD_VALUE);

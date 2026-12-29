@@ -26,10 +26,10 @@ public final class AstralHaloClientState {
             state.lastUpdatedMs = now;
             return state;
         });
+    }
 
-        if (STATES.size() > 128) {
-            STATES.entrySet().removeIf(entry -> (now - entry.getValue().lastUpdatedMs) > 60_000L);
-        }
+    public static void remove(int entityId) {
+        STATES.remove(entityId);
     }
 
     public static int getSyncedStage(int entityId) {

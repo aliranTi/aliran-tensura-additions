@@ -33,7 +33,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -48,6 +47,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
@@ -102,6 +102,14 @@ public final class CommandEvolutionHelper {
 
         // Safety net for commands or external skill modifications
         forgeBus.addListener(CommandEvolutionHelper::onPlayerTick);
+        forgeBus.addListener(CommandEvolutionHelper::onPlayerLoggedOut);
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            PENDING_CHECKS.remove(event.getEntity().getUUID());
+            IN_EVOLUTION.remove(event.getEntity().getUUID());
+        }
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -267,12 +275,18 @@ public final class CommandEvolutionHelper {
         Holder<MobEffect> inspirationEffect = TensuraMobEffects.getReference(TensuraMobEffects.INSPIRATION);
 
         for (LivingEntity ally : nearbyAllies) {
-            ally.addEffect(new MobEffectInstance(spearheadEffect, 240, amplifier, false, false, false), caster);
+            MobEffectInstance existingSpear = ally.getEffect(spearheadEffect);
+            if (existingSpear == null || existingSpear.getAmplifier() < amplifier || existingSpear.getDuration() < 120) {
+                ally.addEffect(new MobEffectInstance(spearheadEffect, 240, amplifier, false, false, false), caster);
+            }
 
             boolean isDirectSubordinate = Objects.equals(SubordinateHelper.getSubordinateOwnerUUID(ally), caster.getUUID())
                     || SubordinateHelper.isSubordinate(caster, ally);
             if (inspireAllAllies || isDirectSubordinate) {
-                ally.addEffect(new MobEffectInstance(inspirationEffect, 240, amplifier, false, false, false), caster);
+                MobEffectInstance existingInsp = ally.getEffect(inspirationEffect);
+                if (existingInsp == null || existingInsp.getAmplifier() < amplifier || existingInsp.getDuration() < 120) {
+                    ally.addEffect(new MobEffectInstance(inspirationEffect, 240, amplifier, false, false, false), caster);
+                }
             }
         }
     }

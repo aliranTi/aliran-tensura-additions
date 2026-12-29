@@ -1,5 +1,6 @@
 package com.ali.tensuraaliaddon.skill.possession;
 
+import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
@@ -35,6 +36,7 @@ import io.github.manasmods.tensura.race.TensuraRace;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.registry.effect.TensuraMobEffects;
 import io.github.manasmods.tensura.registry.entity.HumanEntityTypes;
+import io.github.manasmods.tensura.registry.magic.AspectualMagics;
 import io.github.manasmods.tensura.registry.skill.IntrinsicSkills;
 import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
 import io.github.manasmods.tensura.registry.sound.TensuraSoundEvents;
@@ -63,6 +65,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.lang.reflect.Method;
@@ -81,14 +84,16 @@ public final class PossessionEvolutionHelper {
     private static final int PERIODIC_CHECK_INTERVAL_TICKS = 40;
     private static final Set<UUID> PENDING_CHECKS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> IN_EVOLUTION = ConcurrentHashMap.newKeySet();
+    private static final Map<List<String>, List<ManasSkill>> CONFIGURED_SKILL_CACHE = new ConcurrentHashMap<>();
 
+    // CloneEntity implements SmartBrainOwner (not on compileOnly classpath), so calls use cached volatile reflection
     private static volatile boolean cloneReflectionReady = false;
-    private static Method cloneGetLifeMethod;
-    private static Method cloneSetLifeMethod;
-    private static Method cloneIsOwnedByMethod;
-    private static Method cloneCopyInventoryMethod;
-    private static Method cloneResetOwnerMethod;
-    private static Method cloneCopyEffectsMethod;
+    private static volatile Method cloneGetLifeMethod;
+    private static volatile Method cloneSetLifeMethod;
+    private static volatile Method cloneIsOwnedByMethod;
+    private static volatile Method cloneCopyInventoryMethod;
+    private static volatile Method cloneResetOwnerMethod;
+    private static volatile Method cloneCopyEffectsMethod;
 
     private PossessionEvolutionHelper() {
     }
@@ -128,6 +133,14 @@ public final class PossessionEvolutionHelper {
 
         // Safety net: catches skill grants/mastery/awakening edits done via commands or external mods
         forgeBus.addListener(PossessionEvolutionHelper::onPlayerTick);
+        forgeBus.addListener(PossessionEvolutionHelper::onPlayerLoggedOut);
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            PENDING_CHECKS.remove(event.getEntity().getUUID());
+            IN_EVOLUTION.remove(event.getEntity().getUUID());
+        }
     }
 
     public static int getAbsorbedSkillsCount(LivingEntity entity) {
@@ -159,12 +172,17 @@ public final class PossessionEvolutionHelper {
     }
 
     public static List<ManasSkill> resolveConfiguredSkills(List<? extends String> skillIds) {
-        List<ManasSkill> resolved = new ArrayList<>();
         if (skillIds == null || skillIds.isEmpty()) {
-            return resolved;
+            return List.of();
         }
+        List<String> key = List.copyOf(skillIds);
+        List<ManasSkill> cached = CONFIGURED_SKILL_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        List<ManasSkill> resolved = new ArrayList<>(key.size());
         Registrar<ManasSkill> registry = SkillAPI.getSkillRegistry();
-        for (String rawId : skillIds) {
+        for (String rawId : key) {
             if (rawId == null || rawId.isBlank()) {
                 continue;
             }
@@ -177,7 +195,12 @@ public final class PossessionEvolutionHelper {
                 resolved.add(skill);
             }
         }
-        return resolved;
+        List<ManasSkill> immutable = List.copyOf(resolved);
+        if (CONFIGURED_SKILL_CACHE.size() > 32) {
+            CONFIGURED_SKILL_CACHE.clear();
+        }
+        CONFIGURED_SKILL_CACHE.put(key, immutable);
+        return immutable;
     }
 
     private static boolean hasAllRequiredSkills(LivingEntity entity, List<? extends String> skillIds) {
@@ -606,26 +629,45 @@ public final class PossessionEvolutionHelper {
     }
 
     /**
-     * Unique (Usurping Possession) eligibility check:
-     * Follows the exact same rules/thresholds as base Intrinsic Possession,
-     * while always allowing return to your own owned OriginalBody clone.
+     * Checks whether an entity owns any unlocked Possession skill or magic
+     * (Tensura Intrinsic Possession, Aspectual Possession Magic, Usurping Possession, or Lord of Possession).
+     */
+    public static boolean hasAnyPossessionSkill(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        return SkillUtils.hasSkillFully(entity, IntrinsicSkills.POSSESSION.get())
+                || SkillUtils.hasSkillFully(entity, AspectualMagics.POSSESSION.get())
+                || SkillUtils.hasSkillFully(entity, ModSkills.USURPING_POSSESSION.get())
+                || SkillUtils.hasSkillFully(entity, ModSkills.LORD_OF_POSSESSION.get());
+    }
+
+    /**
+     * Unique (Usurping Possession) eligibility check with optional player feedback on failure.
+     * Follows Tensura's Possession rules (including 2-of-3 HP/SHP/EP checks on players) and verifies
+     * that a target player owns a Possession skill when configured.
      */
     public static boolean canPossessUnique(LivingEntity target, Player player, ManasSkill skill) {
+        return canPossessUnique(target, player, skill, false);
+    }
+
+    public static boolean canPossessUnique(LivingEntity target, Player player, ManasSkill skill, boolean notifyOnFail) {
         if (target == null || player == null || !target.isAlive() || target == player) {
             return false;
         }
         if (isOwnedCloneEntity(target, player)) {
             return true;
         }
-        // Usurper's Seal removes the HP/SHP weakening requirement; Crown of Gateways gives a milder threshold boost without MP penalty
+        if (target instanceof Player targetPlayer) {
+            return checkPlayerPossessionEligibility(targetPlayer, player, false, notifyOnFail);
+        }
+
+        // Usurper's Seal removes the HP/SHP weakening requirement; Crown of Gateways gives a milder threshold boost
+        boolean sealEquipped = RelicEffectHandler.hasUsurperSeal(player);
         double crownBonus = RelicEffectHandler.getCrownPossessionThresholdBonus(player);
-        double hpMult = RelicEffectHandler.hasUsurperSeal(player)
-                ? 1.0D
-                : Math.min(1.0D, PossessionSkill.CONFIG.hpMultiplier + crownBonus);
-        double shpMult = RelicEffectHandler.hasUsurperSeal(player)
-                ? 1.0D
-                : Math.min(1.0D, PossessionSkill.CONFIG.shpMultiplier + crownBonus);
-        return PossessionSkill.canPossess(
+        double hpMult = sealEquipped ? 1.01D : Math.min(1.0D, PossessionSkill.CONFIG.hpMultiplier + crownBonus);
+        double shpMult = sealEquipped ? 1.01D : Math.min(1.0D, PossessionSkill.CONFIG.shpMultiplier + crownBonus);
+        boolean allowed = PossessionSkill.canPossess(
                 target,
                 player,
                 skill,
@@ -635,6 +677,10 @@ public final class PossessionEvolutionHelper {
                 PossessionSkill.CONFIG.epMultiplier,
                 true
         );
+        if (!allowed && notifyOnFail) {
+            player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+        }
+        return allowed;
     }
 
     /**
@@ -642,10 +688,16 @@ public final class PossessionEvolutionHelper {
      * - Bypasses Tensura's NO_POSSESSION (bosses, Warden, Hinata, Shizu, Gazel, etc.)
      *   and SPIRITUAL entity tags (Daemons, Spirits, Elementals, etc.).
      * - Still safely blocks inanimate/non-living dummies (except Bone Golem), invulnerable entities,
-     *   bat-swarm/disembodied spiritual forms, and Creative/Spectator players.
+     *   bat-swarm/disembodied spiritual forms, and Spectator players.
+     * - On Player targets, checks whether the target owns a Possession skill (if configured) and
+     *   enforces Tensura's 2-of-3 PvP threshold rules (1-of-3 with Usurper's Seal).
      * - Always permits returning to your own owned CloneEntity (original body).
      */
     public static boolean canPossessUltimate(LivingEntity target, Player player) {
+        return canPossessUltimate(target, player, false);
+    }
+
+    public static boolean canPossessUltimate(LivingEntity target, Player player, boolean notifyOnFail) {
         if (target == null || player == null || !target.isAlive() || target == player) {
             return false;
         }
@@ -654,21 +706,30 @@ public final class PossessionEvolutionHelper {
             return true;
         }
 
+        if (target instanceof Player targetPlayer) {
+            return checkPlayerPossessionEligibility(targetPlayer, player, true, notifyOnFail);
+        }
+
         boolean isBoneGolem = target.getType().equals(HumanEntityTypes.BONE_GOLEM.get());
         if (!isBoneGolem && target.getType().is(TensuraEntityTags.NON_LIVING)) {
+            if (notifyOnFail) {
+                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
             return false;
         }
 
         if (target.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.BATS_MODE))) {
+            if (notifyOnFail) {
+                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
             return false;
         }
 
         IExistence targetExistence = TensuraStorages.getExistenceFrom(target);
         if (targetExistence.isSpiritualForm()) {
-            return false;
-        }
-
-        if (target instanceof Player targetPlayer && (targetPlayer.isCreative() || targetPlayer.isSpectator())) {
+            if (notifyOnFail) {
+                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
             return false;
         }
 
@@ -677,21 +738,33 @@ public final class PossessionEvolutionHelper {
         }
 
         if (target.isInvulnerable()) {
+            if (notifyOnFail) {
+                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
             return false;
         }
 
         if (isBoneGolem) {
             double playerMaxEnergy = player.getAttributeValue(TensuraAttributes.MAX_AURA)
                     + player.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
-            return EnergyHelper.getBaseMaxEP(target) <= playerMaxEnergy;
+            boolean ok = EnergyHelper.getBaseMaxEP(target) <= playerMaxEnergy;
+            if (!ok && notifyOnFail) {
+                player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
+            return ok;
         }
 
         double resistancePenalty = 1.0D;
         if (SkillUtils.isSkillToggled(target, ResistanceSkills.SPIRITUAL_ATTACK_NULLIFICATION.get())) {
             if (!AliAddonConfig.POSSESSION_EVO_BYPASS_SPIRITUAL_NULLIFICATION.get()) {
+                if (notifyOnFail) {
+                    player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+                }
                 return false;
             }
             resistancePenalty = AliAddonConfig.POSSESSION_EVO_NULLIFICATION_PENALTY.get();
+        } else if (SkillUtils.isSkillToggled(target, ResistanceSkills.SPIRITUAL_ATTACK_RESISTANCE.get())) {
+            resistancePenalty = PossessionSkill.CONFIG.resistanceMultiplier;
         }
 
         double crownBonus = RelicEffectHandler.getCrownPossessionThresholdBonus(player);
@@ -699,9 +772,8 @@ public final class PossessionEvolutionHelper {
         double shpMult = Math.min(1.0D, (AliAddonConfig.POSSESSION_EVO_SHP_MULTIPLIER.get() + crownBonus) * resistancePenalty);
         double epMult = AliAddonConfig.POSSESSION_EVO_EP_MULTIPLIER.get() * resistancePenalty;
 
-        // Usurper's Seal removes the HP/SHP weakening threshold on non-player targets (and eases PvP requirement to 1/3)
-        boolean sealEquipped = RelicEffectHandler.hasUsurperSeal(player);
-        if (sealEquipped && !(target instanceof Player)) {
+        // Usurper's Seal removes the HP/SHP weakening threshold on non-player targets
+        if (RelicEffectHandler.hasUsurperSeal(player)) {
             return true;
         }
 
@@ -710,12 +782,117 @@ public final class PossessionEvolutionHelper {
                 <= target.getAttributeValue(TensuraAttributes.MAX_SPIRITUAL_HEALTH) * shpMult;
         boolean lowerEp = targetExistence.getEP() <= EnergyHelper.getMaxEP(player) * epMult;
 
-        if (target instanceof Player) {
-            int met = (lowHp ? 1 : 0) + (lowShp ? 1 : 0) + (lowerEp ? 1 : 0);
-            return met >= (sealEquipped ? 1 : 2);
+        boolean allowed = lowHp || lowShp || lowerEp;
+        if (!allowed && notifyOnFail) {
+            player.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+        }
+        return allowed;
+    }
+
+    /**
+     * Evaluates PvP possession eligibility against another Player following Tensura's rules:
+     * 1. Rejects Spectators, Bats Mode, or players already in Spiritual Form.
+     * 2. Verifies target player owns a Possession skill/magic when requireTargetPlayerPossessionSkill is enabled.
+     * 3. Creative casters bypass survival HP/SHP/EP and invulnerability checks; Survival casters cannot possess Creative/invulnerable targets.
+     * 4. Applies Spiritual Attack Nullification / Spiritual Attack Resistance penalties.
+     * 5. Requires 2 of 3 Tensura conditions (HP, SHP, EP) — eased to 1 of 3 for Ultimate + Usurper's Seal.
+     */
+    private static boolean checkPlayerPossessionEligibility(
+            Player targetPlayer,
+            Player caster,
+            boolean isUltimate,
+            boolean notifyOnFail
+    ) {
+        if (targetPlayer.isSpectator()
+                || targetPlayer.hasEffect(TensuraMobEffects.getReference(TensuraMobEffects.BATS_MODE))) {
+            if (notifyOnFail) {
+                caster.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
+            return false;
         }
 
-        return lowHp || lowShp || lowerEp;
+        IExistence targetExistence = TensuraStorages.getExistenceFrom(targetPlayer);
+        if (targetExistence.isSpiritualForm()) {
+            if (notifyOnFail) {
+                caster.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
+            return false;
+        }
+
+        boolean requireTargetSkill = !AliAddonConfig.SPEC.isLoaded()
+                || AliAddonConfig.POSSESSION_REQUIRE_TARGET_PLAYER_POSSESSION_SKILL.get();
+        if (requireTargetSkill && !hasAnyPossessionSkill(targetPlayer)) {
+            if (notifyOnFail) {
+                caster.sendSystemMessage(Component.translatable(
+                        "message.tensura_ali_addon.possession_target_no_skill",
+                        targetPlayer.getDisplayName()
+                ).withStyle(ChatFormatting.RED));
+            }
+            return false;
+        }
+
+        if (caster.isCreative()) {
+            return true;
+        }
+
+        if (targetPlayer.isCreative() || targetPlayer.isInvulnerable()) {
+            if (notifyOnFail) {
+                caster.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+            }
+            return false;
+        }
+
+        double resistanceMult = 1.0D;
+        if (SkillUtils.isSkillToggled(targetPlayer, ResistanceSkills.SPIRITUAL_ATTACK_NULLIFICATION.get())) {
+            if (!isUltimate || !AliAddonConfig.POSSESSION_EVO_BYPASS_SPIRITUAL_NULLIFICATION.get()) {
+                if (notifyOnFail) {
+                    caster.sendSystemMessage(Component.translatable("tensura.targeting.not_allowed").withStyle(ChatFormatting.RED));
+                }
+                return false;
+            }
+            resistanceMult = AliAddonConfig.POSSESSION_EVO_NULLIFICATION_PENALTY.get();
+        } else if (SkillUtils.isSkillToggled(targetPlayer, ResistanceSkills.SPIRITUAL_ATTACK_RESISTANCE.get())) {
+            resistanceMult = PossessionSkill.CONFIG.resistanceMultiplier;
+        }
+
+        boolean sealEquipped = RelicEffectHandler.hasUsurperSeal(caster);
+        double crownBonus = RelicEffectHandler.getCrownPossessionThresholdBonus(caster);
+        double baseHpMult = isUltimate
+                ? AliAddonConfig.POSSESSION_EVO_HP_MULTIPLIER.get()
+                : PossessionSkill.CONFIG.hpMultiplier;
+        double baseShpMult = isUltimate
+                ? AliAddonConfig.POSSESSION_EVO_SHP_MULTIPLIER.get()
+                : PossessionSkill.CONFIG.shpMultiplier;
+        double baseEpMult = isUltimate
+                ? AliAddonConfig.POSSESSION_EVO_EP_MULTIPLIER.get()
+                : PossessionSkill.CONFIG.epMultiplier;
+
+        double hpMult = (!isUltimate && sealEquipped) ? 1.0D : Math.min(1.0D, (baseHpMult + crownBonus) * resistanceMult);
+        double shpMult = (!isUltimate && sealEquipped) ? 1.0D : Math.min(1.0D, (baseShpMult + crownBonus) * resistanceMult);
+        double epMult = baseEpMult * resistanceMult;
+
+        boolean lowHp = targetPlayer.getHealth() <= targetPlayer.getMaxHealth() * hpMult;
+        boolean lowShp = targetExistence.getSpiritualHealth()
+                <= targetPlayer.getAttributeValue(TensuraAttributes.MAX_SPIRITUAL_HEALTH) * shpMult;
+        boolean lowerEp = targetExistence.getEP() <= EnergyHelper.getMaxEP(caster) * epMult;
+
+        int met = (lowHp ? 1 : 0) + (lowShp ? 1 : 0) + (lowerEp ? 1 : 0);
+        int required = (isUltimate && sealEquipped) ? 1 : 2;
+        if (met >= required) {
+            return true;
+        }
+
+        if (notifyOnFail) {
+            caster.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.possession_player_conditions",
+                    met,
+                    required,
+                    lowHp ? "✔" : "✘",
+                    lowShp ? "✔" : "✘",
+                    lowerEp ? "✔" : "✘"
+            ).withStyle(ChatFormatting.RED));
+        }
+        return false;
     }
 
     public static boolean possess(
@@ -724,6 +901,18 @@ public final class PossessionEvolutionHelper {
             IExistence playerExistence,
             LivingEntity target,
             boolean isUltimate
+    ) {
+        return possess(instance, player, playerExistence, target, isUltimate, false, -1);
+    }
+
+    public static boolean possess(
+            ManasSkillInstance instance,
+            Player player,
+            IExistence playerExistence,
+            LivingEntity target,
+            boolean isUltimate,
+            boolean leaveCurrentBody,
+            int bodyDespawnSeconds
     ) {
         Level level = player.level();
         if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
@@ -750,6 +939,11 @@ public final class PossessionEvolutionHelper {
                     .withStyle(ChatFormatting.RED));
             playFailSound(level, target);
             return false;
+        }
+
+        // Leave current body ONLY after MP and POSSESSION_EVENT checks succeed so a cancelled event never strands the player
+        if (leaveCurrentBody && !playerExistence.isSpiritualForm()) {
+            PossessionSkill.turnSpiritual(instance, player, playerExistence, bodyDespawnSeconds);
         }
 
         if (mpCost > 0.0D && !player.isCreative()) {
@@ -1112,11 +1306,10 @@ public final class PossessionEvolutionHelper {
         }
     }
 
-    private static void initCloneReflection() {
+    private static synchronized void initCloneReflection() {
         if (cloneReflectionReady) {
             return;
         }
-        cloneReflectionReady = true;
         try {
             Class<?> cloneClass = CloneEntity.class;
             cloneGetLifeMethod = cloneClass.getMethod("getLife");
@@ -1125,8 +1318,10 @@ public final class PossessionEvolutionHelper {
             cloneCopyInventoryMethod = cloneClass.getMethod("copyInventoryOntoOwner", Player.class, boolean.class);
             cloneResetOwnerMethod = cloneClass.getMethod("resetOwner", UUID.class);
             cloneCopyEffectsMethod = cloneClass.getMethod("copyEffects", LivingEntity.class, LivingEntity.class);
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("Failed to initialize CloneEntity reflection handles: {}", e.getMessage());
         }
+        cloneReflectionReady = true;
     }
 
     private static boolean isOwnedCloneEntity(LivingEntity target, Player player) {
@@ -1134,71 +1329,83 @@ public final class PossessionEvolutionHelper {
             return false;
         }
         initCloneReflection();
-        if (cloneIsOwnedByMethod == null) {
+        Method method = cloneIsOwnedByMethod;
+        if (method == null) {
             return false;
         }
         try {
-            Object res = cloneIsOwnedByMethod.invoke(target, player);
+            Object res = method.invoke(target, player);
             return res instanceof Boolean b && b;
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#isOwnedBy reflection failed", e);
             return false;
         }
     }
 
     private static int invokeCloneGetLife(Object clone) {
         initCloneReflection();
-        if (cloneGetLifeMethod == null) {
+        Method method = cloneGetLifeMethod;
+        if (method == null) {
             return 0;
         }
         try {
-            Object res = cloneGetLifeMethod.invoke(clone);
+            Object res = method.invoke(clone);
             return res instanceof Integer i ? i : 0;
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#getLife reflection failed", e);
             return 0;
         }
     }
 
     private static void invokeCloneSetLife(Object clone, int life) {
         initCloneReflection();
-        if (cloneSetLifeMethod == null) {
+        Method method = cloneSetLifeMethod;
+        if (method == null) {
             return;
         }
         try {
-            cloneSetLifeMethod.invoke(clone, life);
-        } catch (Throwable ignored) {
+            method.invoke(clone, life);
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#setLife reflection failed", e);
         }
     }
 
     private static void invokeCloneCopyInventoryOntoOwner(Object clone, Player owner, boolean clearArmor) {
         initCloneReflection();
-        if (cloneCopyInventoryMethod == null) {
+        Method method = cloneCopyInventoryMethod;
+        if (method == null) {
             return;
         }
         try {
-            cloneCopyInventoryMethod.invoke(clone, owner, clearArmor);
-        } catch (Throwable ignored) {
+            method.invoke(clone, owner, clearArmor);
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#copyInventoryOntoOwner reflection failed", e);
         }
     }
 
     private static void invokeCloneResetOwner(Object clone, UUID uuid) {
         initCloneReflection();
-        if (cloneResetOwnerMethod == null) {
+        Method method = cloneResetOwnerMethod;
+        if (method == null) {
             return;
         }
         try {
-            cloneResetOwnerMethod.invoke(clone, uuid);
-        } catch (Throwable ignored) {
+            method.invoke(clone, uuid);
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#resetOwner reflection failed", e);
         }
     }
 
     private static void invokeCloneCopyEffects(LivingEntity from, LivingEntity to) {
         initCloneReflection();
-        if (cloneCopyEffectsMethod == null) {
+        Method method = cloneCopyEffectsMethod;
+        if (method == null) {
             return;
         }
         try {
-            cloneCopyEffectsMethod.invoke(null, from, to);
-        } catch (Throwable ignored) {
+            method.invoke(null, from, to);
+        } catch (ReflectiveOperationException e) {
+            TensuraAliAddon.LOGGER.warn("CloneEntity#copyEffects reflection failed", e);
         }
     }
 

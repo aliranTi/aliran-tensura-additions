@@ -6,6 +6,7 @@ import com.ali.tensuraaliaddon.client.geo.RacialOrnamentGeoRenderer;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -110,12 +111,17 @@ public class ConstructCoreRenderLayer extends RenderLayer<AbstractClientPlayer, 
         int coreArgb = (0xFF << 24) | (crystalR << 16) | (crystalG << 8) | crystalB;
         int frameLight = (stage >= 4 || pulse > 0.2F) ? LightTexture.FULL_BRIGHT : packedLight;
 
-        double animTime = ageInTicks * (1.0D + (stage - 1) * 0.25D + pulse * 2.0D);
-        animatable.prepareFrame(stage, frameArgb, coreArgb, frameLight, 0.0F, animTime);
+        // Use a strictly monotonic level-shared clock so GeckoLib never rewinds on pulse decay or stutters across multiplayer players
+        double levelClock = player.level().getGameTime() + partialTick;
+        animatable.prepareFrame(stage, frameArgb, coreArgb, frameLight, 0.0F, levelClock);
 
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
         poseStack.translate(0.0F, 0.30F, 0.25F);
+        float extraStageAndPulseDeg = (stage > 1 ? (ageInTicks * (stage - 1) * 0.45F) : 0.0F) + (pulse * 90.0F);
+        if (extraStageAndPulseDeg != 0.0F) {
+            poseStack.mulPose(Axis.ZP.rotationDegrees(extraStageAndPulseDeg));
+        }
         float scale = (0.92F + (stage - 1) * 0.04F) * (1.0F + pulse * 0.18F);
         poseStack.scale(scale, scale, scale);
 

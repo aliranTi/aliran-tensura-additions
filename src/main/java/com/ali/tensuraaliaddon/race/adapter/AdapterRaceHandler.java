@@ -109,6 +109,7 @@ public final class AdapterRaceHandler {
                 AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_APEX_ADAPTER);
             }
         }
+        player.getPersistentData().putInt("AliLastSyncedWheelTier", getWheelVisualTier(player));
         ModNetwork.syncWheelTier(player);
     }
 
@@ -259,10 +260,16 @@ public final class AdapterRaceHandler {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
-        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ADAPTER_ENFORCE_PURE_RESTRICTION.get()) {
+        if (!isAdapterRace(entity)) {
             return;
         }
-        if (!isAdapterRace(entity)) {
+        if (entity instanceof ServerPlayer player) {
+            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_ADAPTER_ORIGIN);
+            if (getAdapterStage(player) >= 4) {
+                AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_APEX_ADAPTER);
+            }
+        }
+        if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.ADAPTER_ENFORCE_PURE_RESTRICTION.get()) {
             return;
         }
         SkillStorage storage = SkillAPI.getSkillsFrom(entity);
@@ -279,12 +286,6 @@ public final class AdapterRaceHandler {
         }
         if (modified) {
             storage.markDirty();
-        }
-        if (entity instanceof ServerPlayer player) {
-            AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_ADAPTER_ORIGIN);
-            if (getAdapterStage(player) >= 4) {
-                AliAdvancementHelper.award(player, AliAdvancementHelper.ADV_APEX_ADAPTER);
-            }
         }
     }
 

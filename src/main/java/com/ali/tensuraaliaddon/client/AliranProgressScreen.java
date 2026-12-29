@@ -12,6 +12,7 @@ import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.relic.RelicBitmasks;
 import com.ali.tensuraaliaddon.skill.artifice.ArtificeEvolutionHelper;
 import com.ali.tensuraaliaddon.skill.possession.PossessionEvolutionHelper;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
@@ -27,6 +28,7 @@ import io.github.manasmods.tensura.registry.skill.ResistanceSkills;
 import io.github.manasmods.tensura.registry.skill.UniqueSkills;
 import io.github.manasmods.tensura.storage.TensuraStorages;
 import io.github.manasmods.tensura.storage.ep.IExistence;
+import io.github.manasmods.tensura.util.EnergyHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -68,12 +70,50 @@ public class AliranProgressScreen extends Screen {
     private static final int DETAIL_ARTIFICE = 4;
     private static final int DETAIL_RACE = 5;
 
+    private static final Component TAB_RACE_SKILLS = Component.translatable("gui.tensura_ali_addon.tab.race_skills");
+    private static final Component TAB_GATEWAYS_RELICS = Component.translatable("gui.tensura_ali_addon.tab.gateways_relics");
+    private static final Component BACK_LABEL = Component.translatable("gui.tensura_ali_addon.back");
+
+    private static final ResourceLocation ICON_ADAPT_PULSE = tex("textures/skill/intrinsic/adaptive_pulse.png");
+    private static final ResourceLocation ICON_ADAPT_UNIQUE = tex("textures/skill/unique/adaptive_resistance.png");
+    private static final ResourceLocation ICON_ADAPT_ULT = tex("textures/skill/ultimate/lord_of_adaptation.png");
+    private static final ResourceLocation ICON_POSSESS_UNIQUE = tex("textures/skill/unique/usurping_possession.png");
+    private static final ResourceLocation ICON_POSSESS_ULT = tex("textures/skill/ultimate/lord_of_possession.png");
+    private static final ResourceLocation ICON_COMMAND_ULT = tex("textures/skill/ultimate/lord_of_command.png");
+    private static final ResourceLocation ICON_UMBRAL_DOMAIN = tex("textures/skill/intrinsic/umbral_domain.png");
+    private static final ResourceLocation ICON_SHADOW_UNIQUE = tex("textures/skill/unique/shadow_sovereign.png");
+    private static final ResourceLocation ICON_SHADOW_ULT = tex("textures/skill/ultimate/lord_of_shadows.png");
+    private static final ResourceLocation ICON_CORE_OVERLOAD = tex("textures/skill/intrinsic/core_overload.png");
+    private static final ResourceLocation ICON_ARTIFICE_ULT = tex("textures/skill/ultimate/lord_of_artifice.png");
+    private static final ResourceLocation ICON_CELESTIAL_SEAL = tex("textures/skill/intrinsic/celestial_seal.png");
+
     private int activeTab;
     private int leftPos;
     private int topPos;
     private int gatewayScrollOffset = 0;
     private int selectedDetail = DETAIL_NONE;
     private int detailScrollOffset = 0;
+
+    // View-model snapshots refreshed in init(), on tab/detail switch, and every 10 ticks in tick()
+    private int refreshCooldownTicks = 0;
+    private int cachedCustomStage = 0;
+    private int cachedResistCount = 0;
+    private int cachedNullCount = 0;
+    private List<SkillLineRow> cachedSkillLines = List.of();
+    private DetailViewData cachedDetailView = null;
+    private int cachedEquippedMask = 0;
+    private int cachedInventoryMask = 0;
+    private List<GatewayRowSnapshot> cachedGatewayRows = List.of();
+    private int cachedCompletedGateways = 0;
+    private ItemStack[] cachedRelicStacks;
+
+    private record GatewayRowSnapshot(
+            String id,
+            boolean done,
+            boolean locked,
+            GatewayAdvancementLockManager.LockDecision decision
+    ) {
+    }
 
     private record SkillLineRow(
             int detailId,
@@ -108,6 +148,79 @@ public class AliranProgressScreen extends Screen {
         super.init();
         this.leftPos = (this.width - WIN_W) / 2;
         this.topPos = (this.height - WIN_H) / 2 + 6;
+        if (this.cachedRelicStacks == null) {
+            this.cachedRelicStacks = new ItemStack[]{
+                    new ItemStack(ModItems.ADAPTATION_CHARM.get()),
+                    new ItemStack(ModItems.USURPER_SEAL.get()),
+                    new ItemStack(ModItems.SOVEREIGN_INSIGNIA.get()),
+                    new ItemStack(ModItems.CONDENSED_MAGICULE_CORE.get()),
+                    new ItemStack(ModItems.UMBRAL_CLOAK.get()),
+                    new ItemStack(ModItems.ARTIFICE_GAUNTLETS.get()),
+                    new ItemStack(ModItems.ECLIPSE_RELIQUARY.get()),
+                    new ItemStack(ModItems.SOVEREIGN_FORGE_RELIQUARY.get()),
+                    new ItemStack(ModItems.GATEWAY_SOVEREIGN_CROWN.get())
+            };
+        }
+        refreshSnapshot();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (++refreshCooldownTicks >= 10) {
+            refreshCooldownTicks = 0;
+            refreshSnapshot();
+        }
+    }
+
+    private void refreshSnapshot() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        if (activeTab == 0) {
+            cachedCustomStage = getCustomRaceStage(player);
+            cachedResistCount = ResistCountEvolutionRequirement.countUnlocked(player, false);
+            cachedNullCount = ResistCountEvolutionRequirement.countUnlocked(player, true);
+            if (selectedDetail != DETAIL_NONE) {
+                cachedDetailView = buildDetailView(player, selectedDetail);
+            } else {
+                cachedDetailView = null;
+                cachedSkillLines = buildSkillLines(player);
+            }
+        } else {
+            cachedEquippedMask = CuriosCompat.scanEquippedRelicMask(player);
+            int invMask = 0;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (!stack.isEmpty()) {
+                    invMask |= CuriosCompat.relicBitFor(stack.getItem());
+                }
+            }
+            cachedInventoryMask = invMask;
+
+            List<String> allGateways = GatewayCompletionTracker.getActiveGatewayIds();
+            Set<String> completed = GatewayProgressClientState.getCompletedGateways();
+            boolean lockEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.GATEWAY_ADVANCEMENT_LOCK_ENABLED.get();
+            List<GatewayRowSnapshot> rows = new ArrayList<>(allGateways.size());
+            int doneCount = 0;
+            for (String gwId : allGateways) {
+                boolean isDone = completed.contains(gwId);
+                if (isDone) {
+                    doneCount++;
+                }
+                ResourceLocation gwRl = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, gwId);
+                GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
+                        lockEnabled,
+                        gwRl.toString(),
+                        GatewayProgressClientState::hasCompletedAdvancement,
+                        GatewayProgressClientState::hasCompletedGateway
+                );
+                rows.add(new GatewayRowSnapshot(gwId, isDone, !isDone && !decision.allowed(), decision));
+            }
+            cachedGatewayRows = rows;
+            cachedCompletedGateways = doneCount;
+        }
     }
 
     @Override
@@ -120,6 +233,7 @@ public class AliranProgressScreen extends Screen {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE && activeTab == 0 && selectedDetail != DETAIL_NONE) {
             selectedDetail = DETAIL_NONE;
             detailScrollOffset = 0;
+            refreshSnapshot();
             return true;
         }
         if (TensuraAliAddonClient.OPEN_PROGRESS_GUI_KEY != null
@@ -141,10 +255,12 @@ public class AliranProgressScreen extends Screen {
                     activeTab = 0;
                     selectedDetail = DETAIL_NONE;
                     detailScrollOffset = 0;
+                    refreshSnapshot();
                     return true;
                 }
                 if (mouseX >= tab1X && mouseX <= tab1X + TAB_W) {
                     activeTab = 1;
+                    refreshSnapshot();
                     return true;
                 }
             }
@@ -162,16 +278,18 @@ public class AliranProgressScreen extends Screen {
                     if (mouseX >= backX && mouseX <= backX + backW && mouseY >= backY && mouseY <= backY + 14) {
                         selectedDetail = DETAIL_NONE;
                         detailScrollOffset = 0;
+                        refreshSnapshot();
                         return true;
                     }
                 } else {
                     LocalPlayer player = Minecraft.getInstance().player;
                     // Clickable Race Card when player is one of our 4 custom starter races
-                    if (player != null && getCustomRaceStage(player) > 0
+                    if (player != null && cachedCustomStage > 0
                             && mouseX >= contentX && mouseX <= contentX + contentW
                             && mouseY >= contentY && mouseY <= contentY + 36) {
                         selectedDetail = DETAIL_RACE;
                         detailScrollOffset = 0;
+                        refreshSnapshot();
                         return true;
                     }
 
@@ -182,6 +300,7 @@ public class AliranProgressScreen extends Screen {
                                 && mouseY >= rowY && mouseY <= rowY + 19) {
                             selectedDetail = i;
                             detailScrollOffset = 0;
+                            refreshSnapshot();
                             return true;
                         }
                         rowY += 21;
@@ -204,18 +323,14 @@ public class AliranProgressScreen extends Screen {
                 gatewayScrollOffset--;
                 return true;
             }
-        } else if (activeTab == 0 && selectedDetail != DETAIL_NONE) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player != null) {
-                DetailViewData detail = buildDetailView(player, selectedDetail);
-                int maxScroll = Math.max(0, detail.entries().size() - VISIBLE_DETAIL_ROWS);
-                if (scrollY < 0 && detailScrollOffset < maxScroll) {
-                    detailScrollOffset++;
-                    return true;
-                } else if (scrollY > 0 && detailScrollOffset > 0) {
-                    detailScrollOffset--;
-                    return true;
-                }
+        } else if (activeTab == 0 && selectedDetail != DETAIL_NONE && cachedDetailView != null) {
+            int maxScroll = Math.max(0, cachedDetailView.entries().size() - VISIBLE_DETAIL_ROWS);
+            if (scrollY < 0 && detailScrollOffset < maxScroll) {
+                detailScrollOffset++;
+                return true;
+            } else if (scrollY > 0 && detailScrollOffset > 0) {
+                detailScrollOffset--;
+                return true;
             }
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -228,10 +343,8 @@ public class AliranProgressScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
 
         // 1) Draw top 2 tabs (Tensura style)
-        drawTab(g, 0, leftPos + 8, topPos - TAB_H + 2,
-                Component.translatable("gui.tensura_ali_addon.tab.race_skills"));
-        drawTab(g, 1, leftPos + 8 + TAB_W + 6, topPos - TAB_H + 2,
-                Component.translatable("gui.tensura_ali_addon.tab.gateways_relics"));
+        drawTab(g, 0, leftPos + 8, topPos - TAB_H + 2, TAB_RACE_SKILLS);
+        drawTab(g, 1, leftPos + 8 + TAB_W + 6, topPos - TAB_H + 2, TAB_GATEWAYS_RELICS);
 
         // 2) Draw main Tensura gunmetal + abyssal navy frame (244 x 188)
         g.blit(GUI_TEXTURE, leftPos, topPos, 0, 0, WIN_W, WIN_H, 256, 256);
@@ -291,7 +404,7 @@ public class AliranProgressScreen extends Screen {
         int contentY = topPos + 33;
         int contentW = WIN_W - 20;
 
-        int customStage = getCustomRaceStage(player);
+        int customStage = cachedCustomStage;
         boolean raceClickable = customStage > 0;
         boolean raceHover = raceClickable
                 && mouseX >= contentX && mouseX <= contentX + contentW
@@ -303,8 +416,8 @@ public class AliranProgressScreen extends Screen {
         Component raceName = raceOpt.map(r -> r.getRace().getName())
                 .orElse(Component.translatable("gui.tensura_ali_addon.race.none"));
 
-        int resistCount = ResistCountEvolutionRequirement.countUnlocked(player, false);
-        int nullCount = ResistCountEvolutionRequirement.countUnlocked(player, true);
+        int resistCount = cachedResistCount;
+        int nullCount = cachedNullCount;
         IExistence existence = TensuraStorages.getExistenceFrom(player);
 
         g.drawString(this.font,
@@ -341,8 +454,8 @@ public class AliranProgressScreen extends Screen {
             );
         }
 
-        // Skill Lines List (5 clickable rows)
-        List<SkillLineRow> rows = buildSkillLines(player);
+        // Skill Lines List (5 clickable rows from cached snapshot)
+        List<SkillLineRow> rows = cachedSkillLines;
         int rowY = contentY + 41;
 
         for (SkillLineRow row : rows) {
@@ -379,7 +492,7 @@ public class AliranProgressScreen extends Screen {
         int contentY = topPos + 33;
         int contentW = WIN_W - 20;
 
-        DetailViewData detail = buildDetailView(player, selectedDetail);
+        DetailViewData detail = cachedDetailView != null ? cachedDetailView : buildDetailView(player, selectedDetail);
 
         // Header Card (224 x 34) with Icon, Title, Goal Subtitle, and Back Button
         drawInnerCard(g, contentX, contentY, contentW, 34, 0xFF1A5E75);
@@ -405,9 +518,8 @@ public class AliranProgressScreen extends Screen {
                 && mouseY >= backY && mouseY <= backY + 14;
         g.fill(backX, backY, backX + backW, backY + 14, backHover ? 0xFF3CC2D4 : 0xFF1A4B60);
         g.fill(backX + 1, backY + 1, backX + backW - 1, backY + 13, backHover ? 0xFF18465A : 0xFF0B2432);
-        Component backLabel = Component.translatable("gui.tensura_ali_addon.back");
-        int bw = this.font.width(backLabel);
-        g.drawString(this.font, backLabel, backX + (backW - bw) / 2, backY + 3,
+        int bw = this.font.width(BACK_LABEL);
+        g.drawString(this.font, BACK_LABEL, backX + (backW - bw) / 2, backY + 3,
                 backHover ? 0xFFFFFFFF : 0xFFAEE8F2, true);
 
         // Checklist Panel (224 x 106)
@@ -808,13 +920,13 @@ public class AliranProgressScreen extends Screen {
         Component raceName = raceOpt.map(r -> r.getRace().getName())
                 .orElse(Component.translatable("gui.tensura_ali_addon.race.none"));
 
-        ResourceLocation icon = tex("textures/skill/intrinsic/adaptive_pulse.png");
+        ResourceLocation icon = ICON_ADAPT_PULSE;
         if (ConstructRaceHandler.isConstructRace(player)) {
-            icon = tex("textures/skill/intrinsic/core_overload.png");
+            icon = ICON_CORE_OVERLOAD;
         } else if (ShadowbornRaceHandler.isShadowbornRace(player)) {
-            icon = tex("textures/skill/intrinsic/umbral_domain.png");
+            icon = ICON_UMBRAL_DOMAIN;
         } else if (AstralRaceHandler.isAstralRace(player)) {
-            icon = tex("textures/skill/intrinsic/celestial_seal.png");
+            icon = ICON_CELESTIAL_SEAL;
         }
 
         if (stage >= 4) {
@@ -824,7 +936,7 @@ public class AliranProgressScreen extends Screen {
 
         double nextEp = getNextRaceEpTarget(player, stage);
         if (nextEp > 0.0D) {
-            list.add(epEntry(existence.getEP(), nextEp));
+            list.add(epEntry(EnergyHelper.getBaseMaxEP(player), nextEp));
         }
 
         int curRes = ResistCountEvolutionRequirement.countUnlocked(player, false);
@@ -954,37 +1066,37 @@ public class AliranProgressScreen extends Screen {
         list.add(buildLine(
                 DETAIL_ADAPTATION, player, storage,
                 Component.translatable("gui.tensura_ali_addon.line.adaptation"),
-                ModSkills.ADAPTIVE_PULSE.get(), "textures/skill/intrinsic/adaptive_pulse.png",
-                ModSkills.ADAPTIVE_RESISTANCE.get(), "textures/skill/unique/adaptive_resistance.png",
-                ModSkills.LORD_OF_ADAPTATION.get(), "textures/skill/ultimate/lord_of_adaptation.png"
+                ModSkills.ADAPTIVE_PULSE.get(), ICON_ADAPT_PULSE,
+                ModSkills.ADAPTIVE_RESISTANCE.get(), ICON_ADAPT_UNIQUE,
+                ModSkills.LORD_OF_ADAPTATION.get(), ICON_ADAPT_ULT
         ));
         list.add(buildLine(
                 DETAIL_POSSESSION, player, storage,
                 Component.translatable("gui.tensura_ali_addon.line.possession"),
                 null, null,
-                ModSkills.USURPING_POSSESSION.get(), "textures/skill/unique/usurping_possession.png",
-                ModSkills.LORD_OF_POSSESSION.get(), "textures/skill/ultimate/lord_of_possession.png"
+                ModSkills.USURPING_POSSESSION.get(), ICON_POSSESS_UNIQUE,
+                ModSkills.LORD_OF_POSSESSION.get(), ICON_POSSESS_ULT
         ));
         list.add(buildLine(
                 DETAIL_COMMAND, player, storage,
                 Component.translatable("gui.tensura_ali_addon.line.command"),
                 null, null,
                 null, null,
-                ModSkills.LORD_OF_COMMAND.get(), "textures/skill/ultimate/lord_of_command.png"
+                ModSkills.LORD_OF_COMMAND.get(), ICON_COMMAND_ULT
         ));
         list.add(buildLine(
                 DETAIL_SHADOW, player, storage,
                 Component.translatable("gui.tensura_ali_addon.line.shadow"),
-                ModSkills.UMBRAL_DOMAIN.get(), "textures/skill/intrinsic/umbral_domain.png",
-                ModSkills.SHADOW_SOVEREIGN.get(), "textures/skill/unique/shadow_sovereign.png",
-                ModSkills.LORD_OF_SHADOWS.get(), "textures/skill/ultimate/lord_of_shadows.png"
+                ModSkills.UMBRAL_DOMAIN.get(), ICON_UMBRAL_DOMAIN,
+                ModSkills.SHADOW_SOVEREIGN.get(), ICON_SHADOW_UNIQUE,
+                ModSkills.LORD_OF_SHADOWS.get(), ICON_SHADOW_ULT
         ));
         list.add(buildLine(
                 DETAIL_ARTIFICE, player, storage,
                 Component.translatable("gui.tensura_ali_addon.line.artifice"),
-                ModSkills.CORE_OVERLOAD.get(), "textures/skill/intrinsic/core_overload.png",
+                ModSkills.CORE_OVERLOAD.get(), ICON_CORE_OVERLOAD,
                 null, null,
-                ModSkills.LORD_OF_ARTIFICE.get(), "textures/skill/ultimate/lord_of_artifice.png"
+                ModSkills.LORD_OF_ARTIFICE.get(), ICON_ARTIFICE_ULT
         ));
 
         return list;
@@ -995,32 +1107,32 @@ public class AliranProgressScreen extends Screen {
             LocalPlayer player,
             SkillStorage storage,
             Component title,
-            ManasSkill intrinsicSkill, String intrinsicTex,
-            ManasSkill uniqueSkill, String uniqueTex,
-            ManasSkill ultSkill, String ultTex
+            ManasSkill intrinsicSkill, ResourceLocation intrinsicTex,
+            ManasSkill uniqueSkill, ResourceLocation uniqueTex,
+            ManasSkill ultSkill, ResourceLocation ultTex
     ) {
         ManasSkill activeSkill = null;
-        String iconPath = ultTex;
+        ResourceLocation iconLoc = ultTex;
         String tierName;
         int tierColor;
 
         if (ultSkill != null && SkillUtils.hasSkillFully(player, ultSkill)) {
             activeSkill = ultSkill;
-            iconPath = ultTex;
+            iconLoc = ultTex;
             tierName = "Ultimate";
             tierColor = 0xFFFFD86B;
         } else if (uniqueSkill != null && SkillUtils.hasSkillFully(player, uniqueSkill)) {
             activeSkill = uniqueSkill;
-            iconPath = uniqueTex;
+            iconLoc = uniqueTex;
             tierName = "Unique";
             tierColor = 0xFF5CE8E0;
         } else if (intrinsicSkill != null && SkillUtils.hasSkillFully(player, intrinsicSkill)) {
             activeSkill = intrinsicSkill;
-            iconPath = intrinsicTex;
+            iconLoc = intrinsicTex;
             tierName = "Intrinsic";
             tierColor = 0xFFF0B478;
         } else {
-            iconPath = uniqueTex != null ? uniqueTex : ultTex;
+            iconLoc = uniqueTex != null ? uniqueTex : ultTex;
             tierName = Component.translatable("gui.tensura_ali_addon.skill.locked").getString();
             tierColor = 0xFF7B909E;
         }
@@ -1051,7 +1163,7 @@ public class AliranProgressScreen extends Screen {
 
         return new SkillLineRow(
                 detailId,
-                tex(iconPath),
+                iconLoc,
                 title,
                 tierName,
                 tierColor,
@@ -1068,14 +1180,8 @@ public class AliranProgressScreen extends Screen {
         int contentY = topPos + 33;
         int contentW = WIN_W - 20;
 
-        List<String> allGateways = GatewayCompletionTracker.getActiveGatewayIds();
-        Set<String> completed = GatewayProgressClientState.getCompletedGateways();
-        int completedCount = 0;
-        for (String id : allGateways) {
-            if (completed.contains(id)) {
-                completedCount++;
-            }
-        }
+        List<GatewayRowSnapshot> allGateways = cachedGatewayRows;
+        int completedCount = cachedCompletedGateways;
 
         // Top Summary Bar (224 x 22)
         drawInnerCard(g, contentX, contentY, contentW, 22, 0xFF144B60);
@@ -1085,16 +1191,16 @@ public class AliranProgressScreen extends Screen {
         drawEmeraldBar(g, contentX + 6, contentY + 13, 120, gwRatio);
 
         // Active Relic Tier badge on right
-        int equippedMask = CuriosCompat.scanRelics(player).equippedMask();
+        int equippedMask = cachedEquippedMask;
         String tierStr;
         int tierCol;
-        if ((equippedMask & RelicVisualClientState.MASK_ADVANCED) != 0) {
+        if ((equippedMask & RelicBitmasks.MASK_ADVANCED) != 0) {
             tierStr = Component.translatable("gui.tensura_ali_addon.relics.tier_crown").getString();
             tierCol = 0xFFFFE280;
-        } else if ((equippedMask & RelicVisualClientState.MASK_INTERMEDIATE) != 0) {
+        } else if ((equippedMask & RelicBitmasks.MASK_INTERMEDIATE) != 0) {
             tierStr = Component.translatable("gui.tensura_ali_addon.relics.tier_intermediate").getString();
             tierCol = 0xFFD48CFF;
-        } else if ((equippedMask & RelicVisualClientState.MASK_BASIC) != 0) {
+        } else if ((equippedMask & RelicBitmasks.MASK_BASIC) != 0) {
             tierStr = Component.translatable("gui.tensura_ali_addon.relics.tier_basic").getString();
             tierCol = 0xFF66E2F0;
         } else {
@@ -1110,7 +1216,6 @@ public class AliranProgressScreen extends Screen {
         int listH = 118;
         drawInnerCard(g, contentX, splitY, listW, listH, 0xFF103D4F);
 
-        boolean lockEnabled = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.GATEWAY_ADVANCEMENT_LOCK_ENABLED.get();
         List<Component> hovered = null;
 
         int maxScroll = Math.max(0, allGateways.size() - VISIBLE_GATEWAY_ROWS);
@@ -1120,16 +1225,10 @@ public class AliranProgressScreen extends Screen {
 
         int rowY = splitY + 4;
         for (int i = 0; i < VISIBLE_GATEWAY_ROWS && (gatewayScrollOffset + i) < allGateways.size(); i++) {
-            String gwId = allGateways.get(gatewayScrollOffset + i);
-            boolean isDone = completed.contains(gwId);
-            ResourceLocation gwRl = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, gwId);
-            GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
-                    lockEnabled,
-                    gwRl.toString(),
-                    GatewayProgressClientState::hasCompletedAdvancement,
-                    GatewayProgressClientState::hasCompletedGateway
-            );
-            boolean isLocked = !isDone && !decision.allowed();
+            GatewayRowSnapshot gw = allGateways.get(gatewayScrollOffset + i);
+            String gwId = gw.id();
+            boolean isDone = gw.done();
+            boolean isLocked = gw.locked();
 
             boolean rowHover = mouseX >= contentX + 2 && mouseX <= contentX + listW - 6
                     && mouseY >= rowY && mouseY <= rowY + 11;
@@ -1151,10 +1250,10 @@ public class AliranProgressScreen extends Screen {
                     tip.add(Component.translatable("gui.tensura_ali_addon.gateway.status_done").withStyle(ChatFormatting.GREEN));
                 } else if (isLocked) {
                     tip.add(Component.translatable("gui.tensura_ali_addon.gateway.status_locked").withStyle(ChatFormatting.RED));
-                    for (String reqAdv : decision.missingAdvancements()) {
+                    for (String reqAdv : gw.decision().missingAdvancements()) {
                         tip.add(Component.literal(" - " + reqAdv).withStyle(ChatFormatting.GRAY));
                     }
-                    for (String reqGw : decision.missingGateways()) {
+                    for (String reqGw : gw.decision().missingGateways()) {
                         tip.add(Component.literal(" - ")
                                 .append(Component.translatable(TensuraAliAddon.MOD_ID + "." + reqGw))
                                 .withStyle(ChatFormatting.YELLOW));
@@ -1185,54 +1284,44 @@ public class AliranProgressScreen extends Screen {
         int rhW = this.font.width(relHeader);
         g.drawString(this.font, relHeader, relicX + (relicW - rhW) / 2, splitY + 5, 0xFFFFE28A, true);
 
-        Item[] relics = {
-                ModItems.ADAPTATION_CHARM.get(),
-                ModItems.USURPER_SEAL.get(),
-                ModItems.SOVEREIGN_INSIGNIA.get(),
-                ModItems.CONDENSED_MAGICULE_CORE.get(),
-                ModItems.UMBRAL_CLOAK.get(),
-                ModItems.ARTIFICE_GAUNTLETS.get(),
-                ModItems.ECLIPSE_RELIQUARY.get(),
-                ModItems.SOVEREIGN_FORGE_RELIQUARY.get(),
-                ModItems.GATEWAY_SOVEREIGN_CROWN.get()
-        };
+        ItemStack[] stacks = cachedRelicStacks;
+        if (stacks != null) {
+            int gridStartX = relicX + (relicW - (3 * 22 - 4)) / 2;
+            int gridStartY = splitY + 20;
+            for (int idx = 0; idx < stacks.length; idx++) {
+                ItemStack stack = stacks[idx];
+                int colIdx = idx % 3;
+                int rowIdx = idx / 3;
+                int sx = gridStartX + colIdx * 22;
+                int sy = gridStartY + rowIdx * 24;
 
-        int gridStartX = relicX + (relicW - (3 * 22 - 4)) / 2;
-        int gridStartY = splitY + 20;
-        for (int idx = 0; idx < relics.length; idx++) {
-            Item relic = relics[idx];
-            int colIdx = idx % 3;
-            int rowIdx = idx / 3;
-            int sx = gridStartX + colIdx * 22;
-            int sy = gridStartY + rowIdx * 24;
+                int bit = CuriosCompat.relicBitFor(stack.getItem());
+                boolean equipped = (equippedMask & bit) != 0;
+                boolean inInv = (cachedInventoryMask & bit) != 0;
+                boolean slotHover = mouseX >= sx && mouseX <= sx + 18 && mouseY >= sy && mouseY <= sy + 18;
 
-            int bit = CuriosCompat.relicBitFor(relic);
-            boolean equipped = (equippedMask & bit) != 0;
-            boolean inInv = hasInInventory(player, relic);
-            boolean slotHover = mouseX >= sx && mouseX <= sx + 18 && mouseY >= sy && mouseY <= sy + 18;
+                int slotBorder = equipped ? 0xFFE8C048 : (slotHover ? 0xFF4CE0F0 : (inInv ? 0xFF28728A : 0xFF183442));
+                int slotBg = equipped ? 0xFF163848 : 0xFF0A1D28;
+                g.fill(sx, sy, sx + 18, sy + 18, slotBorder);
+                g.fill(sx + 1, sy + 1, sx + 17, sy + 17, slotBg);
 
-            int slotBorder = equipped ? 0xFFE8C048 : (slotHover ? 0xFF4CE0F0 : (inInv ? 0xFF28728A : 0xFF183442));
-            int slotBg = equipped ? 0xFF163848 : 0xFF0A1D28;
-            g.fill(sx, sy, sx + 18, sy + 18, slotBorder);
-            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, slotBg);
-
-            ItemStack stack = new ItemStack(relic);
-            g.renderItem(stack, sx + 1, sy + 1);
-            if (!equipped && !inInv) {
-                g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0x77050F16);
-            }
-
-            if (slotHover) {
-                List<Component> tip = new ArrayList<>();
-                tip.add(stack.getHoverName().copy().withStyle(equipped ? ChatFormatting.GOLD : ChatFormatting.AQUA));
-                if (equipped) {
-                    tip.add(Component.translatable("gui.tensura_ali_addon.relic.equipped").withStyle(ChatFormatting.GREEN));
-                } else if (inInv) {
-                    tip.add(Component.translatable("gui.tensura_ali_addon.relic.in_inventory").withStyle(ChatFormatting.YELLOW));
-                } else {
-                    tip.add(Component.translatable("gui.tensura_ali_addon.relic.not_owned").withStyle(ChatFormatting.GRAY));
+                g.renderItem(stack, sx + 1, sy + 1);
+                if (!equipped && !inInv) {
+                    g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0x77050F16);
                 }
-                hovered = tip;
+
+                if (slotHover) {
+                    List<Component> tip = new ArrayList<>();
+                    tip.add(stack.getHoverName().copy().withStyle(equipped ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+                    if (equipped) {
+                        tip.add(Component.translatable("gui.tensura_ali_addon.relic.equipped").withStyle(ChatFormatting.GREEN));
+                    } else if (inInv) {
+                        tip.add(Component.translatable("gui.tensura_ali_addon.relic.in_inventory").withStyle(ChatFormatting.YELLOW));
+                    } else {
+                        tip.add(Component.translatable("gui.tensura_ali_addon.relic.not_owned").withStyle(ChatFormatting.GRAY));
+                    }
+                    hovered = tip;
+                }
             }
         }
 
@@ -1250,15 +1339,6 @@ public class AliranProgressScreen extends Screen {
 
     private static ResourceLocation tex(String path) {
         return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, path);
-    }
-
-    private static boolean hasInInventory(LocalPlayer player, Item item) {
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).is(item)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static int getCustomRaceStage(LocalPlayer player) {
@@ -1312,15 +1392,7 @@ public class AliranProgressScreen extends Screen {
         }
         String suffix = "...";
         int limit = Math.max(8, maxWidth - this.font.width(suffix));
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            sb.append(text.charAt(i));
-            if (this.font.width(sb.toString()) > limit) {
-                sb.setLength(Math.max(0, sb.length() - 1));
-                break;
-            }
-        }
-        return sb + suffix;
+        return this.font.plainSubstrByWidth(text, limit) + suffix;
     }
 
     private static String formatCompact(double value) {

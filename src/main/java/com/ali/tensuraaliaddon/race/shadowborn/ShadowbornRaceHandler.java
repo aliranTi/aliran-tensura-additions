@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
+import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
@@ -114,6 +115,9 @@ public final class ShadowbornRaceHandler {
         data.putLong(TAG_DOMAIN_UNTIL, untilTick);
         data.putInt(TAG_DOMAIN_STAGE, Math.max(1, Math.min(4, stage)));
         data.putDouble(TAG_DOMAIN_RADIUS, Math.max(4.0D, radius));
+        if (entity instanceof ServerPlayer sp) {
+            syncShadowbornModifiers(sp, getShadowbornStage(sp), true, Math.max(1, Math.min(4, stage)));
+        }
     }
 
     public static boolean isUmbralDomainActive(LivingEntity entity) {
@@ -142,19 +146,10 @@ public final class ShadowbornRaceHandler {
 
     public static boolean isSunlightPenaltyActive(LivingEntity entity) {
         int stage = getShadowbornStage(entity);
-        return stage >= 1 && stage <= 3 && !isUmbralDomainActive(entity) && isUnderDirectSunlight(entity);
+        return stage >= 1 && stage <= 3 && !isUmbralDomainActive(entity) && AttributeModifierHelper.isUnderDirectSunlight(entity);
     }
 
-    private static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) {
-            return;
-        }
-
-        int stage = getShadowbornStage(player);
-        boolean domainActive = isUmbralDomainActive(player);
-        int domainStage = domainActive ? getUmbralDomainStage(player) : 0;
-
-        // 1) Sync Umbral Domain attack damage bonus
+    private static void syncShadowbornModifiers(ServerPlayer player, int stage, boolean domainActive, int domainStage) {
         double domainAtkBonus = switch (domainStage) {
             case 1 -> 0.15D;
             case 2 -> 0.22D;
@@ -162,27 +157,47 @@ public final class ShadowbornRaceHandler {
             case 4 -> 0.40D;
             default -> 0.0D;
         };
-        syncModifier(player, Attributes.ATTACK_DAMAGE, MOD_DOMAIN_ATTACK,
+        AttributeModifierHelper.syncTransientModifier(player, Attributes.ATTACK_DAMAGE, MOD_DOMAIN_ATTACK,
                 domainActive && domainAtkBonus > 0.0D, domainAtkBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
-        // 2) Sunlight Photosensitivity movement slowness (Stages 1-3, negated inside Umbral Domain)
-        boolean sunlightAffected = stage >= 1 && stage <= 3 && !domainActive && isUnderDirectSunlight(player);
+        boolean sunlightAffected = stage >= 1 && stage <= 3 && !domainActive && AttributeModifierHelper.isUnderDirectSunlight(player);
         double sunSlow = sunlightAffected ? (stage >= 3 ? -0.05D : -0.10D) : 0.0D;
-        syncModifier(player, Attributes.MOVEMENT_SPEED, MOD_SUNLIGHT_SLOW,
+        AttributeModifierHelper.syncTransientModifier(player, Attributes.MOVEMENT_SPEED, MOD_SUNLIGHT_SLOW,
                 sunlightAffected, sunSlow, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
-        // 2B) Native Tensura Dodge Attributes (0..100 percentage scale — integrates with DODGE_NEGATE_CHANCE
-        //     and avoids double-rolling with Shadow Sovereign / Lord of Shadows or Apothic Attributes)
         double dodgePercent = computeDodgeBonusPercent(stage, sunlightAffected, domainActive, domainStage);
         boolean dodgeActive = dodgePercent > 0.0D;
-        syncModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOWBORN_MELEE_DODGE,
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_MELEE_DODGE_CHANCE, MOD_SHADOWBORN_MELEE_DODGE,
                 dodgeActive, dodgePercent, AttributeModifier.Operation.ADD_VALUE);
-        syncModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOWBORN_PROJ_DODGE,
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.AUTO_PROJECTILE_DODGE_CHANCE, MOD_SHADOWBORN_PROJ_DODGE,
                 dodgeActive, dodgePercent, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) {
+            return;
+        }
+        int tick = player.tickCount;
+        boolean doModifierSync = (tick % 10) == 0;
+        boolean doDomainPulse = (tick % 20) == 0;
+        boolean doFootsteps = (tick % 8) == 0;
+        if (!doModifierSync && !doDomainPulse && !doFootsteps) {
+            return;
+        }
+
+        int stage = getShadowbornStage(player);
+        CompoundTag data = player.getPersistentData();
+        boolean domainActive = data.getLong(TAG_DOMAIN_UNTIL) > player.level().getGameTime();
+        int domainStage = domainActive ? Math.max(1, data.getInt(TAG_DOMAIN_STAGE)) : 0;
+
+        // 1-2B) Sync Umbral Domain, Sunlight Photosensitivity, and native Tensura Dodge every 10 ticks
+        if (doModifierSync) {
+            syncShadowbornModifiers(player, stage, domainActive, domainStage);
+        }
 
         // 3) Active Umbral Domain pulse every 20 ticks: blind/slow nearby enemies + dark particles
-        if (domainActive && (player.tickCount % 20) == 0 && player.level() instanceof ServerLevel serverLevel) {
-            double radius = Math.max(6.0D, player.getPersistentData().getDouble(TAG_DOMAIN_RADIUS));
+        if (doDomainPulse && domainActive && player.level() instanceof ServerLevel serverLevel) {
+            double radius = Math.max(6.0D, data.getDouble(TAG_DOMAIN_RADIUS));
             AABB box = player.getBoundingBox().inflate(radius, 4.0D, radius);
             int slowAmp = domainStage >= 3 ? 1 : 0;
             for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, box)) {
@@ -208,23 +223,22 @@ public final class ShadowbornRaceHandler {
             );
         }
 
-        // 4) Subtle shadow-smoke footstep particles when moving in darkness (no 3D body layer)
-        if (stage > 0 && (player.tickCount % 8) == 0 && player.level() instanceof ServerLevel serverLevel) {
-            boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025D;
-            boolean inDark = serverLevel.getMaxLocalRawBrightness(player.blockPosition()) <= 7;
-            if (moving && (inDark || domainActive) && !player.isInvisible() && !player.isSpectator()) {
-                serverLevel.sendParticles(
-                        ParticleTypes.SMOKE,
-                        player.getX(),
-                        player.getY() + 0.12D,
-                        player.getZ(),
-                        2,
-                        0.18D,
-                        0.05D,
-                        0.18D,
-                        0.005D
-                );
-            }
+        // 4) Subtle shadow-smoke footstep particles when moving in darkness (uses ServerPlayer#getKnownMovement in 1.21.1)
+        if (doFootsteps && stage > 0 && !player.isInvisible() && !player.isSpectator()
+                && player.getKnownMovement().horizontalDistanceSqr() > 0.0025D
+                && player.level() instanceof ServerLevel serverLevel
+                && (domainActive || serverLevel.getMaxLocalRawBrightness(player.blockPosition()) <= 7)) {
+            serverLevel.sendParticles(
+                    ParticleTypes.SMOKE,
+                    player.getX(),
+                    player.getY() + 0.12D,
+                    player.getZ(),
+                    2,
+                    0.18D,
+                    0.05D,
+                    0.18D,
+                    0.005D
+            );
         }
 
         // 5) Periodic advancement sync when evolving stages
@@ -258,7 +272,7 @@ public final class ShadowbornRaceHandler {
         }
 
         boolean domainActive = isUmbralDomainActive(victim);
-        boolean inDirectSun = stage >= 1 && stage <= 3 && !domainActive && isUnderDirectSunlight(victim);
+        boolean inDirectSun = stage >= 1 && stage <= 3 && !domainActive && AttributeModifierHelper.isUnderDirectSunlight(victim);
 
         float amount = event.getAmount();
         double extraMult = 0.0D;
@@ -368,12 +382,6 @@ public final class ShadowbornRaceHandler {
         };
     }
 
-    private static boolean isUnderDirectSunlight(LivingEntity entity) {
-        return entity.level().isDay()
-                && !entity.level().isRaining()
-                && entity.level().canSeeSky(entity.blockPosition().above());
-    }
-
     private static boolean isAlliedTo(ServerPlayer owner, LivingEntity candidate) {
         if (owner.isAlliedTo(candidate)) {
             return true;
@@ -431,30 +439,5 @@ public final class ShadowbornRaceHandler {
             cachedHeatInst = heat.createDefaultInstance();
         }
         return heat.isDamageResisted(victim, source, cachedHeatInst);
-    }
-
-    private static void syncModifier(
-            LivingEntity entity,
-            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-            ResourceLocation id,
-            boolean active,
-            double amount,
-            AttributeModifier.Operation op
-    ) {
-        AttributeInstance inst = entity.getAttribute(attribute);
-        if (inst == null) {
-            return;
-        }
-        AttributeModifier existing = inst.getModifier(id);
-        if (active) {
-            if (existing == null || Double.compare(existing.amount(), amount) != 0 || existing.operation() != op) {
-                if (existing != null) {
-                    inst.removeModifier(id);
-                }
-                inst.addTransientModifier(new AttributeModifier(id, amount, op));
-            }
-        } else if (existing != null) {
-            inst.removeModifier(id);
-        }
     }
 }

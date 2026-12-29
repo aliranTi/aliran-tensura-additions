@@ -5,12 +5,8 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.TypedDataComponent;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -20,58 +16,56 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-import java.lang.reflect.Method;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Intercepts Gateways to Eternity pearl activation at HIGH priority on the server and blocks
- * opening locked Gateways until the player completes all required advancements and prerequisite
- * Gateways (when the global toggle is enabled).
- * Inspects gateways:gate_pearl and gateways:gateway without hard-linking Gateways classes.
+ * Enforces advancement & chained-gateway locks on Gateways to Eternity pearls when the player
+ * attempts to open a locked Gateway, and syncs tracked advancement unlocks to the client.
  */
 public final class GatewayAdvancementLockHandler {
-    public static final ResourceLocation GATE_PEARL_ID =
-            ResourceLocation.fromNamespaceAndPath("gateways", "gate_pearl");
-    public static final ResourceLocation GATEWAY_COMPONENT_ID =
-            ResourceLocation.fromNamespaceAndPath("gateways", "gateway");
-
     private static final Set<ResourceLocation> WARNED_MISSING_ADVANCEMENTS = ConcurrentHashMap.newKeySet();
-
-    private static final ClassValue<Optional<Method>> GET_ID_METHOD_CACHE = new ClassValue<>() {
-        @Override
-        protected Optional<Method> computeValue(Class<?> type) {
-            try {
-                Method method = type.getMethod("getId");
-                if (ResourceLocation.class.isAssignableFrom(method.getReturnType())) {
-                    return Optional.of(method);
-                }
-            } catch (NoSuchMethodException ignored) {
-            }
-            return Optional.empty();
-        }
-    };
+    private static volatile Boolean cachedGatewaysLoaded;
 
     private GatewayAdvancementLockHandler() {
     }
 
+    public static boolean isGatewaysLoaded() {
+        Boolean cached = cachedGatewaysLoaded;
+        if (cached != null) {
+            return cached;
+        }
+        boolean loaded = ModList.get() != null && ModList.get().isLoaded("gateways");
+        cachedGatewaysLoaded = loaded;
+        return loaded;
+    }
+
     public static void register(IEventBus forgeBus) {
+        if (!isGatewaysLoaded()) {
+            return;
+        }
         forgeBus.addListener(EventPriority.HIGH, GatewayAdvancementLockHandler::onRightClickBlock);
         forgeBus.addListener(GatewayAdvancementLockHandler::onAdvancementEarned);
     }
 
     private static void onAdvancementEarned(AdvancementEvent.AdvancementEarnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer serverPlayer && !serverPlayer.level().isClientSide()) {
-            ModNetwork.syncGatewayProgress(serverPlayer);
+        if (!(event.getEntity() instanceof ServerPlayer serverPlayer) || serverPlayer.level().isClientSide()) {
+            return;
         }
+        if (!GatewayAdvancementLockManager.isTrackedAdvancement(event.getAdvancement().id())) {
+            return;
+        }
+        ModNetwork.syncGatewayProgress(serverPlayer);
     }
 
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -86,6 +80,17 @@ public final class GatewayAdvancementLockHandler {
         ResourceLocation gatewayId = extractGatewayId(stack);
         if (gatewayId == null) {
             return;
+        }
+
+        // Allow opening interactive blocks (chests, furnaces, crafting tables, doors) while holding a locked pearl
+        if (!serverPlayer.isSecondaryUseActive()) {
+            BlockState clickedState = event.getLevel().getBlockState(event.getPos());
+            boolean interactiveBlock = clickedState.getMenuProvider(event.getLevel(), event.getPos()) != null
+                    || event.getLevel().getBlockEntity(event.getPos()) instanceof MenuProvider;
+            if (interactiveBlock) {
+                event.setUseItem(TriState.FALSE);
+                return;
+            }
         }
 
         GatewayAdvancementLockManager.LockDecision decision = GatewayAdvancementLockManager.evaluateAccess(
@@ -127,47 +132,19 @@ public final class GatewayAdvancementLockHandler {
     }
 
     /**
-     * Extracts the target Gateway ResourceLocation from a gateways:gate_pearl ItemStack.
-     * Uses the typed Gateways bridge when Gateways to Eternity is installed, falling back to
-     * DataComponent NBT inspection cleanly in unit tests or standalone environments.
+     * Extracts the target Gateway ResourceLocation from a gateways:gate_pearl ItemStack
+     * using the typed Gateways bridge (O(1) instanceof check, zero registry lookup on non-pearls).
      */
     public static ResourceLocation extractGatewayId(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
+        if (stack == null || stack.isEmpty() || !isGatewaysLoaded()) {
             return null;
         }
-        if (ModList.get().isLoaded("gateways")) {
-            ResourceLocation typedId = GatewaysTypedBridge.extractGatewayId(stack);
-            if (typedId != null) {
-                return typedId;
-            }
-        }
-        if (!GATE_PEARL_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
-            return null;
-        }
-        DataComponentType<?> gatewayComponent = BuiltInRegistries.DATA_COMPONENT_TYPE.get(GATEWAY_COMPONENT_ID);
-        if (gatewayComponent == null || !stack.has(gatewayComponent)) {
-            return null;
-        }
-        return extractGatewayId(stack, gatewayComponent);
+        return GatewaysTypedBridge.extractGatewayId(stack);
     }
 
-    private static ResourceLocation extractGatewayId(ItemStack stack, DataComponentType<?> gatewayComponent) {
-        TypedDataComponent<?> typed = stack.getComponents().getTyped(gatewayComponent);
-        if (typed == null) {
-            return null;
-        }
-
-        Optional<Tag> encoded = typed.encodeValue(NbtOps.INSTANCE).result();
-        if (encoded.isPresent()) {
-            ResourceLocation fromTag = extractGatewayIdFromTag(encoded.get());
-            if (fromTag != null) {
-                return fromTag;
-            }
-        }
-
-        return extractGatewayIdReflective(typed.value());
-    }
-
+    /**
+     * Pure NBT tag extractor retained for unit testing and offline NBT inspection.
+     */
     static ResourceLocation extractGatewayIdFromTag(Tag tag) {
         if (tag instanceof StringTag stringTag) {
             return ResourceLocation.tryParse(stringTag.getAsString());
@@ -178,62 +155,28 @@ public final class GatewayAdvancementLockHandler {
         return null;
     }
 
-    private static ResourceLocation extractGatewayIdReflective(Object value) {
-        if (value == null) {
-            return null;
+    public static boolean hasServerAdvancement(ServerPlayer player, ResourceLocation advancementId) {
+        if (player == null || advancementId == null || player.getServer() == null) {
+            return false;
         }
-        Optional<Method> getIdMethod = GET_ID_METHOD_CACHE.get(value.getClass());
-        if (getIdMethod.isEmpty()) {
-            return null;
-        }
-        try {
-            Object result = getIdMethod.get().invoke(value);
-            if (result instanceof ResourceLocation id) {
-                return id;
-            }
-        } catch (Throwable t) {
-            TensuraAliAddon.LOGGER.debug("Failed reflective gateway ID lookup on {}", value.getClass().getName(), t);
-        }
-        return null;
-    }
-
-    public static boolean hasServerAdvancement(ServerPlayer player, ResourceLocation advId) {
-        if (player == null || advId == null) {
-            return true;
-        }
-        MinecraftServer server = player.getServer();
-        if (server == null) {
-            return true;
-        }
-        AdvancementHolder holder = server.getAdvancements().get(advId);
+        AdvancementHolder holder = player.getServer().getAdvancements().get(advancementId);
         if (holder == null) {
-            if (WARNED_MISSING_ADVANCEMENTS.add(advId)) {
-                TensuraAliAddon.LOGGER.warn(
-                        "Configured gateway lock advancement '{}' was not found on server; allowing access.",
-                        advId
-                );
+            if (WARNED_MISSING_ADVANCEMENTS.add(advancementId)) {
+                TensuraAliAddon.LOGGER.warn("Configured Gateway lock advancement '{}' does not exist on server; treating as unmet.", advancementId);
             }
-            return true;
+            return false;
         }
-        return player.getAdvancements().getOrStartProgress(holder).isDone();
+        AdvancementProgress progress = player.getAdvancements().getOrStartProgress(holder);
+        return progress.isDone();
     }
 
-    public static Component resolveAdvancementTitle(
-            MinecraftServer server,
-            ResourceLocation advId,
-            String fallbackId
-    ) {
-        if (server != null && advId != null) {
-            AdvancementHolder holder = server.getAdvancements().get(advId);
-            if (holder != null) {
-                return holder.value().display()
-                        .map(DisplayInfo::getTitle)
-                        .orElseGet(() -> Component.literal(advId.toString()));
+    public static Component resolveAdvancementTitle(MinecraftServer server, ResourceLocation advancementId, String fallbackId) {
+        if (server != null && advancementId != null) {
+            AdvancementHolder holder = server.getAdvancements().get(advancementId);
+            if (holder != null && holder.value().display().isPresent()) {
+                return holder.value().display().get().getTitle();
             }
         }
-        if (advId != null && "tensura".equals(advId.getNamespace())) {
-            return Component.translatable("tensura.advancements." + advId.getPath() + ".title");
-        }
-        return Component.literal(fallbackId != null ? fallbackId : "");
+        return Component.literal(fallbackId);
     }
 }

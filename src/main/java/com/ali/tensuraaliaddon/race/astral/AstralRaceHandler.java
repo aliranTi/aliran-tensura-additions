@@ -6,6 +6,7 @@ import com.ali.tensuraaliaddon.client.HudStatusClientState;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
+import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import io.github.manasmods.manascore.config.ConfigRegistry;
 import io.github.manasmods.manascore.race.api.ManasRace;
@@ -145,9 +146,9 @@ public final class AstralRaceHandler {
                 }
             }
         }
-        syncModifier(player, TensuraAttributes.CHANT_SPEED, MOD_SKY_CHANT,
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.CHANT_SPEED, MOD_SKY_CHANT,
                 Math.abs(chantDelta) > 0.001D, chantDelta, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        syncModifier(player, TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER, MOD_SKY_REGEN,
+        AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER, MOD_SKY_REGEN,
                 Math.abs(regenDelta) > 0.001D, regenDelta, AttributeModifier.Operation.ADD_VALUE);
 
         // 2) Sync 3D Astral Halo & Advancements when stage changes
@@ -276,30 +277,5 @@ public final class AstralRaceHandler {
             cachedMagicInst = magic.createDefaultInstance();
         }
         return magic.isDamageResisted(victim, source, cachedMagicInst);
-    }
-
-    private static void syncModifier(
-            LivingEntity entity,
-            Holder<Attribute> attribute,
-            ResourceLocation id,
-            boolean active,
-            double amount,
-            AttributeModifier.Operation op
-    ) {
-        AttributeInstance inst = entity.getAttribute(attribute);
-        if (inst == null) {
-            return;
-        }
-        AttributeModifier existing = inst.getModifier(id);
-        if (active) {
-            if (existing == null || Double.compare(existing.amount(), amount) != 0 || existing.operation() != op) {
-                if (existing != null) {
-                    inst.removeModifier(id);
-                }
-                inst.addTransientModifier(new AttributeModifier(id, amount, op));
-            }
-        } else if (existing != null) {
-            inst.removeModifier(id);
-        }
     }
 }

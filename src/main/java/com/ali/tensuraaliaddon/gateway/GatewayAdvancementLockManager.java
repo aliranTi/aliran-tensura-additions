@@ -5,10 +5,12 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -47,6 +49,8 @@ public final class GatewayAdvancementLockManager {
     }
 
     private static final Map<String, GatewayLockRule> DEFAULT_RULES;
+    private static final Set<ResourceLocation> TRACKED_ADVANCEMENT_IDS;
+    private static final Set<String> TRACKED_ADVANCEMENT_STRINGS;
 
     static {
         Map<String, GatewayLockRule> rules = new LinkedHashMap<>();
@@ -134,6 +138,20 @@ public final class GatewayAdvancementLockManager {
         ));
 
         DEFAULT_RULES = Collections.unmodifiableMap(rules);
+
+        Set<ResourceLocation> trackedIds = new LinkedHashSet<>();
+        Set<String> trackedStrings = new LinkedHashSet<>();
+        for (GatewayLockRule r : rules.values()) {
+            for (String adv : r.requiredAdvancements()) {
+                trackedStrings.add(adv);
+                ResourceLocation parsed = ResourceLocation.tryParse(adv);
+                if (parsed != null) {
+                    trackedIds.add(parsed);
+                }
+            }
+        }
+        TRACKED_ADVANCEMENT_IDS = Collections.unmodifiableSet(trackedIds);
+        TRACKED_ADVANCEMENT_STRINGS = Collections.unmodifiableSet(trackedStrings);
     }
 
     private GatewayAdvancementLockManager() {
@@ -145,6 +163,14 @@ public final class GatewayAdvancementLockManager {
 
     public static Map<String, GatewayLockRule> getDefaultRules() {
         return DEFAULT_RULES;
+    }
+
+    public static Set<String> getTrackedAdvancementStrings() {
+        return TRACKED_ADVANCEMENT_STRINGS;
+    }
+
+    public static boolean isTrackedAdvancement(ResourceLocation advancementId) {
+        return advancementId != null && TRACKED_ADVANCEMENT_IDS.contains(advancementId);
     }
 
     public static Optional<GatewayLockRule> getLockRule(String gatewayId) {
@@ -237,16 +263,5 @@ public final class GatewayAdvancementLockManager {
                 },
                 hasCompletedGateway
         );
-    }
-
-    /**
-     * Convenience overload evaluating advancements only (treats gateway prerequisites as unmet unless empty).
-     */
-    public static LockDecision evaluateAccess(
-            boolean lockToggleEnabled,
-            String gatewayId,
-            Predicate<String> hasAdvancement
-    ) {
-        return evaluateAccess(lockToggleEnabled, gatewayId, hasAdvancement, gw -> false);
     }
 }

@@ -15,7 +15,7 @@ public final class RacialOrnamentGeoModel extends GeoModel<RacialOrnamentAnimata
 
     @Override
     public ResourceLocation getModelResource(RacialOrnamentAnimatable animatable) {
-        return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "geo/" + animatable.getOrnamentId() + ".geo.json");
+        return animatable.getModelResource();
     }
 
     @Override
@@ -25,7 +25,7 @@ public final class RacialOrnamentGeoModel extends GeoModel<RacialOrnamentAnimata
 
     @Override
     public ResourceLocation getAnimationResource(RacialOrnamentAnimatable animatable) {
-        return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "animations/" + animatable.getOrnamentId() + ".animation.json");
+        return animatable.getAnimationResource();
     }
 
     @Override

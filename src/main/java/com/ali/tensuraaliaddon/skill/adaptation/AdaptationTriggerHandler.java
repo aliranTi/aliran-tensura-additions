@@ -313,47 +313,55 @@ public final class AdaptationTriggerHandler {
         CompoundTag data = persistent.getCompound(TAG_ROOT);
         boolean progressed = false;
 
-        // Trigger 2A: Surviving distinct damage types
+        // Trigger 2A: Surviving distinct damage types (early-skip once already satisfied)
         if (AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_ENABLED.get()) {
-            Set<String> matchedCategories = classifyDamageCategories(player, event.getSource());
-            if (!matchedCategories.isEmpty()) {
-                ListTag list = data.getList(TAG_SURVIVED_TYPES, Tag.TAG_STRING);
-                Set<String> survived = new HashSet<>();
-                for (int i = 0; i < list.size(); i++) {
-                    survived.add(list.getString(i));
-                }
+            int requiredTypes = AliAddonConfig.TRIGGER_DISTINCT_DAMAGE_TYPES_REQUIRED.get();
+            ListTag list = data.getList(TAG_SURVIVED_TYPES, Tag.TAG_STRING);
+            if (list.size() < requiredTypes) {
+                Set<String> matchedCategories = classifyDamageCategories(player, event.getSource());
+                if (!matchedCategories.isEmpty()) {
+                    Set<String> survived = new HashSet<>(list.size() + matchedCategories.size());
+                    for (int i = 0; i < list.size(); i++) {
+                        survived.add(list.getString(i));
+                    }
 
-                for (String category : matchedCategories) {
-                    if (survived.add(category)) {
-                        list.add(StringTag.valueOf(category));
+                    boolean addedAny = false;
+                    for (String category : matchedCategories) {
+                        if (survived.add(category)) {
+                            list.add(StringTag.valueOf(category));
+                            addedAny = true;
+                        }
+                    }
+
+                    if (addedAny) {
+                        data.put(TAG_SURVIVED_TYPES, list);
+                        persistent.put(TAG_ROOT, data);
                         progressed = true;
                     }
-                }
-
-                if (progressed) {
-                    data.put(TAG_SURVIVED_TYPES, list);
-                    persistent.put(TAG_ROOT, data);
                 }
             }
         }
 
-        // Trigger 2B: Surviving near-death blows
+        // Trigger 2B: Surviving near-death blows (early-skip once already satisfied)
         if (AliAddonConfig.TRIGGER_NEAR_DEATH_ENABLED.get()) {
-            float maxHealth = Math.max(1.0F, player.getMaxHealth());
-            float hpFraction = player.getHealth() / maxHealth;
-            double threshold = AliAddonConfig.TRIGGER_NEAR_DEATH_HP_THRESHOLD.get();
+            int requiredNearDeaths = AliAddonConfig.TRIGGER_NEAR_DEATH_COUNT_REQUIRED.get();
+            if (data.getInt(TAG_NEAR_DEATH_COUNT) < requiredNearDeaths) {
+                float maxHealth = Math.max(1.0F, player.getMaxHealth());
+                float hpFraction = player.getHealth() / maxHealth;
+                double threshold = AliAddonConfig.TRIGGER_NEAR_DEATH_HP_THRESHOLD.get();
 
-            if (hpFraction <= threshold) {
-                long now = player.level().getGameTime();
-                long lastTick = data.getLong(TAG_NEAR_DEATH_LAST_TICK);
-                int cooldown = AliAddonConfig.TRIGGER_NEAR_DEATH_COOLDOWN_TICKS.get();
+                if (hpFraction <= threshold) {
+                    long now = player.level().getGameTime();
+                    long lastTick = data.getLong(TAG_NEAR_DEATH_LAST_TICK);
+                    int cooldown = AliAddonConfig.TRIGGER_NEAR_DEATH_COOLDOWN_TICKS.get();
 
-                if (lastTick == 0L || (now - lastTick) >= cooldown) {
-                    int count = data.getInt(TAG_NEAR_DEATH_COUNT) + 1;
-                    data.putInt(TAG_NEAR_DEATH_COUNT, count);
-                    data.putLong(TAG_NEAR_DEATH_LAST_TICK, now);
-                    persistent.put(TAG_ROOT, data);
-                    progressed = true;
+                    if (lastTick == 0L || (now - lastTick) >= cooldown) {
+                        int count = data.getInt(TAG_NEAR_DEATH_COUNT) + 1;
+                        data.putInt(TAG_NEAR_DEATH_COUNT, count);
+                        data.putLong(TAG_NEAR_DEATH_LAST_TICK, now);
+                        persistent.put(TAG_ROOT, data);
+                        progressed = true;
+                    }
                 }
             }
         }
@@ -378,6 +386,13 @@ public final class AdaptationTriggerHandler {
             return;
         }
 
+        CompoundTag persistent = player.getPersistentData();
+        CompoundTag data = persistent.getCompound(TAG_ROOT);
+        int prevPeak = data.getInt(TAG_PEAK_DEBUFFS);
+        if (prevPeak >= AliAddonConfig.TRIGGER_SIMULTANEOUS_DEBUFFS_REQUIRED.get()) {
+            return;
+        }
+
         Set<MobEffect> harmfulEffects = new HashSet<>();
         harmfulEffects.add(added.getEffect().value());
         for (MobEffectInstance active : player.getActiveEffects()) {
@@ -387,9 +402,6 @@ public final class AdaptationTriggerHandler {
         }
 
         int currentCount = harmfulEffects.size();
-        CompoundTag persistent = player.getPersistentData();
-        CompoundTag data = persistent.getCompound(TAG_ROOT);
-        int prevPeak = data.getInt(TAG_PEAK_DEBUFFS);
         if (currentCount > prevPeak) {
             data.putInt(TAG_PEAK_DEBUFFS, currentCount);
             persistent.put(TAG_ROOT, data);
@@ -404,27 +416,10 @@ public final class AdaptationTriggerHandler {
             return categories;
         }
 
-        Registrar<ManasSkill> registry = SkillAPI.getSkillRegistry();
-        for (ManasSkill skill : registry) {
-            if (!(skill instanceof ResistSkill resistSkill)) {
-                continue;
-            }
-            if (resistSkill.getResistType() != ResistSkill.ResistType.RESISTANCE) {
-                continue;
-            }
-            if (resistSkill instanceof PainResistanceSkill) {
-                continue;
-            }
-
-            try {
-                if (resistSkill.isDamageResisted(player, source, resistSkill.createDefaultInstance())) {
-                    ResourceLocation id = resistSkill.getRegistryName();
-                    if (id != null) {
-                        categories.add(id.toString());
-                    }
-                }
-            } catch (Throwable ignored) {
-                // Ignore custom resist exceptions
+        for (ResistSkill resistSkill : ResistanceAdaptationHelper.findMatchingResistancesForDamage(player, source, false)) {
+            ResourceLocation id = resistSkill.getRegistryName();
+            if (id != null) {
+                categories.add(id.toString());
             }
         }
 
