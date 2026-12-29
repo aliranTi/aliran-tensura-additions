@@ -1,0 +1,38 @@
+{
+  "name": "10 Genome Traits",
+  "icon": "tensura_ali_addon:adaptive_essence",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Slots & Combat Lock",
+      "text": "The $(b)10 Genome Traits$(r) (6 Biological + 4 Race Echoes) equip into $(gold)Genome Slots (1 to 5)$(r) via Tab 1 of $(gold)Shift + R$(r).$(br2)Swapping requires $(crimson)10s out of combat$(r) (configurable). All equipped traits gain $(gold)+25% power$(r) during $(b)Chimeric Surge$(r)!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biological (1/3)",
+      "text": "$(b)Titan Carapace (6):$(r) Iron Golems, Ravagers, Wardens, Armorsaurus, Dwarves, Colossus, Orcs.$(li)+Armor, Toughness, KB Res & physical mitigation.$(br2)$(teal)Venomous Fangs (8):$(r) Spiders, Wither Skeletons, Serpents, Centipedes.$(li)Toxic/corrosive hits & bonus damage vs afflicted foes."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biological (2/3)",
+      "text": "$(crimson)Vampiric Hunger (10):$(r) Undead, Vampires, Daemons, Wights, Orc Disaster.$(li)Amplifies Predatory Siphon & Lethal Harvest healing.$(br2)$(teal)Arcane Core (8):$(r) Witches, Evokers, Vexes, Elementals, Spirits, Mages.$(li)+Max MP, +Chant Speed & lower costs. Needed for Arcane Chimera."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biological (3/3)",
+      "text": "$(gold)Dragonic Might (5):$(r) Ender Dragon, Wither, Charybdis, Bosses, Colossus, Hinata, Gazel.$(li)+Attack Damage, +Max Aura & bonus boss damage.$(br2)$(b)Slime Elasticity (8):$(r) Slimes & Tensura Slimes.$(li)Softens blunt/physical hits & deflects projectiles."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Race Echoes (1/2)",
+      "text": "Hold $(gold)Gateway Essences$(r) and use $(b)Devour Essence$(r) (4x each). Dual-effect (standalone + skill synergy):$(br2)$(gold)Adaptive Echo:$(r) Adaptive Essence -> faster Resistance adaptation & mitigation.$(br2)$(teal)Magisteel Echo:$(r) Artifice Core -> +Armor/SHP & Forge MP/CD reduction."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Race Echoes (2/2)",
+      "text": "$(crimson)Umbral Echo:$(r) Umbral Shard -> +Melee/Projectile Dodge & Shadow/Possession MP/CD reduction.$(br2)$(b)Astral Echo:$(r) Raw Magicule Crystal -> +Max Magicule & Chant Speed (doubled under open sky)."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Aliran's Compendium",
+  "icon": "tensura_ali_addon:gateway_sovereign_crown",
+  "category": "tensura_ali_addon:overview",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Welcome",
+      "text": "Welcome to $(b)Aliran's Compendium$(r), the official guidebook for $(teal)Aliran Tensura Additions$(r).$(br2)This book uses modular categories. It launches with the complete $(crimson)Spiritual Chimera$(r) guide; future updates will expand other races, skills, Gateways, and Relics."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Controls & Commands",
+      "text": "$(b)Keybinds:$(r)$(li)$(gold)K$(r) — Progress GUI$(li)$(gold)R$(r) — Chimera Racial Active$(li)$(gold)Shift + R$(r) — Genome GUI$(br2)$(b)Commands:$(r)$(li)$(teal)/aliran progress$(r) — Checklist$(li)$(teal)/aliran gui$(r) — Progress GUI$(li)$(teal)/aliran chimera$(r) — Genome$(li)$(teal)/aliran guide$(r) — This book"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:aliran_guide_book",
+      "title": "Crafting the Book",
+      "text": "Craftable on Day 1 with $(b)Book + Bone$(r). You can also run $(teal)/aliran guide$(r) anytime or get a copy with $(teal)/aliran guide item$(r)."
+    }
+  ]
+}

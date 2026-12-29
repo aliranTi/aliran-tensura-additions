@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.command;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
+import com.ali.tensuraaliaddon.compat.PatchouliCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
@@ -101,8 +102,36 @@ public final class AliAddonCommands {
                         .then(Commands.literal("chimera")
                                 .executes(ctx -> openChimeraGui(ctx.getSource().getPlayerOrException()))
                         )
+                        .then(Commands.literal("guide")
+                                .executes(ctx -> openOrGiveGuideBook(ctx.getSource().getPlayerOrException(), false))
+                                .then(Commands.literal("item")
+                                        .executes(ctx -> openOrGiveGuideBook(ctx.getSource().getPlayerOrException(), true)))
+                        )
                         .then(AliAdminCommands.buildAdminNode())
         );
+    }
+
+    private static int openOrGiveGuideBook(ServerPlayer player, boolean giveItem) {
+        if (!PatchouliCompat.isPatchouliLoaded()) {
+            player.sendSystemMessage(Component.translatable("message.tensura_ali_addon.guide_patchouli_missing")
+                    .withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
+        if (!giveItem && PatchouliCompat.openGuideBookFor(player)) {
+            return 1;
+        }
+        ItemStack book = PatchouliCompat.createGuideBookStack();
+        if (book.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.tensura_ali_addon.guide_patchouli_missing")
+                    .withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
+        if (!player.getInventory().add(book)) {
+            player.drop(book, false);
+        }
+        player.sendSystemMessage(Component.translatable("message.tensura_ali_addon.guide_book_given")
+                .withStyle(ChatFormatting.AQUA));
+        return 1;
     }
 
     private static int openChimeraGui(ServerPlayer player) {

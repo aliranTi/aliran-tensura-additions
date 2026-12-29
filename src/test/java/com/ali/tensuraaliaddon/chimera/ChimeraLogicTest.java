@@ -7,9 +7,18 @@ import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraGenomeEffects;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.world.item.ArmorItem;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -147,28 +156,51 @@ class ChimeraLogicTest {
     }
 
     @Test
-    void devourFuelAllowListAcceptsOnlyRawMeatMonsterDropsCrystalsMagisteelAndEssences() {
-        // Accepted
-        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "beef"));
-        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "salmon"));
-        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "rotten_flesh"));
-        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "ghast_tear"));
-        assertTrue(ChimeraData.isDevourableFuelId("tensura", "low_quality_magic_crystal"));
-        assertTrue(ChimeraData.isDevourableFuelId("tensura", "high_magisteel_ingot"));
-        assertTrue(ChimeraData.isDevourableFuelId("tensura", "raw_charybdis_meat"));
-        assertTrue(ChimeraData.isDevourableFuelId("tensura_ali_addon", "adaptive_essence"));
-        assertTrue(ChimeraData.isDevourableFuelId("tensura_ali_addon", "raw_magicule_crystal"));
+    void dataDrivenDevourItemTagsAreValidCompleteAndExcludeNonMonsterFood() throws IOException {
+        Path tagsDir = Path.of("src/main/resources/data/tensura_ali_addon/tags/item");
+        List<String> expectedTags = List.of(
+                "chimera_devourable.json",
+                "chimera_devour_raw_meat.json",
+                "chimera_devour_monster_drops.json",
+                "chimera_devour_magic_fuel.json",
+                "chimera_devour_gateway_essences.json",
+                "chimera_echo_adaptive.json",
+                "chimera_echo_magisteel.json",
+                "chimera_echo_umbral.json",
+                "chimera_echo_astral.json"
+        );
 
-        // Rejected (cooked food, plants/bread, blocks, tools, air/empty)
-        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "bread"));
-        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "apple"));
-        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "cooked_beef"));
-        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "golden_apple"));
-        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "air"));
-        assertFalse(ChimeraData.isDevourableFuelId("tensura", "cooked_charybdis_meat"));
-        assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_quality_magic_crystal_block"));
-        assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_magisteel_great_sword"));
-        assertFalse(ChimeraData.isDevourableFuelId("tensura_ali_addon", "adaptation_charm"));
+        Set<String> allReferencedIds = new HashSet<>();
+        for (String file : expectedTags) {
+            Path p = tagsDir.resolve(file);
+            assertTrue(Files.exists(p), () -> "Missing data-driven Devour tag: " + file);
+            JsonObject obj = JsonParser.parseString(Files.readString(p, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonArray values = obj.getAsJsonArray("values");
+            assertNotNull(values, () -> "Missing values array in " + file);
+            assertFalse(values.isEmpty(), () -> "Empty values array in " + file);
+            for (JsonElement elem : values) {
+                String id = elem.isJsonPrimitive() ? elem.getAsString() : elem.getAsJsonObject().get("id").getAsString();
+                allReferencedIds.add(id);
+            }
+        }
+
+        // Key data-driven common & Tensura tags are included
+        assertTrue(allReferencedIds.contains("#c:foods/raw_meat"));
+        assertTrue(allReferencedIds.contains("#c:foods/raw_fish"));
+        assertTrue(allReferencedIds.contains("#tensura:raw_monster_consumables"));
+        assertTrue(allReferencedIds.contains("#tensura:monster_leathers"));
+        assertTrue(allReferencedIds.contains("#tensura:evolution_essences"));
+        assertTrue(allReferencedIds.contains("#tensura:elemental_cores"));
+        assertTrue(allReferencedIds.contains("tensura_ali_addon:adaptive_essence"));
+        assertTrue(allReferencedIds.contains("tensura_ali_addon:artifice_core"));
+        assertTrue(allReferencedIds.contains("tensura_ali_addon:umbral_shard"));
+        assertTrue(allReferencedIds.contains("tensura_ali_addon:raw_magicule_crystal"));
+
+        // Cooked food / bread / apples must NOT be present in any Chimera Devour tag
+        assertFalse(allReferencedIds.contains("minecraft:bread"));
+        assertFalse(allReferencedIds.contains("minecraft:cooked_beef"));
+        assertFalse(allReferencedIds.contains("minecraft:golden_apple"));
+        assertFalse(allReferencedIds.contains("minecraft:apple"));
     }
 
     @Test
@@ -277,6 +309,31 @@ class ChimeraLogicTest {
         assertEquals(175.0D, ChimericArmamentHelper.computeRetractRefund(350.0D, 350.0D, 0.50D), 1.0e-6D);
         assertEquals(175.0D, ChimericArmamentHelper.computeRetractRefund(350.0D, 5000.0D, 0.50D), 1.0e-6D);
         assertEquals(100.0D, ChimericArmamentHelper.computeRetractRefund(350.0D, 200.0D, 0.50D), 1.0e-6D);
+
+        // Stage-capped effective kills cap Living Blade kill damage until the Chimera evolves
+        assertEquals(50, ChimeraData.computeEffectiveKills(1, 367));
+        assertEquals(200, ChimeraData.computeEffectiveKills(2, 367));
+        assertEquals(367, ChimeraData.computeEffectiveKills(3, 367));
+        assertEquals(
+                ChimericArmamentHelper.computeBladeAttackDamage(2, 200, 32.0D),
+                ChimericArmamentHelper.computeBladeAttackDamage(2, 1000, 32.0D),
+                1.0e-6D
+        );
+        assertTrue(ChimericArmamentHelper.computeBladeAttackDamage(3, 500, 32.0D)
+                > ChimericArmamentHelper.computeBladeAttackDamage(2, 500, 32.0D));
+
+        // Native Tensura Item EP & real durability linked to Magicules spent
+        assertEquals(80.0D, ChimericArmamentHelper.computeItemEpFromSpentMp(0.0D), 1.0e-6D);
+        assertEquals(26250.0D, ChimericArmamentHelper.computeItemEpFromSpentMp(26250.0D), 1.0e-6D);
+        int durLow = ChimericArmamentHelper.computeSymbioticMaxDurability(false, 1, 1, 175.0D);
+        int durMid = ChimericArmamentHelper.computeSymbioticMaxDurability(false, 3, 3, 25000.0D);
+        int durHigh = ChimericArmamentHelper.computeSymbioticMaxDurability(false, 5, 5, 420000.0D);
+        assertTrue(durLow >= 220 && durMid > durLow && durHigh > durMid && durHigh <= 4000);
+
+        // Remaining durability fraction scales manual retract refund linearly
+        assertEquals(1.0D, ChimericArmamentHelper.computeRemainingDurabilityFraction(0, 500), 1.0e-6D);
+        assertEquals(0.5D, ChimericArmamentHelper.computeRemainingDurabilityFraction(250, 500), 1.0e-6D);
+        assertEquals(0.0D, ChimericArmamentHelper.computeRemainingDurabilityFraction(500, 500), 1.0e-6D);
     }
 
     @Test

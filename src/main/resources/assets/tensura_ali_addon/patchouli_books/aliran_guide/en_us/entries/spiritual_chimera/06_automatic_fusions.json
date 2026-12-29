@@ -1,0 +1,33 @@
+{
+  "name": "6 Automatic Fusions",
+  "icon": "tensura_ali_addon:gateway_heart",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Discovery & Caps",
+      "text": "Equipping both traits of a pair activates its $(gold)Fusion Synergy$(r) automatically!$(br2)$(b)Stage Caps:$(r) 0 / 1 / 2 / 2 / 4 active Fusions.$(br2)In the GUI, Fusions stay hidden as $(b)???$(r) until you unlock at least 1 component trait."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Shared-Slot Discount",
+      "text": "$(gold)Shared-Genome Discount:$(r)$(br)Whenever a single trait powers $(b)2+ active Fusions at once$(r), it saves $(teal)-1 Genome Slot$(r) (stacks per shared hub!).$(br2)If unequipping a hub exceeds your slot cap, the trailing excess trait is safely auto-unequipped."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusions (1/3)",
+      "text": "$(gold)1. Eclipse Resonance$(r)$(li)$(b)Umbral Echo + Astral Echo$(r)$(li)Boosts ambush & magic power and keeps full open-sky bonuses anywhere.$(br2)$(crimson)2. Predatory Evolution$(r)$(li)$(b)Adaptive Echo + Vampiric Hunger$(r)$(li)Adaptation progress heals HP/MP and grants a burst damage surge."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusions (2/3)",
+      "text": "$(teal)3. Living Fortress$(r)$(li)$(b)Titan Carapace + Magisteel Echo$(r)$(li)Flat incoming damage reduction plus a retaliatory thorns pulse.$(br2)$(gold)4. Calamity Sovereign$(r)$(li)$(b)Dragonic Might + Arcane Core$(r)$(li)Attacks weave hybrid spiritual damage scaling with your EP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusions (3/3)",
+      "text": "$(crimson)5. Abyssal Stalker$(r)$(li)$(b)Umbral Echo + Venomous Fangs$(r)$(li)Ambush hits inflict corrosion/wither and grant a speed surge.$(br2)$(teal)6. Fluid Nullifier$(r)$(li)$(b)Slime Elasticity + Adaptive Echo$(r)$(li)Halves debuff durations (20t floor) and softens repeated hits."
+    }
+  ]
+}

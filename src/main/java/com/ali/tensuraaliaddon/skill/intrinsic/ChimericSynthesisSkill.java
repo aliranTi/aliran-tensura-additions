@@ -7,7 +7,7 @@ import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
-import com.ali.tensuraaliaddon.registry.ModItems;
+import com.ali.tensuraaliaddon.registry.ModTags;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.skill.Skill;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
@@ -16,7 +16,6 @@ import io.github.manasmods.tensura.storage.ep.IExistence;
 import io.github.manasmods.tensura.util.ObjectSelectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,9 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -280,58 +277,38 @@ public class ChimericSynthesisSkill extends Skill {
     }
 
     private static boolean isDevourableFuel(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return ChimeraData.isDevourableFuelId(id.getNamespace(), id.getPath());
+        return stack != null && !stack.isEmpty() && stack.is(ModTags.CHIMERA_DEVOURABLE);
     }
 
     private static FuelReward evaluateFuel(ItemStack stack, int stage) {
-        Item item = stack.getItem();
         double scale = 1.0D + (stage - 1) * 0.35D;
-        if (item == ModItems.ADAPTIVE_ESSENCE.get()) {
-            return new FuelReward((float) (10.0D * scale), 600.0D * scale, ChimeraTrait.ADAPTIVE_ECHO);
-        }
-        if (item == ModItems.ARTIFICE_CORE.get()) {
-            return new FuelReward((float) (10.0D * scale), 600.0D * scale, ChimeraTrait.MAGISTEEL_ECHO);
-        }
-        if (item == ModItems.UMBRAL_SHARD.get()) {
-            return new FuelReward((float) (10.0D * scale), 600.0D * scale, ChimeraTrait.UMBRAL_ECHO);
-        }
-        if (item == ModItems.RAW_MAGICULE_CRYSTAL.get()) {
-            return new FuelReward((float) (10.0D * scale), 900.0D * scale, ChimeraTrait.ASTRAL_ECHO);
-        }
-        if (item == ModItems.USURPER_FRAGMENT.get() || item == ModItems.SOVEREIGN_CREST.get()) {
-            return new FuelReward((float) (10.0D * scale), 700.0D * scale, null);
+
+        ChimeraTrait echoTrait = null;
+        if (stack.is(ModTags.CHIMERA_ECHO_ADAPTIVE)) {
+            echoTrait = ChimeraTrait.ADAPTIVE_ECHO;
+        } else if (stack.is(ModTags.CHIMERA_ECHO_MAGISTEEL)) {
+            echoTrait = ChimeraTrait.MAGISTEEL_ECHO;
+        } else if (stack.is(ModTags.CHIMERA_ECHO_UMBRAL)) {
+            echoTrait = ChimeraTrait.UMBRAL_ECHO;
+        } else if (stack.is(ModTags.CHIMERA_ECHO_ASTRAL)) {
+            echoTrait = ChimeraTrait.ASTRAL_ECHO;
         }
 
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-        if ("tensura".equals(id.getNamespace())) {
-            String path = id.getPath();
-            if (path.startsWith("high_quality_magic_crystal") || path.startsWith("pure_magisteel_ingot")) {
-                return new FuelReward((float) (10.0D * scale), 850.0D * scale, null);
-            }
-            if (path.startsWith("medium_quality_magic_crystal") || path.startsWith("high_magisteel_ingot")) {
-                return new FuelReward((float) (8.0D * scale), 500.0D * scale, null);
-            }
-            if (path.contains("magic_crystal") || path.contains("magisteel")) {
-                return new FuelReward((float) (5.0D * scale), 260.0D * scale, null);
-            }
-            // Tensura raw monster meats (raw_*_meat)
-            return new FuelReward((float) (6.0D * scale), 220.0D * scale, null);
+        if (echoTrait != null || stack.is(ModTags.CHIMERA_DEVOUR_GATEWAY_ESSENCES)) {
+            double baseMp = echoTrait == ChimeraTrait.ASTRAL_ECHO ? 900.0D : 650.0D;
+            return new FuelReward((float) (10.0D * scale), baseMp * scale, echoTrait);
         }
-
-        if (item == Items.GHAST_TEAR || item == Items.ENDER_PEARL || item == Items.BLAZE_POWDER
-                || item == Items.MAGMA_CREAM || item == Items.PHANTOM_MEMBRANE) {
-            return new FuelReward((float) (6.0D * scale), 280.0D * scale, null);
+        if (stack.is(ModTags.CHIMERA_DEVOUR_MAGIC_FUEL)) {
+            return new FuelReward((float) (8.0D * scale), 500.0D * scale, null);
         }
-        if (item == Items.ROTTEN_FLESH || item == Items.SPIDER_EYE || item == Items.FERMENTED_SPIDER_EYE
-                || item == Items.SLIME_BALL || item == Items.BONE) {
-            return new FuelReward((float) (4.0D * scale), 120.0D * scale, null);
+        if (stack.is(ModTags.CHIMERA_DEVOUR_MONSTER_DROPS)) {
+            return new FuelReward((float) (5.0D * scale), 180.0D * scale, null);
         }
-        // Vanilla raw meats & fish
-        return new FuelReward((float) (3.5D * scale), 90.0D * scale, null);
+        if (stack.is(ModTags.CHIMERA_DEVOUR_RAW_MEAT)) {
+            return new FuelReward((float) (3.5D * scale), 95.0D * scale, null);
+        }
+        // Fallback for custom items added directly to #tensura_ali_addon:chimera_devourable by datapacks
+        return new FuelReward((float) (4.5D * scale), 140.0D * scale, null);
     }
 
     private record FuelReward(float hp, double mp, ChimeraTrait echoTrait) {

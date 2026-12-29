@@ -123,12 +123,14 @@ public class ShiftingFleshSkill extends Skill {
         double currentCost = computeWeaponCost(player, mastered);
         double refundRatio = getRefundRatio();
 
-        // 1) Already holding this exact symbiotic tool -> retract cleanly & refund 50% of bounded paid MP
+        // 1) Already holding this exact symbiotic tool -> retract cleanly & refund 50% scaled by remaining durability
         if (!mainHand.isEmpty() && mainHand.is(targetItem)) {
             double paidMp = ChimericArmamentHelper.getStoredPaidMp(mainHand);
+            double durFrac = ChimericArmamentHelper.computeRemainingDurabilityFraction(
+                    mainHand.getDamageValue(), mainHand.getMaxDamage());
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             removeAllOf(player, targetItem);
-            double refunded = refundManualRetract(player, paidMp, currentCost, refundRatio);
+            double refunded = refundManualRetract(player, paidMp, currentCost, refundRatio, durFrac);
             playManifestEffects(player, false);
             sendRetractMessage(player, retractedKey, refunded);
             instance.setCoolDown(1, mode);
@@ -136,10 +138,13 @@ public class ShiftingFleshSkill extends Skill {
             return;
         }
 
-        // 2) Holding the other symbiotic tool (Blade <-> Claw) -> seamless morph in-hand (net cost = newCost - refund)!
+        // 2) Holding the other symbiotic tool (Blade <-> Claw) -> seamless morph in-hand (net cost = newCost - durability-scaled refund)!
         if (!mainHand.isEmpty() && mainHand.is(morphableSibling)) {
             double prevPaid = ChimericArmamentHelper.getStoredPaidMp(mainHand);
-            double prevRefund = ChimericArmamentHelper.computeRetractRefund(prevPaid, currentCost, refundRatio);
+            double durFrac = ChimericArmamentHelper.computeRemainingDurabilityFraction(
+                    mainHand.getDamageValue(), mainHand.getMaxDamage());
+            double prevRefund = Math.floor(
+                    ChimericArmamentHelper.computeRetractRefund(prevPaid, currentCost, refundRatio) * durFrac);
             double netCost = Math.max(0.0D, currentCost - prevRefund);
             if (!trySpendMagicules(player, netCost)) {
                 return;
@@ -161,11 +166,13 @@ public class ShiftingFleshSkill extends Skill {
 
         // 3) If main hand is occupied by a non-symbiotic item: retract if copy exists elsewhere, otherwise notify
         if (!mainHand.isEmpty()) {
-            double removedPaid = removeAllOfAndSumPaidMp(player, targetItem);
-            if (removedPaid >= 0.0D) {
-                double refunded = refundManualRetract(player, removedPaid, currentCost, refundRatio);
+            double refunded = removeAllOfAndComputeRefund(player, targetItem, currentCost, refundRatio);
+            if (refunded >= 0.0D) {
+                if (refunded > 0.0D && !player.isCreative()) {
+                    ChimeraRaceHandler.restoreMagicules(player, refunded);
+                }
                 playManifestEffects(player, false);
-                sendRetractMessage(player, retractedKey, refunded);
+                sendRetractMessage(player, retractedKey, player.isCreative() ? 0.0D : refunded);
                 instance.setCoolDown(1, mode);
                 instance.markDirty();
             } else {
@@ -284,11 +291,18 @@ public class ShiftingFleshSkill extends Skill {
         return true;
     }
 
-    private static double refundManualRetract(ServerPlayer player, double paidMp, double currentCost, double refundRatio) {
+    private static double refundManualRetract(
+            ServerPlayer player,
+            double paidMp,
+            double currentCost,
+            double refundRatio,
+            double durabilityFraction
+    ) {
         if (player.isCreative()) {
             return 0.0D;
         }
-        double refund = ChimericArmamentHelper.computeRetractRefund(paidMp, currentCost, refundRatio);
+        double refund = Math.floor(
+                ChimericArmamentHelper.computeRetractRefund(paidMp, currentCost, refundRatio) * durabilityFraction);
         if (refund > 0.0D) {
             ChimeraRaceHandler.restoreMagicules(player, refund);
         }
@@ -342,8 +356,10 @@ public class ShiftingFleshSkill extends Skill {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
             if (ChimericArmamentHelper.isCarapaceItem(stack)) {
-                totalRefund += ChimericArmamentHelper.computeRetractRefund(
-                        ChimericArmamentHelper.getStoredPaidMp(stack), currentPieceCost, refundRatio);
+                double durFrac = ChimericArmamentHelper.computeRemainingDurabilityFraction(
+                        stack.getDamageValue(), stack.getMaxDamage());
+                totalRefund += Math.floor(ChimericArmamentHelper.computeRetractRefund(
+                        ChimericArmamentHelper.getStoredPaidMp(stack), currentPieceCost, refundRatio) * durFrac);
                 inv.setItem(i, ItemStack.EMPTY);
                 removed++;
             }
@@ -351,19 +367,23 @@ public class ShiftingFleshSkill extends Skill {
         return removed > 0 ? totalRefund : -1.0D;
     }
 
-    private static double removeAllOfAndSumPaidMp(ServerPlayer player, Item target) {
+    private static double removeAllOfAndComputeRefund(ServerPlayer player, Item target, double currentCost, double refundRatio) {
         int removed = 0;
-        double maxPaid = 0.0D;
+        double bestRefund = 0.0D;
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
             if (stack.is(target)) {
-                maxPaid = Math.max(maxPaid, ChimericArmamentHelper.getStoredPaidMp(stack));
+                double durFrac = ChimericArmamentHelper.computeRemainingDurabilityFraction(
+                        stack.getDamageValue(), stack.getMaxDamage());
+                double refund = Math.floor(ChimericArmamentHelper.computeRetractRefund(
+                        ChimericArmamentHelper.getStoredPaidMp(stack), currentCost, refundRatio) * durFrac);
+                bestRefund = Math.max(bestRefund, refund);
                 inv.setItem(i, ItemStack.EMPTY);
                 removed++;
             }
         }
-        return removed > 0 ? maxPaid : -1.0D;
+        return removed > 0 ? bestRefund : -1.0D;
     }
 
     private static int removeAllOf(ServerPlayer player, Item target) {

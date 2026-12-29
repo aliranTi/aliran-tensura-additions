@@ -1,0 +1,28 @@
+{
+  "name": "7 Ativas [R] e HUD",
+  "icon": "tensura_ali_addon:umbral_shard",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Tecla Mutável [R]",
+      "text": "Pressione a tecla nativa de $(gold)Habilidade Racial (R)$(r) do Tensura para disparar sua ativa selecionada!$(br2)Use $(gold)Shift + R$(r) (ou $(teal)/aliran chimera$(r)) para abrir a GUI do Genoma. Na Aba 2, troque livremente o $(gold)[R]$(r) fora de recarga."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ativas (1/3)",
+      "text": "$(crimson)1. Investida Predatória (Inicial)$(r)$(li)8s CD | 120 MP base: avanço veloz + golpe de sifão.$(br2)$(teal)2. Impulso Abissal (Aquático)$(r)$(li)7s CD | 140 MP base: jato aquático em alta velocidade (mais forte na água)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ativas (2/3)",
+      "text": "$(gold)3. Rajada Ascendente (Alado)$(r)$(li)8s CD | 160 MP base: impulsiona para o alto repelindo inimigos.$(br2)$(b)4. Névoa Corrosiva (Peçonha)$(r)$(li)12s CD | 220 MP base: cone tóxico com Veneno e Fraqueza.$(br2)$(teal)5. Endurecimento (Titânica)$(r)$(li)15s CD | 250 MP: Resistência + Absorção."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ativas (3/3) e HUD",
+      "text": "$(crimson)6. Passo Sombrio (Eco Umbral)$(r)$(li)9s CD | 200 MP: salto sombrio curto + surto de velocidade.$(br2)$(gold)7. Sopro Quimérico (Arcano)$(r)$(li)14s CD | 320 MP: feixe arcano perfurante.$(br2)$(b)HUD:$(r) $(crimson)Surto Quimérico$(r) e $(gold)Recarga do [R]$(r) aparecem na hotbar."
+    }
+  ]
+}

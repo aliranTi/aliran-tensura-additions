@@ -1,0 +1,33 @@
+{
+  "name": "Predatory Sustain",
+  "icon": "minecraft:beef",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "No Passive Regen",
+      "text": "In Stages 1-3, vanilla food HP regen and passive Magicule regen are $(crimson)disabled (0%)$(r). Stage 4 restores $(teal)50%$(r); Stage 5 restores $(gold)100%$(r).$(br2)$(b)Predatory Siphon:$(r) hits steal HP & MP.$(br)$(b)Lethal Harvest:$(r) kills restore a burst of HP & MP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Devour Essence",
+      "text": "$(b)Chimeric Synthesis$(r) — $(crimson)Mode 1:$(r)$(br2)$(b)Execute Prey:$(r) aim at a mob at $(crimson)<= 25% HP$(r) to execute it for heavy HP/MP recovery and $(gold)2x trait progress$(r)!$(br2)$(b)Consume Fuel:$(r) hold valid fuel in your Main Hand or Offhand to restore HP, MP, and hunger."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Devour Tags (1/2)",
+      "text": "Devour fuel is $(teal)data-driven$(r) via $(b)#chimera_devourable$(r):$(br2)$(b)Raw Meats & Fish:$(r) #c:foods/raw_meat, #c:foods/raw_fish, #tensura:raw_monster_consumables.$(br2)$(b)Monster Drops:$(r) vanilla drops, #c:slime_balls, #tensura:monster_leathers, scales, carapaces, wings."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Devour Tags (2/2)",
+      "text": "$(b)Magic Fuel:$(r) Tensura Magic Crystals, Magisteel nuggets/ingots, #tensura:evolution_essences, #tensura:elemental_cores, elemental shards.$(br2)$(gold)Gateway Essences:$(r) high HP/MP fuel that also unlocks the $(b)4 Addon Race Echoes$(r) (4x each)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Chimeric Surge",
+      "text": "$(b)Chimeric Synthesis$(r) — $(crimson)Mode 2:$(r)$(br2)Fires an area pulse that damages nearby foes, drains HP & MP per hit, and $(gold)Overclocks all Genome traits & Fusions by +25% for 10s$(r).$(br2)Tracked live on the dynamic HUD above your hotbar."
+    }
+  ]
+}

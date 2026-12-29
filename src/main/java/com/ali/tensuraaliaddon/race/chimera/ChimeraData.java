@@ -409,6 +409,24 @@ public final class ChimeraData {
     }
 
     /**
+     * Maximum effective kills counted toward Living Blade / Claw damage scaling for a given stage.
+     * Surplus kills remain stored and immediately unlock upon evolving to the next stage.
+     */
+    public static int getMaxEffectiveKillsForStage(int stage) {
+        return switch (Math.max(1, Math.min(5, stage))) {
+            case 1 -> 50;
+            case 2 -> 200;
+            case 3 -> 500;
+            case 4 -> 1200;
+            default -> Integer.MAX_VALUE;
+        };
+    }
+
+    public static int computeEffectiveKills(int stage, int kills) {
+        return Math.min(Math.max(0, kills), getMaxEffectiveKillsForStage(stage));
+    }
+
+    /**
      * Smooth diminishing-returns attack bonus from kills, bounded by maxBonus (default 32.0).
      * Reaches ~25% of cap around 50 kills, ~58% around 350 kills, ~85% around 1000 kills, and 100% at 1600+.
      */
@@ -444,46 +462,5 @@ public final class ChimeraData {
 
     public boolean isRacialActiveOnCooldown(long gameTime) {
         return gameTime < racialActiveCooldownUntilTick;
-    }
-
-    // ==================== Devour Essence Fuel Allow-List ====================
-
-    private static final Set<String> VALID_VANILLA_DEVOUR_ITEMS = Set.of(
-            // Raw meats & raw fish
-            "beef", "porkchop", "mutton", "chicken", "rabbit",
-            "cod", "salmon", "tropical_fish", "pufferfish",
-            // Monster drops
-            "rotten_flesh", "spider_eye", "fermented_spider_eye", "phantom_membrane",
-            "blaze_powder", "magma_cream", "ender_pearl", "ghast_tear", "slime_ball", "bone"
-    );
-
-    private static final Set<String> VALID_ADDON_DEVOUR_ITEMS = Set.of(
-            "adaptive_essence", "artifice_core", "umbral_shard",
-            "raw_magicule_crystal", "usurper_fragment", "sovereign_crest"
-    );
-
-    private static final Set<String> VALID_TENSURA_DEVOUR_ITEMS = Set.of(
-            "low_quality_magic_crystal", "medium_quality_magic_crystal", "high_quality_magic_crystal",
-            "low_magisteel_nugget", "low_magisteel_ingot",
-            "high_magisteel_nugget", "high_magisteel_ingot",
-            "pure_magisteel_nugget", "pure_magisteel_ingot"
-    );
-
-    /**
-     * Strict allow-list for Chimeric Synthesis -> Devour Essence consumable fuel.
-     * Accepts only raw meats, monster drops, Tensura magic crystals/Magisteel, and Gateway essences.
-     * Rejects cooked food, plants/bread, blocks, tools, and arbitrary items.
-     */
-    public static boolean isDevourableFuelId(String namespace, String path) {
-        if (namespace == null || path == null || namespace.isEmpty() || path.isEmpty()) {
-            return false;
-        }
-        return switch (namespace) {
-            case "minecraft" -> VALID_VANILLA_DEVOUR_ITEMS.contains(path);
-            case "tensura_ali_addon" -> VALID_ADDON_DEVOUR_ITEMS.contains(path);
-            case "tensura" -> VALID_TENSURA_DEVOUR_ITEMS.contains(path)
-                    || (path.startsWith("raw_") && path.endsWith("_meat"));
-            default -> false;
-        };
     }
 }

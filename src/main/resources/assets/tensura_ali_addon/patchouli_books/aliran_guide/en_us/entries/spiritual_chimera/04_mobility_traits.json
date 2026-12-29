@@ -1,0 +1,28 @@
+{
+  "name": "5 Mobility Traits",
+  "icon": "minecraft:elytra",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Instant Toggles",
+      "text": "The $(b)5 Mobility Traits$(r) never consume Genome Slots!$(br2)Unlock them by slaying (1pt, bosses 2pt) or devouring (2pt) matching mobs. Toggle them $(teal)ON/OFF anytime$(r) — even in combat — in Tab 2 of $(gold)Shift + R$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Aquatic & Winged",
+      "text": "$(teal)Aquatic Fins (6):$(r) Fish, Squid, Dolphin, Guardian, Drowned, Megalodon, Undine.$(li)Water breathing, swift swim, mining & +15% water damage.$(br2)$(gold)Winged Membrane (8):$(r) Bat, Bee, Phantom, Blaze, Ghast, Sylph, Dragons.$(li)Stg 1 Glide -> $(gold)Stg 2-3 Elytra$(r) -> Stg 4-5 Free Flight."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Leaping & Nocturnal",
+      "text": "$(b)Predator Sinew (8):$(r) Rabbits, Frogs, Wolves, Direwolves, Spiders.$(li)Boosts Jump, Safe Fall, Step Height & Speed.$(br2)$(b)Nocturnal Eyes (8):$(r) Undead, Spiders, Endermen, Bats, Phantoms, Shadow/Wight/Vampire.$(li)Night Vision + 10% dark damage. Needed for Umbral Chimera."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Thermal Hide",
+      "text": "$(crimson)Thermal Hide (8):$(r)$(li)Sources: Blazes, Magma Cubes, Striders, Polar Bears, Strays, Ifrit, Salamanders, Frost/Flame mobs.$(li)Effect: Reduces incoming Fire and Freezing damage by $(teal)35%$(r)."
+    }
+  ]
+}

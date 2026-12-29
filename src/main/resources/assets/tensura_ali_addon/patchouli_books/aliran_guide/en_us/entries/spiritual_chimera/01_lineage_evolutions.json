@@ -1,0 +1,38 @@
+{
+  "name": "Lineage & 5 Stages",
+  "icon": "tensura_ali_addon:chimeric_blade",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Zero-to-God Start",
+      "text": "The $(crimson)Spiritual Chimera$(r) is an $(b)EXTREME$(r) starter race with a $(b)5-stage branching tree$(r) (7 races).$(br2)You begin as $(b)Lesser Chimera$(r) with only $(crimson)8 HP$(r), 0 Armor, -25% attack, and $(crimson)0% passive HP/MP regen$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Alignment & Slots",
+      "text": "Stages 1-2 use $(b)Alignment.DEFAULT$(r) (you need air & food). At Stage 3+, you ascend to $(gold)Alignment.CHAOS$(r), unlocking both True Demon Lord and True Hero paths.$(br2)$(b)Genome Slots:$(r) 1 / 2 / 3 / 4 / 5$(br)$(b)Max Fusions:$(r) 0 / 1 / 2 / 2 / 4"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 1 & 2",
+      "text": "$(b)Stage 1 — Lesser Chimera$(r)$(li)1 Genome Slot | 0 Fusions$(li)0% passive HP/MP regen$(br2)$(b)Stage 2 — Greater Chimera$(r)$(li)Req: $(gold)25,000 EP$(r), $(teal)3 traits$(r), $(crimson)75 kills$(r)$(li)2 Genome Slots | 1 Fusion$(li)Unlocks 3-way Stage 3 split."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stage 3 Branches",
+      "text": "Base Req: $(gold)150k EP$(r), $(teal)6 traits$(r), $(crimson)250 kills$(r) (3 Slots, 2 Fusions).$(br2)$(crimson)3A Feral:$(r) Mastered Synthesis.$(br)Heritage: +15% Attack.$(br2)$(teal)3B Umbral:$(r) Nocturnal + Mastered Shifting Flesh.$(br)Heritage: +10% Melee Dodge."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Arcane & Stage 4",
+      "text": "$(gold)3C Arcane:$(r) Arcane Core + Mastered Synthesis.$(br)Heritage: +0.30 Chant Speed.$(br2)$(b)Stage 4 — Apex Chimera$(r)$(li)Req: $(gold)850k EP$(r), Awakening, $(teal)10 traits$(r), $(gold)1 Fusion$(r), $(crimson)650 kills$(r)$(li)4 Slots | 2 Fusions | $(teal)50% regen$(r)$(li)Keeps Stage 3 Heritage."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stage 5: Absolute",
+      "text": "$(gold)Stage 5 — Absolute Being$(r)$(li)Req: $(gold)2,500,000 EP$(r)$(li)$(b)Awakening$(r) (TDL or True Hero)$(li)$(b)ALL 15/15 traits unlocked$(r)$(li)$(gold)2 available Fusions$(r)$(li)$(crimson)1,500 kills$(r)$(br2)Grants 5 Slots, 4 Fusions, $(teal)100% passive regen$(r), Divine flight, and SHP regen."
+    }
+  ]
+}

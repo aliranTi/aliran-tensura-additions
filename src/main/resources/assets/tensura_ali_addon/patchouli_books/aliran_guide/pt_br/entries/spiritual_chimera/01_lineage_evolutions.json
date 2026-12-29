@@ -1,0 +1,38 @@
+{
+  "name": "Linhagem (5 Estágios)",
+  "icon": "tensura_ali_addon:chimeric_blade",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Início Zero-to-God",
+      "text": "A $(crimson)Quimera Espiritual$(r) é uma raça inicial $(b)EXTREMA$(r) com $(b)5 estágios ramificados$(r) (7 raças).$(br2)Você nasce como $(b)Quimera Menor$(r) com apenas $(crimson)8 HP$(r), 0 Armadura, -25% ataque e $(crimson)0% regen passiva de HP/MP$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Alinhamento e Slots",
+      "text": "Nos Estágios 1–2 usa $(b)Alignment.DEFAULT$(r) (exige ar e comida). No Estágio 3+, ascende para $(gold)Alignment.CHAOS$(r), liberando True Demon Lord e True Hero.$(br2)$(b)Slots de Genoma:$(r) 1 / 2 / 3 / 4 / 5$(br)$(b)Máx. Fusões:$(r) 0 / 1 / 2 / 2 / 4"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 1 e 2",
+      "text": "$(b)Est. 1 — Quimera Menor$(r)$(li)1 Slot de Genoma | 0 Fusões$(li)0% regen passiva HP/MP$(br2)$(b)Est. 2 — Quimera Maior$(r)$(li)Req: $(gold)25.000 EP$(r), $(teal)3 traços$(r), $(crimson)75 abates$(r)$(li)2 Slots | 1 Fusão$(li)Abre 3 vertentes no Est. 3."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Vertentes (Estágio 3)",
+      "text": "Base: $(gold)150k EP$(r), $(teal)6 traços$(r), $(crimson)250 abates$(r) (3 Slots, 2 Fusões).$(br2)$(crimson)3A Bestial:$(r) Síntese 100%.$(br)Herança: +15% Ataque.$(br2)$(teal)3B Umbral:$(r) Noturno + Carne Mutável 100%.$(br)Herança: +10% Esquiva Melee."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Arcana e Estágio 4",
+      "text": "$(gold)3C Arcana:$(r) Núcleo Arcano + Síntese 100%.$(br)Herança: +0.30 Chant Speed.$(br2)$(b)Est. 4 — Quimera Ápice$(r)$(li)Req: $(gold)850k EP$(r), Awakening, $(teal)10 traços$(r), $(gold)1 Fusão$(r), $(crimson)650 abates$(r)$(li)4 Slots | 2 Fusões | $(teal)50% regen$(r)$(li)Mantém Herança do Est. 3."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Est. 5: Ser Absoluto",
+      "text": "$(gold)Est. 5 — Ser Absoluto$(r)$(li)Req: $(gold)2.500.000 EP$(r)$(li)$(b)Awakening$(r) (TDL ou True Hero)$(li)$(b)TODOS os 15/15 traços$(r)$(li)$(gold)2 Fusões disponíveis$(r)$(li)$(crimson)1.500 abates$(r)$(br2)Concede 5 Slots, 4 Fusões, $(teal)100% regen passiva$(r), voo Divino e regen de SHP."
+    }
+  ]
+}

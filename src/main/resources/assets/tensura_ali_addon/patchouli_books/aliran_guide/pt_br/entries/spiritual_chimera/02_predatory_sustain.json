@@ -1,0 +1,33 @@
+{
+  "name": "Sustentação e Síntese",
+  "icon": "minecraft:beef",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Sem Regen Passiva",
+      "text": "Nos Estágios 1–3, a regen por comida e de Magicule ficam $(crimson)bloqueadas (0%)$(r). O Est. 4 restaura $(teal)50%$(r); o Est. 5 restaura $(gold)100%$(r).$(br2)$(b)Sifão Predatório:$(r) golpes drenam HP e MP.$(br)$(b)Colheita Letal:$(r) abates recuperam HP e MP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Devorar Essência",
+      "text": "$(b)Síntese Quimérica$(r) — $(crimson)Modo 1:$(r)$(br2)$(b)Executar Presa:$(r) mire num mob com $(crimson)<= 25% HP$(r) para executá-lo com alta cura de HP/MP e $(gold)progresso 2x de traços$(r)!$(br2)$(b)Consumir Item:$(r) segure combustível válido na mão para recuperar HP, MP e fome."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tags do Devorar (1/2)",
+      "text": "O Devorar é $(teal)data-driven$(r) via $(b)#chimera_devourable$(r):$(br2)$(b)Carnes/Peixes Crus:$(r) #c:foods/raw_meat, #c:foods/raw_fish, #tensura:raw_monster_consumables.$(br2)$(b)Drops de Monstro:$(r) drops vanilla, #c:slime_balls, #tensura:monster_leathers, escamas, carapaças, asas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tags do Devorar (2/2)",
+      "text": "$(b)Combustível Mágico:$(r) Cristais Mágicos, Magisteel, #tensura:evolution_essences, #tensura:elemental_cores, fragmentos elementais.$(br2)$(gold)Essências de Gateway:$(r) alto HP/MP e desbloqueiam os $(b)4 Ecos Raciais$(r) (4x cada)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Surto Quimérico",
+      "text": "$(b)Síntese Quimérica$(r) — $(crimson)Modo 2:$(r)$(br2)Dispara um pulso em área que fere inimigos próximos, drena HP e MP por alvo atingido e $(gold)amplifica Genomas e Fusões em +25% por 10s$(r).$(br2)Exibido ao vivo na HUD dinâmica acima da hotbar."
+    }
+  ]
+}

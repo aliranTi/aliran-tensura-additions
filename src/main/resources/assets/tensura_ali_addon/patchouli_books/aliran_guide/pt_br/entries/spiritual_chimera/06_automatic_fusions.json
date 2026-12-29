@@ -1,0 +1,33 @@
+{
+  "name": "6 Fusões Automáticas",
+  "icon": "tensura_ali_addon:gateway_heart",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Descoberta e Limites",
+      "text": "Equipar os 2 traços de um par ativa sua $(gold)Sinergia de Fusão$(r) automaticamente!$(br2)$(b)Limite por Estágio:$(r) 0 / 1 / 2 / 2 / 4 Fusões ativas.$(br2)Na GUI, Fusões ficam ocultas como $(b)???$(r) até desbloquear ao menos 1 traço componente."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Desconto de Slot",
+      "text": "$(gold)Genoma Compartilhado:$(r)$(br)Sempre que um mesmo traço participa de $(b)2+ Fusões ativas$(r), ele economiza $(teal)-1 Slot de Genoma$(r) (acumula por traço central!).$(br2)Se remover o traço central estourar o limite, o traço excedente é desequipado automaticamente."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusões (1/3)",
+      "text": "$(gold)1. Ressonância do Eclipse$(r)$(li)$(b)Eco Umbral + Eco Astral$(r)$(li)Amplia magia/emboscada e mantém bônus de céu aberto em qualquer lugar.$(br2)$(crimson)2. Evolução Predatória$(r)$(li)$(b)Eco Adaptativo + Fome Vampírica$(r)$(li)Avanços de adaptação curam HP/MP e dão surto de dano."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusões (2/3)",
+      "text": "$(teal)3. Fortaleza Viva$(r)$(li)$(b)Carapaça Titânica + Eco de Magisteel$(r)$(li)Mitigação fixa de dano recebido + pulso retaliatório de espinhos.$(br2)$(gold)4. Soberano da Calamidade$(r)$(li)$(b)Vigor Dracônico + Núcleo Arcano$(r)$(li)Golpes tecem dano espiritual híbrido escalando com EP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fusões (3/3)",
+      "text": "$(crimson)5. Predador Abissal$(r)$(li)$(b)Eco Umbral + Presas Peçonhentas$(r)$(li)Emboscadas infligem corrosão/wither e surto de velocidade.$(br2)$(teal)6. Anulador Fluido$(r)$(li)$(b)Elasticidade de Slime + Eco Adaptativo$(r)$(li)Corta duração de debuffs pela metade (mín. 20t) e suaviza golpes."
+    }
+  ]
+}

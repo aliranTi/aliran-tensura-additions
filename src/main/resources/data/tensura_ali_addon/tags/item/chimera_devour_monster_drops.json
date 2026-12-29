@@ -1,0 +1,63 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:fermented_spider_eye",
+    "minecraft:phantom_membrane",
+    "minecraft:blaze_powder",
+    "minecraft:magma_cream",
+    "minecraft:ender_pearl",
+    "minecraft:ghast_tear",
+    "minecraft:slime_ball",
+    "minecraft:bone",
+    {
+      "id": "#c:slime_balls",
+      "required": false
+    },
+    {
+      "id": "#tensura:monster_leathers",
+      "required": false
+    },
+    {
+      "id": "tensura:giant_bat_wing",
+      "required": false
+    },
+    {
+      "id": "tensura:beast_horn",
+      "required": false
+    },
+    {
+      "id": "tensura:charybdis_scale",
+      "required": false
+    },
+    {
+      "id": "tensura:armorsaurus_scale",
+      "required": false
+    },
+    {
+      "id": "tensura:serpent_scale",
+      "required": false
+    },
+    {
+      "id": "tensura:knight_spider_carapace",
+      "required": false
+    },
+    {
+      "id": "tensura:giant_ant_carapace",
+      "required": false
+    },
+    {
+      "id": "tensura:direwolf_pelt",
+      "required": false
+    },
+    {
+      "id": "tensura:blade_tiger_tail",
+      "required": false
+    },
+    {
+      "id": "tensura:royal_blood",
+      "required": false
+    }
+  ]
+}

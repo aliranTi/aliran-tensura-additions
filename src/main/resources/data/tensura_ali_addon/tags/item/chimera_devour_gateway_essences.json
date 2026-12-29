@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "tensura_ali_addon:adaptive_essence",
+    "tensura_ali_addon:artifice_core",
+    "tensura_ali_addon:umbral_shard",
+    "tensura_ali_addon:raw_magicule_crystal",
+    "tensura_ali_addon:usurper_fragment",
+    "tensura_ali_addon:sovereign_crest"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "10 Traços de Genoma",
+  "icon": "tensura_ali_addon:adaptive_essence",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Slots e Combate",
+      "text": "Os $(b)10 Traços de Genoma$(r) (6 Biológicos + 4 Ecos Raciais) vão nos $(gold)Slots de Genoma (1 a 5)$(r) na Aba 1 do $(gold)Shift + R$(r).$(br2)Trocar exige $(crimson)10s fora de combate$(r) (configurável). Todos ganham $(gold)+25% de poder$(r) durante $(b)Surto Quimérico$(r)!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biológicos (1/3)",
+      "text": "$(b)Carapaça Titânica (6):$(r) Iron Golems, Ravagers, Wardens, Armorsaurus, Anões, Colossus, Orcs.$(li)+Armadura, Tenacidade, KB Res e mitigação física.$(br2)$(teal)Presas Peçonhentas (8):$(r) Aranhas, Wither Skeletons, Serpentes, Centopeias.$(li)Golpes tóxicos e dano extra em alvos afetados."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biológicos (2/3)",
+      "text": "$(crimson)Fome Vampírica (10):$(r) Mortos-vivos, Vampiros, Daemons, Wights, Orc Disaster.$(li)Amplifica Sifão Predatório e Colheita Letal.$(br2)$(teal)Núcleo Arcano (8):$(r) Bruxas, Evokers, Vexes, Elementais, Espíritos, Magos.$(li)+Max MP, +Chant Speed e menor custo. Exigido na Arcana."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Biológicos (3/3)",
+      "text": "$(gold)Vigor Dracônico (5):$(r) Ender Dragon, Wither, Charybdis, Chefes, Colossus, Hinata, Gazel.$(li)+Dano de Ataque, +Max Aura e bônus contra chefes.$(br2)$(b)Elasticidade de Slime (8):$(r) Slimes (vanilla e Tensura).$(li)Amortece dano físico e desvia projéteis."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ecos Raciais (1/2)",
+      "text": "Segure $(gold)Essências de Gateway$(r) e use $(b)Devorar Essência$(r) (4x cada). Efeito duplo (próprio + sinergia):$(br2)$(gold)Eco Adaptativo:$(r) Essência Adaptativa -> adaptação mais rápida e mitigação.$(br2)$(teal)Eco de Magisteel:$(r) Núcleo de Artifício -> +Armadura/SHP e redução MP/CD na Forja."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ecos Raciais (2/2)",
+      "text": "$(crimson)Eco Umbral:$(r) Fragmento Umbral -> +Esquiva Melee/Projétil e redução MP/CD em Sombras/Possessão.$(br2)$(b)Eco Astral:$(r) Cristal de Magicule Bruto -> +Max Magicule e Chant Speed (dobrado sob céu aberto)."
+    }
+  ]
+}

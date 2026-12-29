@@ -1,0 +1,28 @@
+{
+  "name": "5 Traços de Mobilidade",
+  "icon": "minecraft:elytra",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Toggles Instantâneos",
+      "text": "Os $(b)5 Traços de Mobilidade$(r) nunca ocupam Slots de Genoma!$(br2)Desbloqueie abatendo (1pt, chefes 2pt) ou devorando (2pt) mobs compatíveis. Ligue/desligue $(teal)a qualquer hora$(r) — até em combate — na Aba 2 do $(gold)Shift + R$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Aquático e Alado",
+      "text": "$(teal)Barbatanas Aquáticas (6):$(r) Peixes, Lulas, Golfinhos, Guardiões, Afogados, Megalodon, Undine.$(li)Respiração, nado rápido, mineração e +15% dano aquático.$(br2)$(gold)Membrana Alada (8):$(r) Morcego, Abelha, Phantom, Blaze, Ghast, Sylph, Dragões.$(li)Est. 1 Planar -> $(gold)Est. 2–3 Elytra$(r) -> Est. 4–5 Voo Livre."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Saltador e Noturno",
+      "text": "$(b)Tendões de Predador (8):$(r) Coelhos, Sapos, Lobos, Direwolves, Aranhas.$(li)Aumenta Salto, Queda Segura, Passo e Velocidade.$(br2)$(b)Olhos Noturnos (8):$(r) Mortos-vivos, Aranhas, Endermen, Morcegos, Phantoms, Sombras/Vampiros.$(li)Visão Noturna + 10% dano no escuro. Exigido na Umbral."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Couro Térmico",
+      "text": "$(crimson)Couro Térmico (8):$(r)$(li)Fontes: Blazes, Magma Cubes, Striders, Ursos Polares, Strays, Ifrit, Salamandras, mobs de Fogo/Gelo.$(li)Efeito: reduz em $(teal)35%$(r) o dano recebido de Fogo e Congelamento."
+    }
+  ]
+}

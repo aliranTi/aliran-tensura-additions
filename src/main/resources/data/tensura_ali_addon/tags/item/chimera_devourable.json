@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#tensura_ali_addon:chimera_devour_raw_meat",
+    "#tensura_ali_addon:chimera_devour_monster_drops",
+    "#tensura_ali_addon:chimera_devour_magic_fuel",
+    "#tensura_ali_addon:chimera_devour_gateway_essences",
+    "#tensura_ali_addon:chimera_echo_adaptive",
+    "#tensura_ali_addon:chimera_echo_magisteel",
+    "#tensura_ali_addon:chimera_echo_umbral",
+    "#tensura_ali_addon:chimera_echo_astral"
+  ]
+}

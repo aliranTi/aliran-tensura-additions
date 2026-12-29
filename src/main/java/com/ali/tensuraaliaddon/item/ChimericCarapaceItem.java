@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class ChimericCarapaceItem extends ArmorItem {
     public ChimericCarapaceItem(Holder<ArmorMaterial> material, Type type) {
-        super(material, type, new Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+        super(material, type, new Properties().stacksTo(1).durability(220).rarity(Rarity.RARE).fireResistant());
     }
 
     @Override

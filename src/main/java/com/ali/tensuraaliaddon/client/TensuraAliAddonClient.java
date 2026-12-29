@@ -31,6 +31,7 @@ import org.lwjgl.glfw.GLFW;
 public final class TensuraAliAddonClient {
     public static KeyMapping OPEN_PROGRESS_GUI_KEY;
     private static boolean wasJumpingLastTick = false;
+    private static boolean wasOnGroundLastTick = true;
 
     public TensuraAliAddonClient(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -86,10 +87,13 @@ public final class TensuraAliAddonClient {
         HudStatusClientState.tickDown();
         ChimeraGenomeClientState.tickDown();
 
-        // Client mid-air Jump rising-edge trigger for Spiritual Chimera Stages 2-3 native Elytra flight
+        // Client mid-air Jump rising-edge trigger for Spiritual Chimera Stages 2-3 native Elytra flight.
+        // Requires wasOnGroundLastTick == false so the initial ground jump (which clears onGround() before Post tick)
+        // never triggers Elytra immediately; matches vanilla LocalPlayer double-jump / airborne activation.
         boolean jumpingNow = mc.player.input != null && mc.player.input.jumping;
-        if (jumpingNow && !wasJumpingLastTick && mc.screen == null
-                && !mc.player.onGround()
+        boolean onGroundNow = mc.player.onGround();
+        if (jumpingNow && !wasJumpingLastTick && !wasOnGroundLastTick && mc.screen == null
+                && !onGroundNow
                 && !mc.player.isFallFlying()
                 && !mc.player.isInWater()
                 && !mc.player.isPassenger()
@@ -103,6 +107,7 @@ public final class TensuraAliAddonClient {
             }
         }
         wasJumpingLastTick = jumpingNow;
+        wasOnGroundLastTick = onGroundNow;
 
         if (OPEN_PROGRESS_GUI_KEY != null && OPEN_PROGRESS_GUI_KEY.consumeClick() && mc.screen == null) {
             mc.setScreen(new AliranProgressScreen(0));
@@ -127,6 +132,8 @@ public final class TensuraAliAddonClient {
         AdapterWheelClientState.clear();
         HudStatusClientState.clear();
         ChimeraGenomeClientState.clear();
+        wasJumpingLastTick = false;
+        wasOnGroundLastTick = true;
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {

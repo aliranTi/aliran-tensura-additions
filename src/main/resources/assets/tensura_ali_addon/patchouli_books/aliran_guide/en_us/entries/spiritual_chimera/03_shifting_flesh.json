@@ -1,0 +1,46 @@
+{
+  "name": "Shifting Flesh",
+  "icon": "tensura_ali_addon:chimeric_carapace_chestplate",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Living Gear (3 Modes)",
+      "text": "$(b)Shifting Flesh$(r) shapes your flesh & bone into soulbound gear with $(b)real durability and native Tensura EP$(r):$(li)$(crimson)Mode 1:$(r) Living Blade$(li)$(crimson)Mode 2:$(r) Living Carapace (4 pcs)$(li)$(crimson)Mode 3:$(r) Excavator Claw$(br2)Items vanish if dropped or on death."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "MP Cost, EP & Refund",
+      "text": "$(b)Manifest Cost (= Item EP):$(r)$(li)Blade / Claw: $(crimson)35% Max MP$(r)$(li)Carapace: $(crimson)15% Max MP / piece$(r)$(li)Mastery 100%: $(teal)-25% cost$(r)$(br2)$(b)Manual Retract:$(r) refunds up to $(teal)50% MP$(r) scaled by remaining durability. Morphing Blade <-> Claw pays only the difference."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_blade",
+      "title": "Living Blade",
+      "text": "5 Tiers at $(gold)0 / 50 / 200 / 500 / 1200 kills$(r). Both effective Tier and kill-damage bonus are capped by your $(b)Chimera Stage$(r) (surplus kills unlock upon evolving)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Living Blade Stats",
+      "text": "$(li)Damage: 4..10 base + up to +32 kills$(li)Extra HP Siphon: +3% per Tier$(li)$(teal)Entity Reach:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Dodge Negate:$(r) +5%..25%$(li)$(crimson)Phys. Resist Degrad.:$(r) +0.5..1.5 (T3-5)$(br2)Durability scales with Stage, Tier, and invested MP."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_carapace_chestplate",
+      "title": "Living Carapace",
+      "text": "Fills empty armor slots without overwriting worn gear. Total Armor $(b)6.5 -> 22.0$(r), Toughness $(b)0 -> 10.0$(r), plus unique Tensura stats on every piece."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Carapace Piece Stats",
+      "text": "$(gold)Crown:$(r) +20..120 SHP & +1..5 Magic Barrier.$(br2)$(crimson)Cuirass:$(r) +1.5..7 Phys. Barrier & KB Res.$(br2)$(teal)Greaves:$(r) +3..12% Max Aura & +2..8% Speed.$(br2)$(b)Treads:$(r) +2..8% Melee Dodge & +1.5..5 Safe Fall."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_claw",
+      "title": "Excavator Claw",
+      "text": "Pickaxe + Axe + Shovel + Hoe ($(b)Shift + Use$(r) tills soil). Stage harvest tier: $(b)1=Stone, 2=Iron, 3=Diamond, 4+=Netherite$(r), plus $(teal)+0.5..2.0 Block Reach$(r)."
+    }
+  ]
+}

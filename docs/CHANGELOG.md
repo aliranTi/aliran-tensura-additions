@@ -1,5 +1,52 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.3 — Aliran's Compendium (Optional Patchouli In-Game Guide — Spiritual Chimera Complete Chapter) (English — for CurseForge)
+
+### Added
+
+- **Optional In-Game Guidebook — `Aliran's Compendium` (`tensura_ali_addon:aliran_guide` via Patchouli 1.21.1):**
+  - 100% optional integration (`neoforge.mods.toml` optional dependency + `neoforge:mod_loaded` conditional recipe + zero-hard-dependency reflection bridge in `PatchouliCompat.java` — never crashes when Patchouli is absent).
+  - Craftable from Day 1 with **`Book + Bone`** (`aliran_guide_book.json`), listed in the mod's creative tab (`tensura_ali_addon:main`), and accessible anytime via **`/aliran guide`** (opens the book directly) or **`/aliran guide item`** (grants a copy).
+  - Modular category structure (`overview` + `spiritual_chimera`) ready to expand with future chapters for other starter races, Ultimate Skill lines, Gateways, and Relics.
+  - **100% Bilingual Parity (`en_us` and `pt_br` — 20 book JSON files):** inaugurates with the complete **7-entry Spiritual Chimera manual**, fully synchronized with `v2.0.2.1`:
+    1. *Lineage & 5-Stage Tree* (zero-to-god start, `DEFAULT -> CHAOS` alignment, exact EP/trait/kill/fusion requirements, Stage 3 branches & inherited heritage).
+    2. *Predatory Sustain & Synthesis* (0%/50%/100% passive regen lock, Siphon, Lethal Harvest, Devour Essence execution + exact fuel allow-list, Chimeric Surge `+25%` overclock).
+    3. *Shifting Flesh* (3 modes, `0/50/200/500/1200` stage-capped Tiers, diversified Tensura piece attributes, `35%`/`15%`-per-piece proportional MP cost, `-25%` mastery discount, and `50%` anti-exploit manual retract refund).
+    4. *5 Permanent Mobility Traits* (source mobs, instant combat toggles, and 3-tier `Winged Membrane` progression: Glide -> Stages 2–3 native Elytra flight -> Stages 4–5 Free Flight).
+    5. *10 Equippable Genome Traits* (6 biological traits with source mobs + 4 dual-effect Addon Race Echoes with Gateway Essence Devour recipes).
+    6. *6 Automatic Fusions & Shared-Genome Slot Discount* (discovery rule, `0/1/2/2/4` caps, `-1` slot discount per shared hub trait, and all 6 recipes/effects).
+    7. *7 Racial Actives `[R]`, GUI & HUD* (`R` / `Shift + R` controls, all 7 actives with unlock traits/MP/CD, and dynamic HUD pills).
+- **Automated Schema Validation:** Added JUnit 5 validation ensuring `book.json`, the conditional crafting recipe, and full `en_us`/`pt_br` Patchouli category & entry JSON parity remain valid and emoji-free.
+
+### Fixed
+
+- **Spiritual Chimera Elytra Flight Trigger (Stages 2–3):** Fixed an issue where pressing Jump from the ground triggered Elytra flight on the initial jump tick; now requires the player to already be airborne on the previous tick (matching vanilla Elytra double-jump / airborne activation).
+- **Living Blade Tooltip & Stage-Capped Kill Damage:** Fixed swapped `(kills, stage)` arguments in the stage-capped tooltip and capped effective kill-damage scaling to each Stage's kill cap (`50 / 200 / 500 / 1200 / unlimited`).
+- **Shifting Flesh Real Durability & Native Tensura Item EP:** Replaced `Unbreakable` on Living Blade, Living Carapace, and Excavator Claw with real scaling durability (tied to Stage, Tier, and invested Magicules) and native `TensuraDataComponents.EP / MAX_EP / EP_DURABILITY` derived 1:1 from the Magicules spent on manifestation. Manual retraction MP refund now scales proportionally with remaining durability.
+- **Data-Driven `Devour Essence` Item Tags:** Replaced the hardcoded Devour Essence allow-list with 9 datapack-extensible Item Tags (`#tensura_ali_addon:chimera_devourable`, 4 reward tiers, and 4 Race Echo tags) automatically integrating `#c:foods/raw_meat`, `#c:foods/raw_fish`, `#c:slime_balls`, `#tensura:raw_monster_consumables`, `#tensura:monster_leathers`, `#tensura:evolution_essences`, `#tensura:elemental_cores`, and Tensura monster drops.
+
+---
+
+## v2.0.3 — Compêndio de Aliran (Guia In-Game Opcional via Patchouli — Capítulo Completo da Quimera Espiritual) (Português)
+
+### Adicionado
+
+- **Guia Oficial In-Game Opcional — `Compêndio de Aliran` (`tensura_ali_addon:aliran_guide` via Patchouli 1.21.1):**
+  - Integração 100% opcional (dependência opcional em `neoforge.mods.toml`, receita condicional `neoforge:mod_loaded` e ponte por reflection em `PatchouliCompat.java` — zero crash se o Patchouli não estiver instalado).
+  - Craftável desde o Dia 1 com **`Livro + Osso`** (`aliran_guide_book.json`), listado na aba criativa do mod e acessível via **`/aliran guide`** (abre o livro diretamente) ou **`/aliran guide item`** (entrega uma cópia).
+  - Arquitetura modular em categorias (`overview` + `spiritual_chimera`) pronta para receber futuramente capítulos das demais raças, skills, Gateways e relíquias.
+  - **Paridade Completa `en_us` e `pt_br` (20 arquivos JSON):** estreia com o manual completo da **Quimera Espiritual em 7 entradas**, sincronizado com todos os números da `v2.0.2.1` (árvore de 5 estágios/3 vertentes, sustentação predatória e *Devorar Essência*, *Carne Mutável* com atributos do Tensura e custos/reembolso de MP, os 5 traços de mobilidade + Voo de Elytra, os 10 traços de genoma + 4 Ecos Raciais, as 6 Fusões + desconto de slot compartilhado e as 7 ativas do `R` + HUD).
+- **Validação Automatizada:** novos testes JUnit 5 validando `book.json`, a receita condicional e a paridade integral dos JSONs `en_us`/`pt_br` do Patchouli.
+
+### Corrigido
+
+- **Ativação do Voo de Elytra da Quimera (Estágios 2–3):** corrigido o problema em que o primeiro pulo no chão ativava a Elytra imediatamente; agora exige estar no ar desde o tick anterior (idêntico ao segundo pulo no ar da Elytra vanilla).
+- **Tooltip da Lâmina Viva e Limite de Dano por Abates no Estágio:** corrigida a ordem dos argumentos no aviso de Tier travado e limitado o bônus de dano por abates ao teto do Estágio atual (`50 / 200 / 500 / 1200 / ilimitado`).
+- **Durabilidade Real e EP Nativo do Tensura na Carne Mutável:** substituído `Unbreakable` na Lâmina Viva, Carapaça Viva e Garra Escavadora por durabilidade real escalando com Estágio, Tier e Magicules investidos, além de `TensuraDataComponents.EP / MAX_EP / EP_DURABILITY` calculado 1:1 a partir dos Magicules gastos na manifestação (com reembolso de MP ao recolher proporcional à durabilidade restante).
+- **Tags Data-Driven no `Devorar Essência`:** substituída a lista fixa em código por 9 Item Tags customizáveis por datapack (`#tensura_ali_addon:chimera_devourable`, 4 tiers de recompensa e 4 tags de Ecos Raciais) integrando nativamente `#c:foods/raw_meat`, `#c:foods/raw_fish`, `#c:slime_balls`, `#tensura:raw_monster_consumables`, `#tensura:monster_leathers`, `#tensura:evolution_essences`, `#tensura:elemental_cores` e drops de monstros do Tensura.
+
+---
+
 ## v2.0.2.1 — Spiritual Chimera Rebalance: Shifting Flesh, Evolution Curve, Elytra Flight & Shared-Genome Fusion Discount (English — for CurseForge)
 
 ### Changed

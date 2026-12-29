@@ -8,6 +8,7 @@ import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
+import io.github.manasmods.tensura.registry.item.misc.TensuraDataComponents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.Unbreakable;
 
 import java.util.UUID;
 
@@ -69,12 +69,13 @@ public final class ChimericArmamentHelper {
 
     /**
      * Living Weapon total attack damage bonus (on top of player's 1.0 base fist damage).
-     * Scales smoothly with Chimera evolution stage (1..5) and weapon kills (bounded by maxBonusCap).
+     * Scales smoothly with Chimera evolution stage (1..5) and stage-capped effective kills.
      */
     public static double computeBladeAttackDamage(int stage, int kills, double maxBonusCap) {
         int clampedStage = Math.max(1, Math.min(5, stage));
+        int effectiveKills = ChimeraData.computeEffectiveKills(clampedStage, kills);
         double base = 4.0D + (clampedStage - 1) * 1.5D;
-        return base + ChimeraData.computeWeaponDamageBonus(kills, maxBonusCap);
+        return base + ChimeraData.computeWeaponDamageBonus(effectiveKills, maxBonusCap);
     }
 
     /**
@@ -240,7 +241,40 @@ public final class ChimericArmamentHelper {
 
     public static double computeClawAttackDamage(int stage, int kills, double maxBonusCap) {
         int clampedStage = Math.max(1, Math.min(5, stage));
-        return 3.0D + (clampedStage - 1) * 1.0D + ChimeraData.computeWeaponDamageBonus(kills, maxBonusCap) * 0.35D;
+        int effectiveKills = ChimeraData.computeEffectiveKills(clampedStage, kills);
+        return 3.0D + (clampedStage - 1) * 1.0D + ChimeraData.computeWeaponDamageBonus(effectiveKills, maxBonusCap) * 0.35D;
+    }
+
+    /**
+     * Native Tensura Item EP stamped on a manifested Symbiotic item, directly derived from the Magicules spent.
+     */
+    public static double computeItemEpFromSpentMp(double spentMp) {
+        return Math.max(80.0D, Math.round(Math.max(0.0D, spentMp)));
+    }
+
+    /**
+     * Real durability bound to Chimera stage, effective tier, and invested Magicule EP.
+     * Scales cleanly from ~250 (Stage 1) up to 4000 (Stage 5 high-EP manifestations).
+     */
+    public static int computeSymbioticMaxDurability(boolean isArmor, int stage, int effectiveTier, double itemEp) {
+        int s = Math.max(1, Math.min(5, stage));
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        int base = isArmor
+                ? (160 + (s - 1) * 280 + (t - 1) * 140)
+                : (220 + (s - 1) * 340 + (t - 1) * 180);
+        int epBonus = (int) Math.min(1800L, Math.round(Math.sqrt(Math.max(0.0D, itemEp)) * 1.5D));
+        return Math.max(100, Math.min(4000, base + epBonus));
+    }
+
+    /**
+     * Remaining durability fraction (0.0 .. 1.0) used to scale manual retraction MP refund.
+     */
+    public static double computeRemainingDurabilityFraction(int damageValue, int maxDamage) {
+        if (maxDamage <= 0) {
+            return 1.0D;
+        }
+        int remaining = Math.max(0, maxDamage - Math.max(0, damageValue));
+        return Math.min(1.0D, remaining / (double) maxDamage);
     }
 
     /**
@@ -301,13 +335,24 @@ public final class ChimericArmamentHelper {
         int tier = ChimeraData.computeEffectiveWeaponTier(clampedStage, clampedKills);
 
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        double paidMp = Math.max(0.0D, tag.getDouble(TAG_PAID_MP));
+        double itemEp = computeItemEpFromSpentMp(paidMp);
+        boolean isArmor = stack.getItem() instanceof ChimericCarapaceItem;
+        int maxDurability = computeSymbioticMaxDurability(isArmor, clampedStage, tier, itemEp);
+
+        boolean hasNativeEp = stack.has(TensuraDataComponents.MAX_EP.get())
+                && Math.abs(stack.getOrDefault(TensuraDataComponents.MAX_EP.get(), 0.0D) - itemEp) < 1.0D;
+        boolean hasDurability = !stack.has(DataComponents.UNBREAKABLE)
+                && stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) == maxDurability;
+
         boolean unchanged = tag.hasUUID(TAG_OWNER)
                 && ownerUuid.equals(tag.getUUID(TAG_OWNER))
                 && tag.getInt(TAG_STAGE) == clampedStage
                 && tag.getInt(TAG_KILLS) == clampedKills
                 && tag.getInt(TAG_TIER) == tier
                 && tag.getInt(TAG_KILL_TIER) == killTier
-                && stack.has(DataComponents.UNBREAKABLE)
+                && hasNativeEp
+                && hasDurability
                 && stack.has(DataComponents.ATTRIBUTE_MODIFIERS);
         if (unchanged) {
             return;
@@ -319,7 +364,20 @@ public final class ChimericArmamentHelper {
         tag.putInt(TAG_TIER, tier);
         tag.putInt(TAG_KILL_TIER, killTier);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        stack.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+
+        // Real durability bound to stage/tier/EP (no longer unbreakable)
+        stack.remove(DataComponents.UNBREAKABLE);
+        int prevDamage = stack.getDamageValue();
+        stack.set(DataComponents.MAX_DAMAGE, maxDurability);
+        if (prevDamage >= maxDurability) {
+            stack.setDamageValue(Math.max(0, maxDurability - 1));
+        }
+
+        // Native Tensura Gear EP derived directly from the Magicules spent on manifestation
+        stack.set(TensuraDataComponents.MAX_EP.get(), itemEp);
+        stack.set(TensuraDataComponents.EP.get(), itemEp);
+        stack.set(TensuraDataComponents.EP_DURABILITY.get(), itemEp);
+        stack.set(TensuraDataComponents.EP_GAIN.get(), 0.0D);
 
         Item item = stack.getItem();
         if (item instanceof ChimericBladeItem) {

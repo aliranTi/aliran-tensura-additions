@@ -1,0 +1,46 @@
+{
+  "name": "Carne Mutável",
+  "icon": "tensura_ali_addon:chimeric_carapace_chestplate",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Armamento Vivo",
+      "text": "$(b)Carne Mutável$(r) molda sua carne e ossos em equipamento vinculado com $(b)durabilidade real e EP nativo do Tensura$(r):$(li)$(crimson)Modo 1:$(r) Lâmina Viva$(li)$(crimson)Modo 2:$(r) Carapaça Viva (4 peças)$(li)$(crimson)Modo 3:$(r) Garra Escavadora$(br2)Itens dissipam se soltos ou na morte."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "MP, EP e Reembolso",
+      "text": "$(b)Custo (= EP do Item):$(r)$(li)Lâmina / Garra: $(crimson)35% Max MP$(r)$(li)Carapaça: $(crimson)15% Max MP / peça$(r)$(li)Maestria 100%: $(teal)-25% custo$(r)$(br2)$(b)Recolher Manualmente:$(r) devolve até $(teal)50% do MP$(r) proporcional à durabilidade restante. Trocar Lâmina <-> Garra paga só a diferença."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_blade",
+      "title": "Lâmina Viva",
+      "text": "5 Tiers aos $(gold)0 / 50 / 200 / 500 / 1.200 abates$(r). Tanto o Tier quanto o dano por abates respeitam o teto do seu $(b)Estágio atual$(r) (excedentes destravam ao evoluir)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Status da Lâmina",
+      "text": "$(li)Dano: 4..10 base + até +32 abates$(li)Sifão Extra: +3% por Tier$(li)$(teal)Alcance Entidade:$(r) +0.3..1.2 (T2–5)$(li)$(teal)Nega Esquiva:$(r) +5%..25%$(li)$(crimson)Degradação Física:$(r) +0.5..1.5 (T3–5)$(br2)Durabilidade escala com Estágio, Tier e MP investido."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_carapace_chestplate",
+      "title": "Carapaça Viva",
+      "text": "Preenche slots vazios sem sobrescrever armaduras. Armadura total $(b)6.5 -> 22.0$(r), Tenacidade $(b)0 -> 10.0$(r) e atributos do Tensura por peça."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Peças da Carapaça",
+      "text": "$(gold)Coroa:$(r) +20..120 SHP e +1..5 Barreira Mágica.$(br2)$(crimson)Peitoral:$(r) +1.5..7 Barreira Física e KB Res.$(br2)$(teal)Calças:$(r) +3..12% Max Aura e +2..8% Vel.$(br2)$(b)Botas:$(r) +2..8% Esquiva Melee e +1.5..5 Queda Segura."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_claw",
+      "title": "Garra Escavadora",
+      "text": "Picareta + Machado + Pá + Enxada ($(b)Shift + Usar$(r) ara terra). Nível pelo Estágio: $(b)1=Pedra, 2=Ferro, 3=Diamante, 4+=Netherita$(r), mais $(teal)+0.5..2.0 Alcance$(r)."
+    }
+  ]
+}

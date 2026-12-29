@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#tensura:evolution_essences",
+      "required": false
+    },
+    {
+      "id": "#tensura:elemental_cores",
+      "required": false
+    },
+    {
+      "id": "tensura:magic_stone",
+      "required": false
+    },
+    {
+      "id": "tensura:low_quality_magic_crystal",
+      "required": false
+    },
+    {
+      "id": "tensura:medium_quality_magic_crystal",
+      "required": false
+    },
+    {
+      "id": "tensura:high_quality_magic_crystal",
+      "required": false
+    },
+    {
+      "id": "tensura:low_magisteel_nugget",
+      "required": false
+    },
+    {
+      "id": "tensura:low_magisteel_ingot",
+      "required": false
+    },
+    {
+      "id": "tensura:high_magisteel_nugget",
+      "required": false
+    },
+    {
+      "id": "tensura:high_magisteel_ingot",
+      "required": false
+    },
+    {
+      "id": "tensura:pure_magisteel_nugget",
+      "required": false
+    },
+    {
+      "id": "tensura:pure_magisteel_ingot",
+      "required": false
+    },
+    {
+      "id": "tensura:daemon_core",
+      "required": false
+    },
+    {
+      "id": "tensura:water_elemental_shard",
+      "required": false
+    },
+    {
+      "id": "tensura:fire_elemental_shard",
+      "required": false
+    },
+    {
+      "id": "tensura:earth_elemental_shard",
+      "required": false
+    },
+    {
+      "id": "tensura:wind_elemental_shard",
+      "required": false
+    },
+    {
+      "id": "tensura:space_elemental_shard",
+      "required": false
+    }
+  ]
+}

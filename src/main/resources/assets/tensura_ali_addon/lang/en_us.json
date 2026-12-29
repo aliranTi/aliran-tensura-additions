@@ -1058,5 +1058,10 @@
   "gui.tensura_ali_addon.chimera.tooltip.active_req": "Requires trait: %s",
   "gui.tensura_ali_addon.chimera.tooltip.active_selected": "Currently bound to [R]",
   "gui.tensura_ali_addon.chimera.tooltip.active_wait_cd": "Wait for current [R] cooldown to finish before switching.",
-  "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Click to bind to [R]"
+  "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Click to bind to [R]",
+
+  "item.tensura_ali_addon.aliran_guide": "Aliran's Compendium",
+  "patchouli.tensura_ali_addon.aliran_guide.landing": "Official modular guidebook for Aliran Tensura Additions. Features the complete Spiritual Chimera manual — evolutions, predatory sustain, Shifting Flesh, all 15 traits, 6 Fusions, and 7 R actives.",
+  "message.tensura_ali_addon.guide_patchouli_missing": "Aliran's Compendium requires the optional Patchouli mod to open in-game.",
+  "message.tensura_ali_addon.guide_book_given": "Received Aliran's Compendium!"
 }

@@ -1058,5 +1058,10 @@
   "gui.tensura_ali_addon.chimera.tooltip.active_req": "Exige traço: %s",
   "gui.tensura_ali_addon.chimera.tooltip.active_selected": "Equipada atualmente em [R]",
   "gui.tensura_ali_addon.chimera.tooltip.active_wait_cd": "Aguarde a recarga atual do [R] terminar para trocar.",
-  "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Clique para equipar em [R]"
+  "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Clique para equipar em [R]",
+
+  "item.tensura_ali_addon.aliran_guide": "Compêndio de Aliran",
+  "patchouli.tensura_ali_addon.aliran_guide.landing": "Guia modular oficial do Aliran Tensura Additions. Estreia com o manual completo da Quimera Espiritual — evoluções, sustentação predatória, Carne Mutável, os 15 traços, 6 Fusões e 7 ativas do R.",
+  "message.tensura_ali_addon.guide_patchouli_missing": "O Compêndio de Aliran requer o mod opcional Patchouli instalado para abrir no jogo.",
+  "message.tensura_ali_addon.guide_book_given": "Você recebeu o Compêndio de Aliran!"
 }

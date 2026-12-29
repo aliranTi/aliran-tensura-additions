@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.2.1", props.getProperty("mod_version"));
+        assertEquals("2.0.3", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -278,6 +278,10 @@ class Tier1GatewayDataValidationTest {
                 "tensura_ali_addon.configuration.carapacePieceMpCostRatio",
                 "tensura_ali_addon.configuration.retractMpRefundRatio",
                 "tensura_ali_addon.configuration.shiftingMasteryDiscount",
+                "item.tensura_ali_addon.aliran_guide",
+                "patchouli.tensura_ali_addon.aliran_guide.landing",
+                "message.tensura_ali_addon.guide_patchouli_missing",
+                "message.tensura_ali_addon.guide_book_given",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -340,6 +344,90 @@ class Tier1GatewayDataValidationTest {
                     () -> "Expected abyssal_sovereign in " + tagFile);
             assertTrue(content.contains("tensura_ali_addon:celestial_sovereign"),
                     () -> "Expected celestial_sovereign in " + tagFile);
+        }
+    }
+
+    @Test
+    void patchouliGuideBookAndBilingualChaptersAreValidAndInParity() throws IOException {
+        Path bookJson = Path.of("src/main/resources/data/tensura_ali_addon/patchouli_books/aliran_guide/book.json");
+        assertTrue(Files.exists(bookJson), "Missing Patchouli book.json");
+        JsonObject book = JsonParser.parseString(Files.readString(bookJson, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertTrue(book.get("use_resource_pack").getAsBoolean(), "Patchouli 1.21.1 requires use_resource_pack=true");
+        assertEquals("tensura_ali_addon:main", book.get("creative_tab").getAsString());
+        assertFalse(book.get("show_progress").getAsBoolean());
+
+        Path recipeJson = Path.of("src/main/resources/data/tensura_ali_addon/recipe/aliran_guide_book.json");
+        assertTrue(Files.exists(recipeJson), "Missing Patchouli guide book recipe");
+        JsonObject recipe = JsonParser.parseString(Files.readString(recipeJson, StandardCharsets.UTF_8)).getAsJsonObject();
+        JsonArray conds = recipe.getAsJsonArray("neoforge:conditions");
+        assertNotNull(conds);
+        assertEquals("neoforge:mod_loaded", conds.get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("patchouli", conds.get(0).getAsJsonObject().get("modid").getAsString());
+        JsonObject result = recipe.getAsJsonObject("result");
+        assertEquals("patchouli:guide_book", result.get("id").getAsString());
+        assertEquals("tensura_ali_addon:aliran_guide",
+                result.getAsJsonObject("components").get("patchouli:book").getAsString());
+
+        Path bookAssets = Path.of("src/main/resources/assets/tensura_ali_addon/patchouli_books/aliran_guide");
+        Path enDir = bookAssets.resolve("en_us");
+        Path ptDir = bookAssets.resolve("pt_br");
+        assertTrue(Files.isDirectory(enDir), "Missing en_us Patchouli directory");
+        assertTrue(Files.isDirectory(ptDir), "Missing pt_br Patchouli directory");
+
+        Set<String> enFiles;
+        try (Stream<Path> walk = Files.walk(enDir)) {
+            enFiles = walk.filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".json"))
+                    .map(p -> enDir.relativize(p).toString().replace('\\', '/'))
+                    .collect(Collectors.toSet());
+        }
+        Set<String> ptFiles;
+        try (Stream<Path> walk = Files.walk(ptDir)) {
+            ptFiles = walk.filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".json"))
+                    .map(p -> ptDir.relativize(p).toString().replace('\\', '/'))
+                    .collect(Collectors.toSet());
+        }
+        assertEquals(10, enFiles.size(), "Expected 2 categories + 8 entries in en_us");
+        assertEquals(enFiles, ptFiles, "en_us and pt_br Patchouli files must stay in strict 1:1 parity");
+
+        for (String rel : enFiles) {
+            for (Path base : List.of(enDir, ptDir)) {
+                Path file = base.resolve(rel);
+                String raw = Files.readString(file, StandardCharsets.UTF_8);
+                assertFalse(containsEmojiOrSymbol(raw), () -> "Emoji/symbol found in Patchouli file: " + file);
+                JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+                assertTrue(obj.has("name") && !obj.get("name").getAsString().isBlank(),
+                        () -> "Missing name in " + file);
+                assertTrue(obj.has("icon") && !obj.get("icon").getAsString().isBlank(),
+                        () -> "Missing icon in " + file);
+                if (rel.startsWith("entries/")) {
+                    assertTrue(obj.has("category"), () -> "Missing category in " + file);
+                    JsonArray pages = obj.getAsJsonArray("pages");
+                    assertNotNull(pages, () -> "Missing pages array in " + file);
+                    assertFalse(pages.isEmpty(), () -> "Empty pages array in " + file);
+                    for (int idx = 0; idx < pages.size(); idx++) {
+                        final int pageIdx = idx;
+                        JsonObject page = pages.get(idx).getAsJsonObject();
+                        String pageType = page.has("type") ? page.get("type").getAsString() : "patchouli:text";
+                        if (page.has("title")) {
+                            String title = page.get("title").getAsString();
+                            assertTrue(title.length() <= 22,
+                                    () -> "Patchouli page title too wide (>22 chars) in " + file + " page " + pageIdx + ": '" + title + "'");
+                        }
+                        if (page.has("text")) {
+                            String visible = page.get("text").getAsString().replaceAll("\\$\\([^)]*\\)", "");
+                            int limit = "patchouli:text".equals(pageType) ? 310 : 210;
+                            assertTrue(visible.length() <= limit,
+                                    () -> "Patchouli page text risks auto-shrink (" + visible.length() + " > " + limit
+                                            + " chars) in " + file + " page " + pageIdx);
+                        }
+                    }
+                } else {
+                    assertTrue(obj.has("description") && !obj.get("description").getAsString().isBlank(),
+                            () -> "Missing description in " + file);
+                }
+            }
         }
     }
 
