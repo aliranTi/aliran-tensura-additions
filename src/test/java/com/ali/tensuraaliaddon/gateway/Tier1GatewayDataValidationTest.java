@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.0", props.getProperty("mod_version"));
+        assertEquals("2.0.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -246,6 +246,15 @@ class Tier1GatewayDataValidationTest {
                 "advancement.tensura_ali_addon.celestial_sovereign.title",
                 "tensura_ali_addon.configuration.astral_race",
                 "tensura_ali_addon.configuration.renderAstralHalo",
+                "tensura_ali_addon.skill.chimeric_synthesis",
+                "tensura_ali_addon.skill.shifting_flesh",
+                "tensura_ali_addon.skill.mode.shifting_flesh.weapon",
+                "tensura_ali_addon.skill.mode.shifting_flesh.carapace",
+                "tensura_ali_addon.skill.mode.shifting_flesh.claw",
+                "item.tensura_ali_addon.chimeric_blade.tier_1",
+                "item.tensura_ali_addon.chimeric_blade.tier_5",
+                "item.tensura_ali_addon.chimeric_claw",
+                "item.tensura_ali_addon.chimeric_carapace_chestplate",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -283,7 +292,9 @@ class Tier1GatewayDataValidationTest {
 
     @Test
     void intrinsicSkillIconsAndRaceTagsExistAndAreValid() throws IOException {
-        for (String skillIconName : List.of("core_overload.png", "adaptive_pulse.png", "umbral_domain.png", "celestial_seal.png")) {
+        for (String skillIconName : List.of(
+                "core_overload.png", "adaptive_pulse.png", "umbral_domain.png", "celestial_seal.png",
+                "chimeric_synthesis.png", "shifting_flesh.png")) {
             Path skillIcon = Path.of("src/main/resources/assets/tensura_ali_addon/textures/skill/intrinsic/" + skillIconName);
             assertTrue(Files.exists(skillIcon), () -> "Missing intrinsic skill icon: " + skillIconName);
             assertTrue(Files.size(skillIcon) > 0L, () -> "Empty intrinsic skill icon: " + skillIconName);

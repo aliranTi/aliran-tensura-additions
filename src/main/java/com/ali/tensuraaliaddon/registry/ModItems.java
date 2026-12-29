@@ -1,22 +1,55 @@
 package com.ali.tensuraaliaddon.registry;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.item.ChimericBladeItem;
+import com.ali.tensuraaliaddon.item.ChimericCarapaceItem;
+import com.ali.tensuraaliaddon.item.ChimericClawItem;
 import com.ali.tensuraaliaddon.item.RelicItem;
+import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.EnumMap;
+import java.util.List;
+
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TensuraAliAddon.MOD_ID);
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, TensuraAliAddon.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TensuraAliAddon.MOD_ID);
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> CHIMERIC_CARAPACE_MATERIAL =
+            ARMOR_MATERIALS.register("chimeric_carapace", () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+                        map.put(ArmorItem.Type.BOOTS, 2);
+                        map.put(ArmorItem.Type.LEGGINGS, 4);
+                        map.put(ArmorItem.Type.CHESTPLATE, 5);
+                        map.put(ArmorItem.Type.HELMET, 2);
+                        map.put(ArmorItem.Type.BODY, 4);
+                    }),
+                    0,
+                    SoundEvents.ARMOR_EQUIP_TURTLE,
+                    () -> Ingredient.EMPTY,
+                    List.of(new ArmorMaterial.Layer(
+                            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "chimeric_carapace")
+                    )),
+                    0.0F,
+                    0.0F
+            ));
 
     public static final DeferredItem<RelicItem> ADAPTATION_CHARM = ITEMS.register(
             "adaptation_charm",
@@ -99,6 +132,37 @@ public final class ModItems {
             new Item.Properties().rarity(Rarity.UNCOMMON)
     );
 
+    // Spiritual Chimera Symbiotic Armament items (manifested solely via Chimeric Armament intrinsic skill)
+    public static final DeferredItem<ChimericBladeItem> CHIMERIC_BLADE = ITEMS.register(
+            "chimeric_blade",
+            ChimericBladeItem::new
+    );
+
+    public static final DeferredItem<ChimericClawItem> CHIMERIC_CLAW = ITEMS.register(
+            "chimeric_claw",
+            ChimericClawItem::new
+    );
+
+    public static final DeferredItem<ChimericCarapaceItem> CHIMERIC_CARAPACE_HELMET = ITEMS.register(
+            "chimeric_carapace_helmet",
+            () -> new ChimericCarapaceItem(CHIMERIC_CARAPACE_MATERIAL, ArmorItem.Type.HELMET)
+    );
+
+    public static final DeferredItem<ChimericCarapaceItem> CHIMERIC_CARAPACE_CHESTPLATE = ITEMS.register(
+            "chimeric_carapace_chestplate",
+            () -> new ChimericCarapaceItem(CHIMERIC_CARAPACE_MATERIAL, ArmorItem.Type.CHESTPLATE)
+    );
+
+    public static final DeferredItem<ChimericCarapaceItem> CHIMERIC_CARAPACE_LEGGINGS = ITEMS.register(
+            "chimeric_carapace_leggings",
+            () -> new ChimericCarapaceItem(CHIMERIC_CARAPACE_MATERIAL, ArmorItem.Type.LEGGINGS)
+    );
+
+    public static final DeferredItem<ChimericCarapaceItem> CHIMERIC_CARAPACE_BOOTS = ITEMS.register(
+            "chimeric_carapace_boots",
+            () -> new ChimericCarapaceItem(CHIMERIC_CARAPACE_MATERIAL, ArmorItem.Type.BOOTS)
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register(
             "main",
             () -> CreativeModeTab.builder()
@@ -129,6 +193,7 @@ public final class ModItems {
     }
 
     public static void register(IEventBus modEventBus) {
+        ARMOR_MATERIALS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
     }

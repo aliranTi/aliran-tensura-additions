@@ -84,7 +84,10 @@ public abstract class AbstractChimeraRace extends DefaultRace {
 
     @Override
     public List<ManasSkill> getIntrinsicSkills(ManasRaceInstance instance, LivingEntity entity) {
-        return List.of(ModSkills.CHIMERIC_SYNTHESIS.get());
+        return List.of(
+                ModSkills.CHIMERIC_SYNTHESIS.get(),
+                ModSkills.SHIFTING_FLESH.get()
+        );
     }
 
     @Override

@@ -60,7 +60,7 @@ public class UmbralChimeraRace extends AbstractChimeraRace {
         reqs.put(new EvolutionRequirement.EPRequirement(epReq), 25.0F);
         reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 25.0F);
         reqs.put(ChimeraEvolutionRequirement.specificTrait(ChimeraTrait.NOCTURNAL), 25.0F);
-        reqs.put(new EvolutionRequirement.AbilityRequirement(ModSkills.CHIMERIC_SYNTHESIS.get(), true), 25.0F);
+        reqs.put(new EvolutionRequirement.AbilityRequirement(ModSkills.SHIFTING_FLESH.get(), true), 25.0F);
         return reqs;
     }
 

@@ -9,6 +9,7 @@ import com.ali.tensuraaliaddon.skill.intrinsic.AdaptivePulseSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CelestialSealSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.ChimericSynthesisSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CoreOverloadSkill;
+import com.ali.tensuraaliaddon.skill.intrinsic.ShiftingFleshSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.UmbralDomainSkill;
 import com.ali.tensuraaliaddon.skill.possession.LordOfPossessionSkill;
 import com.ali.tensuraaliaddon.skill.possession.UsurpingPossessionSkill;
@@ -62,6 +63,9 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, ChimericSynthesisSkill> CHIMERIC_SYNTHESIS =
             SKILLS.register("chimeric_synthesis", ChimericSynthesisSkill::new);
+
+    public static final DeferredHolder<ManasSkill, ShiftingFleshSkill> SHIFTING_FLESH =
+            SKILLS.register("shifting_flesh", ShiftingFleshSkill::new);
 
     private ModSkills() {
     }

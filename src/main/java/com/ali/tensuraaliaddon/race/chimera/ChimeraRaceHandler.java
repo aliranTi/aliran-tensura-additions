@@ -2,15 +2,24 @@ package com.ali.tensuraaliaddon.race.chimera;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
+import com.ali.tensuraaliaddon.item.ChimericBladeItem;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModRaces;
+import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
 import io.github.manasmods.manascore.attribute.api.ManasCoreAttributes;
 import io.github.manasmods.manascore.race.api.ManasRace;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
 import io.github.manasmods.manascore.race.api.RaceAPI;
+import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
+import io.github.manasmods.manascore.skill.api.SkillAPI;
+import io.github.manasmods.manascore.skill.impl.SkillStorage;
+import io.github.manasmods.tensura.ability.SkillHelper;
+import io.github.manasmods.tensura.ability.SkillUtils;
+import io.github.manasmods.tensura.ability.TensuraSkillInstance;
 import io.github.manasmods.tensura.race.RaceUtils;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import io.github.manasmods.tensura.storage.TensuraStorages;
@@ -31,12 +40,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -88,7 +101,40 @@ public final class ChimeraRaceHandler {
         forgeBus.addListener(ChimeraRaceHandler::onPlayerTick);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingIncomingDamage);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDamagePost);
+        forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onPlayerDeathPurgeSymbiotic);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDeath);
+        forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onItemToss);
+        forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onEntityJoinLevel);
+    }
+
+    private static void onItemToss(ItemTossEvent event) {
+        ItemEntity entity = event.getEntity();
+        if (entity != null && ChimericArmamentHelper.isSymbioticItem(entity.getItem())) {
+            event.setCanceled(true);
+            entity.discard();
+            Player player = event.getPlayer();
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.displayClientMessage(
+                        Component.translatable("message.tensura_ali_addon.chimeric_armament_vanished")
+                                .withStyle(ChatFormatting.GRAY),
+                        true
+                );
+            }
+        }
+    }
+
+    private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof ItemEntity itemEntity
+                && ChimericArmamentHelper.isSymbioticItem(itemEntity.getItem())) {
+            itemEntity.discard();
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onPlayerDeathPurgeSymbiotic(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer dyingPlayer) {
+            ChimericArmamentHelper.purgeAllSymbioticItems(dyingPlayer);
+        }
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -147,6 +193,9 @@ public final class ChimeraRaceHandler {
         if ((serverPlayer.tickCount % 10) == 0) {
             syncModifiersAndFlight(serverPlayer, stage);
         }
+        if ((serverPlayer.tickCount % 20) == 0) {
+            ChimericArmamentHelper.syncAndPurgePlayerInventory(serverPlayer);
+        }
     }
 
     /**
@@ -157,10 +206,27 @@ public final class ChimeraRaceHandler {
             return;
         }
         int stage = getChimeraStage(player);
+        if (stage > 0) {
+            ensureChimeraIntrinsicSkills(player);
+        }
         syncModifiersAndFlight(player, stage);
+        ChimericArmamentHelper.syncAndPurgePlayerInventory(player);
         if (syncPacket) {
             ModNetwork.syncChimeraData(player, false);
         }
+    }
+
+    private static void ensureChimeraIntrinsicSkills(ServerPlayer player) {
+        if (SkillUtils.hasSkillFully(player, ModSkills.SHIFTING_FLESH.get())) {
+            return;
+        }
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        TensuraSkillInstance shiftingFlesh = new TensuraSkillInstance(ModSkills.SHIFTING_FLESH.get());
+        shiftingFlesh.setMastery(0.0D);
+        if (!SkillHelper.learnSkill(player, shiftingFlesh, -1, Component.empty())) {
+            storage.learnSkill(shiftingFlesh, Component.empty());
+        }
+        storage.markDirty();
     }
 
     private static void syncModifiersAndFlight(ServerPlayer player, int stage) {
@@ -342,6 +408,14 @@ public final class ChimeraRaceHandler {
         double baseHpPct = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SIPHON_HP_RATIO.get() : 0.10D;
         double baseMpPerDmg = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SIPHON_MP_PER_DAMAGE.get() : 6.0D;
 
+        ItemStack heldWeapon = attacker.getMainHandItem();
+        if (heldWeapon.getItem() instanceof ChimericBladeItem) {
+            double siphonPerTier = AliAddonConfig.SPEC.isLoaded()
+                    ? AliAddonConfig.CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER.get() : 0.03D;
+            baseHpPct += ChimericArmamentHelper.computeBladeSiphonBonus(
+                    ChimeraData.computeWeaponTier(data.getWeaponKills()), siphonPerTier);
+        }
+
         double stageMult = 1.0D + (stage - 1) * 0.20D;
         if (activeBranch == ChimeraBranch.FERAL) {
             stageMult += 0.25D;
@@ -392,7 +466,34 @@ public final class ChimeraRaceHandler {
 
     public static void recordKillAndAbsorbTraits(ServerPlayer player, LivingEntity victim, int traitProgressAmount, boolean isBoss) {
         ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        int oldTier = ChimeraData.computeWeaponTier(data.getWeaponKills());
         data.addWeaponKill(isBoss);
+        int newTier = ChimeraData.computeWeaponTier(data.getWeaponKills());
+
+        if (newTier > oldTier) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.chimeric_blade_tier_up",
+                    newTier,
+                    Component.translatable("item.tensura_ali_addon.chimeric_blade.tier_" + newTier).withStyle(ChatFormatting.GOLD)
+            ).withStyle(ChatFormatting.LIGHT_PURPLE));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1.15F);
+        }
+
+        // Grant Shifting Flesh mastery when scoring kills while wielding or wearing symbiotic gear
+        if (player.getMainHandItem().getItem() instanceof ChimericBladeItem
+                || ChimericArmamentHelper.isWearingAnyCarapace(player)) {
+            SkillStorage storage = SkillAPI.getSkillsFrom(player);
+            Optional<ManasSkillInstance> armOpt = storage.getSkill(ModSkills.SHIFTING_FLESH.get());
+            armOpt.ifPresent(inst -> {
+                if (!inst.isMastered(player)) {
+                    ModSkills.SHIFTING_FLESH.get().addMasteryPoint(inst, player, isBoss ? 4 : 2);
+                    inst.markDirty();
+                }
+            });
+        }
+
+        // Immediately refresh live stats on carried/equipped symbiotic gear
+        ChimericArmamentHelper.syncAndPurgePlayerInventory(player);
 
         Set<ChimeraTrait> matched = ChimeraTrait.classifyEntity(victim);
         boolean unlockedAny = false;

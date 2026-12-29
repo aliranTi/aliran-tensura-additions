@@ -1,10 +1,12 @@
 package com.ali.tensuraaliaddon.chimera;
 
+import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
+import net.minecraft.world.item.ArmorItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -158,5 +160,46 @@ class ChimeraLogicTest {
         assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_quality_magic_crystal_block"));
         assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_magisteel_great_sword"));
         assertFalse(ChimeraData.isDevourableFuelId("tensura_ali_addon", "adaptation_charm"));
+    }
+
+    @Test
+    void symbioticArmamentScalingProgressesMonotonicallyAcrossStagesAndTiers() {
+        // Living Weapon damage & attack speed progression
+        double d1 = ChimericArmamentHelper.computeBladeAttackDamage(1, 0, 40.0D);
+        double d3 = ChimericArmamentHelper.computeBladeAttackDamage(3, 60, 40.0D);
+        double d5 = ChimericArmamentHelper.computeBladeAttackDamage(5, 1000, 40.0D);
+        assertEquals(4.0D, d1, 1.0e-6D);
+        assertTrue(d3 > d1 && d5 > d3);
+        assertEquals(50.0D, d5, 1.0e-6D);
+
+        assertTrue(ChimericArmamentHelper.computeBladeAttackSpeed(5, 5)
+                > ChimericArmamentHelper.computeBladeAttackSpeed(1, 1));
+        assertEquals(15, ChimericArmamentHelper.getNextWeaponTierKills(1));
+        assertEquals(350, ChimericArmamentHelper.getNextWeaponTierKills(4));
+        assertEquals(0, ChimericArmamentHelper.getNextWeaponTierKills(5));
+
+        // Living Carapace 4-piece total armor, toughness & knockback resistance scaling
+        double totalArmorLow = ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.HELMET, 1, 1)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.CHESTPLATE, 1, 1)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.LEGGINGS, 1, 1)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.BOOTS, 1, 1);
+        double totalArmorHigh = ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.HELMET, 5, 5)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.CHESTPLATE, 5, 5)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.LEGGINGS, 5, 5)
+                + ChimericArmamentHelper.computeCarapaceArmor(ArmorItem.Type.BOOTS, 5, 5);
+        assertEquals(8.5D, totalArmorLow, 1.0e-6D);
+        assertEquals(28.5D, totalArmorHigh, 1.0e-6D);
+        assertEquals(0.0D, ChimericArmamentHelper.computeCarapaceToughness(1, 1), 1.0e-6D);
+        assertEquals(4.0D, ChimericArmamentHelper.computeCarapaceToughness(5, 5), 1.0e-6D);
+        assertEquals(0.0D, ChimericArmamentHelper.computeCarapaceKnockbackResistance(2, 2), 1.0e-6D);
+        assertEquals(0.10D, ChimericArmamentHelper.computeCarapaceKnockbackResistance(5, 5), 1.0e-6D);
+
+        // Living Excavator Claw harvest level (Stone -> Iron -> Diamond -> Netherite) and speed
+        assertEquals(1, ChimericArmamentHelper.computeClawHarvestLevel(1, 1));
+        assertEquals(2, ChimericArmamentHelper.computeClawHarvestLevel(2, 1));
+        assertEquals(3, ChimericArmamentHelper.computeClawHarvestLevel(3, 2));
+        assertEquals(4, ChimericArmamentHelper.computeClawHarvestLevel(4, 3));
+        assertTrue(ChimericArmamentHelper.computeClawMiningSpeed(5, 5)
+                > ChimericArmamentHelper.computeClawMiningSpeed(1, 1));
     }
 }

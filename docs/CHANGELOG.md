@@ -1,5 +1,33 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.1 — Spiritual Chimera (Part 2: Shifting Flesh — Living Blade, Carapace & Claw) (English — for CurseForge)
+
+### Added
+
+- **New Intrinsic Skill — `Shifting Flesh` (`shifting_flesh`, 3 Modes — Tensura `Body Armor` pattern):**
+  - Automatically granted to all 7 Spiritual Chimera stages (and retroactively synced onto existing `v2.0.0` Chimera worlds upon login).
+  - **Mode 1 — `Living Blade` (`chimeric_blade`):** Manifests/retracts a soulbound bio-organic blade in the main hand (morphs seamlessly from/to Living Excavator Claw). Evolves across **5 Tiers** based on `weaponKills` (*Raw Bone Edge -> Symbiotic Claws -> Voracious Blade -> Abyssal Scythe -> Absolute Armament*), scaling live Attack Damage, Attack Speed, visual foil shimmer, and extra Predatory HP Siphon (`+3%` per tier, configurable).
+  - **Mode 2 — `Living Carapace` (`chimeric_carapace_*`, 4-piece Armor):** Manifests anatomical striated-muscle armor (with an open-face crimson crown-helm preserving player skin faces) into empty armor slots without overwriting worn gear (or retracts all worn carapace pieces on reuse). Armor, Armor Toughness, and Knockback Resistance scale dynamically with Chimera Stage + Living Blade Tier.
+  - **Mode 3 — `Excavator Claw` (`chimeric_claw`):** Living multi-tool claw combining Pickaxe, Axe, Shovel, and Hoe (including log stripping, path flattening, and Shift+Use tilling), automatically scaling harvest tier (*Stone -> Iron -> Diamond -> Netherite*) and mining speed with Stage + Weapon Tier.
+- **Anti-Dupe & Soulbound Protection:** Symbiotic items are unbreakable, owner-bound, vanish cleanly if dropped or on player death, and auto-refresh live `ItemAttributeModifiers` on kills and stage evolutions.
+- **Art, Config & Tests:** Bio-organic dark-oxblood & antique-bone `32x32` Tensura-framed `shifting_flesh` & `chimeric_synthesis` icons, `32x32` Living Blade & Living Excavator Claw sprites, 4 `16x16` Living Carapace armor sprites, `64x32` Living Carapace `layer_1`/`layer_2` open-face armor textures, `[chimera_race]` weapon scaling config entries, and expanded JUnit 5 scaling tests.
+
+---
+
+## v2.0.1 — Quimera Espiritual (Entrega 2: Carne Mutável — Lâmina Viva, Carapaça e Garra) (Português)
+
+### Adicionado
+
+- **Nova Skill Intrínseca — `Carne Mutável` (`shifting_flesh`, 3 Modos no padrão `Body Armor`):**
+  - Concedida automaticamente a todos os 7 estágios da Quimera Espiritual (incluindo mundos já criados na `v2.0.0` ao fazer login).
+  - **Modo 1 — `Lâmina Viva` (`chimeric_blade`):** manifesta/recolhe a lâmina biomórfica vinculada na mão principal (com metamorfose direta entre Lâmina Viva e Garra Escavadora). Evolui em **5 Tiers** conforme os abates (*Osso Bruto -> Garras Simbióticas -> Lâmina Voraz -> Foice Abissal -> Armamento Absoluto*), escalando Dano, Velocidade de Ataque, brilho e Sifão Predatório extra (`+3%` por tier, configurável).
+  - **Modo 2 — `Carapaça Viva` (`chimeric_carapace_*`, Armadura de 4 peças):** equipa armadura anatômica de músculo estriado (com coroa-elmo aberta que preserva o rosto da skin) nos slots vazios sem sobrescrever peças existentes (ou recolhe todas as peças da carapaça ao reusar), escalando Armadura, Tenacidade e Resistência a Recuo com Estágio + Tier da Arma.
+  - **Modo 3 — `Garra Escavadora` (`chimeric_claw`):** garra multiuso viva (Picareta + Machado + Pá + Enxada, incluindo descascar troncos, aplainar caminhos e `Shift + Usar` para arar), evoluindo nível de mineração (*Pedra -> Ferro -> Diamante -> Netherita*) e velocidade automaticamente.
+- **Proteção Anti-Dupe & Vínculo de Alma:** itens simbióticos são inquebráveis, vinculados ao dono, dissipam-se ao serem soltos ou na morte do jogador e atualizam atributos ao vivo a cada abate/evolução.
+- **Arte, Config e Testes:** ícones `32x32` orgânicos de sangue-seco e osso envelhecido (padrão bronze do Tensura) para `shifting_flesh` e `chimeric_synthesis`, sprites `32x32` da Lâmina Viva e da Garra Escavadora, 4 sprites `16x16` da Carapaça Viva, texturas de armadura `64x32` com elmo aberto (`layer_1` e `layer_2`), opções de balanceamento em `[chimera_race]` e testes unitários de escalonamento.
+
+---
+
 ## v2.0.0 — Spiritual Chimera (Part 1: Branching Lineage, Predatory Sustain & Mobility Traits) (English — for CurseForge)
 
 ### Added

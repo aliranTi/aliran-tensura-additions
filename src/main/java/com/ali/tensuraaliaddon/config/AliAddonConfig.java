@@ -312,6 +312,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue CHIMERA_KILL_HARVEST_MP_FACTOR;
     public static final ModConfigSpec.DoubleValue CHIMERA_DEVOUR_EXECUTE_THRESHOLD;
     public static final ModConfigSpec.IntValue CHIMERA_SURGE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MAX_DAMAGE_BONUS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER;
     public static final ModConfigSpec.DoubleValue CHIMERA_EVO2_EP;
     public static final ModConfigSpec.IntValue CHIMERA_EVO2_TRAITS;
     public static final ModConfigSpec.IntValue CHIMERA_EVO2_KILLS;
@@ -1523,6 +1525,14 @@ public final class AliAddonConfig {
         CHIMERA_SURGE_COOLDOWN_SECONDS = builder
                 .comment("Base cooldown in seconds for Chimeric Synthesis Mode 2 (Chimeric Surge).")
                 .defineInRange("surgeCooldownSeconds", 25, 3, 600);
+
+        CHIMERA_WEAPON_MAX_DAMAGE_BONUS = builder
+                .comment("Maximum bonus attack damage the Symbiotic Living Weapon can earn from weaponKills (logarithmic growth curve).")
+                .defineInRange("weaponMaxDamageBonus", 40.0D, 5.0D, 200.0D);
+
+        CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER = builder
+                .comment("Extra Predatory Siphon HP ratio granted per Living Weapon evolutionary tier (1-5) while striking with the Living Weapon.")
+                .defineInRange("weaponSiphonBonusPerTier", 0.03D, 0.0D, 0.25D);
 
         CHIMERA_EVO2_EP = builder
                 .comment("Minimum EP required to evolve from Lesser Chimera (1) to Greater Chimera (2).")
