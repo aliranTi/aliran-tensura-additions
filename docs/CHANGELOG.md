@@ -1,5 +1,48 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.0 — Spiritual Chimera (Part 1: Branching Lineage, Predatory Sustain & Mobility Traits) (English — for CurseForge)
+
+### Added
+
+- **New Starter Race Line — `Spiritual Chimera` (`Difficulty.EXTREME`, 5-Stage Branching Diamond Tree — 7 Races):**
+  - **Stage 1 — `Lesser Chimera`:** Zero-to-god start (`8 HP`, `0` Armor, `-25%` base attack damage, `0%` vanilla natural HP regen, `0%` passive Magicule regen, `Alignment.DEFAULT` requiring air & food).
+  - **Stage 2 — `Greater Chimera`:** Opens a **3-way branching evolution** directly on Tensura's `EvolutionScreen`:
+    - **Stage 3A — `Feral Chimera`:** Melee power, heightened predatory siphon, and Adaptation affinity.
+    - **Stage 3B — `Umbral Chimera`:** Speed, natural dodge, and Shadow/Possession affinity.
+    - **Stage 3C — `Arcane Chimera`:** Reinforced carapace, high Magicules, chant speed, and Forge/Arcane affinity.
+  - **Progressive Alignment (`DEFAULT` -> `CHAOS`):** Stages 1–2 start mortal (`needAir = true`, making Aquatic breathing meaningful) and ascend to `Alignment.CHAOS` at Stage 3+, unlocking both *True Demon Lord* and *True Hero* awakening paths.
+  - **Stage 4 — `Apex Chimera`:** Awakened convergence retaining your Stage 3 branch heritage and restoring `50%` passive HP/MP regen.
+  - **Stage 5 — `Absolute Being`:** Post-Awakening Divine Chaos pinnacle with `100%` passive regen + peak siphon, Divine flight, and up to 5 Genome Slots / 3 Fusions.
+- **Predatory Sustain & Intrinsic Skill — `Chimeric Synthesis` (`chimeric_synthesis`):**
+  - **Predatory Siphon & Lethal Harvest:** Recover HP and Magicules by landing hits and slaying enemies instead of relying on passive regen.
+  - **Mode 1 (`Devour Essence`):** Execute weakened prey (`<= 25%` HP) for heavy HP/MP recovery and 2x trait progress, or consume raw meat / monster drops / Gateway essences out of combat.
+  - **Mode 2 (`Chimeric Surge`):** Area siphon pulse draining nearby enemies and overclocking Chimera traits for 10s.
+- **5 Permanent Mobility & Utility Traits (unlocked by absorbing matching creatures):**
+  - *Aquatic Fins* (underwater breathing, swift swim, underwater mining, +15% water combat), *Winged Membrane* (air glide in Stages 1–2, true Winged Flight in Stage 3+), *Predator Sinew* (jump, safe fall, step height, speed), *Nocturnal Eyes* (flicker-free Night Vision + darkness attack bonus), and *Thermal Hide* (-35% Fire/Freezing damage).
+- **Mutable Racial Ability Foundation (`R` / `Shift + R`):**
+  - Pressing Tensura's native Racial Ability key (`R`) fires the selected Chimera active ability (*Predatory Lunge* by default, plus 6 unlockable trait actives ready for the upcoming `v2.0.2` Genome GUI on `Shift + R`).
+- **Persistence, Network, Commands & Config:**
+  - Persistent `ModAttachments.CHIMERA_DATA` (`copyOnDeath`), `ChimeraDataSyncPayload` (network protocol bumped to `"10"`), `/aliran progress race` Chimera checklist, `/aliran admin unlock_reqs chimera_race`, `/aliran admin chimera <unlock_all_traits|set_kills|select_active>`, and `[chimera_race]` config section.
+
+---
+
+## v2.0.0 — Quimera Espiritual (Entrega 1: Árvore Ramificada, Sustentação Predatória e Mobilidade) (Português)
+
+### Adicionado
+
+- **Nova Raça Inicial — `Quimera Espiritual` (`Difficulty.EXTREME`, Árvore Ramificada de 5 Estágios — 7 Raças):**
+  - **Estágio 1 — `Quimera Menor`:** início brutal zero-to-god (`8 HP`, `0` Armadura, `-25%` dano base, `0%` regen passiva de HP/Magicule, `Alignment.DEFAULT` exigindo ar e comida).
+  - **Estágio 2 — `Quimera Maior`:** abre **3 vertentes na tela de evolução do Tensura**: `Quimera Bestial` (3A), `Quimera Umbral` (3B) e `Quimera Arcana` (3C), ascendendo para `Alignment.CHAOS` (liberando tanto *True Demon Lord* quanto *True Hero*).
+  - **Estágio 4 — `Quimera Ápice`:** convergência despertada mantendo o bônus herdado da vertente 3 e restaurando `50%` da regen passiva.
+  - **Estágio 5 — `Ser Absoluto`:** ápice Divino do Caos pós-Despertar com `100%` regen passiva + sifão máximo, voo Divino e capacidade máxima de Genoma/Fusões.
+- **Sustentação Predatória e Skill Intrínseca — `Síntese Quimérica`:**
+  - Recuperação ativa de HP e Magicule via **Sifão Predatório** (golpes), **Colheita Letal** (abates), **Devorar Essência** (execução em alvos `<= 25%` HP ou consumo de carne/drops/essências fora de combate) e **Surto Quimérico** (dreno em área + overclock de 10s).
+- **5 Traços Permanentes de Mobilidade/Utilidade:** *Barbatanas Aquáticas* (respiração subaquática, nado rápido, mineração e combate na água), *Membrana Alada* (planagem nos Estágios 1–2, voo real no Estágio 3+), *Tendões de Predador*, *Olhos Noturnos* e *Couro Térmico*.
+- **Base da Keybind Racial (`R` / `Shift + R`):** tecla `R` dispara a habilidade ativa selecionada (*Investida Predatória* padrão + 6 ativas desbloqueáveis); `Shift + R` sincroniza o status da Quimera (GUI completa chega na `v2.0.2`).
+- **Persistência, Comandos e Config:** `ChimeraData` persistente (`copyOnDeath`), sync S2C (protocolo `"10"`), `/aliran progress race`, `/aliran admin chimera ...` e seção `[chimera_race]` em `AliAddonConfig`.
+
+---
+
 ## v1.10.3 — Performance, Dead-Code Cleanup & Bugfix Pass (English — for CurseForge)
 
 ### Performance & Efficiency

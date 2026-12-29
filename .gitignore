@@ -21,3 +21,5 @@ datapack/
 local.properties
 *.log
 docs/aliran_avatar*
+docs/ART_GUIDE.md
+old_builds/

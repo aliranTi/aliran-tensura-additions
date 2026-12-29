@@ -1,0 +1,606 @@
+package com.ali.tensuraaliaddon.race.chimera;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
+import com.ali.tensuraaliaddon.registry.ModAttachments;
+import com.ali.tensuraaliaddon.registry.ModRaces;
+import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
+import io.github.manasmods.manascore.attribute.api.ManasCoreAttributes;
+import io.github.manasmods.manascore.race.api.ManasRace;
+import io.github.manasmods.manascore.race.api.ManasRaceInstance;
+import io.github.manasmods.manascore.race.api.RaceAPI;
+import io.github.manasmods.tensura.race.RaceUtils;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
+import io.github.manasmods.tensura.storage.TensuraStorages;
+import io.github.manasmods.tensura.storage.ep.IExistence;
+import io.github.manasmods.tensura.util.EnergyHelper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Core runtime handler for the Spiritual Chimera lineage:
+ * 1) Injects lesser_chimera into Tensura's Reincarnation starting races.
+ * 2) Enforces zero passive Magicule regen in Stages 1-3 (50% at Stage 4, 100% at Stage 5).
+ * 3) Runs Predatory Sustain: hit siphon (HP + MP) and Lethal Harvest on kills.
+ * 4) Tracks entity trait absorption & weapon kills, syncing ChimeraData to clients.
+ * 5) Applies the 5 permanent Mobility/Utility traits (Aquatic, Winged, Leaping, Nocturnal, Thermal)
+ *    and retained Stage 3 branch heritage passives on Apex Chimera / Absolute Being.
+ * 6) Dispatches Tensura's native Racial Ability keybind (R = selectable active, Shift + R = Genome GUI).
+ */
+public final class ChimeraRaceHandler {
+    private static final String CHIMERA_RACE_ID = TensuraAliAddon.MOD_ID + ":lesser_chimera";
+
+    private static final ResourceLocation MOD_MAGICULE_REGEN_LOCK = rl("chimera_magicule_regen_lock");
+    private static final ResourceLocation MOD_AQUATIC_SWIM = rl("chimera_aquatic_swim");
+    private static final ResourceLocation MOD_AQUATIC_MINING = rl("chimera_aquatic_mining");
+    private static final ResourceLocation MOD_LEAPING_JUMP = rl("chimera_leaping_jump");
+    private static final ResourceLocation MOD_LEAPING_FALL = rl("chimera_leaping_fall");
+    private static final ResourceLocation MOD_LEAPING_STEP = rl("chimera_leaping_step");
+    private static final ResourceLocation MOD_LEAPING_SPEED = rl("chimera_leaping_speed");
+    private static final ResourceLocation MOD_HERITAGE_FERAL_DMG = rl("chimera_heritage_feral_dmg");
+    private static final ResourceLocation MOD_HERITAGE_UMBRAL_DODGE = rl("chimera_heritage_umbral_dodge");
+    private static final ResourceLocation MOD_HERITAGE_ARCANE_CHANT = rl("chimera_heritage_arcane_chant");
+
+    private static final Set<UUID> WINGED_FLIGHT_GRANTED = ConcurrentHashMap.newKeySet();
+
+    private ChimeraRaceHandler() {
+    }
+
+    public static void register(IEventBus modBus, IEventBus forgeBus) {
+        modBus.addListener(ChimeraRaceHandler::onCommonSetup);
+        forgeBus.addListener(ChimeraRaceHandler::onServerAboutToStart);
+        forgeBus.addListener(ChimeraRaceHandler::onPlayerLoggedIn);
+        forgeBus.addListener(ChimeraRaceHandler::onPlayerRespawn);
+        forgeBus.addListener(ChimeraRaceHandler::onPlayerLoggedOut);
+        forgeBus.addListener(ChimeraRaceHandler::onPlayerTick);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingIncomingDamage);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDamagePost);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDeath);
+    }
+
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ChimeraRaceHandler::injectIntoStartingRaces);
+    }
+
+    private static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        injectIntoStartingRaces();
+    }
+
+    public static void injectIntoStartingRaces() {
+        boolean addRace = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_ADD_TO_STARTING_RACES.get();
+        ReincarnationRaceInjector.injectStartingRace(CHIMERA_RACE_ID, addRace, "Lesser Chimera");
+    }
+
+    private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            refreshPlayerState(player, true);
+        }
+    }
+
+    private static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            refreshPlayerState(player, true);
+        }
+    }
+
+    private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            WINGED_FLIGHT_GRANTED.remove(event.getEntity().getUUID());
+        }
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player == null || !player.isAlive()) {
+            return;
+        }
+        int stage = getChimeraStage(player);
+
+        // Client + server smooth air-glide for Winged trait in Stages 1-2 (before true flight unlocks at Stage 3)
+        if (stage >= 1 && stage <= 2 && !player.onGround() && !player.isInWater() && !player.getAbilities().flying) {
+            boolean wingedOn = player.level().isClientSide()
+                    ? com.ali.tensuraaliaddon.client.ChimeraGenomeClientState.isMobilityActive(ChimeraTrait.WINGED)
+                    : player.getData(ModAttachments.CHIMERA_DATA).isMobilityTraitActive(ChimeraTrait.WINGED);
+            if (wingedOn && player.getDeltaMovement().y < -0.14D && !player.isShiftKeyDown()) {
+                Vec3 vel = player.getDeltaMovement();
+                player.setDeltaMovement(vel.x * 1.015D, Math.max(vel.y, -0.14D), vel.z * 1.015D);
+                player.fallDistance = 0.0F;
+            }
+        }
+
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        if ((serverPlayer.tickCount % 10) == 0) {
+            syncModifiersAndFlight(serverPlayer, stage);
+        }
+    }
+
+    /**
+     * Immediately refreshes modifiers, flight flags, and client ChimeraData sync for a player.
+     */
+    public static void refreshPlayerState(LivingEntity entity, boolean syncPacket) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        int stage = getChimeraStage(player);
+        syncModifiersAndFlight(player, stage);
+        if (syncPacket) {
+            ModNetwork.syncChimeraData(player, false);
+        }
+    }
+
+    private static void syncModifiersAndFlight(ServerPlayer player, int stage) {
+        boolean isChimera = stage > 0;
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+
+        // 1) Passive Magicule Regeneration suppression (0% Stages 1-3, 50% Stage 4, 100% Stage 5)
+        boolean predatoryLock = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_NO_PASSIVE_REGEN_EARLY.get();
+        double regenFactor = ChimeraData.getPassiveRegenFactorForStage(stage);
+        double magiculePenalty = (isChimera && predatoryLock) ? -(1.0D - regenFactor) : 0.0D;
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                TensuraAttributes.MAGICULE_REGENERATION_MULTIPLIER,
+                MOD_MAGICULE_REGEN_LOCK,
+                magiculePenalty < -1.0e-5D,
+                magiculePenalty,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+        );
+
+        // 2) Permanent Mobility Traits
+        boolean aquatic = isChimera && data.isMobilityTraitActive(ChimeraTrait.AQUATIC);
+        double swimBonus = aquatic ? (0.75D + stage * 0.18D) : 0.0D;
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                ManasCoreAttributes.SWIM_SPEED_MULTIPLIER,
+                MOD_AQUATIC_SWIM,
+                aquatic,
+                swimBonus,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.SUBMERGED_MINING_SPEED,
+                MOD_AQUATIC_MINING,
+                aquatic,
+                3.0D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+
+        boolean leaping = isChimera && data.isMobilityTraitActive(ChimeraTrait.LEAPING);
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.JUMP_STRENGTH,
+                MOD_LEAPING_JUMP,
+                leaping,
+                0.14D + stage * 0.02D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.SAFE_FALL_DISTANCE,
+                MOD_LEAPING_FALL,
+                leaping,
+                6.0D + stage * 2.0D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.STEP_HEIGHT,
+                MOD_LEAPING_STEP,
+                leaping,
+                0.5D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.MOVEMENT_SPEED,
+                MOD_LEAPING_SPEED,
+                leaping,
+                0.08D + stage * 0.015D,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+        );
+
+        // 3) Winged true flight (Stage 3+ while Winged mobility trait is active)
+        boolean wantsWingedFlight = isChimera && stage >= 3 && data.isMobilityTraitActive(ChimeraTrait.WINGED);
+        UUID uuid = player.getUUID();
+        if (wantsWingedFlight) {
+            WINGED_FLIGHT_GRANTED.add(uuid);
+            if (!player.getAbilities().mayfly) {
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+            }
+        } else if (WINGED_FLIGHT_GRANTED.remove(uuid)) {
+            if (!player.isCreative() && !player.isSpectator() && !RaceUtils.canStillFly(player, false, true, true)) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+            }
+        }
+
+        // 4) Retained Stage 3 Branch Heritage Passives on Convergence (Apex Chimera / Absolute Being)
+        boolean converged = stage >= 4;
+        ChimeraBranch heritage = converged ? data.getInheritedBranch() : ChimeraBranch.NONE;
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                Attributes.ATTACK_DAMAGE,
+                MOD_HERITAGE_FERAL_DMG,
+                heritage == ChimeraBranch.FERAL,
+                0.15D,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                TensuraAttributes.AUTO_MELEE_DODGE_CHANCE,
+                MOD_HERITAGE_UMBRAL_DODGE,
+                heritage == ChimeraBranch.UMBRAL,
+                10.0D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player,
+                TensuraAttributes.CHANT_SPEED,
+                MOD_HERITAGE_ARCANE_CHANT,
+                heritage == ChimeraBranch.ARCANE,
+                0.30D,
+                AttributeModifier.Operation.ADD_VALUE
+        );
+    }
+
+    private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim == null || victim.level().isClientSide() || event.getAmount() <= 0.0F) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source == null) {
+            return;
+        }
+
+        // Defensive: Thermal Hide mobility trait reduces fire & freeze damage by 35%
+        if (victim instanceof Player victimPlayer) {
+            int victimStage = getChimeraStage(victimPlayer);
+            if (victimStage > 0) {
+                ChimeraData victimData = victimPlayer.getData(ModAttachments.CHIMERA_DATA);
+                if (victimData.isMobilityTraitActive(ChimeraTrait.THERMAL)
+                        && (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FREEZING))) {
+                    event.setAmount(event.getAmount() * 0.65F);
+                }
+            }
+        }
+
+        // Offensive: Aquatic underwater bonus (+15%) and Nocturnal darkness bonus (+10%)
+        if (source.getEntity() instanceof Player attacker) {
+            int attackerStage = getChimeraStage(attacker);
+            if (attackerStage > 0) {
+                ChimeraData data = attacker.getData(ModAttachments.CHIMERA_DATA);
+                float mult = 1.0F;
+                if (data.isMobilityTraitActive(ChimeraTrait.AQUATIC) && attacker.isInWaterOrRain()) {
+                    mult += 0.15F;
+                }
+                if (data.isMobilityTraitActive(ChimeraTrait.NOCTURNAL)
+                        && attacker.level().getMaxLocalRawBrightness(attacker.blockPosition()) <= 7) {
+                    mult += 0.10F;
+                }
+                if (mult > 1.0F) {
+                    event.setAmount(event.getAmount() * mult);
+                }
+            }
+        }
+    }
+
+    private static void onLivingDamagePost(LivingDamageEvent.Post event) {
+        LivingEntity victim = event.getEntity();
+        if (victim == null || victim.level().isClientSide() || event.getNewDamage() <= 0.0F) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source == null || !(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim) {
+            return;
+        }
+        int stage = getChimeraStage(attacker);
+        if (stage <= 0) {
+            return;
+        }
+
+        // Predatory Siphon on hits (primary early-game HP & Magicule recovery)
+        ChimeraData data = attacker.getData(ModAttachments.CHIMERA_DATA);
+        ChimeraBranch activeBranch = getEffectiveBranch(attacker);
+        double baseHpPct = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SIPHON_HP_RATIO.get() : 0.10D;
+        double baseMpPerDmg = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SIPHON_MP_PER_DAMAGE.get() : 6.0D;
+
+        double stageMult = 1.0D + (stage - 1) * 0.20D;
+        if (activeBranch == ChimeraBranch.FERAL) {
+            stageMult += 0.25D;
+        }
+        if (data.isOverclockActive(attacker.level().getGameTime())) {
+            stageMult *= 1.25D;
+        }
+
+        float dmg = event.getNewDamage();
+        float hpGain = (float) Math.min(attacker.getMaxHealth() * 0.20D, dmg * baseHpPct * stageMult);
+        if (hpGain > 0.05F && attacker.getHealth() < attacker.getMaxHealth()) {
+            attacker.heal(hpGain);
+        }
+
+        double mpGain = dmg * baseMpPerDmg * stageMult;
+        restoreMagicules(attacker, mpGain);
+    }
+
+    private static void onLivingDeath(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim == null || victim.level().isClientSide()) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source == null || !(source.getEntity() instanceof ServerPlayer killer) || killer == victim) {
+            return;
+        }
+        int stage = getChimeraStage(killer);
+        if (stage <= 0) {
+            return;
+        }
+
+        // 1) Lethal Harvest: restore HP & Magicule on kill
+        double harvestHpPct = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_HP_FRACTION.get() : 0.18D;
+        double harvestMpFactor = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_MP_FACTOR.get() : 12.0D;
+        float healAmount = (float) Math.max(2.0D, killer.getMaxHealth() * harvestHpPct);
+        if (killer.getHealth() < killer.getMaxHealth()) {
+            killer.heal(healAmount);
+        }
+        double victimWeight = Math.max(victim.getMaxHealth(), Math.sqrt(Math.max(0.0D, EnergyHelper.getMaxEP(victim))));
+        double mpHarvest = Math.max(40.0D, victimWeight * harvestMpFactor * (1.0D + (stage - 1) * 0.25D));
+        restoreMagicules(killer, mpHarvest);
+
+        // 2) Record kill & absorb matching biological/spiritual traits
+        boolean isBoss = victim.getMaxHealth() >= 150.0F || EnergyHelper.getMaxEP(victim) >= 50000.0D;
+        recordKillAndAbsorbTraits(killer, victim, isBoss ? 2 : 1, isBoss);
+    }
+
+    public static void recordKillAndAbsorbTraits(ServerPlayer player, LivingEntity victim, int traitProgressAmount, boolean isBoss) {
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        data.addWeaponKill(isBoss);
+
+        Set<ChimeraTrait> matched = ChimeraTrait.classifyEntity(victim);
+        boolean unlockedAny = false;
+        for (ChimeraTrait trait : matched) {
+            if (data.addAbsorptionProgress(trait, traitProgressAmount)) {
+                unlockedAny = true;
+                player.sendSystemMessage(Component.translatable(
+                        "message.tensura_ali_addon.chimera_trait_unlocked",
+                        Component.translatable(trait.getNameKey()).withStyle(ChatFormatting.GOLD)
+                ).withStyle(ChatFormatting.AQUA));
+                player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.75F, 1.3F);
+            }
+        }
+        if (unlockedAny) {
+            refreshPlayerState(player, true);
+        } else {
+            ModNetwork.syncChimeraData(player, false);
+        }
+    }
+
+    public static void restoreMagicules(LivingEntity entity, double amount) {
+        if (entity == null || amount <= 0.0D) {
+            return;
+        }
+        IExistence existence = TensuraStorages.getExistenceFrom(entity);
+        double maxMp = entity.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
+        if (maxMp > 0.0D && existence.getMagicule() < maxMp) {
+            existence.setMagicule(Math.min(maxMp, existence.getMagicule() + amount));
+            existence.markDirty();
+        }
+    }
+
+    // ==================== Racial Ability Keybind (R / Shift + R) ====================
+
+    public static void handleRacialAbilityKey(ServerPlayer player) {
+        int stage = getChimeraStage(player);
+        if (stage <= 0) {
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            // Shift + R opens the dedicated Chimera Genome GUI (full interactive screen arrives in Entrega 3)
+            ModNetwork.syncChimeraData(player, true);
+            return;
+        }
+
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        long now = player.level().getGameTime();
+        if (data.isRacialActiveOnCooldown(now)) {
+            long remSec = Math.max(1L, (data.getRacialActiveCooldownUntilTick() - now + 19L) / 20L);
+            player.displayClientMessage(
+                    Component.translatable("message.tensura_ali_addon.chimera_active_cooldown", remSec)
+                            .withStyle(ChatFormatting.RED),
+                    true
+            );
+            return;
+        }
+
+        ChimeraRacialActive active = data.getSelectedRacialActive();
+        double mpCost = active.getBaseMpCost() * (1.0D + (stage - 1) * 0.25D);
+        if (!player.isCreative() && mpCost > 0.0D) {
+            IExistence existence = TensuraStorages.getExistenceFrom(player);
+            if (existence.getMagicule() < mpCost) {
+                player.displayClientMessage(
+                        Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) mpCost)
+                                .withStyle(ChatFormatting.RED),
+                        true
+                );
+                return;
+            }
+            existence.setMagicule(Math.max(0.0D, existence.getMagicule() - mpCost));
+            existence.markDirty();
+        }
+
+        executeRacialActive(player, active, stage);
+        data.setRacialActiveCooldownUntilTick(now + active.getCooldownSeconds() * 20L);
+        ModNetwork.syncChimeraData(player, false);
+    }
+
+    private static void executeRacialActive(ServerPlayer player, ChimeraRacialActive active, int stage) {
+        ServerLevel level = player.serverLevel();
+        Vec3 look = player.getLookAngle().normalize();
+
+        switch (active) {
+            case PREDATORY_LUNGE -> {
+                Vec3 lunge = new Vec3(look.x * (1.15D + stage * 0.12D), Math.max(0.22D, look.y * 0.65D + 0.18D), look.z * (1.15D + stage * 0.12D));
+                player.setDeltaMovement(lunge);
+                player.hurtMarked = true;
+                AABB box = player.getBoundingBox().expandTowards(look.scale(4.5D)).inflate(1.2D);
+                float dmg = (float) (6.0D + stage * 4.5D);
+                int hits = 0;
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
+                    if (target.hurt(player.damageSources().mobAttack(player), dmg)) {
+                        hits++;
+                    }
+                }
+                if (hits > 0) {
+                    player.heal((float) Math.min(player.getMaxHealth() * 0.25D, hits * (2.5D + stage)));
+                }
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + look.x * 1.5D, player.getEyeY() - 0.3D, player.getZ() + look.z * 1.5D, 4, 0.35D, 0.2D, 0.35D, 0.0D);
+                level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ATTACK, SoundSource.PLAYERS, 0.85F, 1.2F);
+            }
+            case ABYSSAL_SURGE -> {
+                double speed = player.isInWater() ? 1.9D : 1.35D;
+                player.setDeltaMovement(look.scale(speed));
+                player.hurtMarked = true;
+                level.sendParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getY() + 0.8D, player.getZ(), 18, 0.5D, 0.4D, 0.5D, 0.08D);
+                level.playSound(null, player.blockPosition(), SoundEvents.DOLPHIN_SPLASH, SoundSource.PLAYERS, 0.9F, 1.1F);
+            }
+            case GALE_UPDRAFT -> {
+                player.setDeltaMovement(player.getDeltaMovement().x, 0.95D + stage * 0.12D, player.getDeltaMovement().z);
+                player.hurtMarked = true;
+                AABB box = player.getBoundingBox().inflate(4.5D);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
+                    Vec3 push = target.position().subtract(player.position()).normalize().scale(0.9D);
+                    target.push(push.x, 0.45D, push.z);
+                }
+                level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.4D, player.getZ(), 20, 0.8D, 0.2D, 0.8D, 0.08D);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.8F, 1.25F);
+            }
+            case CORROSIVE_MIST -> {
+                AABB box = player.getBoundingBox().expandTowards(look.scale(5.5D)).inflate(2.0D);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
+                    target.addEffect(new MobEffectInstance(MobEffects.POISON, 120 + stage * 20, Math.min(2, stage / 2)));
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100 + stage * 20, 0));
+                }
+                level.sendParticles(ParticleTypes.SNEEZE, player.getX() + look.x * 2.0D, player.getEyeY() - 0.2D, player.getZ() + look.z * 2.0D, 24, 1.1D, 0.5D, 1.1D, 0.02D);
+                level.playSound(null, player.blockPosition(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.85F, 0.8F);
+            }
+            case SYMBIOTIC_HARDEN -> {
+                int dur = 120 + stage * 30;
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dur, stage >= 4 ? 2 : 1));
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dur, stage));
+                level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0D, player.getZ(), 18, 0.5D, 0.6D, 0.5D, 0.05D);
+                level.playSound(null, player.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 0.85F, 0.9F);
+            }
+            case UMBRAL_BLINK -> {
+                Vec3 dest = player.position().add(look.scale(6.0D + stage * 1.5D));
+                player.teleportTo(dest.x, dest.y + 0.2D, dest.z);
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 1));
+                level.sendParticles(ParticleTypes.SMOKE, dest.x, dest.y + 0.8D, dest.z, 20, 0.4D, 0.6D, 0.4D, 0.03D);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.85F, 1.1F);
+            }
+            case CHIMERIC_BREATH -> {
+                AABB box = player.getBoundingBox().expandTowards(look.scale(8.0D)).inflate(1.6D);
+                float dmg = (float) (8.0D + stage * 6.0D);
+                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
+                    target.hurt(player.damageSources().magic(), dmg);
+                }
+                level.sendParticles(ParticleTypes.DRAGON_BREATH, player.getX() + look.x * 2.5D, player.getEyeY() - 0.2D, player.getZ() + look.z * 2.5D, 28, 0.7D, 0.4D, 0.7D, 0.06D);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.PLAYERS, 0.85F, 1.15F);
+            }
+        }
+        player.displayClientMessage(
+                Component.translatable("message.tensura_ali_addon.chimera_active_used", Component.translatable(active.getNameKey()))
+                        .withStyle(ChatFormatting.GOLD),
+                true
+        );
+    }
+
+    // ==================== Query Helpers ====================
+
+    public static int getChimeraStage(LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        Optional<ManasRaceInstance> opt = RaceAPI.getRaceFrom(entity).getRace();
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        ManasRace race = opt.get().getRace();
+        if (race instanceof AbstractChimeraRace chimeraRace) {
+            return chimeraRace.getChimeraStage();
+        }
+        return 0;
+    }
+
+    public static boolean isChimeraRace(LivingEntity entity) {
+        return getChimeraStage(entity) > 0;
+    }
+
+    public static ChimeraBranch getEffectiveBranch(LivingEntity entity) {
+        if (entity == null) {
+            return ChimeraBranch.NONE;
+        }
+        Optional<ManasRaceInstance> opt = RaceAPI.getRaceFrom(entity).getRace();
+        if (opt.isPresent() && opt.get().getRace() instanceof AbstractChimeraRace chimeraRace) {
+            ChimeraBranch direct = chimeraRace.getChimeraBranch();
+            if (direct != ChimeraBranch.NONE) {
+                return direct;
+            }
+        }
+        if (entity instanceof Player player) {
+            return player.getData(ModAttachments.CHIMERA_DATA).getInheritedBranch();
+        }
+        return ChimeraBranch.NONE;
+    }
+
+    public static List<ManasRace> getNextChimeraEvolutions(int currentStage) {
+        return switch (currentStage) {
+            case 1 -> List.of(ModRaces.GREATER_CHIMERA.get());
+            case 2 -> List.of(ModRaces.FERAL_CHIMERA.get(), ModRaces.UMBRAL_CHIMERA.get(), ModRaces.ARCANE_CHIMERA.get());
+            case 3 -> List.of(ModRaces.APEX_CHIMERA.get());
+            case 4 -> List.of(ModRaces.ABSOLUTE_BEING.get());
+            default -> List.of();
+        };
+    }
+
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, path);
+    }
+}

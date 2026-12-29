@@ -48,6 +48,22 @@ public final class TensuraAliAddonClient {
                 mc.setScreen(new AliranProgressScreen(tab));
             }
         });
+        ModNetwork.setClientOpenChimeraGuiCallback(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable(
+                                "message.tensura_ali_addon.chimera_gui_preview",
+                                ChimeraGenomeClientState.getUnlockedTraitCount(),
+                                ChimeraGenomeClientState.getWeaponKills(),
+                                net.minecraft.network.chat.Component.translatable(
+                                        ChimeraGenomeClientState.getSelectedRacialActive().getNameKey()
+                                )
+                        ).withStyle(net.minecraft.ChatFormatting.AQUA),
+                        false
+                );
+            }
+        });
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -96,6 +112,7 @@ public final class TensuraAliAddonClient {
         AstralHaloClientState.clear();
         AdapterWheelClientState.clear();
         HudStatusClientState.clear();
+        ChimeraGenomeClientState.clear();
     }
 
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {

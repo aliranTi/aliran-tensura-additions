@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.AdaptationTriggerClientState;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
 import com.ali.tensuraaliaddon.client.AstralHaloClientState;
+import com.ali.tensuraaliaddon.client.ChimeraGenomeClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.HudStatusClientState;
@@ -13,6 +14,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
+import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +31,7 @@ import java.util.function.IntConsumer;
 
 public final class ModNetwork {
     private static volatile IntConsumer clientOpenGuiCallback;
+    private static volatile Runnable clientOpenChimeraGuiCallback;
 
     private ModNetwork() {
     }
@@ -37,12 +40,16 @@ public final class ModNetwork {
         clientOpenGuiCallback = callback;
     }
 
+    public static void setClientOpenChimeraGuiCallback(Runnable callback) {
+        clientOpenChimeraGuiCallback = callback;
+    }
+
     public static void register(IEventBus modBus) {
         modBus.addListener(ModNetwork::onRegisterPayloads);
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("9");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("10");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -78,6 +85,23 @@ public final class ModNetwork {
                 OpenProgressGuiPayload.STREAM_CODEC,
                 ModNetwork::handleOpenProgressGui
         );
+        registrar.playToClient(
+                ChimeraDataSyncPayload.TYPE,
+                ChimeraDataSyncPayload.STREAM_CODEC,
+                ModNetwork::handleChimeraDataSync
+        );
+    }
+
+    private static void handleChimeraDataSync(ChimeraDataSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            ChimeraGenomeClientState.update(payload);
+            if (payload.openGenomeScreen()) {
+                Runnable cb = clientOpenChimeraGuiCallback;
+                if (cb != null) {
+                    cb.run();
+                }
+            }
+        });
     }
 
     private static void handleHudStatusSync(HudStatusSyncPayload payload, IPayloadContext context) {
@@ -272,5 +296,15 @@ public final class ModNetwork {
             return;
         }
         PacketDistributor.sendToPlayer(player, new OpenProgressGuiPayload(initialTab));
+    }
+
+    public static void syncChimeraData(ServerPlayer player, boolean openGenomeScreen) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(
+                player,
+                ChimeraDataSyncPayload.fromData(player.getData(ModAttachments.CHIMERA_DATA), openGenomeScreen)
+        );
     }
 }

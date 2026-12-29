@@ -7,6 +7,7 @@ import com.ali.tensuraaliaddon.skill.artifice.LordOfArtificeSkill;
 import com.ali.tensuraaliaddon.skill.command.LordOfCommandSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.AdaptivePulseSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CelestialSealSkill;
+import com.ali.tensuraaliaddon.skill.intrinsic.ChimericSynthesisSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CoreOverloadSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.UmbralDomainSkill;
 import com.ali.tensuraaliaddon.skill.possession.LordOfPossessionSkill;
@@ -58,6 +59,9 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, CelestialSealSkill> CELESTIAL_SEAL =
             SKILLS.register("celestial_seal", CelestialSealSkill::new);
+
+    public static final DeferredHolder<ManasSkill, ChimericSynthesisSkill> CHIMERIC_SYNTHESIS =
+            SKILLS.register("chimeric_synthesis", ChimericSynthesisSkill::new);
 
     private ModSkills() {
     }

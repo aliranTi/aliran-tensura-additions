@@ -11,8 +11,14 @@ import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
+import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -827,6 +833,11 @@ public final class AliAddonCommands {
             return showAstralRaceProgress(player, astralStage);
         }
 
+        int chimeraStage = ChimeraRaceHandler.getChimeraStage(player);
+        if (chimeraStage > 0) {
+            return showChimeraRaceProgress(player, chimeraStage);
+        }
+
         player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.race")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 
@@ -1134,6 +1145,100 @@ public final class AliAddonCommands {
                     "command.tensura_ali_addon.progress.req.skill_unlocked", ResistanceSkills.MAGIC_RESISTANCE.get().getName()));
             sendChecklistLine(player, resists >= reqRes, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.resistances", resists, reqRes));
+        }
+        return 1;
+    }
+
+    private static int showChimeraRaceProgress(ServerPlayer player, int stage) {
+        player.sendSystemMessage(Component.translatable("command.tensura_ali_addon.progress.section.chimera_race")
+                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+
+        Optional<ManasRaceInstance> raceOpt = RaceAPI.getRaceFrom(player).getRace();
+        if (raceOpt.isEmpty()) {
+            return 1;
+        }
+        ManasRace currentRace = raceOpt.get().getRace();
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        ChimeraBranch branch = ChimeraRaceHandler.getEffectiveBranch(player);
+        int regenPct = (int) Math.round(ChimeraData.getPassiveRegenFactorForStage(stage) * 100.0D);
+
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.chimera_current",
+                currentRace.getName(),
+                stage,
+                data.getUnlockedTraitCount(),
+                data.getWeaponKills(),
+                regenPct,
+                Component.translatable(branch.getTranslationKey())
+        ).withStyle(ChatFormatting.GOLD));
+
+        if (stage >= 5) {
+            sendChecklistLine(player, true, Component.translatable("command.tensura_ali_addon.progress.chimera_maxed"));
+            return 1;
+        }
+
+        double currentEp = EnergyHelper.getBaseMaxEP(player);
+        int unlockedTraits = data.getUnlockedTraitCount();
+        int kills = data.getWeaponKills();
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+
+        if (stage == 1) {
+            double reqEp = AliAddonConfig.CHIMERA_EVO2_EP.get();
+            int reqTraits = AliAddonConfig.CHIMERA_EVO2_TRAITS.get();
+            int reqKills = AliAddonConfig.CHIMERA_EVO2_KILLS.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
+            sendChecklistLine(player, kills >= reqKills, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
+        } else if (stage == 2) {
+            double reqEp = AliAddonConfig.CHIMERA_EVO3_EP.get();
+            int reqTraits = AliAddonConfig.CHIMERA_EVO3_TRAITS.get();
+            int reqKills = AliAddonConfig.CHIMERA_EVO3_KILLS.get();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
+            sendSkillMasteryLine(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true);
+            sendChecklistLine(player, kills >= reqKills, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
+            sendChecklistLine(player, data.isTraitUnlocked(ChimeraTrait.NOCTURNAL), Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_specific_trait",
+                    Component.translatable(ChimeraTrait.NOCTURNAL.getNameKey()),
+                    data.isTraitUnlocked(ChimeraTrait.NOCTURNAL) ? "✔" : "✘"));
+            sendChecklistLine(player, data.isTraitUnlocked(ChimeraTrait.ARCANE_CORE), Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_specific_trait",
+                    Component.translatable(ChimeraTrait.ARCANE_CORE.getNameKey()),
+                    data.isTraitUnlocked(ChimeraTrait.ARCANE_CORE) ? "✔" : "✘"));
+        } else if (stage == 3) {
+            double reqEp = AliAddonConfig.CHIMERA_EVO4_EP.get();
+            int reqTraits = AliAddonConfig.CHIMERA_EVO4_TRAITS.get();
+            int reqKills = AliAddonConfig.CHIMERA_EVO4_KILLS.get();
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
+            sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
+            sendChecklistLine(player, kills >= reqKills, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
+        } else if (stage == 4) {
+            double reqEp = AliAddonConfig.CHIMERA_EVO5_EP.get();
+            int reqTraits = AliAddonConfig.CHIMERA_EVO5_TRAITS.get();
+            int reqKills = AliAddonConfig.CHIMERA_EVO5_KILLS.get();
+            int fusions = ChimeraFusion.countAvailableFusions(data.getUnlockedTraitsView());
+            boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
+            sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
+                    "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
+            sendChecklistLine(player, awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
+            sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
+            sendChecklistLine(player, fusions >= 2, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_fusions", fusions, 2));
+            sendChecklistLine(player, kills >= reqKills, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
         }
         return 1;
     }

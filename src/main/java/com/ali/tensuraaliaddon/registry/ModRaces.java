@@ -9,6 +9,13 @@ import com.ali.tensuraaliaddon.race.astral.AstralKinRace;
 import com.ali.tensuraaliaddon.race.astral.AstralSageRace;
 import com.ali.tensuraaliaddon.race.astral.CelestialSovereignRace;
 import com.ali.tensuraaliaddon.race.astral.StarbornRace;
+import com.ali.tensuraaliaddon.race.chimera.AbsoluteBeingRace;
+import com.ali.tensuraaliaddon.race.chimera.ApexChimeraRace;
+import com.ali.tensuraaliaddon.race.chimera.ArcaneChimeraRace;
+import com.ali.tensuraaliaddon.race.chimera.FeralChimeraRace;
+import com.ali.tensuraaliaddon.race.chimera.GreaterChimeraRace;
+import com.ali.tensuraaliaddon.race.chimera.LesserChimeraRace;
+import com.ali.tensuraaliaddon.race.chimera.UmbralChimeraRace;
 import com.ali.tensuraaliaddon.race.construct.ArcaneGolemRace;
 import com.ali.tensuraaliaddon.race.construct.DivineAutomatonRace;
 import com.ali.tensuraaliaddon.race.construct.MagisteelAutomatonRace;
@@ -74,6 +81,27 @@ public final class ModRaces {
 
     public static final DeferredHolder<ManasRace, CelestialSovereignRace> CELESTIAL_SOVEREIGN =
             RACES.register("celestial_sovereign", CelestialSovereignRace::new);
+
+    public static final DeferredHolder<ManasRace, LesserChimeraRace> LESSER_CHIMERA =
+            RACES.register("lesser_chimera", LesserChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, GreaterChimeraRace> GREATER_CHIMERA =
+            RACES.register("greater_chimera", GreaterChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, FeralChimeraRace> FERAL_CHIMERA =
+            RACES.register("feral_chimera", FeralChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, UmbralChimeraRace> UMBRAL_CHIMERA =
+            RACES.register("umbral_chimera", UmbralChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, ArcaneChimeraRace> ARCANE_CHIMERA =
+            RACES.register("arcane_chimera", ArcaneChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, ApexChimeraRace> APEX_CHIMERA =
+            RACES.register("apex_chimera", ApexChimeraRace::new);
+
+    public static final DeferredHolder<ManasRace, AbsoluteBeingRace> ABSOLUTE_BEING =
+            RACES.register("absolute_being", AbsoluteBeingRace::new);
 
     private ModRaces() {
     }

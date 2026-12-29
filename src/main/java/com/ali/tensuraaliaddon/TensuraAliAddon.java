@@ -10,8 +10,10 @@ import com.ali.tensuraaliaddon.network.HudStatusSyncHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
+import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import com.ali.tensuraaliaddon.registry.ModSkills;
@@ -45,6 +47,7 @@ public final class TensuraAliAddon {
         ModSkills.register(modEventBus);
         ModItems.register(modEventBus);
         ModRaces.register(modEventBus);
+        ModAttachments.register(modEventBus);
         ModNetwork.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, AliAddonConfig.SPEC);
 
@@ -96,6 +99,9 @@ public final class TensuraAliAddon {
 
         // Register Astral Kin race handler (starter injection + Sky dependency + melee vulnerability + Celestial Seal vulnerability marks)
         AstralRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
+
+        // Register Spiritual Chimera race handler (starter injection + predatory sustain + mobility traits + R active)
+        ChimeraRaceHandler.register(modEventBus, NeoForge.EVENT_BUS);
 
         // Register /aliran progress & /aliran gui command, HUD status sync, and mod Advancements sync
         AliAddonCommands.register(NeoForge.EVENT_BUS);

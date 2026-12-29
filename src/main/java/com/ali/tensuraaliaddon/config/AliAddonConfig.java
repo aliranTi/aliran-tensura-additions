@@ -303,6 +303,28 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.BooleanValue HUD_SHOW_ADAPTATION_PROGRESS;
     public static final ModConfigSpec.BooleanValue GUI_SHOW_TENSURA_MENU_BUTTON;
 
+    // Race: Spiritual Chimera (Lesser -> Greater -> Feral / Umbral / Arcane -> Apex -> Absolute Being)
+    public static final ModConfigSpec.BooleanValue CHIMERA_ADD_TO_STARTING_RACES;
+    public static final ModConfigSpec.BooleanValue CHIMERA_NO_PASSIVE_REGEN_EARLY;
+    public static final ModConfigSpec.DoubleValue CHIMERA_SIPHON_HP_RATIO;
+    public static final ModConfigSpec.DoubleValue CHIMERA_SIPHON_MP_PER_DAMAGE;
+    public static final ModConfigSpec.DoubleValue CHIMERA_KILL_HARVEST_HP_FRACTION;
+    public static final ModConfigSpec.DoubleValue CHIMERA_KILL_HARVEST_MP_FACTOR;
+    public static final ModConfigSpec.DoubleValue CHIMERA_DEVOUR_EXECUTE_THRESHOLD;
+    public static final ModConfigSpec.IntValue CHIMERA_SURGE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_EVO2_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO2_TRAITS;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO2_KILLS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_EVO3_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO3_TRAITS;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO3_KILLS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_EVO4_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO4_TRAITS;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO4_KILLS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_EVO5_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO5_TRAITS;
+    public static final ModConfigSpec.IntValue CHIMERA_EVO5_KILLS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -1464,6 +1486,91 @@ public final class AliAddonConfig {
         GUI_SHOW_TENSURA_MENU_BUTTON = builder
                 .comment("If true, adds a non-Mixin quick-access button to Tensura's Main Menu screen to open Aliran's Progress GUI.")
                 .define("guiShowTensuraMenuButton", true);
+
+        builder.pop();
+
+        builder.comment("Settings for the Spiritual Chimera starter & branching race line (Lesser -> Greater -> Feral / Umbral / Arcane -> Apex -> Absolute Being)")
+                .push("chimera_race");
+
+        CHIMERA_ADD_TO_STARTING_RACES = builder
+                .comment("If true, automatically adds Lesser Chimera to Tensura's Reincarnation starting races.")
+                .define("addToStartingRaces", true);
+
+        CHIMERA_NO_PASSIVE_REGEN_EARLY = builder
+                .comment("If true, disables vanilla natural food HP regen and passive Magicule regen in Stages 1-3 (50% restored at Stage 4 Apex Chimera, 100% at Stage 5 Absolute Being).")
+                .define("noPassiveRegenEarly", true);
+
+        CHIMERA_SIPHON_HP_RATIO = builder
+                .comment("Base fraction of damage dealt siphoned as HP on melee/skill hits (scales with stage and Feral heritage).")
+                .defineInRange("siphonHpRatio", 0.10D, 0.0D, 1.0D);
+
+        CHIMERA_SIPHON_MP_PER_DAMAGE = builder
+                .comment("Base Magicules siphoned per point of damage dealt (scales with stage and Feral heritage).")
+                .defineInRange("siphonMpPerDamage", 6.0D, 0.0D, 500.0D);
+
+        CHIMERA_KILL_HARVEST_HP_FRACTION = builder
+                .comment("Fraction of Max HP restored when killing a living entity (Lethal Harvest).")
+                .defineInRange("killHarvestHpFraction", 0.18D, 0.0D, 1.0D);
+
+        CHIMERA_KILL_HARVEST_MP_FACTOR = builder
+                .comment("Multiplier used to compute Magicule restored on kills from victim HP/EP.")
+                .defineInRange("killHarvestMpFactor", 12.0D, 0.0D, 1000.0D);
+
+        CHIMERA_DEVOUR_EXECUTE_THRESHOLD = builder
+                .comment("Maximum target HP fraction (0.25 = 25%) to execute and devour with Chimeric Synthesis.")
+                .defineInRange("devourExecuteThreshold", 0.25D, 0.05D, 0.75D);
+
+        CHIMERA_SURGE_COOLDOWN_SECONDS = builder
+                .comment("Base cooldown in seconds for Chimeric Synthesis Mode 2 (Chimeric Surge).")
+                .defineInRange("surgeCooldownSeconds", 25, 3, 600);
+
+        CHIMERA_EVO2_EP = builder
+                .comment("Minimum EP required to evolve from Lesser Chimera (1) to Greater Chimera (2).")
+                .defineInRange("evo2Ep", 35000.0D, 0.0D, 100000000.0D);
+
+        CHIMERA_EVO2_TRAITS = builder
+                .comment("Minimum absorbed traits required for Greater Chimera (Stage 2).")
+                .defineInRange("evo2Traits", 2, 1, 15);
+
+        CHIMERA_EVO2_KILLS = builder
+                .comment("Minimum recorded Chimera kills required for Greater Chimera (Stage 2).")
+                .defineInRange("evo2Kills", 15, 1, 10000);
+
+        CHIMERA_EVO3_EP = builder
+                .comment("Minimum EP required to evolve from Greater Chimera (2) to Stage 3 branches (Feral / Umbral / Arcane).")
+                .defineInRange("evo3Ep", 220000.0D, 0.0D, 100000000.0D);
+
+        CHIMERA_EVO3_TRAITS = builder
+                .comment("Minimum absorbed traits required for Stage 3 branches.")
+                .defineInRange("evo3Traits", 5, 1, 15);
+
+        CHIMERA_EVO3_KILLS = builder
+                .comment("Minimum recorded Chimera kills required for Feral Chimera (Stage 3A).")
+                .defineInRange("evo3Kills", 60, 1, 10000);
+
+        CHIMERA_EVO4_EP = builder
+                .comment("Minimum EP required to converge into Apex Chimera (Stage 4).")
+                .defineInRange("evo4Ep", 1200000.0D, 0.0D, 1000000000.0D);
+
+        CHIMERA_EVO4_TRAITS = builder
+                .comment("Minimum absorbed traits required for Apex Chimera (Stage 4).")
+                .defineInRange("evo4Traits", 8, 1, 15);
+
+        CHIMERA_EVO4_KILLS = builder
+                .comment("Minimum recorded Chimera kills required for Apex Chimera (Stage 4).")
+                .defineInRange("evo4Kills", 150, 1, 50000);
+
+        CHIMERA_EVO5_EP = builder
+                .comment("Minimum EP required to ascend into Absolute Being (Stage 5 Endgame).")
+                .defineInRange("evo5Ep", 3500000.0D, 0.0D, 1000000000.0D);
+
+        CHIMERA_EVO5_TRAITS = builder
+                .comment("Minimum absorbed traits required for Absolute Being (Stage 5).")
+                .defineInRange("evo5Traits", 12, 1, 15);
+
+        CHIMERA_EVO5_KILLS = builder
+                .comment("Minimum recorded Chimera kills required for Absolute Being (Stage 5).")
+                .defineInRange("evo5Kills", 300, 1, 100000);
 
         builder.pop();
 

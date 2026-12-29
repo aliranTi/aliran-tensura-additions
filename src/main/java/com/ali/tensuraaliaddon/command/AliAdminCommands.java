@@ -2,6 +2,11 @@ package com.ali.tensuraaliaddon.command;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
+import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -77,7 +82,7 @@ public final class AliAdminCommands {
         String[] lines = {
                 "adaptation", "possession_unique", "possession_ultimate",
                 "command", "shadow_unique", "shadow_ultimate",
-                "artifice", "adapter_race", "construct_race", "shadowborn_race", "astral_race", "all"
+                "artifice", "adapter_race", "construct_race", "shadowborn_race", "astral_race", "chimera_race", "all"
         };
         for (String line : lines) {
             unlockReqs.then(Commands.literal(line)
@@ -167,6 +172,27 @@ public final class AliAdminCommands {
                                 .executes(ctx -> resetGateways(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))));
         admin.then(gateways);
 
+        // 6) /aliran admin chimera ...
+        LiteralArgumentBuilder<CommandSourceStack> selectActive = Commands.literal("select_active");
+        for (ChimeraRacialActive active : ChimeraRacialActive.values()) {
+            selectActive.then(Commands.literal(active.getId())
+                    .executes(ctx -> chimeraSelectActive(ctx.getSource(), ctx.getSource().getPlayerOrException(), active))
+                    .then(Commands.argument("player", EntityArgument.player())
+                            .executes(ctx -> chimeraSelectActive(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), active))));
+        }
+        LiteralArgumentBuilder<CommandSourceStack> chimeraNode = Commands.literal("chimera")
+                .then(Commands.literal("unlock_all_traits")
+                        .executes(ctx -> chimeraUnlockAllTraits(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> chimeraUnlockAllTraits(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("set_kills")
+                        .then(Commands.argument("kills", IntegerArgumentType.integer(0, 100000))
+                                .executes(ctx -> chimeraSetKills(ctx.getSource(), ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "kills")))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> chimeraSetKills(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), IntegerArgumentType.getInteger(ctx, "kills"))))))
+                .then(selectActive);
+        admin.then(chimeraNode);
+
         return admin;
     }
 
@@ -185,6 +211,7 @@ public final class AliAdminCommands {
             case "construct_race" -> applyConstructRaceReqs(target);
             case "shadowborn_race" -> applyShadowbornRaceReqs(target);
             case "astral_race" -> applyAstralRaceReqs(target);
+            case "chimera_race" -> applyChimeraRaceReqs(target);
             case "all" -> {
                 applyAdaptationReqs(target);
                 applyPossessionUniqueReqs(target);
@@ -197,6 +224,7 @@ public final class AliAdminCommands {
                 applyConstructRaceReqs(target);
                 applyShadowbornRaceReqs(target);
                 applyAstralRaceReqs(target);
+                applyChimeraRaceReqs(target);
             }
             default -> {
                 return 0;
@@ -204,6 +232,55 @@ public final class AliAdminCommands {
         }
         source.sendSuccess(() -> Component.translatable(
                 "command.tensura_ali_addon.admin.reqs_completed", line, target.getName()
+        ).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static void applyChimeraRaceReqs(ServerPlayer player) {
+        ensureSkill(player, ModSkills.CHIMERIC_SYNTHESIS.get(), true);
+        ensureAwakened(player);
+        ensureMinEp(player, AliAddonConfig.CHIMERA_EVO5_EP.get());
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        for (ChimeraTrait trait : ChimeraTrait.values()) {
+            data.unlockTraitDirectly(trait);
+        }
+        data.setWeaponKills(Math.max(data.getWeaponKills(), AliAddonConfig.CHIMERA_EVO5_KILLS.get()));
+        ChimeraRaceHandler.refreshPlayerState(player, true);
+    }
+
+    private static int chimeraUnlockAllTraits(CommandSourceStack source, ServerPlayer target) {
+        ChimeraData data = target.getData(ModAttachments.CHIMERA_DATA);
+        for (ChimeraTrait trait : ChimeraTrait.values()) {
+            data.unlockTraitDirectly(trait);
+        }
+        ChimeraRaceHandler.refreshPlayerState(target, true);
+        source.sendSuccess(() -> Component.translatable(
+                "command.tensura_ali_addon.admin.chimera_traits_unlocked", target.getName()
+        ).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int chimeraSetKills(CommandSourceStack source, ServerPlayer target, int kills) {
+        ChimeraData data = target.getData(ModAttachments.CHIMERA_DATA);
+        data.setWeaponKills(kills);
+        ChimeraRaceHandler.refreshPlayerState(target, true);
+        source.sendSuccess(() -> Component.translatable(
+                "command.tensura_ali_addon.admin.chimera_kills_set", kills, target.getName()
+        ).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int chimeraSelectActive(CommandSourceStack source, ServerPlayer target, ChimeraRacialActive active) {
+        ChimeraData data = target.getData(ModAttachments.CHIMERA_DATA);
+        if (active.getRequiredTrait() != null) {
+            data.unlockTraitDirectly(active.getRequiredTrait());
+        }
+        data.selectRacialActive(active);
+        ChimeraRaceHandler.refreshPlayerState(target, true);
+        source.sendSuccess(() -> Component.translatable(
+                "command.tensura_ali_addon.admin.chimera_active_selected",
+                Component.translatable(active.getNameKey()),
+                target.getName()
         ).withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
