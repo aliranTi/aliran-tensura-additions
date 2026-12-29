@@ -134,4 +134,29 @@ class ChimeraLogicTest {
         assertEquals(ChimeraBranch.FERAL, ChimeraBranch.fromId("feral"));
         assertEquals(ChimeraBranch.NONE, ChimeraBranch.fromId("unknown"));
     }
+
+    @Test
+    void devourFuelAllowListAcceptsOnlyRawMeatMonsterDropsCrystalsMagisteelAndEssences() {
+        // Accepted
+        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "beef"));
+        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "salmon"));
+        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "rotten_flesh"));
+        assertTrue(ChimeraData.isDevourableFuelId("minecraft", "ghast_tear"));
+        assertTrue(ChimeraData.isDevourableFuelId("tensura", "low_quality_magic_crystal"));
+        assertTrue(ChimeraData.isDevourableFuelId("tensura", "high_magisteel_ingot"));
+        assertTrue(ChimeraData.isDevourableFuelId("tensura", "raw_charybdis_meat"));
+        assertTrue(ChimeraData.isDevourableFuelId("tensura_ali_addon", "adaptive_essence"));
+        assertTrue(ChimeraData.isDevourableFuelId("tensura_ali_addon", "raw_magicule_crystal"));
+
+        // Rejected (cooked food, plants/bread, blocks, tools, air/empty)
+        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "bread"));
+        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "apple"));
+        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "cooked_beef"));
+        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "golden_apple"));
+        assertFalse(ChimeraData.isDevourableFuelId("minecraft", "air"));
+        assertFalse(ChimeraData.isDevourableFuelId("tensura", "cooked_charybdis_meat"));
+        assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_quality_magic_crystal_block"));
+        assertFalse(ChimeraData.isDevourableFuelId("tensura", "high_magisteel_great_sword"));
+        assertFalse(ChimeraData.isDevourableFuelId("tensura_ali_addon", "adaptation_charm"));
+    }
 }

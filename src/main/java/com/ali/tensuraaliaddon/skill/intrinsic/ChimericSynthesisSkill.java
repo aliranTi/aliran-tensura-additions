@@ -10,10 +10,13 @@ import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.skill.Skill;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
+import io.github.manasmods.tensura.storage.TensuraStorages;
+import io.github.manasmods.tensura.storage.ep.IExistence;
 import io.github.manasmods.tensura.util.ObjectSelectionHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -107,9 +109,18 @@ public class ChimericSynthesisSkill extends Skill {
         LivingEntity target = ObjectSelectionHelper.getTargetingEntity(player, range, false);
         double execThreshold = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_DEVOUR_EXECUTE_THRESHOLD.get() : 0.25D;
 
-        // 1) Execute & Devour weakened living target (non-player or weakened mob)
-        if (target != null && target.isAlive() && !(target instanceof Player)
-                && target.getHealth() <= target.getMaxHealth() * execThreshold) {
+        // 1) Execute & Devour weakened living target (<= 25% HP); reject healthy targets cleanly
+        if (target != null && target.isAlive() && !(target instanceof Player)) {
+            if (target.getHealth() > target.getMaxHealth() * execThreshold) {
+                int thresholdPct = (int) Math.round(execThreshold * 100.0D);
+                player.displayClientMessage(
+                        Component.translatable("message.tensura_ali_addon.chimera_devour_target_too_healthy", thresholdPct)
+                                .withStyle(ChatFormatting.RED),
+                        true
+                );
+                return;
+            }
+
             float hpRestore = (float) Math.max(4.0D, player.getMaxHealth() * (0.28D + stage * 0.04D));
             double mpRestore = Math.max(120.0D, target.getMaxHealth() * (18.0D + stage * 5.0D));
 
@@ -139,8 +150,8 @@ public class ChimericSynthesisSkill extends Skill {
             return;
         }
 
-        // 2) Out-of-combat sustenance: consume compatible organic / magical fuel from offhand or inventory
-        ItemStack fuel = findDevourFuel(player);
+        // 2) Out-of-combat sustenance: must hold valid raw meat / monster drop / crystal / Magisteel / Gateway essence
+        ItemStack fuel = findHeldDevourFuel(player);
         if (fuel.isEmpty()) {
             player.displayClientMessage(
                     Component.translatable("message.tensura_ali_addon.chimera_devour_no_fuel")
@@ -152,6 +163,23 @@ public class ChimericSynthesisSkill extends Skill {
 
         FuelReward reward = evaluateFuel(fuel, stage);
         ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        double maxMp = player.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
+
+        boolean needsHp = player.getHealth() < player.getMaxHealth();
+        boolean needsMp = maxMp > 0.0D && existence.getMagicule() < maxMp;
+        boolean needsFood = player.getFoodData().getFoodLevel() < 17;
+        boolean advancesEcho = reward.echoTrait != null && !data.isTraitUnlocked(reward.echoTrait);
+
+        if (!needsHp && !needsMp && !needsFood && !advancesEcho) {
+            player.displayClientMessage(
+                    Component.translatable("message.tensura_ali_addon.chimera_devour_already_full")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true
+            );
+            return;
+        }
+
         boolean unlockedEcho = false;
         if (reward.echoTrait != null && data.addAbsorptionProgress(reward.echoTrait, 1)) {
             unlockedEcho = true;
@@ -239,17 +267,14 @@ public class ChimericSynthesisSkill extends Skill {
         );
     }
 
-    private static ItemStack findDevourFuel(Player player) {
-        ItemStack offhand = player.getOffhandItem();
-        if (isDevourableFuel(offhand)) {
-            return offhand;
+    private static ItemStack findHeldDevourFuel(Player player) {
+        ItemStack mainHand = player.getMainHandItem();
+        if (isDevourableFuel(mainHand)) {
+            return mainHand;
         }
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (isDevourableFuel(stack)) {
-                return stack;
-            }
+        ItemStack offHand = player.getOffhandItem();
+        if (isDevourableFuel(offHand)) {
+            return offHand;
         }
         return ItemStack.EMPTY;
     }
@@ -258,21 +283,8 @@ public class ChimericSynthesisSkill extends Skill {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        Item item = stack.getItem();
-        if (item == ModItems.ADAPTIVE_ESSENCE.get()
-                || item == ModItems.ARTIFICE_CORE.get()
-                || item == ModItems.UMBRAL_SHARD.get()
-                || item == ModItems.RAW_MAGICULE_CRYSTAL.get()
-                || item == ModItems.USURPER_FRAGMENT.get()
-                || item == ModItems.SOVEREIGN_CREST.get()) {
-            return true;
-        }
-        if (item == Items.ROTTEN_FLESH || item == Items.SPIDER_EYE || item == Items.PHANTOM_MEMBRANE
-                || item == Items.BLAZE_POWDER || item == Items.MAGMA_CREAM || item == Items.ENDER_PEARL
-                || item == Items.GHAST_TEAR || item == Items.SLIME_BALL || item == Items.BONE) {
-            return true;
-        }
-        return stack.has(DataComponents.FOOD);
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return ChimeraData.isDevourableFuelId(id.getNamespace(), id.getPath());
     }
 
     private static FuelReward evaluateFuel(ItemStack stack, int stage) {
@@ -293,14 +305,33 @@ public class ChimericSynthesisSkill extends Skill {
         if (item == ModItems.USURPER_FRAGMENT.get() || item == ModItems.SOVEREIGN_CREST.get()) {
             return new FuelReward((float) (10.0D * scale), 700.0D * scale, null);
         }
+
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        if ("tensura".equals(id.getNamespace())) {
+            String path = id.getPath();
+            if (path.startsWith("high_quality_magic_crystal") || path.startsWith("pure_magisteel_ingot")) {
+                return new FuelReward((float) (10.0D * scale), 850.0D * scale, null);
+            }
+            if (path.startsWith("medium_quality_magic_crystal") || path.startsWith("high_magisteel_ingot")) {
+                return new FuelReward((float) (8.0D * scale), 500.0D * scale, null);
+            }
+            if (path.contains("magic_crystal") || path.contains("magisteel")) {
+                return new FuelReward((float) (5.0D * scale), 260.0D * scale, null);
+            }
+            // Tensura raw monster meats (raw_*_meat)
+            return new FuelReward((float) (6.0D * scale), 220.0D * scale, null);
+        }
+
         if (item == Items.GHAST_TEAR || item == Items.ENDER_PEARL || item == Items.BLAZE_POWDER
                 || item == Items.MAGMA_CREAM || item == Items.PHANTOM_MEMBRANE) {
             return new FuelReward((float) (6.0D * scale), 280.0D * scale, null);
         }
-        if (item == Items.ROTTEN_FLESH || item == Items.SPIDER_EYE || item == Items.SLIME_BALL || item == Items.BONE) {
+        if (item == Items.ROTTEN_FLESH || item == Items.SPIDER_EYE || item == Items.FERMENTED_SPIDER_EYE
+                || item == Items.SLIME_BALL || item == Items.BONE) {
             return new FuelReward((float) (4.0D * scale), 120.0D * scale, null);
         }
-        return new FuelReward((float) (3.0D * scale), 80.0D * scale, null);
+        // Vanilla raw meats & fish
+        return new FuelReward((float) (3.5D * scale), 90.0D * scale, null);
     }
 
     private record FuelReward(float hp, double mp, ChimeraTrait echoTrait) {

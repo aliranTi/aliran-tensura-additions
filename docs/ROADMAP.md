@@ -149,13 +149,14 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - [x] **Adoção de APIs Oficiais (sem dependências extras ao jogador):** `ICurioRenderer` + ponte tipada do Curios, modelos 3D em **GeckoLib 4.7.5** (`.geo.json` + `.animation.json` editáveis no Blockbench), ponte tipada opcional para `Gateways to Eternity` e plugin opcional de **JEI / EMI** com páginas de informação de drops, relíquias e travas dos portais.
 - [ ] **Revisão Posterior dos Sprites de Itens *(Pendência planejada)*:** revisitar e refinar novamente os sprites dos itens (relíquias e materiais) após avaliação detalhada in-game para ajustes finos de silhueta e acabamento.
 
-### Fase 7D (v2.0.0 a v2.0.3) — Raça Inicial & Ritual: `Quimera Espiritual` *(Em Andamento)*
+### Fase 7D (v2.0.0 a v2.0.4) — Raça Inicial & Ritual: `Quimera Espiritual` *(Em Andamento)*
 - [x] **Entrega 1 (v2.0.0) — Base da Quimera, Árvore Ramificada de 5 Estágios & Sustentação Predatória:**
   - `ChimeraData` persistente (`ModAttachments`), 7 raças (`Lesser -> Greater -> Feral / Umbral / Arcane -> Apex -> Absolute Being`), alinhamento progressivo (`DEFAULT` nos Estágios 1–2 com `needAir/needFood` -> `CHAOS` no Estágio 3+ abrindo True DL & True Hero).
   - Fraqueza inicial brutal (`8 HP`, `0` Armadura, `-25%` dano, `0% -> 50% -> 100%` regen passiva de HP e Magicule), Sifão em hits, Colheita Letal em abates, skill intrínseca **`Síntese Quimérica`** (Devorar/Surto), os **5 traços permanentes de mobilidade** (*Aquático* com respiração/nado, *Alado*, *Saltador*, *Noturno*, *Térmico*), base das 7 ativas selecionáveis no `R` e comandos de progresso/admin.
 - [ ] **Entrega 2 (v2.0.1) — Armamento Simbiótico Completo:** skill intrínseca `Armamento Simbiótico` (3 modos estilo *Body Armor*: Arma Viva escalando por kills em 5 tiers, Carapaça Viva de 4 peças e Multi-Ferramenta Viva / Paxel).
 - [ ] **Entrega 3 (v2.0.2) — GUI da Quimera (`Shift + R`), Seletor do `R`, 10 Traços de Genoma & 6 Fusões:** tela `ChimeraGenomeScreen` na keybind racial `Shift + R`, seletor da habilidade ativa do `R`, Slots de Genoma (`1..5`), 10 traços equipáveis (6 biológicos + 4 Ecos das raças do addon), 6 Fusões automáticas e HUD.
-- [ ] **Entrega 4 (v2.0.3) — Ritual do Núcleo Quimérico, Visual 3D Dinâmico (GeckoLib) & Polimento:** `ChimeraCoreItem` (craftar vazio -> carregar `5/5` espécies em combate -> consumir para mutar), `ChimeraOrnamentRenderLayer` (espinha dorsal por vertente + Asas 3D dinâmicas quando *Alado* ativo), conquistas e `Tensura Skill Wiki`.
+- [ ] **Entrega 4 (v2.0.3) — Guia Geral In-Game via Patchouli *(Integração Opcional — Módulo Inicial: Quimera)*:** base do livro oficial do mod via **Patchouli** (100% opcional — sem crash se ausente, localizado em `en_us` e `pt_br`, estruturado por categorias para receber futuramente as demais raças, skills, Gateways e relíquias), inaugurando com o capítulo completo da **Quimera Espiritual**: os 5 estágios e 3 vertentes, sustentação predatória e *Devorar Essência*, catálogo completo dos 15 traços e mobs/materiais fonte, receitas das 6 Fusões, escalonamento do *Armamento Simbiótico* e as 7 habilidades ativas do `R`.
+- [ ] **Entrega 5 (v2.0.4) — Ritual do Núcleo Quimérico, Visual 3D Dinâmico (GeckoLib) & Polimento:** `ChimeraCoreItem` (craftar vazio -> carregar `5/5` espécies em combate -> consumir para mutar), `ChimeraOrnamentRenderLayer` (espinha dorsal por vertente + Asas 3D dinâmicas quando *Alado* ativo), entrada final do Ritual no livro Patchouli, conquistas e `Tensura Skill Wiki`.
 
 ---
 
@@ -169,6 +170,6 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 ---
 
 ## Diretrizes Permanentes do Projeto
-- **Compatibilidade opcional:** `Gateways to Eternity`, `Tensura: Not Enough Bosses`, `Tensura: Unique Monsters`, `Tensura Skill Wiki` devem permanecer dependências opcionais sem causar crash quando ausentes.
+- **Compatibilidade opcional:** `Gateways to Eternity`, `Tensura: Not Enough Bosses`, `Tensura: Unique Monsters`, `Tensura Skill Wiki` e `Patchouli` devem permanecer dependências opcionais sem causar crash quando ausentes.
 - **Configurabilidade:** novos valores de balanceamento, custos, cooldowns e toggles devem ser expostos em `AliAddonConfig` com traduções EN-US e PT-BR.
 - **Localização completa:** todo texto voltado ao jogador (skills, comandos, conquistas, wiki e config) deve ser entregue em `en_us.json` e `pt_br.json`.
