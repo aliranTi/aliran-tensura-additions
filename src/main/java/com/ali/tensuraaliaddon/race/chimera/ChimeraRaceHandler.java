@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import com.ali.tensuraaliaddon.item.ChimericBladeItem;
+import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
@@ -53,11 +54,13 @@ import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -88,6 +91,7 @@ public final class ChimeraRaceHandler {
     private static final ResourceLocation MOD_HERITAGE_ARCANE_CHANT = rl("chimera_heritage_arcane_chant");
 
     private static final Set<UUID> WINGED_FLIGHT_GRANTED = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> LAST_COMBAT_TICK = new ConcurrentHashMap<>();
 
     private ChimeraRaceHandler() {
     }
@@ -105,6 +109,13 @@ public final class ChimeraRaceHandler {
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDeath);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onItemToss);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onEntityJoinLevel);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onMobEffectAdded);
+    }
+
+    private static void onMobEffectAdded(MobEffectEvent.Added event) {
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
+            ChimeraGenomeEffects.onMobEffectAdded(player, event.getEffectInstance());
+        }
     }
 
     private static void onItemToss(ItemTossEvent event) {
@@ -164,7 +175,112 @@ public final class ChimeraRaceHandler {
 
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null) {
-            WINGED_FLIGHT_GRANTED.remove(event.getEntity().getUUID());
+            UUID id = event.getEntity().getUUID();
+            WINGED_FLIGHT_GRANTED.remove(id);
+            LAST_COMBAT_TICK.remove(id);
+            ChimeraGenomeEffects.clearPlayerState(id);
+        }
+    }
+
+    public static void markInCombat(Player player) {
+        if (player != null && !player.level().isClientSide()) {
+            LAST_COMBAT_TICK.put(player.getUUID(), player.level().getGameTime());
+        }
+    }
+
+    public static int getCombatLockRemainingTicks(Player player) {
+        if (player == null || player.level().isClientSide() || player.isCreative()) {
+            return 0;
+        }
+        int lockSec = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_GENOME_COMBAT_LOCK_SECONDS.get() : 10;
+        if (lockSec <= 0) {
+            return 0;
+        }
+        Long last = LAST_COMBAT_TICK.get(player.getUUID());
+        if (last == null) {
+            return 0;
+        }
+        long elapsed = player.level().getGameTime() - last;
+        long lockTicks = lockSec * 20L;
+        return elapsed >= lockTicks ? 0 : (int) Math.max(0L, lockTicks - elapsed);
+    }
+
+    public static boolean isGenomeSwapLocked(long nowTick, long lastCombatTick, int lockSeconds) {
+        return ChimeraData.isGenomeSwapLocked(nowTick, lastCombatTick, lockSeconds);
+    }
+
+    /**
+     * Authoritative server handler for ChimeraGenomeScreen C2S actions:
+     * - TOGGLE_MOBILITY: instant anytime if unlocked.
+     * - TOGGLE_GENOME_SLOT: requires out-of-combat (10s default) and respects stage slot limit.
+     * - SELECT_RACIAL_ACTIVE: allowed anytime while R active is not on cooldown and active is unlocked.
+     */
+    public static void handleClientAction(ServerPlayer player, ChimeraActionPayload payload) {
+        if (player == null || payload == null || !player.isAlive()) {
+            return;
+        }
+        int stage = getChimeraStage(player);
+        if (stage <= 0) {
+            return;
+        }
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+
+        switch (payload.actionOrdinal()) {
+            case ChimeraActionPayload.ACTION_TOGGLE_MOBILITY -> {
+                ChimeraTrait trait = ChimeraTrait.fromId(payload.targetId());
+                if (trait != null && trait.isMobility() && data.isTraitUnlocked(trait)) {
+                    data.toggleMobilityTrait(trait);
+                    refreshPlayerState(player, true);
+                }
+            }
+            case ChimeraActionPayload.ACTION_TOGGLE_GENOME_SLOT -> {
+                ChimeraTrait trait = ChimeraTrait.fromId(payload.targetId());
+                if (trait == null || !trait.isGenome() || !data.isTraitUnlocked(trait)) {
+                    ModNetwork.syncChimeraData(player, false);
+                    return;
+                }
+                int combatRem = getCombatLockRemainingTicks(player);
+                if (combatRem > 0) {
+                    int sec = Math.max(1, (combatRem + 19) / 20);
+                    player.displayClientMessage(
+                            Component.translatable("message.tensura_ali_addon.chimera_genome_combat_locked", sec)
+                                    .withStyle(ChatFormatting.RED),
+                            true
+                    );
+                    ModNetwork.syncChimeraData(player, false);
+                    return;
+                }
+                boolean wasEquipped = data.isGenomeTraitEquipped(trait);
+                boolean ok = data.toggleGenomeTrait(trait, stage);
+                if (!ok && !wasEquipped) {
+                    player.displayClientMessage(
+                            Component.translatable("message.tensura_ali_addon.chimera_genome_slots_full",
+                                            ChimeraData.getGenomeSlotsForStage(stage))
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true
+                    );
+                }
+                refreshPlayerState(player, true);
+            }
+            case ChimeraActionPayload.ACTION_SELECT_RACIAL_ACTIVE -> {
+                ChimeraRacialActive active = ChimeraRacialActive.fromId(payload.targetId());
+                long now = player.level().getGameTime();
+                if (data.isRacialActiveOnCooldown(now)) {
+                    long remSec = Math.max(1L, (data.getRacialActiveCooldownUntilTick() - now + 19L) / 20L);
+                    player.displayClientMessage(
+                            Component.translatable("message.tensura_ali_addon.chimera_active_switch_cooldown", remSec)
+                                    .withStyle(ChatFormatting.RED),
+                            true
+                    );
+                    ModNetwork.syncChimeraData(player, false);
+                    return;
+                }
+                if (data.selectRacialActive(active)) {
+                    ModNetwork.syncChimeraData(player, false);
+                }
+            }
+            default -> {
+            }
         }
     }
 
@@ -344,6 +460,9 @@ public final class ChimeraRaceHandler {
                 0.30D,
                 AttributeModifier.Operation.ADD_VALUE
         );
+
+        // 5) Equippable Genome Traits (10) & Automatic Fusion Synergies (6)
+        ChimeraGenomeEffects.syncGenomeAttributes(player, stage, data);
     }
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
@@ -356,19 +475,22 @@ public final class ChimeraRaceHandler {
             return;
         }
 
-        // Defensive: Thermal Hide mobility trait reduces fire & freeze damage by 35%
+        // Defensive: Thermal Hide mobility trait + Genome/Fusion defensive mitigations
         if (victim instanceof Player victimPlayer) {
             int victimStage = getChimeraStage(victimPlayer);
             if (victimStage > 0) {
                 ChimeraData victimData = victimPlayer.getData(ModAttachments.CHIMERA_DATA);
+                float dmg = event.getAmount();
                 if (victimData.isMobilityTraitActive(ChimeraTrait.THERMAL)
                         && (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FREEZING))) {
-                    event.setAmount(event.getAmount() * 0.65F);
+                    dmg *= 0.65F;
                 }
+                dmg = ChimeraGenomeEffects.modifyIncomingDamage(victimPlayer, victimStage, source, dmg);
+                event.setAmount(dmg);
             }
         }
 
-        // Offensive: Aquatic underwater bonus (+15%) and Nocturnal darkness bonus (+10%)
+        // Offensive: Aquatic/Nocturnal mobility bonuses + Genome/Fusion offensive multipliers
         if (source.getEntity() instanceof Player attacker) {
             int attackerStage = getChimeraStage(attacker);
             if (attackerStage > 0) {
@@ -381,9 +503,9 @@ public final class ChimeraRaceHandler {
                         && attacker.level().getMaxLocalRawBrightness(attacker.blockPosition()) <= 7) {
                     mult += 0.10F;
                 }
-                if (mult > 1.0F) {
-                    event.setAmount(event.getAmount() * mult);
-                }
+                float dmg = event.getAmount() * mult;
+                dmg = ChimeraGenomeEffects.modifyOutgoingDamage(attacker, victim, attackerStage, source, dmg);
+                event.setAmount(dmg);
             }
         }
     }
@@ -394,13 +516,27 @@ public final class ChimeraRaceHandler {
             return;
         }
         DamageSource source = event.getSource();
-        if (source == null || !(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim) {
+        if (source == null) {
+            return;
+        }
+
+        // Track combat lock + Living Fortress thorns when a Chimera player takes real damage
+        if (victim instanceof ServerPlayer victimPlayer) {
+            int victimStage = getChimeraStage(victimPlayer);
+            if (victimStage > 0) {
+                markInCombat(victimPlayer);
+                ChimeraGenomeEffects.onPostDamageTaken(victimPlayer, victimStage, source, event.getNewDamage());
+            }
+        }
+
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim) {
             return;
         }
         int stage = getChimeraStage(attacker);
         if (stage <= 0) {
             return;
         }
+        markInCombat(attacker);
 
         // Predatory Siphon on hits (primary early-game HP & Magicule recovery)
         ChimeraData data = attacker.getData(ModAttachments.CHIMERA_DATA);
@@ -423,15 +559,17 @@ public final class ChimeraRaceHandler {
         if (data.isOverclockActive(attacker.level().getGameTime())) {
             stageMult *= 1.25D;
         }
+        double vampMult = ChimeraGenomeEffects.getVampiricSiphonMultiplier(attacker, stage);
 
         float dmg = event.getNewDamage();
-        float hpGain = (float) Math.min(attacker.getMaxHealth() * 0.20D, dmg * baseHpPct * stageMult);
+        float hpGain = (float) Math.min(attacker.getMaxHealth() * 0.25D, dmg * baseHpPct * stageMult * vampMult);
         if (hpGain > 0.05F && attacker.getHealth() < attacker.getMaxHealth()) {
             attacker.heal(hpGain);
         }
 
         double mpGain = dmg * baseMpPerDmg * stageMult;
         restoreMagicules(attacker, mpGain);
+        ChimeraGenomeEffects.onPostAttackHit(attacker, victim, stage, dmg);
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {
@@ -448,10 +586,11 @@ public final class ChimeraRaceHandler {
             return;
         }
 
-        // 1) Lethal Harvest: restore HP & Magicule on kill
+        // 1) Lethal Harvest: restore HP & Magicule on kill (amplified by Vampiric Hunger)
         double harvestHpPct = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_HP_FRACTION.get() : 0.18D;
         double harvestMpFactor = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_MP_FACTOR.get() : 12.0D;
-        float healAmount = (float) Math.max(2.0D, killer.getMaxHealth() * harvestHpPct);
+        double vampHarvestMult = ChimeraGenomeEffects.getVampiricHarvestMultiplier(killer, stage);
+        float healAmount = (float) Math.max(2.0D, killer.getMaxHealth() * harvestHpPct * vampHarvestMult);
         if (killer.getHealth() < killer.getMaxHealth()) {
             killer.heal(healAmount);
         }
@@ -552,7 +691,8 @@ public final class ChimeraRaceHandler {
         }
 
         ChimeraRacialActive active = data.getSelectedRacialActive();
-        double mpCost = active.getBaseMpCost() * (1.0D + (stage - 1) * 0.25D);
+        double mpCost = active.getBaseMpCost() * (1.0D + (stage - 1) * 0.25D)
+                * ChimeraGenomeEffects.getChimeraActiveMpMultiplier(player, stage);
         if (!player.isCreative() && mpCost > 0.0D) {
             IExistence existence = TensuraStorages.getExistenceFrom(player);
             if (existence.getMagicule() < mpCost) {

@@ -301,6 +301,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.BooleanValue HUD_SHOW_SHADOW_AMBUSH;
     public static final ModConfigSpec.BooleanValue HUD_SHOW_ENV_STATE;
     public static final ModConfigSpec.BooleanValue HUD_SHOW_ADAPTATION_PROGRESS;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_CHIMERA_SURGE;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_CHIMERA_ACTIVE_CD;
     public static final ModConfigSpec.BooleanValue GUI_SHOW_TENSURA_MENU_BUTTON;
 
     // Race: Spiritual Chimera (Lesser -> Greater -> Feral / Umbral / Arcane -> Apex -> Absolute Being)
@@ -312,6 +314,7 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue CHIMERA_KILL_HARVEST_MP_FACTOR;
     public static final ModConfigSpec.DoubleValue CHIMERA_DEVOUR_EXECUTE_THRESHOLD;
     public static final ModConfigSpec.IntValue CHIMERA_SURGE_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue CHIMERA_GENOME_COMBAT_LOCK_SECONDS;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MAX_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER;
     public static final ModConfigSpec.DoubleValue CHIMERA_EVO2_EP;
@@ -1485,6 +1488,14 @@ public final class AliAddonConfig {
                 .comment("If true, displays the latest Resistance/Nullification currently adapting and hits remaining on the HUD.")
                 .define("hudShowAdaptationProgress", true);
 
+        HUD_SHOW_CHIMERA_SURGE = builder
+                .comment("If true, displays the active Chimeric Surge overclock timer on the HUD.")
+                .define("hudShowChimeraSurge", true);
+
+        HUD_SHOW_CHIMERA_ACTIVE_CD = builder
+                .comment("If true, displays the Spiritual Chimera R active ability cooldown on the HUD.")
+                .define("hudShowChimeraActiveCd", true);
+
         GUI_SHOW_TENSURA_MENU_BUTTON = builder
                 .comment("If true, adds a non-Mixin quick-access button to Tensura's Main Menu screen to open Aliran's Progress GUI.")
                 .define("guiShowTensuraMenuButton", true);
@@ -1525,6 +1536,10 @@ public final class AliAddonConfig {
         CHIMERA_SURGE_COOLDOWN_SECONDS = builder
                 .comment("Base cooldown in seconds for Chimeric Synthesis Mode 2 (Chimeric Surge).")
                 .defineInRange("surgeCooldownSeconds", 25, 3, 600);
+
+        CHIMERA_GENOME_COMBAT_LOCK_SECONDS = builder
+                .comment("Seconds out of combat required before swapping Spiritual Chimera Genome Slots (0 disables combat lock).")
+                .defineInRange("genomeSwapCombatLockSeconds", 10, 0, 60);
 
         CHIMERA_WEAPON_MAX_DAMAGE_BONUS = builder
                 .comment("Maximum bonus attack damage the Symbiotic Living Weapon can earn from weaponKills (logarithmic growth curve).")

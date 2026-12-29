@@ -13,6 +13,8 @@ import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -49,7 +51,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("10");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("11");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -90,6 +92,19 @@ public final class ModNetwork {
                 ChimeraDataSyncPayload.STREAM_CODEC,
                 ModNetwork::handleChimeraDataSync
         );
+        registrar.playToServer(
+                ChimeraActionPayload.TYPE,
+                ChimeraActionPayload.STREAM_CODEC,
+                ModNetwork::handleChimeraAction
+        );
+    }
+
+    private static void handleChimeraAction(ChimeraActionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                ChimeraRaceHandler.handleClientAction(serverPlayer, payload);
+            }
+        });
     }
 
     private static void handleChimeraDataSync(ChimeraDataSyncPayload payload, IPayloadContext context) {
@@ -302,9 +317,21 @@ public final class ModNetwork {
         if (player == null || player.level().isClientSide()) {
             return;
         }
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
+        long now = player.level().getGameTime();
+        int surgeRem = (int) Math.max(0L, data.getOverclockUntilTick() - now);
+        int activeCdRem = (int) Math.max(0L, data.getRacialActiveCooldownUntilTick() - now);
+        int combatLockRem = ChimeraRaceHandler.getCombatLockRemainingTicks(player);
         PacketDistributor.sendToPlayer(
                 player,
-                ChimeraDataSyncPayload.fromData(player.getData(ModAttachments.CHIMERA_DATA), openGenomeScreen)
+                ChimeraDataSyncPayload.fromData(data, surgeRem, activeCdRem, combatLockRem, openGenomeScreen)
         );
+    }
+
+    public static void sendChimeraAction(ChimeraActionPayload payload) {
+        if (payload == null) {
+            return;
+        }
+        PacketDistributor.sendToServer(payload);
     }
 }

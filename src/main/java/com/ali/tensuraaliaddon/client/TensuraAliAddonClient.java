@@ -51,17 +51,7 @@ public final class TensuraAliAddonClient {
         ModNetwork.setClientOpenChimeraGuiCallback(() -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                mc.player.displayClientMessage(
-                        net.minecraft.network.chat.Component.translatable(
-                                "message.tensura_ali_addon.chimera_gui_preview",
-                                ChimeraGenomeClientState.getUnlockedTraitCount(),
-                                ChimeraGenomeClientState.getWeaponKills(),
-                                net.minecraft.network.chat.Component.translatable(
-                                        ChimeraGenomeClientState.getSelectedRacialActive().getNameKey()
-                                )
-                        ).withStyle(net.minecraft.ChatFormatting.AQUA),
-                        false
-                );
+                mc.setScreen(new ChimeraGenomeScreen());
             }
         });
     }
@@ -90,6 +80,7 @@ public final class TensuraAliAddonClient {
             return;
         }
         HudStatusClientState.tickDown();
+        ChimeraGenomeClientState.tickDown();
         if (OPEN_PROGRESS_GUI_KEY != null && OPEN_PROGRESS_GUI_KEY.consumeClick() && mc.screen == null) {
             mc.setScreen(new AliranProgressScreen(0));
         }

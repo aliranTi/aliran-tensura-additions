@@ -209,6 +209,13 @@ public final class ChimeraData {
         return Math.max(0, Math.min(5, stage));
     }
 
+    public static boolean isGenomeSwapLocked(long nowTick, long lastCombatTick, int lockSeconds) {
+        if (lockSeconds <= 0 || lastCombatTick < 0L) {
+            return false;
+        }
+        return (nowTick - lastCombatTick) < (lockSeconds * 20L);
+    }
+
     public static int getMaxFusionsForStage(int stage) {
         return switch (stage) {
             case 2, 3 -> 1;

@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraGenomeEffects;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import net.minecraft.world.item.ArmorItem;
@@ -201,5 +202,69 @@ class ChimeraLogicTest {
         assertEquals(4, ChimericArmamentHelper.computeClawHarvestLevel(4, 3));
         assertTrue(ChimericArmamentHelper.computeClawMiningSpeed(5, 5)
                 > ChimericArmamentHelper.computeClawMiningSpeed(1, 1));
+    }
+
+    @Test
+    void genomeSwapCombatLockEnforcesConfiguredOutOfCombatWindow() {
+        // 10s lock = 200 ticks
+        assertTrue(ChimeraData.isGenomeSwapLocked(1000L, 1000L, 10));
+        assertTrue(ChimeraData.isGenomeSwapLocked(1199L, 1000L, 10));
+        assertFalse(ChimeraData.isGenomeSwapLocked(1200L, 1000L, 10));
+        assertFalse(ChimeraData.isGenomeSwapLocked(1500L, 1000L, 10));
+
+        // Disabled lock (0 seconds) or never in combat (< 0)
+        assertFalse(ChimeraData.isGenomeSwapLocked(1005L, 1000L, 0));
+        assertFalse(ChimeraData.isGenomeSwapLocked(1005L, -1L, 10));
+    }
+
+    @Test
+    void fusionDiscoveryRevealsAfterUnlockingAtLeastOneComponent() {
+        ChimeraFusion eclipse = ChimeraFusion.ECLIPSE_RESONANCE; // UMBRAL_ECHO + ASTRAL_ECHO
+        assertFalse(eclipse.isDiscovered(Set.of()));
+        assertFalse(eclipse.isDiscovered(Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
+
+        // Unlocking 1 of the 2 component traits discovers the Fusion (replaces ??? in GUI)
+        assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.UMBRAL_ECHO.getId())));
+        assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.ASTRAL_ECHO.getId())));
+        assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.UMBRAL_ECHO.getId(), ChimeraTrait.ASTRAL_ECHO.getId())));
+    }
+
+    @Test
+    void genomeEffectsAndFusionsScaleWithStageEpAndSurgeOverclock() {
+        assertEquals(1.0D, ChimeraGenomeEffects.overclockMultiplier(false), 1.0e-6D);
+        assertEquals(1.25D, ChimeraGenomeEffects.overclockMultiplier(true), 1.0e-6D);
+
+        // Titan Carapace armor scaling + 25% Surge overclock
+        assertEquals(4.0D, ChimeraGenomeEffects.computeTitanArmor(1, false), 1.0e-6D);
+        assertEquals(12.0D, ChimeraGenomeEffects.computeTitanArmor(5, false), 1.0e-6D);
+        assertEquals(15.0D, ChimeraGenomeEffects.computeTitanArmor(5, true), 1.0e-6D);
+
+        // Dragonic Might & Arcane Core scaling
+        assertTrue(ChimeraGenomeEffects.computeDragonAttackBonus(5, false)
+                > ChimeraGenomeEffects.computeDragonAttackBonus(1, false));
+        assertEquals(ChimeraGenomeEffects.computeDragonAttackBonus(3, false) * 1.25D,
+                ChimeraGenomeEffects.computeDragonAttackBonus(3, true), 1.0e-6D);
+
+        assertEquals(0.25D, ChimeraGenomeEffects.computeArcaneMagiculeBonus(1, false), 1.0e-6D);
+        assertEquals(0.45D, ChimeraGenomeEffects.computeArcaneMagiculeBonus(5, false), 1.0e-6D);
+
+        // Living Fortress flat reduction
+        assertEquals(2.5D, ChimeraGenomeEffects.computeLivingFortressFlatReduction(1, false), 1.0e-6D);
+        assertEquals(4.5D, ChimeraGenomeEffects.computeLivingFortressFlatReduction(5, false), 1.0e-6D);
+        assertEquals(4.5D * 1.25D, ChimeraGenomeEffects.computeLivingFortressFlatReduction(5, true), 1.0e-6D);
+
+        // Calamity Sovereign hybrid spiritual ratio scales monotonically with EP and caps cleanly
+        double lowEp = ChimeraGenomeEffects.computeCalamitySovereignBonusRatio(1_000.0D, false);
+        double midEp = ChimeraGenomeEffects.computeCalamitySovereignBonusRatio(250_000.0D, false);
+        double highEp = ChimeraGenomeEffects.computeCalamitySovereignBonusRatio(5_000_000.0D, false);
+        assertEquals(0.12D, lowEp, 1.0e-6D);
+        assertTrue(midEp > lowEp && highEp >= midEp);
+        assertEquals(0.25D, highEp, 1.0e-6D);
+        assertEquals(0.25D * 1.25D, ChimeraGenomeEffects.computeCalamitySovereignBonusRatio(5_000_000.0D, true), 1.0e-6D);
+
+        // Fluid Nullifier halves debuff durations down to a 20-tick floor
+        assertEquals(15, ChimeraGenomeEffects.computeFluidNullifierDuration(15));
+        assertEquals(20, ChimeraGenomeEffects.computeFluidNullifierDuration(30));
+        assertEquals(100, ChimeraGenomeEffects.computeFluidNullifierDuration(200));
     }
 }

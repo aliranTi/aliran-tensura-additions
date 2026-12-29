@@ -26,6 +26,9 @@ public record ChimeraDataSyncPayload(
         String selectedRacialActiveId,
         int weaponKills,
         int bossKills,
+        int surgeRemainingTicks,
+        int activeCooldownRemainingTicks,
+        int combatLockRemainingTicks,
         boolean openGenomeScreen
 ) implements CustomPacketPayload {
 
@@ -48,10 +51,14 @@ public record ChimeraDataSyncPayload(
             String activeId = buf.readUtf(32);
             int weaponKills = buf.readVarInt();
             int bossKills = buf.readVarInt();
+            int surgeTicks = buf.readVarInt();
+            int activeCdTicks = buf.readVarInt();
+            int combatLockTicks = buf.readVarInt();
             boolean openScreen = buf.readBoolean();
             return new ChimeraDataSyncPayload(
                     progress, unlocked, disabledMob, equippedGenome,
-                    branchId, activeId, weaponKills, bossKills, openScreen
+                    branchId, activeId, weaponKills, bossKills,
+                    surgeTicks, activeCdTicks, combatLockTicks, openScreen
             );
         }
 
@@ -69,6 +76,9 @@ public record ChimeraDataSyncPayload(
             buf.writeUtf(payload.selectedRacialActiveId, 32);
             buf.writeVarInt(payload.weaponKills);
             buf.writeVarInt(payload.bossKills);
+            buf.writeVarInt(payload.surgeRemainingTicks);
+            buf.writeVarInt(payload.activeCooldownRemainingTicks);
+            buf.writeVarInt(payload.combatLockRemainingTicks);
             buf.writeBoolean(payload.openGenomeScreen);
         }
 
@@ -89,7 +99,13 @@ public record ChimeraDataSyncPayload(
         }
     };
 
-    public static ChimeraDataSyncPayload fromData(ChimeraData data, boolean openGenomeScreen) {
+    public static ChimeraDataSyncPayload fromData(
+            ChimeraData data,
+            int surgeRemainingTicks,
+            int activeCooldownRemainingTicks,
+            int combatLockRemainingTicks,
+            boolean openGenomeScreen
+    ) {
         return new ChimeraDataSyncPayload(
                 Map.copyOf(data.getAbsorptionProgressView()),
                 List.copyOf(data.getUnlockedTraitsView()),
@@ -99,6 +115,9 @@ public record ChimeraDataSyncPayload(
                 data.getSelectedRacialActive().getId(),
                 data.getWeaponKills(),
                 data.getBossKills(),
+                Math.max(0, surgeRemainingTicks),
+                Math.max(0, activeCooldownRemainingTicks),
+                Math.max(0, combatLockRemainingTicks),
                 openGenomeScreen
         );
     }

@@ -98,13 +98,29 @@ public final class AliAddonCommands {
                                 .then(Commands.literal("relics")
                                         .executes(ctx -> openProgressGui(ctx.getSource().getPlayerOrException(), 1)))
                         )
+                        .then(Commands.literal("chimera")
+                                .executes(ctx -> openChimeraGui(ctx.getSource().getPlayerOrException()))
+                        )
                         .then(AliAdminCommands.buildAdminNode())
         );
+    }
+
+    private static int openChimeraGui(ServerPlayer player) {
+        if (!ChimeraRaceHandler.isChimeraRace(player)) {
+            player.sendSystemMessage(Component.translatable("message.tensura_ali_addon.chimera_not_chimera")
+                    .withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        ModNetwork.syncChimeraData(player, true);
+        return 1;
     }
 
     private static int openProgressGui(ServerPlayer player, int initialTab) {
         ModNetwork.syncGatewayProgress(player);
         ModNetwork.syncAdaptationTriggers(player);
+        if (ChimeraRaceHandler.isChimeraRace(player)) {
+            ModNetwork.syncChimeraData(player, false);
+        }
         HudStatusSyncHandler.pushNow(player, true);
         ModNetwork.sendOpenProgressGui(player, initialTab);
         return 1;
@@ -116,7 +132,8 @@ public final class AliAddonCommands {
         if (AdapterRaceHandler.isAdapterRace(player)
                 || ConstructRaceHandler.isConstructRace(player)
                 || ShadowbornRaceHandler.isShadowbornRace(player)
-                || AstralRaceHandler.isAstralRace(player)) {
+                || AstralRaceHandler.isAstralRace(player)
+                || ChimeraRaceHandler.isChimeraRace(player)) {
             showRaceProgress(player, false);
         }
         showAdaptationProgress(player, false);

@@ -5,6 +5,7 @@ import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraGenomeEffects;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
@@ -190,6 +191,7 @@ public final class RelicEffectHandler {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_MP_REDUCTION.get() : 0.12D);
         }
         reduction += ConstructRaceHandler.getForgeSynergyReduction(entity);
+        reduction += ChimeraGenomeEffects.getForgeEchoReduction(entity);
         if (reduction <= 0.0D) {
             return baseCost;
         }
@@ -209,6 +211,7 @@ public final class RelicEffectHandler {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ARTIFICE_CD_REDUCTION.get() : 0.15D);
         }
         reduction += ConstructRaceHandler.getForgeSynergyReduction(entity);
+        reduction += ChimeraGenomeEffects.getForgeEchoReduction(entity);
         if (reduction <= 0.0D) {
             return baseSeconds;
         }
@@ -260,6 +263,7 @@ public final class RelicEffectHandler {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_MP_REDUCTION.get() : 0.08D);
         }
         reduction += ShadowbornRaceHandler.getShadowSynergyReduction(entity);
+        reduction += ChimeraGenomeEffects.getShadowEchoReduction(entity);
         double cost = baseCost * (1.0D - Math.min(0.75D, reduction));
         cost *= otherSkillsMpPenaltyMultiplier(mask);
         return Math.max(0.0D, cost);
@@ -278,6 +282,7 @@ public final class RelicEffectHandler {
             reduction = Math.max(reduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_WARP_CD_REDUCTION.get() : 0.10D);
         }
         reduction += ShadowbornRaceHandler.getShadowSynergyReduction(entity);
+        reduction += ChimeraGenomeEffects.getShadowEchoReduction(entity);
         if (reduction <= 0.0D) {
             return baseSeconds;
         }
@@ -294,6 +299,7 @@ public final class RelicEffectHandler {
             bonus = Math.max(bonus, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_SHADOW_AMBUSH_BONUS.get() : 0.05D);
         }
         bonus += ShadowbornRaceHandler.getShadowAmbushRacialBonus(entity);
+        bonus += ChimeraGenomeEffects.getEclipseAmbushBonus(entity);
         return Math.max(0.0D, bonus);
     }
 
@@ -341,7 +347,8 @@ public final class RelicEffectHandler {
         if ((mask & RelicBitmasks.BIT_CROWN) != 0) {
             relicReduction = Math.max(relicReduction, AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.RELIC_CROWN_ADAPTATION_HIT_REDUCTION.get() : 0.05D);
         }
-        double racialReduction = AdapterRaceHandler.getRacialHitReduction(entity);
+        double racialReduction = AdapterRaceHandler.getRacialHitReduction(entity)
+                + ChimeraGenomeEffects.getAdaptiveEchoHitReduction(entity);
         double totalReduction = Math.min(0.85D, relicReduction + racialReduction);
         if (totalReduction <= 0.0D) {
             return baseHits;

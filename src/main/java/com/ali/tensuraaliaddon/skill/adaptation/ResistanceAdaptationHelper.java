@@ -5,6 +5,7 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.HudStatusSyncHandler;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraGenomeEffects;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import com.ali.tensuraaliaddon.relic.RelicEffectHandler;
 import dev.architectury.registry.registries.Registrar;
@@ -397,9 +398,11 @@ public final class ResistanceAdaptationHelper {
                 }
                 ModNetwork.sendWheelSpin(entity, nullificationEvolved ? 4 : 2, true);
                 playCompleteSound(entity);
+                ChimeraGenomeEffects.onAdaptationProgress(entity, true);
             } else {
                 ModNetwork.sendWheelSpin(entity, 1, false);
                 playAdaptStepSound(entity);
+                ChimeraGenomeEffects.onAdaptationProgress(entity, false);
             }
 
             if (lastActionBar != null && AliAddonConfig.SEND_PROGRESS_ACTIONBAR.get()) {

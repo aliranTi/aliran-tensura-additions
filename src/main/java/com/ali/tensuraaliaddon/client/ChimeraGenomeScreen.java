@@ -1,0 +1,669 @@
+package com.ali.tensuraaliaddon.client;
+
+import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
+import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Dedicated 2-tab Spiritual Chimera Genome GUI opened via Shift + R, /aliran chimera,
+ * or the quick-access button inside AliranProgressScreen.
+ * - Tab 0 (Genome & Fusions): Active Genome Slots (1..5), 10 clickable Genome traits, and 6 Fusions (hidden as ??? until discovered).
+ * - Tab 1 (Mobility & R Active): 5 instant Mobility toggles (ON/OFF) and selector for all 7 R racial actives.
+ */
+public class ChimeraGenomeScreen extends Screen {
+    private static final ResourceLocation ICON_SYNTHESIS =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/intrinsic/chimeric_synthesis.png");
+    private static final ResourceLocation ICON_SHIFTING_FLESH =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/intrinsic/shifting_flesh.png");
+
+    private static final int WIN_W = 316;
+    private static final int WIN_H = 234;
+    private static final int TAB_W = 149;
+    private static final int TAB_H = 16;
+
+    // Shared layout constants so render() and mouseClicked() can never drift out of sync
+    private static final int SLOTS_Y_OFF = 63;
+    private static final int SLOT_W = 58;
+    private static final int SLOT_H = 16;
+    private static final int SLOT_GAP = 3;
+
+    private static final int TRAIT_GRID_Y_OFF = 84;
+    private static final int TRAIT_CARD_W = 150;
+    private static final int TRAIT_CARD_H = 17;
+    private static final int TRAIT_GAP_X = 4;
+    private static final int TRAIT_GAP_Y = 2;
+
+    private static final int MOB_COL_X_OFF = 6;
+    private static final int MOB_LIST_Y_OFF = 64;
+    private static final int MOB_CARD_W = 148;
+    private static final int MOB_CARD_H = 29;
+    private static final int MOB_GAP_Y = 3;
+
+    private static final int ACT_COL_X_OFF = 160;
+    private static final int ACT_LIST_Y_OFF = 64;
+    private static final int ACT_CARD_W = 150;
+    private static final int ACT_CARD_H = 20;
+    private static final int ACT_GAP_Y = 3;
+
+    // Dark Tensura slate + oxblood/bone Chimera accents
+    private static final int COL_BG = 0xF208111D;
+    private static final int COL_PANEL = 0xFF0E1B2B;
+    private static final int COL_CARD = 0xFF132236;
+    private static final int COL_CARD_HOVER = 0xFF1B304A;
+    private static final int COL_CARD_EQUIPPED = 0xFF2B1218;
+    private static final int COL_BORDER_OUTER = 0xFF5A1620;
+    private static final int COL_BORDER_INNER = 0xFF27425E;
+    private static final int COL_BORDER_ACTIVE = 0xFFD99A4E;
+    private static final int COL_BONE = 0xFFE2D6BC;
+
+    private static final List<ChimeraTrait> MOBILITY_TRAITS;
+    private static final List<ChimeraTrait> GENOME_TRAITS;
+
+    static {
+        List<ChimeraTrait> mob = new ArrayList<>();
+        List<ChimeraTrait> gen = new ArrayList<>();
+        for (ChimeraTrait trait : ChimeraTrait.values()) {
+            if (trait.isMobility()) {
+                mob.add(trait);
+            } else {
+                gen.add(trait);
+            }
+        }
+        MOBILITY_TRAITS = List.copyOf(mob);
+        GENOME_TRAITS = List.copyOf(gen);
+    }
+
+    private int activeTab = 0;
+    private int leftPos;
+    private int topPos;
+
+    public ChimeraGenomeScreen() {
+        super(Component.translatable("gui.tensura_ali_addon.chimera.title"));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.leftPos = (this.width - WIN_W) / 2;
+        this.topPos = (this.height - WIN_H) / 2;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_E) {
+            this.onClose();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_TAB) {
+            activeTab = (activeTab + 1) % 2;
+            playClick();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Render blur/dimming first, then crisp GUI panel above it (MC 1.21.1 Screen pattern)
+        this.renderBackground(g, mouseX, mouseY, partialTick);
+
+        Minecraft mc = Minecraft.getInstance();
+        int stage = mc.player != null ? Math.max(1, ChimeraRaceHandler.getChimeraStage(mc.player)) : 1;
+
+        // Window chrome
+        g.fill(leftPos - 1, topPos - 1, leftPos + WIN_W + 1, topPos + WIN_H + 1, COL_BORDER_OUTER);
+        g.fill(leftPos, topPos, leftPos + WIN_W, topPos + WIN_H, COL_BG);
+        drawBorder(g, leftPos + 2, topPos + 2, WIN_W - 4, WIN_H - 4, COL_BORDER_INNER);
+
+        renderHeader(g, stage);
+        renderTabs(g, mouseX, mouseY);
+
+        List<Component> hoveredTooltip = null;
+        if (activeTab == 0) {
+            hoveredTooltip = renderGenomeTab(g, stage, mouseX, mouseY);
+        } else {
+            hoveredTooltip = renderMobilityAndActiveTab(g, stage, mouseX, mouseY);
+        }
+
+        if (hoveredTooltip != null && !hoveredTooltip.isEmpty()) {
+            g.renderComponentTooltip(this.font, hoveredTooltip, mouseX, mouseY);
+        }
+    }
+
+    private void renderHeader(GuiGraphics g, int stage) {
+        int hx = leftPos + 6;
+        int hy = topPos + 6;
+        int hw = WIN_W - 12;
+        g.fill(hx, hy, hx + hw, hy + 24, COL_PANEL);
+        drawBorder(g, hx, hy, hw, 24, COL_BORDER_INNER);
+
+        g.blit(ICON_SYNTHESIS, hx + 4, hy + 4, 0, 0, 16, 16, 16, 16);
+
+        g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.title"),
+                hx + 24, hy + 3, COL_BONE, true);
+
+        ChimeraBranch branch = ChimeraGenomeClientState.getInheritedBranch();
+        int regenPct = (int) Math.round(ChimeraData.getPassiveRegenFactorForStage(stage) * 100.0D);
+        Component sub = Component.translatable(
+                "gui.tensura_ali_addon.chimera.subtitle",
+                stage,
+                Component.translatable(branch.getTranslationKey()),
+                ChimeraGenomeClientState.getWeaponKills(),
+                regenPct
+        );
+        g.drawString(this.font, trimText(sub.getString(), 200), hx + 24, hy + 13, 0xFF9BB4CC, false);
+
+        // Live Combat Lock badge on top-right
+        int combatTicks = ChimeraGenomeClientState.getCombatLockRemainingTicks();
+        Component badge;
+        int badgeBg;
+        int badgeText;
+        if (combatTicks > 0) {
+            int sec = Math.max(1, (combatTicks + 19) / 20);
+            badge = Component.translatable("gui.tensura_ali_addon.chimera.combat_lock", sec);
+            badgeBg = 0xFF4A1219;
+            badgeText = 0xFFFF8888;
+        } else {
+            badge = Component.translatable("gui.tensura_ali_addon.chimera.ready_swap");
+            badgeBg = 0xFF103126;
+            badgeText = 0xFF7BE8A6;
+        }
+        int bw = Math.min(76, this.font.width(badge) + 8);
+        int bx = hx + hw - bw - 4;
+        g.fill(bx, hy + 5, bx + bw, hy + 19, badgeBg);
+        drawBorder(g, bx, hy + 5, bw, 14, combatTicks > 0 ? 0xFFA62A34 : 0xFF287552);
+        g.drawCenteredString(this.font, trimText(badge.getString(), bw - 4), bx + bw / 2, hy + 8, badgeText);
+    }
+
+    private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
+        int ty = topPos + 33;
+        int t0x = leftPos + 6;
+        int t1x = t0x + TAB_W + 6;
+
+        drawTabButton(g, t0x, ty, TAB_W, TAB_H,
+                Component.translatable("gui.tensura_ali_addon.chimera.tab.genome"),
+                activeTab == 0, isInside(mouseX, mouseY, t0x, ty, TAB_W, TAB_H));
+        drawTabButton(g, t1x, ty, TAB_W, TAB_H,
+                Component.translatable("gui.tensura_ali_addon.chimera.tab.mobility_active"),
+                activeTab == 1, isInside(mouseX, mouseY, t1x, ty, TAB_W, TAB_H));
+    }
+
+    private void drawTabButton(GuiGraphics g, int x, int y, int w, int h, Component label, boolean selected, boolean hovered) {
+        int fill = selected ? COL_CARD_EQUIPPED : (hovered ? COL_CARD_HOVER : COL_PANEL);
+        int border = selected ? COL_BORDER_ACTIVE : COL_BORDER_INNER;
+        g.fill(x, y, x + w, y + h, fill);
+        drawBorder(g, x, y, w, h, border);
+        g.drawCenteredString(this.font, label, x + w / 2, y + 4, selected ? COL_BONE : 0xFF9BB4CC);
+    }
+
+    // ==================== Tab 0: Genome Slots (1..5), 10 Traits & 6 Fusions ====================
+
+    private List<Component> renderGenomeTab(GuiGraphics g, int stage, int mouseX, int mouseY) {
+        List<Component> tooltip = null;
+        int x0 = leftPos + 6;
+        int y0 = topPos + 53;
+        int slotCount = ChimeraData.getGenomeSlotsForStage(stage);
+        List<String> equipped = ChimeraGenomeClientState.getEquippedGenome();
+
+        // 1) Active Genome Slots bar (5 clickable squares)
+        g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slots_header", equipped.size(), slotCount),
+                x0 + 2, y0, 0xFFB8CCE0, false);
+
+        int slotsStartX = leftPos + 7;
+        int slotY = topPos + SLOTS_Y_OFF;
+        for (int i = 0; i < 5; i++) {
+            int sx = slotsStartX + i * (SLOT_W + SLOT_GAP);
+            boolean unlockedSlot = i < slotCount;
+            ChimeraTrait slotted = (i < equipped.size()) ? ChimeraTrait.fromId(equipped.get(i)) : null;
+            boolean slotHovered = isInside(mouseX, mouseY, sx, slotY, SLOT_W, SLOT_H);
+            int bg = slotted != null
+                    ? (slotHovered ? 0xFF421A22 : COL_CARD_EQUIPPED)
+                    : (unlockedSlot ? COL_PANEL : 0xFF0A1018);
+            int br = slotted != null
+                    ? (slotHovered ? 0xFFFF8888 : slotted.getAccentColor())
+                    : (unlockedSlot ? COL_BORDER_INNER : 0xFF202A36);
+            g.fill(sx, slotY, sx + SLOT_W, slotY + SLOT_H, bg);
+            drawBorder(g, sx, slotY, SLOT_W, SLOT_H, br);
+
+            if (slotted != null) {
+                String name = Component.translatable(slotted.getNameKey()).getString();
+                g.drawCenteredString(this.font, trimText(name, SLOT_W - 6), sx + SLOT_W / 2, slotY + 4, 0xFFF5ECE0);
+                if (slotHovered) {
+                    tooltip = buildTraitTooltip(slotted, true, true);
+                }
+            } else if (unlockedSlot) {
+                g.drawCenteredString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slot_empty"),
+                        sx + SLOT_W / 2, slotY + 4, 0xFF5D748C);
+            } else {
+                g.drawCenteredString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slot_locked", i + 1),
+                        sx + SLOT_W / 2, slotY + 4, 0xFF455363);
+            }
+        }
+
+        // 2) 10 Genome Traits (2 columns x 5 rows)
+        int gridY = topPos + TRAIT_GRID_Y_OFF;
+        for (int i = 0; i < GENOME_TRAITS.size(); i++) {
+            ChimeraTrait trait = GENOME_TRAITS.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int cx = x0 + col * (TRAIT_CARD_W + TRAIT_GAP_X);
+            int cy = gridY + row * (TRAIT_CARD_H + TRAIT_GAP_Y);
+
+            boolean unlocked = ChimeraGenomeClientState.isTraitUnlocked(trait);
+            boolean eq = ChimeraGenomeClientState.isGenomeEquipped(trait);
+            boolean hovered = isInside(mouseX, mouseY, cx, cy, TRAIT_CARD_W, TRAIT_CARD_H);
+
+            int bg = eq ? (hovered ? 0xFF3E1820 : COL_CARD_EQUIPPED)
+                    : (hovered && unlocked ? COL_CARD_HOVER : (unlocked ? COL_CARD : COL_PANEL));
+            int br = eq ? (hovered ? 0xFFFF8888 : COL_BORDER_ACTIVE)
+                    : (hovered ? 0xFF5A8BB8 : COL_BORDER_INNER);
+            g.fill(cx, cy, cx + TRAIT_CARD_W, cy + TRAIT_CARD_H, bg);
+            drawBorder(g, cx, cy, TRAIT_CARD_W, TRAIT_CARD_H, br);
+
+            // Color square indicator on left
+            g.fill(cx + 3, cy + 3, cx + 8, cy + TRAIT_CARD_H - 3, unlocked ? trait.getAccentColor() : 0xFF344150);
+
+            String name = Component.translatable(trait.getNameKey()).getString();
+            int nameColor = eq ? 0xFFFFE6B8 : (unlocked ? 0xFFE3EEF8 : 0xFF6B7E91);
+            g.drawString(this.font, trimText(name, 104), cx + 11, cy + 5, nameColor, false);
+
+            if (eq) {
+                g.drawString(this.font, "ON", cx + TRAIT_CARD_W - 18, cy + 5, 0xFF7BE8A6, false);
+            } else if (unlocked) {
+                g.drawString(this.font, "+", cx + TRAIT_CARD_W - 10, cy + 5, 0xFF5CF2FF, false);
+            } else {
+                int cur = ChimeraGenomeClientState.getAbsorptionProgress(trait);
+                int req = trait.getRequiredAbsorptions();
+                String prog = cur + "/" + req;
+                g.drawString(this.font, prog, cx + TRAIT_CARD_W - this.font.width(prog) - 4, cy + 5, 0xFF6B7E91, false);
+                int barW = TRAIT_CARD_W - 6;
+                int fillW = Math.min(barW, (int) Math.round(barW * (cur / (double) Math.max(1, req))));
+                if (fillW > 0) {
+                    g.fill(cx + 3, cy + TRAIT_CARD_H - 2, cx + 3 + fillW, cy + TRAIT_CARD_H - 1, trait.getAccentColor());
+                }
+            }
+
+            if (hovered) {
+                tooltip = buildTraitTooltip(trait, unlocked, eq);
+            }
+        }
+
+        // 3) 6 Automatic Fusions footer (3 columns x 2 rows) — hidden as "???" until discovered!
+        int fusHeaderY = gridY + 5 * (TRAIT_CARD_H + TRAIT_GAP_Y) + 2;
+        List<ChimeraFusion> activeFusions = ChimeraGenomeClientState.getActiveFusions(stage);
+        int maxFus = ChimeraData.getMaxFusionsForStage(stage);
+        g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.fusions_header", activeFusions.size(), maxFus),
+                x0 + 2, fusHeaderY, 0xFFD9B26F, false);
+
+        int fusY = fusHeaderY + 10;
+        int fw = 99;
+        int fh = 16;
+        int fGapX = 3;
+        int fGapY = 3;
+        ChimeraFusion[] allFusions = ChimeraFusion.values();
+        for (int i = 0; i < allFusions.length; i++) {
+            ChimeraFusion fus = allFusions[i];
+            int col = i % 3;
+            int row = i / 3;
+            int fx = x0 + col * (fw + fGapX);
+            int fy = fusY + row * (fh + fGapY);
+
+            boolean discovered = ChimeraGenomeClientState.isFusionDiscovered(fus);
+            boolean active = activeFusions.contains(fus);
+            boolean hovered = isInside(mouseX, mouseY, fx, fy, fw, fh);
+
+            int bg = active ? 0xFF3A1822 : (discovered ? COL_CARD : 0xFF0A111A);
+            int br = active ? COL_BORDER_ACTIVE : (discovered ? 0xFF3E5A78 : 0xFF1C2938);
+            g.fill(fx, fy, fx + fw, fy + fh, bg);
+            drawBorder(g, fx, fy, fw, fh, br);
+
+            if (!discovered) {
+                g.drawCenteredString(this.font, "???", fx + fw / 2, fy + 4, 0xFF56687A);
+            } else {
+                String fname = Component.translatable(fus.getNameKey()).getString();
+                g.drawCenteredString(this.font, trimText(fname, fw - 6), fx + fw / 2, fy + 4,
+                        active ? 0xFFFFE599 : 0xFFB8CCE0);
+            }
+
+            if (hovered) {
+                tooltip = buildFusionTooltip(fus, discovered, active, maxFus);
+            }
+        }
+
+        return tooltip;
+    }
+
+    // ==================== Tab 1: 5 Mobility Toggles & 7 R Racial Actives ====================
+
+    private List<Component> renderMobilityAndActiveTab(GuiGraphics g, int stage, int mouseX, int mouseY) {
+        List<Component> tooltip = null;
+        int leftX = leftPos + MOB_COL_X_OFF;
+        int rightX = leftPos + ACT_COL_X_OFF;
+        int y0 = topPos + 53;
+
+        // Left column: 5 Permanent Mobility Traits (instant ON/OFF)
+        g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.mobility_header"),
+                leftX + 2, y0, 0xFF7BE8C0, false);
+
+        int mY = topPos + MOB_LIST_Y_OFF;
+        for (int i = 0; i < MOBILITY_TRAITS.size(); i++) {
+            ChimeraTrait trait = MOBILITY_TRAITS.get(i);
+            int cy = mY + i * (MOB_CARD_H + MOB_GAP_Y);
+            boolean unlocked = ChimeraGenomeClientState.isTraitUnlocked(trait);
+            boolean active = ChimeraGenomeClientState.isMobilityActive(trait);
+            boolean hovered = isInside(mouseX, mouseY, leftX, cy, MOB_CARD_W, MOB_CARD_H);
+
+            int bg = active ? 0xFF122C27 : (hovered && unlocked ? COL_CARD_HOVER : (unlocked ? COL_CARD : COL_PANEL));
+            int br = active ? 0xFF3EC498 : (hovered ? 0xFF5A8BB8 : COL_BORDER_INNER);
+            g.fill(leftX, cy, leftX + MOB_CARD_W, cy + MOB_CARD_H, bg);
+            drawBorder(g, leftX, cy, MOB_CARD_W, MOB_CARD_H, br);
+
+            g.fill(leftX + 3, cy + 3, leftX + 7, cy + MOB_CARD_H - 3, unlocked ? trait.getAccentColor() : 0xFF344150);
+
+            String name = Component.translatable(trait.getNameKey()).getString();
+            g.drawString(this.font, trimText(name, 96), leftX + 10, cy + 9, unlocked ? 0xFFE6F2FC : 0xFF6B7E91, false);
+
+            if (unlocked) {
+                int pillX = leftX + MOB_CARD_W - 31;
+                int pillBg = active ? 0xFF1A5A42 : 0xFF4A1820;
+                g.fill(pillX, cy + 8, pillX + 26, cy + 20, pillBg);
+                drawBorder(g, pillX, cy + 8, 26, 12, active ? 0xFF55E0A6 : 0xFFB83D4A);
+                g.drawCenteredString(this.font, active ? "ON" : "OFF", pillX + 13, cy + 10,
+                        active ? 0xFF9EFFCC : 0xFFFF9EA6);
+            } else {
+                int cur = ChimeraGenomeClientState.getAbsorptionProgress(trait);
+                int req = trait.getRequiredAbsorptions();
+                String prog = cur + "/" + req;
+                g.drawString(this.font, prog, leftX + MOB_CARD_W - this.font.width(prog) - 5, cy + 6, 0xFF6B7E91, false);
+                int barW = MOB_CARD_W - 14;
+                g.fill(leftX + 10, cy + MOB_CARD_H - 6, leftX + 10 + barW, cy + MOB_CARD_H - 4, 0xFF1C2938);
+                int fillW = Math.min(barW, (int) Math.round(barW * (cur / (double) Math.max(1, req))));
+                if (fillW > 0) {
+                    g.fill(leftX + 10, cy + MOB_CARD_H - 6, leftX + 10 + fillW, cy + MOB_CARD_H - 4, trait.getAccentColor());
+                }
+            }
+
+            if (hovered) {
+                tooltip = buildTraitTooltip(trait, unlocked, active);
+            }
+        }
+
+        // Right column: 7 Selectable R Racial Actives
+        int cdTicks = ChimeraGenomeClientState.getActiveCooldownRemainingTicks();
+        Component activeHeader = cdTicks > 0
+                ? Component.translatable("gui.tensura_ali_addon.chimera.actives_header_cd", Math.max(1, (cdTicks + 19) / 20))
+                : Component.translatable("gui.tensura_ali_addon.chimera.actives_header");
+        g.drawString(this.font, trimText(activeHeader.getString(), ACT_CARD_W), rightX + 2, y0,
+                cdTicks > 0 ? 0xFFFFA066 : 0xFFFFD67A, false);
+
+        int aY = topPos + ACT_LIST_Y_OFF;
+        ChimeraRacialActive selected = ChimeraGenomeClientState.getSelectedRacialActive();
+        ChimeraRacialActive[] allActives = ChimeraRacialActive.values();
+        for (int i = 0; i < allActives.length; i++) {
+            ChimeraRacialActive act = allActives[i];
+            int cy = aY + i * (ACT_CARD_H + ACT_GAP_Y);
+            ChimeraTrait reqTrait = act.getRequiredTrait();
+            boolean unlocked = reqTrait == null || ChimeraGenomeClientState.isTraitUnlocked(reqTrait);
+            boolean isSel = act == selected;
+            boolean hovered = isInside(mouseX, mouseY, rightX, cy, ACT_CARD_W, ACT_CARD_H);
+
+            int bg = isSel ? COL_CARD_EQUIPPED : (hovered && unlocked ? COL_CARD_HOVER : (unlocked ? COL_CARD : COL_PANEL));
+            int br = isSel ? COL_BORDER_ACTIVE : (hovered ? 0xFF5A8BB8 : COL_BORDER_INNER);
+            g.fill(rightX, cy, rightX + ACT_CARD_W, cy + ACT_CARD_H, bg);
+            drawBorder(g, rightX, cy, ACT_CARD_W, ACT_CARD_H, br);
+
+            if (isSel) {
+                g.blit(ICON_SHIFTING_FLESH, rightX + 3, cy + 3, 0, 0, 14, 14, 14, 14);
+            } else {
+                g.fill(rightX + 4, cy + 4, rightX + 10, cy + ACT_CARD_H - 4,
+                        unlocked ? (reqTrait != null ? reqTrait.getAccentColor() : 0xFFE2D6BC) : 0xFF344150);
+            }
+
+            String name = Component.translatable(act.getNameKey()).getString();
+            int textX = isSel ? (rightX + 20) : (rightX + 14);
+            g.drawString(this.font, trimText(name, isSel ? 98 : 110), textX, cy + 6,
+                    isSel ? 0xFFFFE599 : (unlocked ? 0xFFE3EEF8 : 0xFF6B7E91), false);
+
+            if (isSel) {
+                g.drawString(this.font, "[R]", rightX + ACT_CARD_W - 20, cy + 6, 0xFFFFD066, false);
+            } else if (!unlocked) {
+                g.drawString(this.font, "X", rightX + ACT_CARD_W - 11, cy + 6, 0xFF7A444C, false);
+            }
+
+            if (hovered) {
+                tooltip = buildActiveTooltip(act, stage, unlocked, isSel, cdTicks > 0);
+            }
+        }
+
+        return tooltip;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        int mx = (int) mouseX;
+        int my = (int) mouseY;
+
+        // Tab switching
+        int ty = topPos + 33;
+        int t0x = leftPos + 6;
+        int t1x = t0x + TAB_W + 6;
+        if (isInside(mx, my, t0x, ty, TAB_W, TAB_H)) {
+            if (activeTab != 0) {
+                activeTab = 0;
+                playClick();
+            }
+            return true;
+        }
+        if (isInside(mx, my, t1x, ty, TAB_W, TAB_H)) {
+            if (activeTab != 1) {
+                activeTab = 1;
+                playClick();
+            }
+            return true;
+        }
+
+        if (activeTab == 0) {
+            // 1) Click an occupied Active Genome Slot box to unequip it directly
+            int slotsStartX = leftPos + 7;
+            int slotY = topPos + SLOTS_Y_OFF;
+            List<String> equipped = ChimeraGenomeClientState.getEquippedGenome();
+            for (int i = 0; i < Math.min(5, equipped.size()); i++) {
+                int sx = slotsStartX + i * (SLOT_W + SLOT_GAP);
+                if (isInside(mx, my, sx, slotY, SLOT_W, SLOT_H)) {
+                    ChimeraTrait slotted = ChimeraTrait.fromId(equipped.get(i));
+                    if (slotted != null) {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleGenomeSlot(slotted.getId()));
+                        playClick();
+                    }
+                    return true;
+                }
+            }
+
+            // 2) Click any unlocked Genome Trait card to equip / unequip
+            int x0 = leftPos + 6;
+            int gridY = topPos + TRAIT_GRID_Y_OFF;
+            for (int i = 0; i < GENOME_TRAITS.size(); i++) {
+                ChimeraTrait trait = GENOME_TRAITS.get(i);
+                int cx = x0 + (i % 2) * (TRAIT_CARD_W + TRAIT_GAP_X);
+                int cy = gridY + (i / 2) * (TRAIT_CARD_H + TRAIT_GAP_Y);
+                if (isInside(mx, my, cx, cy, TRAIT_CARD_W, TRAIT_CARD_H)) {
+                    if (ChimeraGenomeClientState.isTraitUnlocked(trait)) {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleGenomeSlot(trait.getId()));
+                        playClick();
+                    }
+                    return true;
+                }
+            }
+        } else {
+            int leftX = leftPos + MOB_COL_X_OFF;
+            int rightX = leftPos + ACT_COL_X_OFF;
+
+            // Mobility toggles
+            int mY = topPos + MOB_LIST_Y_OFF;
+            for (int i = 0; i < MOBILITY_TRAITS.size(); i++) {
+                ChimeraTrait trait = MOBILITY_TRAITS.get(i);
+                int cy = mY + i * (MOB_CARD_H + MOB_GAP_Y);
+                if (isInside(mx, my, leftX, cy, MOB_CARD_W, MOB_CARD_H)) {
+                    if (ChimeraGenomeClientState.isTraitUnlocked(trait)) {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleMobility(trait.getId()));
+                        playClick();
+                    }
+                    return true;
+                }
+            }
+
+            // R Active selector
+            int aY = topPos + ACT_LIST_Y_OFF;
+            ChimeraRacialActive[] allActives = ChimeraRacialActive.values();
+            for (int i = 0; i < allActives.length; i++) {
+                ChimeraRacialActive act = allActives[i];
+                int cy = aY + i * (ACT_CARD_H + ACT_GAP_Y);
+                if (isInside(mx, my, rightX, cy, ACT_CARD_W, ACT_CARD_H)) {
+                    ChimeraTrait req = act.getRequiredTrait();
+                    boolean unlocked = req == null || ChimeraGenomeClientState.isTraitUnlocked(req);
+                    if (unlocked && act != ChimeraGenomeClientState.getSelectedRacialActive()) {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.selectRacialActive(act.getId()));
+                        playClick();
+                    }
+                    return true;
+                }
+            }
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    // ==================== Tooltip Builders ====================
+
+    private List<Component> buildTraitTooltip(ChimeraTrait trait, boolean unlocked, boolean activeOrEquipped) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(trait.getNameKey())
+                .withStyle(activeOrEquipped ? ChatFormatting.GOLD : (unlocked ? ChatFormatting.AQUA : ChatFormatting.GRAY)));
+        lines.add(Component.translatable(trait.getDescKey()).withStyle(ChatFormatting.WHITE));
+        if (!unlocked) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.progress",
+                    ChimeraGenomeClientState.getAbsorptionProgress(trait), trait.getRequiredAbsorptions())
+                    .withStyle(ChatFormatting.YELLOW));
+        } else if (trait.isGenome()) {
+            if (ChimeraGenomeClientState.getCombatLockRemainingTicks() > 0) {
+                int sec = Math.max(1, (ChimeraGenomeClientState.getCombatLockRemainingTicks() + 19) / 20);
+                lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.combat_locked", sec)
+                        .withStyle(ChatFormatting.RED));
+            } else {
+                lines.add(Component.translatable(activeOrEquipped
+                                ? "gui.tensura_ali_addon.chimera.tooltip.click_unequip"
+                                : "gui.tensura_ali_addon.chimera.tooltip.click_equip")
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        } else {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.click_toggle")
+                    .withStyle(ChatFormatting.GREEN));
+        }
+        return lines;
+    }
+
+    private List<Component> buildFusionTooltip(ChimeraFusion fus, boolean discovered, boolean active, int maxFusions) {
+        List<Component> lines = new ArrayList<>();
+        if (!discovered) {
+            lines.add(Component.literal("???").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.fusion_undiscovered")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+            return lines;
+        }
+        lines.add(Component.translatable(fus.getNameKey())
+                .withStyle(active ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.translatable(fus.getDescKey()).withStyle(ChatFormatting.WHITE));
+        lines.add(formatFusionIngredient(fus.getFirst()));
+        lines.add(formatFusionIngredient(fus.getSecond()));
+        if (maxFusions <= 0) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.fusion_stage_req")
+                    .withStyle(ChatFormatting.RED));
+        } else if (active) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.fusion_active")
+                    .withStyle(ChatFormatting.GREEN));
+        }
+        return lines;
+    }
+
+    private Component formatFusionIngredient(ChimeraTrait trait) {
+        boolean eq = ChimeraGenomeClientState.isGenomeEquipped(trait);
+        boolean unl = ChimeraGenomeClientState.isTraitUnlocked(trait);
+        ChatFormatting fmt = eq ? ChatFormatting.GREEN : (unl ? ChatFormatting.AQUA : ChatFormatting.RED);
+        String prefix = eq ? "[+] " : (unl ? "[o] " : "[x] ");
+        return Component.literal(prefix).append(Component.translatable(trait.getNameKey())).withStyle(fmt);
+    }
+
+    private List<Component> buildActiveTooltip(ChimeraRacialActive act, int stage, boolean unlocked, boolean selected, boolean onCooldown) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(act.getNameKey())
+                .withStyle(selected ? ChatFormatting.GOLD : (unlocked ? ChatFormatting.AQUA : ChatFormatting.GRAY)));
+        lines.add(Component.translatable(act.getDescKey()).withStyle(ChatFormatting.WHITE));
+        int mpCost = (int) Math.round(act.getBaseMpCost() * (1.0D + (stage - 1) * 0.25D));
+        lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.active_stats",
+                mpCost, act.getCooldownSeconds()).withStyle(ChatFormatting.GRAY));
+        if (!unlocked && act.getRequiredTrait() != null) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.active_req",
+                    Component.translatable(act.getRequiredTrait().getNameKey())).withStyle(ChatFormatting.RED));
+        } else if (selected) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.active_selected")
+                    .withStyle(ChatFormatting.GOLD));
+        } else if (onCooldown) {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.active_wait_cd")
+                    .withStyle(ChatFormatting.RED));
+        } else {
+            lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.click_select_active")
+                    .withStyle(ChatFormatting.GREEN));
+        }
+        return lines;
+    }
+
+    // ==================== Utilities ====================
+
+    private void playClick() {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    private String trimText(String text, int maxPx) {
+        if (this.font.width(text) <= maxPx) {
+            return text;
+        }
+        return this.font.plainSubstrByWidth(text, Math.max(4, maxPx - 6)) + "..";
+    }
+
+    private static boolean isInside(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private static void drawBorder(GuiGraphics g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y, x + 1, y + h, color);
+        g.fill(x + w - 1, y, x + w, y + h, color);
+    }
+}

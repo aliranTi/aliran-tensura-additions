@@ -1,5 +1,42 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.2 — Spiritual Chimera (Part 3: Chimera Genome GUI, 10 Genome Traits, 6 Automatic Fusions & HUD) (English — for CurseForge)
+
+### Added
+
+- **Dedicated Chimera Genome GUI (`ChimeraGenomeScreen`, 2 Tabs — opened via `Shift + R`, `/aliran chimera`, or the quick `Genome` button in `AliranProgressScreen`):**
+  - **Tab 1 — `Genome & Fusions`:** Manage active **Genome Slots (`1..5` by Stage)** with an out-of-combat swap lock (`10s` default, configurable via `genomeSwapCombatLockSeconds`), inspect absorption progress on all **10 equippable Genome Traits**, and track all **6 Automatic Fusions** (hidden as `???` until at least 1 component trait is unlocked).
+  - **Tab 2 — `Mobility & R Active`:** Instant ON/OFF toggles for all **5 Permanent Mobility Traits** (even in combat) and free switching between all **7 `R` Racial Actives** whenever the current `R` active is off cooldown.
+- **Full Runtime Implementation of All 10 Genome Traits (+25% Overclock during Chimeric Surge):**
+  - **6 Biological Traits:** *Titan Carapace* (Armor, Toughness, Knockback Resistance, physical mitigation), *Venomous Fangs* (toxic/corrosive hits + bonus damage vs afflicted), *Vampiric Hunger* (amplified HP/SHP Siphon & Lethal Harvest), *Arcane Core* (Max Magicule, Chant Speed, reduced magic costs), *Dragonic Might* (Attack Damage, Max Aura, boss bonus), and *Slime Elasticity* (blunt/physical softening + projectile deflection).
+  - **4 Dual-Effect Addon Race Echoes:** *Adaptive Echo* (adaptation hit reduction + mitigation), *Magisteel Echo* (Armor/SHP + Forge/Artifice MP & CD reduction), *Umbral Echo* (natural dodge + Shadow/Possession MP & CD reduction), and *Astral Echo* (Magicule & Chant Speed scaling under open skies).
+- **Full Runtime Implementation of All 6 Automatic Fusion Synergies (`0 / 1 / 1 / 2 / 3` active cap by Stage):**
+  - *Eclipse Resonance* (Umbral + Astral), *Predatory Evolution* (Adaptive + Vampiric), *Living Fortress* (Titan + Magisteel), *Calamity Sovereign* (Dragonic + Arcane), *Abyssal Stalker* (Umbral + Venomous), and *Fluid Nullifier* (Slime + Adaptive).
+- **Dynamic HUD & Progress GUI Integration:**
+  - Added two dynamic HUD pills to `AliranHudOverlay` (**Chimeric Surge** countdown bar and **`R` Active Cooldown** pill), individually toggleable in `[hud_and_gui]` (`hudShowChimeraSurge`, `hudShowChimeraActiveCd`).
+  - Integrated Spiritual Chimera into `AliranProgressScreen` (5-stage race card, live evolution checklist, and quick `Genome` shortcut) and added `/aliran chimera`.
+  - Bumped network protocol to `"11"` with authoritative C2S `ChimeraActionPayload` and live client timer sync.
+
+---
+
+## v2.0.2 — Quimera Espiritual (Entrega 3: GUI de Genoma, 10 Traços de Genoma, 6 Fusões Automáticas e HUD) (Português)
+
+### Adicionado
+
+- **GUI Dedicada do Genoma Quimérico (`ChimeraGenomeScreen`, 2 Abas — aberta por `Shift + R`, `/aliran chimera` ou pelo botão `Genoma` na `AliranProgressScreen`):**
+  - **Aba 1 — `Genoma & Fusões`:** gerenciamento dos **Slots de Genoma (`1..5` por Estágio)** com trava fora de combate (`10s` padrão, configurável em `genomeSwapCombatLockSeconds`), progresso de absorção dos **10 Traços de Genoma** e painel das **6 Fusões Automáticas** (ocultas como `???` até desbloquear ao menos 1 traço componente).
+  - **Aba 2 — `Mobilidade & R`:** botões instantâneos ON/OFF para os **5 Traços de Mobilidade** (mesmo em combate) e troca livre das **7 Habilidades Ativas do `R`** sempre que não estiverem em recarga.
+- **Implementação Completa dos 10 Traços de Genoma (+25% em Overclock durante Surto Quimérico):**
+  - **6 Traços Biológicos:** *Carapaça Titânica*, *Presas Peçonhentas*, *Fome Vampírica*, *Núcleo Arcano*, *Vigor Dracônico* e *Elasticidade de Slime*.
+  - **4 Ecos Duplos das Raças do Addon:** *Eco Adaptativo*, *Eco de Magisteel*, *Eco Umbral* e *Eco Astral* (efeito próprio + sinergia direta com a linha de skills correspondente).
+- **Implementação Completa das 6 Fusões Automáticas (`0 / 1 / 1 / 2 / 3` simultâneas por Estágio):**
+  - *Ressonância do Eclipse*, *Evolução Predatória*, *Fortaleza Viva*, *Soberano da Calamidade*, *Predador Abissal* e *Anulador Fluido*.
+- **HUD Dinâmica & Integração na GUI de Progresso:**
+  - Dois novos indicadores dinâmicos no `AliranHudOverlay` (**Surto Quimérico** e **Recarga da Ativa do `R`**), configuráveis em `[hud_and_gui]` (`hudShowChimeraSurge`, `hudShowChimeraActiveCd`).
+  - Cartão da Quimera Espiritual (`5` estágios), checklist vivo de evolução e atalho `Genoma` na `AliranProgressScreen`, além do comando `/aliran chimera` e protocolo de rede `"11"` com pacote C2S `ChimeraActionPayload`.
+
+---
+
 ## v2.0.1 — Spiritual Chimera (Part 2: Shifting Flesh — Living Blade, Carapace & Claw) (English — for CurseForge)
 
 ### Added

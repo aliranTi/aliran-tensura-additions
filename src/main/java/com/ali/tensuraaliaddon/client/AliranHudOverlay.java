@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -35,6 +36,10 @@ public final class AliranHudOverlay {
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/unique/adaptive_resistance.png");
     private static final ResourceLocation ICON_ADAPT_ULT =
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/ultimate/lord_of_adaptation.png");
+    private static final ResourceLocation ICON_CHIMERA_SYNTHESIS =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/intrinsic/chimeric_synthesis.png");
+    private static final ResourceLocation ICON_SHIFTING_FLESH =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/skill/intrinsic/shifting_flesh.png");
 
     private record HudPill(
             ResourceLocation icon,
@@ -48,6 +53,7 @@ public final class AliranHudOverlay {
     }
 
     private static int lastBuiltVersion = Integer.MIN_VALUE;
+    private static int lastChimeraVersion = Integer.MIN_VALUE;
     private static String lastLangCode = "";
     private static List<HudPill> cachedPills = List.of();
     private static int cachedTotalWidth = 0;
@@ -59,6 +65,13 @@ public final class AliranHudOverlay {
         event.registerAbove(VanillaGuiLayers.HOTBAR, LAYER_ID, AliranHudOverlay::render);
     }
 
+    private static boolean hasActiveChimeraHudStatus() {
+        boolean showSurge = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_CHIMERA_SURGE.get();
+        boolean showActiveCd = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_CHIMERA_ACTIVE_CD.get();
+        return (showSurge && ChimeraGenomeClientState.getSurgeRemainingTicks() > 0)
+                || (showActiveCd && ChimeraGenomeClientState.getActiveCooldownRemainingTicks() > 0);
+    }
+
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) {
@@ -67,16 +80,18 @@ public final class AliranHudOverlay {
         if (AliAddonConfig.SPEC.isLoaded() && !AliAddonConfig.HUD_OVERLAY_ENABLED.get()) {
             return;
         }
-        if (!HudStatusClientState.hasAnyActiveStatus()) {
+        if (!HudStatusClientState.hasAnyActiveStatus() && !hasActiveChimeraHudStatus()) {
             return;
         }
 
         Font font = mc.font;
         int stateVersion = HudStatusClientState.getVersion();
+        int chimeraVersion = ChimeraGenomeClientState.getVersion();
         String langCode = mc.getLanguageManager().getSelected();
-        if (stateVersion != lastBuiltVersion || !langCode.equals(lastLangCode)) {
+        if (stateVersion != lastBuiltVersion || chimeraVersion != lastChimeraVersion || !langCode.equals(lastLangCode)) {
             rebuildCache(font);
             lastBuiltVersion = stateVersion;
+            lastChimeraVersion = chimeraVersion;
             lastLangCode = langCode;
         }
 
@@ -174,6 +189,43 @@ public final class AliranHudOverlay {
                     isNull ? 0xFFFFE89A : 0xFFA8F8FF,
                     ratio,
                     isNull ? 0xFFE8B430 : 0xFF3DC262
+            ));
+        }
+
+        boolean showChimeraSurge = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_CHIMERA_SURGE.get();
+        int surgeTicks = ChimeraGenomeClientState.getSurgeRemainingTicks();
+        if (showChimeraSurge && surgeTicks > 0) {
+            String label = Component.translatable("hud.tensura_ali_addon.chimera_surge",
+                    formatTenthsSeconds(surgeTicks)).getString();
+            float ratio = Math.max(0.0F, Math.min(1.0F, surgeTicks / 200.0F));
+            list.add(new HudPill(
+                    ICON_CHIMERA_SYNTHESIS,
+                    label,
+                    measurePillWidth(font, label),
+                    0xFFD96448,
+                    0xFFFFDEC2,
+                    ratio,
+                    0xFFE84A3A
+            ));
+        }
+
+        boolean showChimeraCd = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.HUD_SHOW_CHIMERA_ACTIVE_CD.get();
+        int activeCdTicks = ChimeraGenomeClientState.getActiveCooldownRemainingTicks();
+        if (showChimeraCd && activeCdTicks > 0) {
+            ChimeraRacialActive active = ChimeraGenomeClientState.getSelectedRacialActive();
+            String activeName = shortenSkillName(Component.translatable(active.getNameKey()).getString());
+            String label = Component.translatable("hud.tensura_ali_addon.chimera_active_cd",
+                    activeName, formatTenthsSeconds(activeCdTicks)).getString();
+            float maxTicks = Math.max(20.0F, active.getCooldownSeconds() * 20.0F);
+            float ratio = Math.max(0.0F, Math.min(1.0F, activeCdTicks / maxTicks));
+            list.add(new HudPill(
+                    ICON_SHIFTING_FLESH,
+                    label,
+                    measurePillWidth(font, label),
+                    0xFFA63A48,
+                    0xFFE8D8C8,
+                    ratio,
+                    0xFFD99A4E
             ));
         }
 

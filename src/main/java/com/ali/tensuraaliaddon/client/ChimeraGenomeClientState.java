@@ -26,6 +26,10 @@ public final class ChimeraGenomeClientState {
     private static volatile ChimeraRacialActive selectedRacialActive = ChimeraRacialActive.PREDATORY_LUNGE;
     private static volatile int weaponKills = 0;
     private static volatile int bossKills = 0;
+    private static volatile int surgeRemainingTicks = 0;
+    private static volatile int activeCooldownRemainingTicks = 0;
+    private static volatile int combatLockRemainingTicks = 0;
+    private static volatile int version = 0;
 
     private ChimeraGenomeClientState() {
     }
@@ -42,6 +46,10 @@ public final class ChimeraGenomeClientState {
         selectedRacialActive = ChimeraRacialActive.fromId(payload.selectedRacialActiveId());
         weaponKills = Math.max(0, payload.weaponKills());
         bossKills = Math.max(0, payload.bossKills());
+        surgeRemainingTicks = Math.max(0, payload.surgeRemainingTicks());
+        activeCooldownRemainingTicks = Math.max(0, payload.activeCooldownRemainingTicks());
+        combatLockRemainingTicks = Math.max(0, payload.combatLockRemainingTicks());
+        version++;
     }
 
     public static void clear() {
@@ -53,6 +61,29 @@ public final class ChimeraGenomeClientState {
         selectedRacialActive = ChimeraRacialActive.PREDATORY_LUNGE;
         weaponKills = 0;
         bossKills = 0;
+        surgeRemainingTicks = 0;
+        activeCooldownRemainingTicks = 0;
+        combatLockRemainingTicks = 0;
+        version++;
+    }
+
+    public static void tickDown() {
+        boolean changed = false;
+        if (surgeRemainingTicks > 0) {
+            surgeRemainingTicks--;
+            changed = true;
+        }
+        if (activeCooldownRemainingTicks > 0) {
+            activeCooldownRemainingTicks--;
+            changed = true;
+        }
+        if (combatLockRemainingTicks > 0) {
+            combatLockRemainingTicks--;
+            changed = true;
+        }
+        if (changed) {
+            version++;
+        }
     }
 
     public static int getAbsorptionProgress(ChimeraTrait trait) {
@@ -100,5 +131,33 @@ public final class ChimeraGenomeClientState {
 
     public static int getBossKills() {
         return bossKills;
+    }
+
+    public static int getSurgeRemainingTicks() {
+        return surgeRemainingTicks;
+    }
+
+    public static int getActiveCooldownRemainingTicks() {
+        return activeCooldownRemainingTicks;
+    }
+
+    public static int getCombatLockRemainingTicks() {
+        return combatLockRemainingTicks;
+    }
+
+    public static int getVersion() {
+        return version;
+    }
+
+    public static boolean isFusionDiscovered(ChimeraFusion fusion) {
+        return fusion != null && fusion.isDiscovered(unlockedTraits);
+    }
+
+    public static boolean isGenomeEquipped(ChimeraTrait trait) {
+        return trait != null && equippedGenome.contains(trait.getId());
+    }
+
+    public static int getAvailableFusionCount() {
+        return ChimeraFusion.countAvailableFusions(unlockedTraits);
     }
 }

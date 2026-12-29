@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.1", props.getProperty("mod_version"));
+        assertEquals("2.0.2", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -255,6 +255,21 @@ class Tier1GatewayDataValidationTest {
                 "item.tensura_ali_addon.chimeric_blade.tier_5",
                 "item.tensura_ali_addon.chimeric_claw",
                 "item.tensura_ali_addon.chimeric_carapace_chestplate",
+                "gui.tensura_ali_addon.chimera.title",
+                "gui.tensura_ali_addon.chimera.tab.genome",
+                "gui.tensura_ali_addon.chimera.tab.mobility_active",
+                "gui.tensura_ali_addon.chimera.tooltip.fusion_undiscovered",
+                "gui.tensura_ali_addon.open_genome",
+                "gui.tensura_ali_addon.race.chimera_summary",
+                "hud.tensura_ali_addon.chimera_surge",
+                "hud.tensura_ali_addon.chimera_active_cd",
+                "message.tensura_ali_addon.chimera_genome_combat_locked",
+                "message.tensura_ali_addon.chimera_genome_slots_full",
+                "message.tensura_ali_addon.chimera_active_switch_cooldown",
+                "message.tensura_ali_addon.chimera_not_chimera",
+                "tensura_ali_addon.configuration.genomeSwapCombatLockSeconds",
+                "tensura_ali_addon.configuration.hudShowChimeraSurge",
+                "tensura_ali_addon.configuration.hudShowChimeraActiveCd",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 

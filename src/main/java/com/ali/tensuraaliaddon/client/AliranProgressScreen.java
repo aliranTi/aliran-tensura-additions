@@ -8,6 +8,8 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.ResistCountEvolutionRequirement;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
@@ -73,6 +75,7 @@ public class AliranProgressScreen extends Screen {
     private static final Component TAB_RACE_SKILLS = Component.translatable("gui.tensura_ali_addon.tab.race_skills");
     private static final Component TAB_GATEWAYS_RELICS = Component.translatable("gui.tensura_ali_addon.tab.gateways_relics");
     private static final Component BACK_LABEL = Component.translatable("gui.tensura_ali_addon.back");
+    private static final Component GENOME_LABEL = Component.translatable("gui.tensura_ali_addon.open_genome");
 
     private static final ResourceLocation ICON_ADAPT_PULSE = tex("textures/skill/intrinsic/adaptive_pulse.png");
     private static final ResourceLocation ICON_ADAPT_UNIQUE = tex("textures/skill/unique/adaptive_resistance.png");
@@ -86,6 +89,7 @@ public class AliranProgressScreen extends Screen {
     private static final ResourceLocation ICON_CORE_OVERLOAD = tex("textures/skill/intrinsic/core_overload.png");
     private static final ResourceLocation ICON_ARTIFICE_ULT = tex("textures/skill/ultimate/lord_of_artifice.png");
     private static final ResourceLocation ICON_CELESTIAL_SEAL = tex("textures/skill/intrinsic/celestial_seal.png");
+    private static final ResourceLocation ICON_CHIMERA_SYNTHESIS = tex("textures/skill/intrinsic/chimeric_synthesis.png");
 
     private int activeTab;
     private int leftPos;
@@ -281,9 +285,28 @@ public class AliranProgressScreen extends Screen {
                         refreshSnapshot();
                         return true;
                     }
+                    LocalPlayer player = Minecraft.getInstance().player;
+                    if (selectedDetail == DETAIL_RACE && player != null && ChimeraRaceHandler.isChimeraRace(player)) {
+                        int genW = 50;
+                        int genX = backX - genW - 4;
+                        if (mouseX >= genX && mouseX <= genX + genW && mouseY >= backY && mouseY <= backY + 14) {
+                            Minecraft.getInstance().setScreen(new ChimeraGenomeScreen());
+                            return true;
+                        }
+                    }
                 } else {
                     LocalPlayer player = Minecraft.getInstance().player;
-                    // Clickable Race Card when player is one of our 4 custom starter races
+                    // Quick-access [Genome] button on the Chimera Race Card
+                    if (player != null && ChimeraRaceHandler.isChimeraRace(player)) {
+                        int genW = 50;
+                        int genX = contentX + contentW - genW - 5;
+                        int genY = contentY + 21;
+                        if (mouseX >= genX && mouseX <= genX + genW && mouseY >= genY && mouseY <= genY + 12) {
+                            Minecraft.getInstance().setScreen(new ChimeraGenomeScreen());
+                            return true;
+                        }
+                    }
+                    // Clickable Race Card when player is one of our 5 custom starter races
                     if (player != null && cachedCustomStage > 0
                             && mouseX >= contentX && mouseX <= contentX + contentW
                             && mouseY >= contentY && mouseY <= contentY + 36) {
@@ -405,6 +428,8 @@ public class AliranProgressScreen extends Screen {
         int contentW = WIN_W - 20;
 
         int customStage = cachedCustomStage;
+        boolean isChimera = ChimeraRaceHandler.isChimeraRace(player);
+        int maxStage = isChimera ? 5 : 4;
         boolean raceClickable = customStage > 0;
         boolean raceHover = raceClickable
                 && mouseX >= contentX && mouseX <= contentX + contentW
@@ -425,29 +450,58 @@ public class AliranProgressScreen extends Screen {
                 contentX + 6, contentY + 5, 0xFFE8FFFF, true);
 
         String stageBadge = customStage > 0
-                ? Component.translatable("gui.tensura_ali_addon.race.stage", customStage, 4).getString() + " \u25B8"
+                ? Component.translatable("gui.tensura_ali_addon.race.stage", customStage, maxStage).getString() + " \u25B8"
                 : Component.translatable("gui.tensura_ali_addon.race.tensura_native").getString();
         int badgeW = this.font.width(stageBadge);
         g.drawString(this.font, stageBadge, contentX + contentW - badgeW - 6, contentY + 5,
-                customStage >= 4 ? 0xFFFFE280 : 0xFF66E2F0, true);
+                customStage >= maxStage ? 0xFFFFE280 : 0xFF66E2F0, true);
 
-        String resSummary = Component.translatable("gui.tensura_ali_addon.race.resist_summary", resistCount, nullCount).getString();
-        g.drawString(this.font, resSummary, contentX + 6, contentY + 17, 0xFFA4C6D8, false);
+        if (isChimera) {
+            String chimeraSummary = Component.translatable(
+                    "gui.tensura_ali_addon.race.chimera_summary",
+                    ChimeraGenomeClientState.getUnlockedTraitCount(),
+                    ChimeraGenomeClientState.getWeaponKills(),
+                    ChimeraGenomeClientState.getActiveFusions(customStage).size()
+            ).getString();
+            g.drawString(this.font, clipText(chimeraSummary, contentW - 14), contentX + 6, contentY + 15, 0xFFE2C8A8, false);
+        } else {
+            String resSummary = Component.translatable("gui.tensura_ali_addon.race.resist_summary", resistCount, nullCount).getString();
+            g.drawString(this.font, resSummary, contentX + 6, contentY + 17, 0xFFA4C6D8, false);
+        }
 
         double nextEp = getNextRaceEpTarget(player, customStage);
         float raceBarRatio = nextEp > 0.0D
                 ? (float) Math.min(1.0D, existence.getEP() / nextEp)
                 : 1.0F;
-        drawEmeraldBar(g, contentX + 6, contentY + 26, 120, raceBarRatio);
-        String nextLabel = (customStage >= 4)
+        int barW = isChimera ? 88 : 120;
+        drawEmeraldBar(g, contentX + 6, contentY + 26, barW, raceBarRatio);
+        String nextLabel = (customStage >= maxStage)
                 ? Component.translatable("gui.tensura_ali_addon.race.max_stage").getString()
                 : (nextEp > 0.0D
                 ? Component.translatable("gui.tensura_ali_addon.race.next_ep", formatCompact(nextEp)).getString()
                 : (existence.isTrueDemonLord() || existence.isTrueHero() ? "Awakened" : "Active"));
-        g.drawString(this.font, nextLabel, contentX + 132, contentY + 26, 0xFFCFEAF6, false);
+        g.drawString(this.font, clipText(nextLabel, isChimera ? 68 : 88), contentX + (isChimera ? 98 : 132), contentY + 26, 0xFFCFEAF6, false);
+
+        boolean genHover = false;
+        if (isChimera) {
+            int genW = 50;
+            int genX = contentX + contentW - genW - 5;
+            int genY = contentY + 21;
+            genHover = mouseX >= genX && mouseX <= genX + genW && mouseY >= genY && mouseY <= genY + 12;
+            g.fill(genX, genY, genX + genW, genY + 12, genHover ? 0xFFD99A4E : 0xFF8C2D38);
+            g.fill(genX + 1, genY + 1, genX + genW - 1, genY + 11, genHover ? 0xFF451922 : 0xFF2B1018);
+            int gw = this.font.width(GENOME_LABEL);
+            g.drawString(this.font, GENOME_LABEL, genX + (genW - gw) / 2, genY + 2,
+                    genHover ? 0xFFFFF2C2 : 0xFFE2D6BC, true);
+        }
 
         List<Component> hovered = null;
-        if (raceHover) {
+        if (genHover) {
+            hovered = List.of(
+                    Component.translatable("gui.tensura_ali_addon.chimera.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                    Component.translatable("gui.tensura_ali_addon.click_details").withStyle(ChatFormatting.YELLOW)
+            );
+        } else if (raceHover) {
             hovered = List.of(
                     raceName.copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                     Component.translatable("gui.tensura_ali_addon.click_details").withStyle(ChatFormatting.YELLOW)
@@ -510,7 +564,7 @@ public class AliranProgressScreen extends Screen {
         String goalText = clipText(detail.goalSubtitle().getString(), contentW - 12);
         g.drawString(this.font, goalText, contentX + 6, contentY + 22, 0xFFFFE28A, false);
 
-        // Clickable [<- Back] Button
+        // Clickable [<- Back] Button (plus [Genome] button when viewing Chimera Race Detail)
         int backW = 46;
         int backX = contentX + contentW - backW - 4;
         int backY = contentY + 4;
@@ -521,6 +575,18 @@ public class AliranProgressScreen extends Screen {
         int bw = this.font.width(BACK_LABEL);
         g.drawString(this.font, BACK_LABEL, backX + (backW - bw) / 2, backY + 3,
                 backHover ? 0xFFFFFFFF : 0xFFAEE8F2, true);
+
+        if (selectedDetail == DETAIL_RACE && ChimeraRaceHandler.isChimeraRace(player)) {
+            int genW = 50;
+            int genX = backX - genW - 4;
+            boolean genHover = mouseX >= genX && mouseX <= genX + genW
+                    && mouseY >= backY && mouseY <= backY + 14;
+            g.fill(genX, backY, genX + genW, backY + 14, genHover ? 0xFFD99A4E : 0xFF8C2D38);
+            g.fill(genX + 1, backY + 1, genX + genW - 1, backY + 13, genHover ? 0xFF451922 : 0xFF2B1018);
+            int gw = this.font.width(GENOME_LABEL);
+            g.drawString(this.font, GENOME_LABEL, genX + (genW - gw) / 2, backY + 3,
+                    genHover ? 0xFFFFF2C2 : 0xFFE2D6BC, true);
+        }
 
         // Checklist Panel (224 x 106)
         int listY = contentY + 38;
@@ -921,17 +987,21 @@ public class AliranProgressScreen extends Screen {
                 .orElse(Component.translatable("gui.tensura_ali_addon.race.none"));
 
         ResourceLocation icon = ICON_ADAPT_PULSE;
+        boolean isChimera = ChimeraRaceHandler.isChimeraRace(player);
+        int maxStage = isChimera ? 5 : 4;
         if (ConstructRaceHandler.isConstructRace(player)) {
             icon = ICON_CORE_OVERLOAD;
         } else if (ShadowbornRaceHandler.isShadowbornRace(player)) {
             icon = ICON_UMBRAL_DOMAIN;
         } else if (AstralRaceHandler.isAstralRace(player)) {
             icon = ICON_CELESTIAL_SEAL;
+        } else if (isChimera) {
+            icon = ICON_CHIMERA_SYNTHESIS;
         }
 
-        if (stage >= 4) {
+        if (stage >= maxStage) {
             list.add(new RequirementEntry(true, Component.translatable("gui.tensura_ali_addon.race.max_stage")));
-            return new DetailViewData(icon, raceName, Component.translatable("gui.tensura_ali_addon.race.stage", 4, 4), list);
+            return new DetailViewData(icon, raceName, Component.translatable("gui.tensura_ali_addon.race.stage", maxStage, maxStage), list);
         }
 
         double nextEp = getNextRaceEpTarget(player, stage);
@@ -1022,6 +1092,41 @@ public class AliranProgressScreen extends Screen {
                 list.add(new RequirementEntry(awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened")));
                 list.add(new RequirementEntry(curRes >= reqRes, Component.translatable("evolution.tensura_ali_addon.requirement.resistances", curRes, reqRes)));
                 list.add(new RequirementEntry(hasMagicRes, ResistanceSkills.MAGIC_RESISTANCE.get().getName()));
+            }
+        } else if (isChimera) {
+            int curTraits = ChimeraGenomeClientState.getUnlockedTraitCount();
+            int curKills = ChimeraGenomeClientState.getWeaponKills();
+            if (stage == 1) {
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_TRAITS.get() : 2;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_KILLS.get() : 15;
+                list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
+                list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
+            } else if (stage == 2) {
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_TRAITS.get() : 5;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_KILLS.get() : 60;
+                list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
+                list.add(skillReqEntry(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true));
+                list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
+                boolean hasNoct = ChimeraGenomeClientState.isTraitUnlocked(ChimeraTrait.NOCTURNAL);
+                list.add(new RequirementEntry(hasNoct, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_specific_trait",
+                        Component.translatable(ChimeraTrait.NOCTURNAL.getNameKey()), hasNoct ? "\u2714" : "\u2718")));
+                boolean hasArc = ChimeraGenomeClientState.isTraitUnlocked(ChimeraTrait.ARCANE_CORE);
+                list.add(new RequirementEntry(hasArc, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_specific_trait",
+                        Component.translatable(ChimeraTrait.ARCANE_CORE.getNameKey()), hasArc ? "\u2714" : "\u2718")));
+            } else if (stage == 3) {
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_TRAITS.get() : 8;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_KILLS.get() : 150;
+                list.add(new RequirementEntry(awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened")));
+                list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
+                list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
+            } else if (stage == 4) {
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_TRAITS.get() : 12;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_KILLS.get() : 300;
+                int availFusions = ChimeraGenomeClientState.getAvailableFusionCount();
+                list.add(new RequirementEntry(awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened")));
+                list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
+                list.add(new RequirementEntry(availFusions >= 2, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_fusions", availFusions, 2)));
+                list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
             }
         }
 
@@ -1348,11 +1453,27 @@ public class AliranProgressScreen extends Screen {
         if (s > 0) return s;
         s = ShadowbornRaceHandler.getShadowbornStage(player);
         if (s > 0) return s;
-        return AstralRaceHandler.getAstralStage(player);
+        s = AstralRaceHandler.getAstralStage(player);
+        if (s > 0) return s;
+        return ChimeraRaceHandler.getChimeraStage(player);
     }
 
     private static double getNextRaceEpTarget(LocalPlayer player, int stage) {
-        if (stage <= 0 || stage >= 4 || !AliAddonConfig.SPEC.isLoaded()) {
+        if (stage <= 0 || !AliAddonConfig.SPEC.isLoaded()) {
+            return 0.0D;
+        }
+        if (ChimeraRaceHandler.isChimeraRace(player)) {
+            if (stage >= 5) {
+                return 0.0D;
+            }
+            return switch (stage) {
+                case 1 -> AliAddonConfig.CHIMERA_EVO2_EP.get();
+                case 2 -> AliAddonConfig.CHIMERA_EVO3_EP.get();
+                case 3 -> AliAddonConfig.CHIMERA_EVO4_EP.get();
+                default -> AliAddonConfig.CHIMERA_EVO5_EP.get();
+            };
+        }
+        if (stage >= 4) {
             return 0.0D;
         }
         if (AdapterRaceHandler.isAdapterRace(player)) {

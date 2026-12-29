@@ -57,6 +57,15 @@ public enum ChimeraFusion {
         return traitIds != null && traitIds.contains(first.getId()) && traitIds.contains(second.getId());
     }
 
+    /**
+     * Discovery rule: a Fusion remains hidden as "???" until the player has unlocked
+     * at least one of its two component Genome traits.
+     */
+    public boolean isDiscovered(Collection<String> unlockedTraitIds) {
+        return unlockedTraitIds != null
+                && (unlockedTraitIds.contains(first.getId()) || unlockedTraitIds.contains(second.getId()));
+    }
+
     public static List<ChimeraFusion> resolveActive(Collection<String> equippedTraitIds, int maxFusions) {
         if (equippedTraitIds == null || equippedTraitIds.isEmpty() || maxFusions <= 0) {
             return List.of();
