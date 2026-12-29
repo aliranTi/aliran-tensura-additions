@@ -48,6 +48,7 @@ public class ChimericBladeItem extends Item {
         int stage = ChimericArmamentHelper.getStoredStage(stack);
         int kills = ChimericArmamentHelper.getStoredKills(stack);
         int tier = ChimericArmamentHelper.getStoredTier(stack);
+        int killTier = ChimericArmamentHelper.getStoredKillTier(stack);
         int nextKills = ChimericArmamentHelper.getNextWeaponTierKills(tier);
         double siphonPerTier = AliAddonConfig.SPEC.isLoaded()
                 ? AliAddonConfig.CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER.get() : 0.03D;
@@ -55,7 +56,10 @@ public class ChimericBladeItem extends Item {
 
         tooltip.add(Component.translatable("tooltip.tensura_ali_addon.chimeric_blade.tier", tier, stage)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
-        if (nextKills > 0) {
+        if (killTier > stage && stage < 5) {
+            tooltip.add(Component.translatable("tooltip.tensura_ali_addon.chimeric_blade.stage_capped", stage + 1, kills)
+                    .withStyle(ChatFormatting.YELLOW));
+        } else if (nextKills > 0) {
             tooltip.add(Component.translatable("tooltip.tensura_ali_addon.chimeric_blade.kills_progress", kills, nextKills)
                     .withStyle(ChatFormatting.AQUA));
         } else {

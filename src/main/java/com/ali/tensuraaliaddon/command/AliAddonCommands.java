@@ -1218,9 +1218,10 @@ public final class AliAddonCommands {
                     "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
             sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
-            sendSkillMasteryLine(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true);
             sendChecklistLine(player, kills >= reqKills, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
+            sendSkillMasteryLine(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true);
+            sendSkillMasteryLine(player, storage, ModSkills.SHIFTING_FLESH.get(), true);
             sendChecklistLine(player, data.isTraitUnlocked(ChimeraTrait.NOCTURNAL), Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_specific_trait",
                     Component.translatable(ChimeraTrait.NOCTURNAL.getNameKey()),
@@ -1233,12 +1234,15 @@ public final class AliAddonCommands {
             double reqEp = AliAddonConfig.CHIMERA_EVO4_EP.get();
             int reqTraits = AliAddonConfig.CHIMERA_EVO4_TRAITS.get();
             int reqKills = AliAddonConfig.CHIMERA_EVO4_KILLS.get();
+            int fusions = ChimeraFusion.countAvailableFusions(data.getUnlockedTraitsView());
             boolean awakened = existence.isTrueDemonLord() || existence.isTrueHero();
             sendChecklistLine(player, currentEp >= reqEp, Component.translatable(
                     "message.tensura_ali_addon.possession_req_ep", formatNumber((long) currentEp), formatNumber((long) reqEp)));
             sendChecklistLine(player, awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened"));
             sendChecklistLine(player, unlockedTraits >= reqTraits, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_traits", unlockedTraits, reqTraits));
+            sendChecklistLine(player, fusions >= 1, Component.translatable(
+                    "evolution.tensura_ali_addon.requirement.chimera_fusions", fusions, 1));
             sendChecklistLine(player, kills >= reqKills, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
         } else if (stage == 4) {

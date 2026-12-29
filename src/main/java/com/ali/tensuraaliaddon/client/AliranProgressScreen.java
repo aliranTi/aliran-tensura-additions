@@ -1097,16 +1097,17 @@ public class AliranProgressScreen extends Screen {
             int curTraits = ChimeraGenomeClientState.getUnlockedTraitCount();
             int curKills = ChimeraGenomeClientState.getWeaponKills();
             if (stage == 1) {
-                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_TRAITS.get() : 2;
-                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_KILLS.get() : 15;
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_TRAITS.get() : 3;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_KILLS.get() : 75;
                 list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
                 list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
             } else if (stage == 2) {
-                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_TRAITS.get() : 5;
-                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_KILLS.get() : 60;
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_TRAITS.get() : 6;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_KILLS.get() : 250;
                 list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
-                list.add(skillReqEntry(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true));
                 list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
+                list.add(skillReqEntry(player, storage, ModSkills.CHIMERIC_SYNTHESIS.get(), true));
+                list.add(skillReqEntry(player, storage, ModSkills.SHIFTING_FLESH.get(), true));
                 boolean hasNoct = ChimeraGenomeClientState.isTraitUnlocked(ChimeraTrait.NOCTURNAL);
                 list.add(new RequirementEntry(hasNoct, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_specific_trait",
                         Component.translatable(ChimeraTrait.NOCTURNAL.getNameKey()), hasNoct ? "\u2714" : "\u2718")));
@@ -1114,14 +1115,16 @@ public class AliranProgressScreen extends Screen {
                 list.add(new RequirementEntry(hasArc, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_specific_trait",
                         Component.translatable(ChimeraTrait.ARCANE_CORE.getNameKey()), hasArc ? "\u2714" : "\u2718")));
             } else if (stage == 3) {
-                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_TRAITS.get() : 8;
-                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_KILLS.get() : 150;
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_TRAITS.get() : 10;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_KILLS.get() : 650;
+                int availFusions = ChimeraGenomeClientState.getAvailableFusionCount();
                 list.add(new RequirementEntry(awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened")));
                 list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));
+                list.add(new RequirementEntry(availFusions >= 1, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_fusions", availFusions, 1)));
                 list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
             } else if (stage == 4) {
-                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_TRAITS.get() : 12;
-                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_KILLS.get() : 300;
+                int reqTraits = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_TRAITS.get() : ChimeraTrait.values().length;
+                int reqKills = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO5_KILLS.get() : 1500;
                 int availFusions = ChimeraGenomeClientState.getAvailableFusionCount();
                 list.add(new RequirementEntry(awakened, Component.translatable("command.tensura_ali_addon.progress.req.awakened")));
                 list.add(new RequirementEntry(curTraits >= reqTraits, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_traits", curTraits, reqTraits)));

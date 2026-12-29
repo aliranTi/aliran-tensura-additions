@@ -4,11 +4,14 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.compat.TensuraSkillWikiCompat;
 import com.ali.tensuraaliaddon.network.ModNetwork;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.world.effect.MobEffects;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -27,6 +30,7 @@ import org.lwjgl.glfw.GLFW;
 @Mod(value = TensuraAliAddon.MOD_ID, dist = Dist.CLIENT)
 public final class TensuraAliAddonClient {
     public static KeyMapping OPEN_PROGRESS_GUI_KEY;
+    private static boolean wasJumpingLastTick = false;
 
     public TensuraAliAddonClient(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -81,6 +85,25 @@ public final class TensuraAliAddonClient {
         }
         HudStatusClientState.tickDown();
         ChimeraGenomeClientState.tickDown();
+
+        // Client mid-air Jump rising-edge trigger for Spiritual Chimera Stages 2-3 native Elytra flight
+        boolean jumpingNow = mc.player.input != null && mc.player.input.jumping;
+        if (jumpingNow && !wasJumpingLastTick && mc.screen == null
+                && !mc.player.onGround()
+                && !mc.player.isFallFlying()
+                && !mc.player.isInWater()
+                && !mc.player.isPassenger()
+                && !mc.player.onClimbable()
+                && !mc.player.getAbilities().flying
+                && !mc.player.hasEffect(MobEffects.LEVITATION)
+                && ChimeraRaceHandler.canUseChimeraElytraFlight(mc.player)) {
+            if (mc.player.tryToStartFallFlying()) {
+                mc.player.connection.send(new ServerboundPlayerCommandPacket(
+                        mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+            }
+        }
+        wasJumpingLastTick = jumpingNow;
+
         if (OPEN_PROGRESS_GUI_KEY != null && OPEN_PROGRESS_GUI_KEY.consumeClick() && mc.screen == null) {
             mc.setScreen(new AliranProgressScreen(0));
         }

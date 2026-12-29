@@ -228,38 +228,45 @@ public class ChimeraGenomeScreen extends Screen {
         int slotCount = ChimeraData.getGenomeSlotsForStage(stage);
         List<String> equipped = ChimeraGenomeClientState.getEquippedGenome();
 
-        // 1) Active Genome Slots bar (5 clickable squares)
-        g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slots_header", equipped.size(), slotCount),
-                x0 + 2, y0, 0xFFB8CCE0, false);
+        // 1) Active Genome Slots bar (5+ clickable squares; expands cleanly if shared-genome discount allows >5 equipped)
+        int effUsage = ChimeraGenomeClientState.getEffectiveSlotUsage(stage);
+        int fusionDiscount = ChimeraGenomeClientState.getSharedFusionSlotDiscount(stage);
+        Component slotsHeader = fusionDiscount > 0
+                ? Component.translatable("gui.tensura_ali_addon.chimera.slots_header_discount", effUsage, slotCount, fusionDiscount)
+                : Component.translatable("gui.tensura_ali_addon.chimera.slots_header", effUsage, slotCount);
+        g.drawString(this.font, slotsHeader, x0 + 2, y0, fusionDiscount > 0 ? 0xFFFFD884 : 0xFFB8CCE0, false);
 
-        int slotsStartX = leftPos + 7;
+        int boxCount = Math.max(5, equipped.size());
+        int totalSlotsW = 302;
+        int dynSlotW = (totalSlotsW - (boxCount - 1) * SLOT_GAP) / boxCount;
+        int slotsStartX = leftPos + (WIN_W - (boxCount * dynSlotW + (boxCount - 1) * SLOT_GAP)) / 2;
         int slotY = topPos + SLOTS_Y_OFF;
-        for (int i = 0; i < 5; i++) {
-            int sx = slotsStartX + i * (SLOT_W + SLOT_GAP);
+        for (int i = 0; i < boxCount; i++) {
+            int sx = slotsStartX + i * (dynSlotW + SLOT_GAP);
             boolean unlockedSlot = i < slotCount;
             ChimeraTrait slotted = (i < equipped.size()) ? ChimeraTrait.fromId(equipped.get(i)) : null;
-            boolean slotHovered = isInside(mouseX, mouseY, sx, slotY, SLOT_W, SLOT_H);
+            boolean slotHovered = isInside(mouseX, mouseY, sx, slotY, dynSlotW, SLOT_H);
             int bg = slotted != null
                     ? (slotHovered ? 0xFF421A22 : COL_CARD_EQUIPPED)
                     : (unlockedSlot ? COL_PANEL : 0xFF0A1018);
             int br = slotted != null
                     ? (slotHovered ? 0xFFFF8888 : slotted.getAccentColor())
                     : (unlockedSlot ? COL_BORDER_INNER : 0xFF202A36);
-            g.fill(sx, slotY, sx + SLOT_W, slotY + SLOT_H, bg);
-            drawBorder(g, sx, slotY, SLOT_W, SLOT_H, br);
+            g.fill(sx, slotY, sx + dynSlotW, slotY + SLOT_H, bg);
+            drawBorder(g, sx, slotY, dynSlotW, SLOT_H, br);
 
             if (slotted != null) {
                 String name = Component.translatable(slotted.getNameKey()).getString();
-                g.drawCenteredString(this.font, trimText(name, SLOT_W - 6), sx + SLOT_W / 2, slotY + 4, 0xFFF5ECE0);
+                g.drawCenteredString(this.font, trimText(name, Math.max(18, dynSlotW - 4)), sx + dynSlotW / 2, slotY + 4, 0xFFF5ECE0);
                 if (slotHovered) {
                     tooltip = buildTraitTooltip(slotted, true, true);
                 }
             } else if (unlockedSlot) {
                 g.drawCenteredString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slot_empty"),
-                        sx + SLOT_W / 2, slotY + 4, 0xFF5D748C);
+                        sx + dynSlotW / 2, slotY + 4, 0xFF5D748C);
             } else {
                 g.drawCenteredString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.slot_locked", i + 1),
-                        sx + SLOT_W / 2, slotY + 4, 0xFF455363);
+                        sx + dynSlotW / 2, slotY + 4, 0xFF455363);
             }
         }
 
@@ -490,12 +497,15 @@ public class ChimeraGenomeScreen extends Screen {
 
         if (activeTab == 0) {
             // 1) Click an occupied Active Genome Slot box to unequip it directly
-            int slotsStartX = leftPos + 7;
-            int slotY = topPos + SLOTS_Y_OFF;
             List<String> equipped = ChimeraGenomeClientState.getEquippedGenome();
-            for (int i = 0; i < Math.min(5, equipped.size()); i++) {
-                int sx = slotsStartX + i * (SLOT_W + SLOT_GAP);
-                if (isInside(mx, my, sx, slotY, SLOT_W, SLOT_H)) {
+            int boxCount = Math.max(5, equipped.size());
+            int totalSlotsW = 302;
+            int dynSlotW = (totalSlotsW - (boxCount - 1) * SLOT_GAP) / boxCount;
+            int slotsStartX = leftPos + (WIN_W - (boxCount * dynSlotW + (boxCount - 1) * SLOT_GAP)) / 2;
+            int slotY = topPos + SLOTS_Y_OFF;
+            for (int i = 0; i < equipped.size(); i++) {
+                int sx = slotsStartX + i * (dynSlotW + SLOT_GAP);
+                if (isInside(mx, my, sx, slotY, dynSlotW, SLOT_H)) {
                     ChimeraTrait slotted = ChimeraTrait.fromId(equipped.get(i));
                     if (slotted != null) {
                         ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleGenomeSlot(slotted.getId()));

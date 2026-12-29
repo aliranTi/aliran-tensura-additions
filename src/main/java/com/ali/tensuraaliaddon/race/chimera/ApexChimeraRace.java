@@ -50,14 +50,15 @@ public class ApexChimeraRace extends AbstractChimeraRace {
 
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
-        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_EP.get() : 1200000.0D;
-        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_TRAITS.get() : 8;
-        int killsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_KILLS.get() : 150;
+        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_EP.get() : 850000.0D;
+        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_TRAITS.get() : 10;
+        int killsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO4_KILLS.get() : 650;
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
-        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 25.0F);
-        reqs.put(new EvolutionRequirement.AwakenRequirement(), 25.0F);
-        reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 25.0F);
-        reqs.put(ChimeraEvolutionRequirement.weaponKills(killsReq), 25.0F);
+        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 20.0F);
+        reqs.put(new EvolutionRequirement.AwakenRequirement(), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.availableFusions(1), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.weaponKills(killsReq), 20.0F);
         return reqs;
     }
 

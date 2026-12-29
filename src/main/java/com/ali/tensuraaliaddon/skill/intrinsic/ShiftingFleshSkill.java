@@ -1,10 +1,15 @@
 package com.ali.tensuraaliaddon.skill.intrinsic;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.skill.Skill;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
+import io.github.manasmods.tensura.storage.TensuraStorages;
+import io.github.manasmods.tensura.storage.ep.IExistence;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -115,23 +120,33 @@ public class ShiftingFleshSkill extends Skill {
             int mode
     ) {
         ItemStack mainHand = player.getMainHandItem();
+        double currentCost = computeWeaponCost(player, mastered);
+        double refundRatio = getRefundRatio();
 
-        // 1) Already holding this exact symbiotic tool -> retract cleanly
+        // 1) Already holding this exact symbiotic tool -> retract cleanly & refund 50% of bounded paid MP
         if (!mainHand.isEmpty() && mainHand.is(targetItem)) {
+            double paidMp = ChimericArmamentHelper.getStoredPaidMp(mainHand);
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             removeAllOf(player, targetItem);
+            double refunded = refundManualRetract(player, paidMp, currentCost, refundRatio);
             playManifestEffects(player, false);
-            player.displayClientMessage(Component.translatable(retractedKey).withStyle(ChatFormatting.GRAY), true);
+            sendRetractMessage(player, retractedKey, refunded);
             instance.setCoolDown(1, mode);
             instance.markDirty();
             return;
         }
 
-        // 2) Holding the other symbiotic tool (Blade <-> Claw) -> seamless morph in-hand!
+        // 2) Holding the other symbiotic tool (Blade <-> Claw) -> seamless morph in-hand (net cost = newCost - refund)!
         if (!mainHand.isEmpty() && mainHand.is(morphableSibling)) {
+            double prevPaid = ChimericArmamentHelper.getStoredPaidMp(mainHand);
+            double prevRefund = ChimericArmamentHelper.computeRetractRefund(prevPaid, currentCost, refundRatio);
+            double netCost = Math.max(0.0D, currentCost - prevRefund);
+            if (!trySpendMagicules(player, netCost)) {
+                return;
+            }
             removeAllOf(player, targetItem);
             removeAllOf(player, morphableSibling);
-            ItemStack morphed = ChimericArmamentHelper.createBoundStack(targetItem, player);
+            ItemStack morphed = ChimericArmamentHelper.createBoundStack(targetItem, player, currentCost);
             player.setItemInHand(InteractionHand.MAIN_HAND, morphed);
             playManifestEffects(player, true);
             player.displayClientMessage(Component.translatable(summonedKey, morphed.getHoverName())
@@ -146,9 +161,11 @@ public class ShiftingFleshSkill extends Skill {
 
         // 3) If main hand is occupied by a non-symbiotic item: retract if copy exists elsewhere, otherwise notify
         if (!mainHand.isEmpty()) {
-            if (removeAllOf(player, targetItem) > 0) {
+            double removedPaid = removeAllOfAndSumPaidMp(player, targetItem);
+            if (removedPaid >= 0.0D) {
+                double refunded = refundManualRetract(player, removedPaid, currentCost, refundRatio);
                 playManifestEffects(player, false);
-                player.displayClientMessage(Component.translatable(retractedKey).withStyle(ChatFormatting.GRAY), true);
+                sendRetractMessage(player, retractedKey, refunded);
                 instance.setCoolDown(1, mode);
                 instance.markDirty();
             } else {
@@ -161,9 +178,12 @@ public class ShiftingFleshSkill extends Skill {
             return;
         }
 
-        // 4) Main hand empty -> purge any stray copies and summon fresh synced tool
+        // 4) Main hand empty -> verify MP cost, purge any stray copies and summon fresh synced tool
+        if (!trySpendMagicules(player, currentCost)) {
+            return;
+        }
         removeAllOf(player, targetItem);
-        ItemStack summoned = ChimericArmamentHelper.createBoundStack(targetItem, player);
+        ItemStack summoned = ChimericArmamentHelper.createBoundStack(targetItem, player, currentCost);
         player.setItemInHand(InteractionHand.MAIN_HAND, summoned);
         playManifestEffects(player, true);
         player.displayClientMessage(Component.translatable(summonedKey, summoned.getHoverName())
@@ -176,28 +196,26 @@ public class ShiftingFleshSkill extends Skill {
     }
 
     private void toggleCarapace(ManasSkillInstance instance, ServerPlayer player, boolean mastered) {
+        double pieceCost = computeCarapacePieceCost(player, mastered);
+        double refundRatio = getRefundRatio();
+
         if (ChimericArmamentHelper.isWearingAnyCarapace(player) || hasAnyCarapaceInInventory(player)) {
-            int removed = removeAllCarapace(player);
-            if (removed > 0) {
+            double totalRefund = removeAllCarapaceAndComputeRefund(player, pieceCost, refundRatio);
+            if (totalRefund >= 0.0D) {
+                if (totalRefund > 0.0D && !player.isCreative()) {
+                    ChimeraRaceHandler.restoreMagicules(player, totalRefund);
+                }
                 playManifestEffects(player, false);
-                player.displayClientMessage(
-                        Component.translatable("message.tensura_ali_addon.chimeric_carapace_retracted")
-                                .withStyle(ChatFormatting.GRAY),
-                        true
-                );
+                sendRetractMessage(player, "message.tensura_ali_addon.chimeric_carapace_retracted",
+                        player.isCreative() ? 0.0D : totalRefund);
                 instance.setCoolDown(1, MODE_CARAPACE);
                 instance.markDirty();
                 return;
             }
         }
 
-        int equipped = 0;
-        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.HEAD, ModItems.CHIMERIC_CARAPACE_HELMET.get());
-        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.CHEST, ModItems.CHIMERIC_CARAPACE_CHESTPLATE.get());
-        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.LEGS, ModItems.CHIMERIC_CARAPACE_LEGGINGS.get());
-        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.FEET, ModItems.CHIMERIC_CARAPACE_BOOTS.get());
-
-        if (equipped == 0) {
+        int emptySlots = countEmptyArmorSlots(player);
+        if (emptySlots == 0) {
             player.displayClientMessage(
                     Component.translatable("message.tensura_ali_addon.chimeric_carapace_slots_full")
                             .withStyle(ChatFormatting.YELLOW),
@@ -205,6 +223,17 @@ public class ShiftingFleshSkill extends Skill {
             );
             return;
         }
+
+        double totalCost = pieceCost * emptySlots;
+        if (!trySpendMagicules(player, totalCost)) {
+            return;
+        }
+
+        int equipped = 0;
+        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.HEAD, ModItems.CHIMERIC_CARAPACE_HELMET.get(), pieceCost);
+        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.CHEST, ModItems.CHIMERIC_CARAPACE_CHESTPLATE.get(), pieceCost);
+        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.LEGS, ModItems.CHIMERIC_CARAPACE_LEGGINGS.get(), pieceCost);
+        equipped += equipCarapaceIfEmpty(player, EquipmentSlot.FEET, ModItems.CHIMERIC_CARAPACE_BOOTS.get(), pieceCost);
 
         playManifestEffects(player, true);
         player.displayClientMessage(
@@ -219,9 +248,78 @@ public class ShiftingFleshSkill extends Skill {
         instance.markDirty();
     }
 
-    private static int equipCarapaceIfEmpty(ServerPlayer player, EquipmentSlot slot, Item item) {
+    private static double computeWeaponCost(ServerPlayer player, boolean mastered) {
+        double maxMp = Math.max(0.0D, player.getAttributeValue(TensuraAttributes.MAX_MAGICULE));
+        double ratio = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_WEAPON_MP_COST_RATIO.get() : 0.35D;
+        double disc = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SHIFTING_MASTERY_DISCOUNT.get() : 0.25D;
+        return ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 80.0D, mastered, disc);
+    }
+
+    private static double computeCarapacePieceCost(ServerPlayer player, boolean mastered) {
+        double maxMp = Math.max(0.0D, player.getAttributeValue(TensuraAttributes.MAX_MAGICULE));
+        double ratio = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_CARAPACE_PIECE_MP_COST_RATIO.get() : 0.15D;
+        double disc = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SHIFTING_MASTERY_DISCOUNT.get() : 0.25D;
+        return ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 40.0D, mastered, disc);
+    }
+
+    private static double getRefundRatio() {
+        return AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_RETRACT_MP_REFUND_RATIO.get() : 0.50D;
+    }
+
+    private static boolean trySpendMagicules(ServerPlayer player, double cost) {
+        if (player.isCreative() || cost <= 0.0D) {
+            return true;
+        }
+        IExistence existence = TensuraStorages.getExistenceFrom(player);
+        if (existence.getMagicule() < cost) {
+            player.displayClientMessage(
+                    Component.translatable("message.tensura_ali_addon.not_enough_mp", (long) Math.ceil(cost))
+                            .withStyle(ChatFormatting.RED),
+                    true
+            );
+            return false;
+        }
+        existence.setMagicule(Math.max(0.0D, existence.getMagicule() - cost));
+        existence.markDirty();
+        return true;
+    }
+
+    private static double refundManualRetract(ServerPlayer player, double paidMp, double currentCost, double refundRatio) {
+        if (player.isCreative()) {
+            return 0.0D;
+        }
+        double refund = ChimericArmamentHelper.computeRetractRefund(paidMp, currentCost, refundRatio);
+        if (refund > 0.0D) {
+            ChimeraRaceHandler.restoreMagicules(player, refund);
+        }
+        return refund;
+    }
+
+    private static void sendRetractMessage(ServerPlayer player, String baseKey, double refunded) {
+        if (refunded >= 1.0D) {
+            player.displayClientMessage(
+                    Component.translatable("message.tensura_ali_addon.chimeric_retracted_refund",
+                            Component.translatable(baseKey), (long) refunded).withStyle(ChatFormatting.AQUA),
+                    true
+            );
+        } else {
+            player.displayClientMessage(Component.translatable(baseKey).withStyle(ChatFormatting.GRAY), true);
+        }
+    }
+
+    private static int countEmptyArmorSlots(ServerPlayer player) {
+        int empty = 0;
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (player.getItemBySlot(slot).isEmpty()) {
+                empty++;
+            }
+        }
+        return empty;
+    }
+
+    private static int equipCarapaceIfEmpty(ServerPlayer player, EquipmentSlot slot, Item item, double paidMp) {
         if (player.getItemBySlot(slot).isEmpty()) {
-            player.setItemSlot(slot, ChimericArmamentHelper.createBoundStack(item, player));
+            player.setItemSlot(slot, ChimericArmamentHelper.createBoundStack(item, player, paidMp));
             return 1;
         }
         return 0;
@@ -237,16 +335,35 @@ public class ShiftingFleshSkill extends Skill {
         return false;
     }
 
-    private static int removeAllCarapace(ServerPlayer player) {
+    private static double removeAllCarapaceAndComputeRefund(ServerPlayer player, double currentPieceCost, double refundRatio) {
         int removed = 0;
+        double totalRefund = 0.0D;
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (ChimericArmamentHelper.isCarapaceItem(inv.getItem(i))) {
+            ItemStack stack = inv.getItem(i);
+            if (ChimericArmamentHelper.isCarapaceItem(stack)) {
+                totalRefund += ChimericArmamentHelper.computeRetractRefund(
+                        ChimericArmamentHelper.getStoredPaidMp(stack), currentPieceCost, refundRatio);
                 inv.setItem(i, ItemStack.EMPTY);
                 removed++;
             }
         }
-        return removed;
+        return removed > 0 ? totalRefund : -1.0D;
+    }
+
+    private static double removeAllOfAndSumPaidMp(ServerPlayer player, Item target) {
+        int removed = 0;
+        double maxPaid = 0.0D;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.is(target)) {
+                maxPaid = Math.max(maxPaid, ChimericArmamentHelper.getStoredPaidMp(stack));
+                inv.setItem(i, ItemStack.EMPTY);
+                removed++;
+            }
+        }
+        return removed > 0 ? maxPaid : -1.0D;
     }
 
     private static int removeAllOf(ServerPlayer player, Item target) {

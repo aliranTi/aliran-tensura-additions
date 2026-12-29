@@ -7,6 +7,7 @@ import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.tensura.ability.SkillUtils;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -35,11 +36,17 @@ public final class ChimericArmamentHelper {
     public static final String TAG_STAGE = "ChimeraStage";
     public static final String TAG_KILLS = "ChimeraKills";
     public static final String TAG_TIER = "ChimeraTier";
+    public static final String TAG_KILL_TIER = "ChimeraKillTier";
+    public static final String TAG_PAID_MP = "ChimeraPaidMp";
 
     private static final ResourceLocation BLADE_DAMAGE_ID = rl("chimeric_blade_damage");
     private static final ResourceLocation BLADE_SPEED_ID = rl("chimeric_blade_speed");
+    private static final ResourceLocation BLADE_REACH_ID = rl("chimeric_blade_reach");
+    private static final ResourceLocation BLADE_DODGE_NEGATE_ID = rl("chimeric_blade_dodge_negate");
+    private static final ResourceLocation BLADE_PHYS_DEG_ID = rl("chimeric_blade_phys_deg");
     private static final ResourceLocation CLAW_DAMAGE_ID = rl("chimeric_claw_damage");
     private static final ResourceLocation CLAW_SPEED_ID = rl("chimeric_claw_speed");
+    private static final ResourceLocation CLAW_BLOCK_REACH_ID = rl("chimeric_claw_block_reach");
 
     private ChimericArmamentHelper() {
     }
@@ -90,95 +97,187 @@ public final class ChimericArmamentHelper {
     }
 
     /**
+     * Extra entity interaction reach for Living Blade (Tiers 2..5: +0.30 .. +1.20 blocks).
+     */
+    public static double computeBladeEntityReach(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return t >= 2 ? (t - 1) * 0.30D : 0.0D;
+    }
+
+    /**
+     * Dodge Negation Chance granted by Living Blade (+5% .. +25% across effective tiers 1..5).
+     */
+    public static double computeBladeDodgeNegate(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return t * 5.0D;
+    }
+
+    /**
+     * Physical Resistance Degradation granted by Living Blade at higher tiers (Tiers 3..5: +0.5 / +1.0 / +1.5).
+     */
+    public static double computeBladePhysicalResistDegradation(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return t >= 3 ? (t - 2) * 0.5D : 0.0D;
+    }
+
+    /**
      * Next kill threshold for Living Weapon evolutionary tiers (0 when already at Tier 5).
      */
     public static int getNextWeaponTierKills(int tier) {
         return switch (tier) {
-            case 1 -> 15;
-            case 2 -> 60;
-            case 3 -> 150;
-            case 4 -> 350;
+            case 1 -> 50;
+            case 2 -> 200;
+            case 3 -> 500;
+            case 4 -> 1200;
             default -> 0;
         };
     }
 
+    private static double computeCarapaceProgress(int stage, int effectiveTier) {
+        int s = Math.max(1, Math.min(5, stage));
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return ((s - 1) / 4.0D) * 0.65D + ((t - 1) / 4.0D) * 0.35D;
+    }
+
     /**
-     * Living Carapace armor rating for a single piece (scales with stage 1..5 and weapon tier 1..5).
-     * Full set ranges from ~8.5 armor (Stage 1 / Tier 1) to ~28.5 armor (Stage 5 / Tier 5).
+     * Living Carapace armor rating for a single piece (rebalanced to 6.5 .. 22.0 total armor
+     * to balance the new diversified Tensura piece attributes).
      */
-    public static double computeCarapaceArmor(ArmorItem.Type type, int stage, int tier) {
-        int clampedStage = Math.max(1, Math.min(5, stage));
-        int clampedTier = Math.max(1, Math.min(5, tier));
-        // Normalized 0.0 .. 1.0 progression across stage (60% weight) + tier (40% weight)
-        double progress = ((clampedStage - 1) / 4.0D) * 0.60D + ((clampedTier - 1) / 4.0D) * 0.40D;
+    public static double computeCarapaceArmor(ArmorItem.Type type, int stage, int effectiveTier) {
+        double progress = computeCarapaceProgress(stage, effectiveTier);
         return switch (type) {
-            case HELMET -> roundHalf(1.5D + progress * 3.5D);      // 1.5 -> 5.0
-            case CHESTPLATE -> roundHalf(3.0D + progress * 7.0D);  // 3.0 -> 10.0
-            case LEGGINGS -> roundHalf(2.5D + progress * 6.0D);    // 2.5 -> 8.5
-            case BOOTS -> roundHalf(1.5D + progress * 3.5D);       // 1.5 -> 5.0
-            default -> 2.0D;
+            case HELMET -> roundHalf(1.5D + progress * 2.5D);      // 1.5 -> 4.0
+            case CHESTPLATE -> roundHalf(2.5D + progress * 5.0D);  // 2.5 -> 7.5
+            case LEGGINGS -> roundHalf(1.5D + progress * 5.0D);    // 1.5 -> 6.5
+            case BOOTS -> roundHalf(1.0D + progress * 3.0D);       // 1.0 -> 4.0
+            default -> 1.5D;
         };
     }
 
     /**
-     * Living Carapace per-piece Armor Toughness (0.0 at Stage 1/Tier 1 up to 4.0 per piece at Stage 5/Tier 5).
+     * Living Carapace per-piece Armor Toughness (0.0 at Stage 1/Tier 1 up to 10.0 total at Stage 5/Tier 5).
      */
-    public static double computeCarapaceToughness(int stage, int tier) {
-        int clampedStage = Math.max(1, Math.min(5, stage));
-        int clampedTier = Math.max(1, Math.min(5, tier));
-        double progress = ((clampedStage - 1) / 4.0D) * 0.60D + ((clampedTier - 1) / 4.0D) * 0.40D;
-        return roundHalf(progress * 4.0D);
+    public static double computeCarapaceToughness(ArmorItem.Type type, int stage, int effectiveTier) {
+        double progress = computeCarapaceProgress(stage, effectiveTier);
+        return switch (type) {
+            case HELMET -> roundHalf(progress * 2.5D);
+            case CHESTPLATE -> roundHalf(progress * 3.0D);
+            case LEGGINGS -> roundHalf(progress * 2.5D);
+            case BOOTS -> roundHalf(progress * 2.0D);
+            default -> 0.0D;
+        };
     }
 
     /**
-     * Living Carapace per-piece Knockback Resistance (starts at Stage 3+, up to 0.10 per piece / 0.40 total).
+     * Living Carapace per-piece Knockback Resistance (starts at Stage 3+, up to 0.25 total across Chest/Legs/Boots).
      */
-    public static double computeCarapaceKnockbackResistance(int stage, int tier) {
+    public static double computeCarapaceKnockbackResistance(ArmorItem.Type type, int stage, int effectiveTier) {
         int clampedStage = Math.max(1, Math.min(5, stage));
-        int clampedTier = Math.max(1, Math.min(5, tier));
+        int clampedTier = Math.max(1, Math.min(5, effectiveTier));
         if (clampedStage < 3 && clampedTier < 3) {
             return 0.0D;
         }
-        double score = Math.max(clampedStage, clampedTier);
-        if (score >= 5) {
-            return 0.10D;
-        }
-        if (score >= 4) {
-            return 0.06D;
-        }
-        return 0.03D;
+        double frac = Math.min(1.0D, Math.max(0.35D, (Math.max(clampedStage, clampedTier) - 2) / 3.0D));
+        return switch (type) {
+            case CHESTPLATE -> Math.round(0.12D * frac * 100.0D) / 100.0D;
+            case LEGGINGS -> Math.round(0.08D * frac * 100.0D) / 100.0D;
+            case BOOTS -> Math.round(0.05D * frac * 100.0D) / 100.0D;
+            default -> 0.0D;
+        };
+    }
+
+    public static double computeCarapaceHelmetShp(int stage, int effectiveTier) {
+        return Math.round(20.0D + computeCarapaceProgress(stage, effectiveTier) * 100.0D);
+    }
+
+    public static double computeCarapaceHelmetMagicBarrier(int stage, int effectiveTier) {
+        return roundHalf(1.0D + computeCarapaceProgress(stage, effectiveTier) * 4.0D);
+    }
+
+    public static double computeCarapaceChestPhysicalBarrier(int stage, int effectiveTier) {
+        return roundHalf(1.5D + computeCarapaceProgress(stage, effectiveTier) * 5.5D);
+    }
+
+    public static double computeCarapaceLegsAuraBonus(int stage, int effectiveTier) {
+        return Math.round((0.03D + computeCarapaceProgress(stage, effectiveTier) * 0.09D) * 100.0D) / 100.0D;
+    }
+
+    public static double computeCarapaceLegsSpeedBonus(int stage, int effectiveTier) {
+        return Math.round((0.02D + computeCarapaceProgress(stage, effectiveTier) * 0.06D) * 100.0D) / 100.0D;
+    }
+
+    public static double computeCarapaceBootsMeleeDodge(int stage, int effectiveTier) {
+        return roundHalf(2.0D + computeCarapaceProgress(stage, effectiveTier) * 6.0D);
+    }
+
+    public static double computeCarapaceBootsSafeFall(int stage, int effectiveTier) {
+        return roundHalf(1.5D + computeCarapaceProgress(stage, effectiveTier) * 3.5D);
     }
 
     /**
-     * Living Excavator Claw mining harvest level:
-     * 1 = Stone (Stage 1 / Tier 1)
-     * 2 = Iron (Stage 2 or Tier 2)
-     * 3 = Diamond (Stage 3 or Tier 3)
-     * 4 = Netherite (Stage 4+ or Tier 4+)
+     * Living Excavator Claw mining harvest level is strictly bound to Chimera evolution stage:
+     * 1 = Stone (Stage 1) | 2 = Iron (Stage 2) | 3 = Diamond (Stage 3) | 4 = Netherite (Stage 4+)
      */
-    public static int computeClawHarvestLevel(int stage, int tier) {
-        int effective = Math.max(Math.max(1, stage), Math.max(1, tier));
-        return Math.min(4, effective);
+    public static int computeClawHarvestLevel(int stage) {
+        return Math.max(1, Math.min(4, stage));
     }
 
     /**
-     * Living Excavator Claw block breaking speed (scales smoothly from 5.0F at level 1 up to 14.0F at Stage 5 / Tier 5).
+     * Living Excavator Claw extra block reach (+0.5 .. +2.0 blocks).
      */
-    public static float computeClawMiningSpeed(int stage, int tier) {
+    public static double computeClawBlockReach(int stage, int effectiveTier) {
+        return roundHalf(0.5D + computeCarapaceProgress(stage, effectiveTier) * 1.5D);
+    }
+
+    /**
+     * Living Excavator Claw block breaking speed (scales smoothly from 5.0F at Stage 1/Tier 1 up to 14.0F at Stage 5/Tier 5).
+     */
+    public static float computeClawMiningSpeed(int stage, int effectiveTier) {
         int clampedStage = Math.max(1, Math.min(5, stage));
-        int clampedTier = Math.max(1, Math.min(5, tier));
+        int clampedTier = Math.max(1, Math.min(5, effectiveTier));
         return (float) (5.0D + (clampedStage - 1) * 1.4D + (clampedTier - 1) * 0.85D);
     }
 
     public static double computeClawAttackDamage(int stage, int kills, double maxBonusCap) {
         int clampedStage = Math.max(1, Math.min(5, stage));
-        return 3.0D + (clampedStage - 1) * 1.0D + ChimeraData.computeWeaponDamageBonus(kills, maxBonusCap) * 0.45D;
+        return 3.0D + (clampedStage - 1) * 1.0D + ChimeraData.computeWeaponDamageBonus(kills, maxBonusCap) * 0.35D;
+    }
+
+    /**
+     * Proportional Magicule cost to manifest a Symbiotic item, with floor and mastery discount (-25% when mastered).
+     */
+    public static double computeManifestMpCost(
+            double maxMagicule,
+            double costRatio,
+            double minFloor,
+            boolean mastered,
+            double masteryDiscount
+    ) {
+        double raw = Math.max(Math.max(0.0D, minFloor), Math.max(0.0D, maxMagicule) * Math.max(0.0D, costRatio));
+        double mult = mastered ? Math.max(0.10D, 1.0D - Math.max(0.0D, masteryDiscount)) : 1.0D;
+        return Math.round(raw * mult);
+    }
+
+    /**
+     * Anti-exploit Magicule refund on manual retraction: refunds refundRatio (default 50%) of
+     * min(paidMp, currentManifestCost) so changing Max MP between summon & retract can never mint free MP.
+     */
+    public static double computeRetractRefund(double paidMp, double currentManifestCost, double refundRatio) {
+        double bounded = Math.min(Math.max(0.0D, paidMp), Math.max(0.0D, currentManifestCost));
+        return Math.floor(bounded * Math.max(0.0D, Math.min(1.0D, refundRatio)));
     }
 
     // ==================== Stack Stamping & Data Readers ====================
 
     public static ItemStack createBoundStack(Item item, Player owner) {
+        return createBoundStack(item, owner, 0.0D);
+    }
+
+    public static ItemStack createBoundStack(Item item, Player owner, double paidMp) {
         ItemStack stack = new ItemStack(item);
+        if (paidMp > 0.0D) {
+            setStoredPaidMp(stack, paidMp);
+        }
         syncStackFromOwner(stack, owner);
         return stack;
     }
@@ -191,14 +290,15 @@ public final class ChimericArmamentHelper {
         ChimeraData data = owner.getData(ModAttachments.CHIMERA_DATA);
         int kills = data.getWeaponKills();
         double maxBonus = AliAddonConfig.SPEC.isLoaded()
-                ? AliAddonConfig.CHIMERA_WEAPON_MAX_DAMAGE_BONUS.get() : 40.0D;
+                ? AliAddonConfig.CHIMERA_WEAPON_MAX_DAMAGE_BONUS.get() : 32.0D;
         stampSymbioticStack(stack, owner.getUUID(), stage, kills, maxBonus);
     }
 
     public static void stampSymbioticStack(ItemStack stack, UUID ownerUuid, int stage, int kills, double maxBonusCap) {
         int clampedStage = Math.max(1, Math.min(5, stage));
         int clampedKills = Math.max(0, kills);
-        int tier = ChimeraData.computeWeaponTier(clampedKills);
+        int killTier = ChimeraData.computeWeaponTier(clampedKills);
+        int tier = ChimeraData.computeEffectiveWeaponTier(clampedStage, clampedKills);
 
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         boolean unchanged = tag.hasUUID(TAG_OWNER)
@@ -206,6 +306,7 @@ public final class ChimericArmamentHelper {
                 && tag.getInt(TAG_STAGE) == clampedStage
                 && tag.getInt(TAG_KILLS) == clampedKills
                 && tag.getInt(TAG_TIER) == tier
+                && tag.getInt(TAG_KILL_TIER) == killTier
                 && stack.has(DataComponents.UNBREAKABLE)
                 && stack.has(DataComponents.ATTRIBUTE_MODIFIERS);
         if (unchanged) {
@@ -216,6 +317,7 @@ public final class ChimericArmamentHelper {
         tag.putInt(TAG_STAGE, clampedStage);
         tag.putInt(TAG_KILLS, clampedKills);
         tag.putInt(TAG_TIER, tier);
+        tag.putInt(TAG_KILL_TIER, killTier);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         stack.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
 
@@ -223,23 +325,43 @@ public final class ChimericArmamentHelper {
         if (item instanceof ChimericBladeItem) {
             double dmg = computeBladeAttackDamage(clampedStage, clampedKills, maxBonusCap);
             double spd = computeBladeAttackSpeed(clampedStage, tier);
-            ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
+            double reach = computeBladeEntityReach(tier);
+            double dodgeNeg = computeBladeDodgeNegate(tier);
+            double physDeg = computeBladePhysicalResistDegradation(tier);
+
+            ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
                     .add(Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(BLADE_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(Attributes.ATTACK_SPEED,
                             new AttributeModifier(BLADE_SPEED_ID, spd, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
-                    .build();
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, mods);
+                    .add(TensuraAttributes.DODGE_NEGATE_CHANCE,
+                            new AttributeModifier(BLADE_DODGE_NEGATE_ID, dodgeNeg, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND);
+            if (reach > 0.0D) {
+                builder.add(Attributes.ENTITY_INTERACTION_RANGE,
+                        new AttributeModifier(BLADE_REACH_ID, reach, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND);
+            }
+            if (physDeg > 0.0D) {
+                builder.add(TensuraAttributes.PHYSICAL_RESIST_DEGRADATION,
+                        new AttributeModifier(BLADE_PHYS_DEG_ID, physDeg, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND);
+            }
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
         } else if (item instanceof ChimericClawItem) {
             double dmg = computeClawAttackDamage(clampedStage, clampedKills, maxBonusCap);
+            double blockReach = computeClawBlockReach(clampedStage, tier);
             ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
                     .add(Attributes.ATTACK_DAMAGE,
                             new AttributeModifier(CLAW_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(Attributes.ATTACK_SPEED,
                             new AttributeModifier(CLAW_SPEED_ID, -2.8D, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .add(Attributes.BLOCK_INTERACTION_RANGE,
+                            new AttributeModifier(CLAW_BLOCK_REACH_ID, blockReach, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .build();
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, mods);
@@ -248,8 +370,8 @@ public final class ChimericArmamentHelper {
             EquipmentSlotGroup slotGroup = EquipmentSlotGroup.bySlot(type.getSlot());
             String slotKey = type.getName();
             double armor = computeCarapaceArmor(type, clampedStage, tier);
-            double toughness = computeCarapaceToughness(clampedStage, tier);
-            double kbRes = computeCarapaceKnockbackResistance(clampedStage, tier);
+            double toughness = computeCarapaceToughness(type, clampedStage, tier);
+            double kbRes = computeCarapaceKnockbackResistance(type, clampedStage, tier);
 
             ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
                     .add(Attributes.ARMOR,
@@ -265,8 +387,62 @@ public final class ChimericArmamentHelper {
                         new AttributeModifier(rl("chimeric_carapace_kb_" + slotKey), kbRes, AttributeModifier.Operation.ADD_VALUE),
                         slotGroup);
             }
+            switch (type) {
+                case HELMET -> {
+                    builder.add(TensuraAttributes.MAX_SPIRITUAL_HEALTH,
+                            new AttributeModifier(rl("chimeric_carapace_shp"), computeCarapaceHelmetShp(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                            slotGroup);
+                    builder.add(TensuraAttributes.MAGIC_BARRIER,
+                            new AttributeModifier(rl("chimeric_carapace_mbarrier"), computeCarapaceHelmetMagicBarrier(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                            slotGroup);
+                }
+                case CHESTPLATE -> builder.add(TensuraAttributes.PHYSICAL_BARRIER,
+                        new AttributeModifier(rl("chimeric_carapace_pbarrier"), computeCarapaceChestPhysicalBarrier(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                        slotGroup);
+                case LEGGINGS -> {
+                    builder.add(TensuraAttributes.MAX_AURA,
+                            new AttributeModifier(rl("chimeric_carapace_aura"), computeCarapaceLegsAuraBonus(clampedStage, tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+                            slotGroup);
+                    builder.add(Attributes.MOVEMENT_SPEED,
+                            new AttributeModifier(rl("chimeric_carapace_speed"), computeCarapaceLegsSpeedBonus(clampedStage, tier), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                            slotGroup);
+                }
+                case BOOTS -> {
+                    builder.add(TensuraAttributes.AUTO_MELEE_DODGE_CHANCE,
+                            new AttributeModifier(rl("chimeric_carapace_dodge"), computeCarapaceBootsMeleeDodge(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                            slotGroup);
+                    builder.add(Attributes.SAFE_FALL_DISTANCE,
+                            new AttributeModifier(rl("chimeric_carapace_safefall"), computeCarapaceBootsSafeFall(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                            slotGroup);
+                }
+                default -> {
+                }
+            }
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
         }
+    }
+
+    public static double getStoredPaidMp(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return 0.0D;
+        }
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return Math.max(0.0D, tag.getDouble(TAG_PAID_MP));
+    }
+
+    public static void setStoredPaidMp(ItemStack stack, double paidMp) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        tag.putDouble(TAG_PAID_MP, Math.max(0.0D, paidMp));
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    public static int getStoredKillTier(ItemStack stack) {
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        int stored = tag.getInt(TAG_KILL_TIER);
+        return stored >= 1 && stored <= 5 ? stored : ChimeraData.computeWeaponTier(getStoredKills(stack));
     }
 
     public static int getStoredStage(ItemStack stack) {

@@ -317,6 +317,10 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue CHIMERA_GENOME_COMBAT_LOCK_SECONDS;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MAX_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER;
+    public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MP_COST_RATIO;
+    public static final ModConfigSpec.DoubleValue CHIMERA_CARAPACE_PIECE_MP_COST_RATIO;
+    public static final ModConfigSpec.DoubleValue CHIMERA_RETRACT_MP_REFUND_RATIO;
+    public static final ModConfigSpec.DoubleValue CHIMERA_SHIFTING_MASTERY_DISCOUNT;
     public static final ModConfigSpec.DoubleValue CHIMERA_EVO2_EP;
     public static final ModConfigSpec.IntValue CHIMERA_EVO2_TRAITS;
     public static final ModConfigSpec.IntValue CHIMERA_EVO2_KILLS;
@@ -1542,60 +1546,76 @@ public final class AliAddonConfig {
                 .defineInRange("genomeSwapCombatLockSeconds", 10, 0, 60);
 
         CHIMERA_WEAPON_MAX_DAMAGE_BONUS = builder
-                .comment("Maximum bonus attack damage the Symbiotic Living Weapon can earn from weaponKills (logarithmic growth curve).")
-                .defineInRange("weaponMaxDamageBonus", 40.0D, 5.0D, 200.0D);
+                .comment("Maximum bonus attack damage the Symbiotic Living Blade can earn from weaponKills (logarithmic growth curve).")
+                .defineInRange("weaponMaxDamageBonus", 32.0D, 5.0D, 200.0D);
 
         CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER = builder
-                .comment("Extra Predatory Siphon HP ratio granted per Living Weapon evolutionary tier (1-5) while striking with the Living Weapon.")
+                .comment("Extra Predatory Siphon HP ratio granted per Living Blade effective tier (1-5) while striking with the Living Blade.")
                 .defineInRange("weaponSiphonBonusPerTier", 0.03D, 0.0D, 0.25D);
+
+        CHIMERA_WEAPON_MP_COST_RATIO = builder
+                .comment("Fraction of Max Magicule spent to manifest Living Blade or Excavator Claw (0.35 = 35% Max MP).")
+                .defineInRange("weaponMpCostRatio", 0.35D, 0.0D, 1.0D);
+
+        CHIMERA_CARAPACE_PIECE_MP_COST_RATIO = builder
+                .comment("Fraction of Max Magicule spent per piece of Living Carapace manifested (0.15 = 15% per piece, 60% full set).")
+                .defineInRange("carapacePieceMpCostRatio", 0.15D, 0.0D, 1.0D);
+
+        CHIMERA_RETRACT_MP_REFUND_RATIO = builder
+                .comment("Fraction of paid Magicules refunded when manually retracting Shifting Flesh items (0.50 = 50%, 0% on death/drop).")
+                .defineInRange("retractMpRefundRatio", 0.50D, 0.0D, 1.0D);
+
+        CHIMERA_SHIFTING_MASTERY_DISCOUNT = builder
+                .comment("MP cost discount applied when Shifting Flesh is 100% mastered (0.25 = -25% MP cost).")
+                .defineInRange("shiftingMasteryDiscount", 0.25D, 0.0D, 0.90D);
 
         CHIMERA_EVO2_EP = builder
                 .comment("Minimum EP required to evolve from Lesser Chimera (1) to Greater Chimera (2).")
-                .defineInRange("evo2Ep", 35000.0D, 0.0D, 100000000.0D);
+                .defineInRange("evo2Ep", 25000.0D, 0.0D, 100000000.0D);
 
         CHIMERA_EVO2_TRAITS = builder
                 .comment("Minimum absorbed traits required for Greater Chimera (Stage 2).")
-                .defineInRange("evo2Traits", 2, 1, 15);
+                .defineInRange("evo2Traits", 3, 1, 15);
 
         CHIMERA_EVO2_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Greater Chimera (Stage 2).")
-                .defineInRange("evo2Kills", 15, 1, 10000);
+                .defineInRange("evo2Kills", 75, 1, 100000);
 
         CHIMERA_EVO3_EP = builder
                 .comment("Minimum EP required to evolve from Greater Chimera (2) to Stage 3 branches (Feral / Umbral / Arcane).")
-                .defineInRange("evo3Ep", 220000.0D, 0.0D, 100000000.0D);
+                .defineInRange("evo3Ep", 150000.0D, 0.0D, 100000000.0D);
 
         CHIMERA_EVO3_TRAITS = builder
                 .comment("Minimum absorbed traits required for Stage 3 branches.")
-                .defineInRange("evo3Traits", 5, 1, 15);
+                .defineInRange("evo3Traits", 6, 1, 15);
 
         CHIMERA_EVO3_KILLS = builder
-                .comment("Minimum recorded Chimera kills required for Feral Chimera (Stage 3A).")
-                .defineInRange("evo3Kills", 60, 1, 10000);
+                .comment("Minimum recorded Chimera kills required for Stage 3 branches (Feral / Umbral / Arcane).")
+                .defineInRange("evo3Kills", 250, 1, 100000);
 
         CHIMERA_EVO4_EP = builder
                 .comment("Minimum EP required to converge into Apex Chimera (Stage 4).")
-                .defineInRange("evo4Ep", 1200000.0D, 0.0D, 1000000000.0D);
+                .defineInRange("evo4Ep", 850000.0D, 0.0D, 1000000000.0D);
 
         CHIMERA_EVO4_TRAITS = builder
                 .comment("Minimum absorbed traits required for Apex Chimera (Stage 4).")
-                .defineInRange("evo4Traits", 8, 1, 15);
+                .defineInRange("evo4Traits", 10, 1, 15);
 
         CHIMERA_EVO4_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Apex Chimera (Stage 4).")
-                .defineInRange("evo4Kills", 150, 1, 50000);
+                .defineInRange("evo4Kills", 650, 1, 100000);
 
         CHIMERA_EVO5_EP = builder
                 .comment("Minimum EP required to ascend into Absolute Being (Stage 5 Endgame).")
-                .defineInRange("evo5Ep", 3500000.0D, 0.0D, 1000000000.0D);
+                .defineInRange("evo5Ep", 2500000.0D, 0.0D, 1000000000.0D);
 
         CHIMERA_EVO5_TRAITS = builder
-                .comment("Minimum absorbed traits required for Absolute Being (Stage 5).")
-                .defineInRange("evo5Traits", 12, 1, 15);
+                .comment("Minimum absorbed traits required for Absolute Being (Stage 5; 15 = all Mobility & Genome traits unlocked).")
+                .defineInRange("evo5Traits", 15, 1, 15);
 
         CHIMERA_EVO5_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Absolute Being (Stage 5).")
-                .defineInRange("evo5Kills", 300, 1, 100000);
+                .defineInRange("evo5Kills", 1500, 1, 200000);
 
         builder.pop();
 

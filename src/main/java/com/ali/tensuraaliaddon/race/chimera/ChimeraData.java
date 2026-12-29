@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -218,11 +220,58 @@ public final class ChimeraData {
 
     public static int getMaxFusionsForStage(int stage) {
         return switch (stage) {
-            case 2, 3 -> 1;
-            case 4 -> 2;
-            case 5 -> 3;
+            case 2 -> 1;
+            case 3, 4 -> 2;
+            case 5 -> 4;
             default -> 0;
         };
+    }
+
+    /**
+     * Shared-genome fusion slot discount:
+     * Each equipped Genome trait that participates simultaneously in 2+ active Fusions
+     * saves 1 Genome Slot (stacks per distinct shared hub trait).
+     */
+    public static int computeSharedGenomeSlotDiscount(Collection<String> equippedTraits, int stage) {
+        if (equippedTraits == null || equippedTraits.size() < 3) {
+            return 0;
+        }
+        int maxFusions = getMaxFusionsForStage(stage);
+        if (maxFusions < 2) {
+            return 0;
+        }
+        List<ChimeraFusion> active = ChimeraFusion.resolveActive(equippedTraits, maxFusions);
+        if (active.size() < 2) {
+            return 0;
+        }
+        Map<String, Integer> fusionCountsByTrait = new HashMap<>();
+        for (ChimeraFusion fusion : active) {
+            fusionCountsByTrait.merge(fusion.getFirst().getId(), 1, Integer::sum);
+            fusionCountsByTrait.merge(fusion.getSecond().getId(), 1, Integer::sum);
+        }
+        int discount = 0;
+        for (int count : fusionCountsByTrait.values()) {
+            if (count >= 2) {
+                discount++;
+            }
+        }
+        return discount;
+    }
+
+    /**
+     * Effective Genome Slot usage after applying any shared-genome fusion discount.
+     */
+    public static int computeEffectiveSlotUsage(Collection<String> equippedTraits, int stage) {
+        int raw = equippedTraits == null ? 0 : equippedTraits.size();
+        return Math.max(0, raw - computeSharedGenomeSlotDiscount(equippedTraits, stage));
+    }
+
+    public int getSharedGenomeSlotDiscount(int stage) {
+        return computeSharedGenomeSlotDiscount(equippedGenomeTraits, stage);
+    }
+
+    public int getEffectiveSlotUsage(int stage) {
+        return computeEffectiveSlotUsage(equippedGenomeTraits, stage);
     }
 
     public static double getPassiveRegenFactorForStage(int stage) {
@@ -249,18 +298,27 @@ public final class ChimeraData {
             return true;
         }
         int maxSlots = getGenomeSlotsForStage(stage);
-        if (equippedGenomeTraits.size() >= maxSlots) {
+        List<String> candidate = new ArrayList<>(equippedGenomeTraits.size() + 1);
+        candidate.addAll(equippedGenomeTraits);
+        candidate.add(id);
+        if (computeEffectiveSlotUsage(candidate, stage) > maxSlots) {
             return false;
         }
         equippedGenomeTraits.add(id);
         return true;
     }
 
-    public void clampEquippedSlots(int stage) {
+    /**
+     * Trims trailing equipped traits until effective slot usage fits within the stage cap.
+     * Returns the list of auto-removed trait IDs (empty if no trimming was needed).
+     */
+    public List<String> clampEquippedSlots(int stage) {
         int maxSlots = getGenomeSlotsForStage(stage);
-        while (equippedGenomeTraits.size() > maxSlots) {
-            equippedGenomeTraits.remove(equippedGenomeTraits.size() - 1);
+        List<String> removed = new ArrayList<>();
+        while (!equippedGenomeTraits.isEmpty() && computeEffectiveSlotUsage(equippedGenomeTraits, stage) > maxSlots) {
+            removed.add(equippedGenomeTraits.remove(equippedGenomeTraits.size() - 1));
         }
+        return removed;
     }
 
     public List<String> getEquippedGenomeTraitsView() {
@@ -322,34 +380,43 @@ public final class ChimeraData {
     }
 
     /**
-     * Evolutionary tier (1..5) for the Symbiotic Armament based on accumulated kills:
-     * Tier 1: 0-14 | Tier 2: 15-59 | Tier 3: 60-149 | Tier 4: 150-349 | Tier 5: 350+
+     * Raw evolutionary tier (1..5) for the Symbiotic Armament based on accumulated kills:
+     * Tier 1: 0-49 | Tier 2: 50-199 | Tier 3: 200-499 | Tier 4: 500-1199 | Tier 5: 1200+
      */
     public static int computeWeaponTier(int kills) {
-        if (kills >= 350) {
+        if (kills >= 1200) {
             return 5;
         }
-        if (kills >= 150) {
+        if (kills >= 500) {
             return 4;
         }
-        if (kills >= 60) {
+        if (kills >= 200) {
             return 3;
         }
-        if (kills >= 15) {
+        if (kills >= 50) {
             return 2;
         }
         return 1;
     }
 
     /**
-     * Smooth diminishing-returns attack bonus from kills, bounded by maxBonus (default 40.0).
-     * Reaches ~25% of cap around 25 kills, ~55% around 150 kills, and ~85% around 600 kills.
+     * Effective evolutionary tier (1..5), capped by the Chimera's current evolution stage (1..5).
+     * Accumulated kills beyond the stage cap are preserved and unlock automatically upon evolving.
+     */
+    public static int computeEffectiveWeaponTier(int stage, int kills) {
+        int clampedStage = Math.max(1, Math.min(5, stage));
+        return Math.min(clampedStage, computeWeaponTier(kills));
+    }
+
+    /**
+     * Smooth diminishing-returns attack bonus from kills, bounded by maxBonus (default 32.0).
+     * Reaches ~25% of cap around 50 kills, ~58% around 350 kills, ~85% around 1000 kills, and 100% at 1600+.
      */
     public static double computeWeaponDamageBonus(int kills, double maxBonus) {
         if (kills <= 0 || maxBonus <= 0.0D) {
             return 0.0D;
         }
-        double ratio = Math.log1p(kills / 12.0D) / Math.log1p(1000.0D / 12.0D);
+        double ratio = Math.log1p(kills / 25.0D) / Math.log1p(1600.0D / 25.0D);
         return Math.min(maxBonus, maxBonus * Math.max(0.0D, ratio));
     }
 

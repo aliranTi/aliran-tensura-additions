@@ -73,8 +73,7 @@ public class ChimericClawItem extends Item {
             return false;
         }
         int harvestLevel = ChimericArmamentHelper.computeClawHarvestLevel(
-                ChimericArmamentHelper.getStoredStage(stack),
-                ChimericArmamentHelper.getStoredTier(stack)
+                ChimericArmamentHelper.getStoredStage(stack)
         );
         if (state.is(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) {
             return false;
@@ -139,7 +138,7 @@ public class ChimericClawItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int stage = ChimericArmamentHelper.getStoredStage(stack);
         int tier = ChimericArmamentHelper.getStoredTier(stack);
-        int harvestLevel = ChimericArmamentHelper.computeClawHarvestLevel(stage, tier);
+        int harvestLevel = ChimericArmamentHelper.computeClawHarvestLevel(stage);
         float speed = ChimericArmamentHelper.computeClawMiningSpeed(stage, tier);
 
         tooltip.add(Component.translatable(

@@ -238,6 +238,7 @@ public final class AliAdminCommands {
 
     private static void applyChimeraRaceReqs(ServerPlayer player) {
         ensureSkill(player, ModSkills.CHIMERIC_SYNTHESIS.get(), true);
+        ensureSkill(player, ModSkills.SHIFTING_FLESH.get(), true);
         ensureAwakened(player);
         ensureMinEp(player, AliAddonConfig.CHIMERA_EVO5_EP.get());
         ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);

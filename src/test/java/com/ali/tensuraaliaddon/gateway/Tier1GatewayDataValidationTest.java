@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.2", props.getProperty("mod_version"));
+        assertEquals("2.0.2.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -270,6 +270,14 @@ class Tier1GatewayDataValidationTest {
                 "tensura_ali_addon.configuration.genomeSwapCombatLockSeconds",
                 "tensura_ali_addon.configuration.hudShowChimeraSurge",
                 "tensura_ali_addon.configuration.hudShowChimeraActiveCd",
+                "gui.tensura_ali_addon.chimera.slots_header_discount",
+                "message.tensura_ali_addon.chimera_genome_auto_trimmed",
+                "message.tensura_ali_addon.chimeric_retracted_refund",
+                "tooltip.tensura_ali_addon.chimeric_blade.stage_capped",
+                "tensura_ali_addon.configuration.weaponMpCostRatio",
+                "tensura_ali_addon.configuration.carapacePieceMpCostRatio",
+                "tensura_ali_addon.configuration.retractMpRefundRatio",
+                "tensura_ali_addon.configuration.shiftingMasteryDiscount",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 

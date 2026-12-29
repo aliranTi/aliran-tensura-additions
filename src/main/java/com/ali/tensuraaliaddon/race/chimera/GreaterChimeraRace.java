@@ -47,9 +47,9 @@ public class GreaterChimeraRace extends AbstractChimeraRace {
 
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
-        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_EP.get() : 35000.0D;
-        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_TRAITS.get() : 2;
-        int killsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_KILLS.get() : 15;
+        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_EP.get() : 25000.0D;
+        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_TRAITS.get() : 3;
+        int killsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO2_KILLS.get() : 75;
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
         reqs.put(new EvolutionRequirement.EPRequirement(epReq), 35.0F);
         reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 35.0F);

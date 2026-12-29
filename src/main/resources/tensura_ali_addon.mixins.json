@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ali.tensuraaliaddon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChimeraPlayerElytraMixin",
+    "ChimeraLivingElytraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

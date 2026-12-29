@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.network.ChimeraDataSyncPayload;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
@@ -109,12 +110,15 @@ public final class ChimeraGenomeClientState {
     }
 
     public static List<ChimeraFusion> getActiveFusions(int stage) {
-        return ChimeraFusion.resolveActive(equippedGenome, Math.max(0, switch (stage) {
-            case 2, 3 -> 1;
-            case 4 -> 2;
-            case 5 -> 3;
-            default -> 0;
-        }));
+        return ChimeraFusion.resolveActive(equippedGenome, ChimeraData.getMaxFusionsForStage(stage));
+    }
+
+    public static int getSharedFusionSlotDiscount(int stage) {
+        return ChimeraData.computeSharedGenomeSlotDiscount(equippedGenome, stage);
+    }
+
+    public static int getEffectiveSlotUsage(int stage) {
+        return ChimeraData.computeEffectiveSlotUsage(equippedGenome, stage);
     }
 
     public static ChimeraBranch getInheritedBranch() {

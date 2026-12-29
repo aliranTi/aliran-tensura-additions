@@ -1,5 +1,50 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.2.1 — Spiritual Chimera Rebalance: Shifting Flesh, Evolution Curve, Elytra Flight & Shared-Genome Fusion Discount (English — for CurseForge)
+
+### Changed
+
+- **Shifting Flesh (`Carne Mutável`) Rebalance & Diversified Tensura Attributes:**
+  - Raised Living Blade kill tier milestones to **`0 / 50 / 200 / 500 / 1200`** and capped effective evolutionary tier to your current Chimera Stage (`min(killTier, stage)`), preserving surplus kills until you evolve.
+  - Bound Living Excavator Claw harvest tier strictly to Chimera Stage (`1 = Stone, 2 = Iron, 3 = Diamond, 4+ = Netherite`) and added **`BLOCK_INTERACTION_RANGE`** (`+0.5 -> +2.0`).
+  - Contained raw blade damage cap (`+32.0` default) and Living Carapace total armor (`6.5 -> 22.0`) while giving every piece a distinct Tensura identity:
+    - *Living Blade:* `ENTITY_INTERACTION_RANGE` (`+0.3..1.2`), `DODGE_NEGATE_CHANCE` (`+5%..25%`), and `PHYSICAL_RESIST_DEGRADATION` (`+0.5..1.5` at Tiers 3–5).
+    - *Living Carapace Crown:* `MAX_SPIRITUAL_HEALTH` (`+20..120`) + `MAGIC_BARRIER` (`+1.0..5.0`).
+    - *Living Carapace Cuirass:* `PHYSICAL_BARRIER` (`+1.5..7.0`) + Armor Toughness + Knockback Resistance.
+    - *Living Carapace Greaves:* `MAX_AURA` (`+3%..12%`) + `MOVEMENT_SPEED` (`+2%..8%`).
+    - *Living Carapace Treads:* `AUTO_MELEE_DODGE_CHANCE` (`+2%..8%`) + `SAFE_FALL_DISTANCE` (`+1.5..5.0`).
+  - Added heavy proportional Magicule manifest costs (**`35%`** Max MP for Blade/Claw, **`15%`** Max MP per Carapace piece = `60%` full set; **`-25%`** when *Shifting Flesh* is `100%` mastered) with anti-exploit **`50%`** MP refund on manual retraction (`0%` on death/drop) and net-cost in-hand Blade <-> Claw morphing.
+- **Spiritual Chimera Evolution Line Rebalance:**
+  - Lowered EP hurdles and significantly increased kill requirements to match real gameplay progression:
+    - Stage 2 (*Greater*): `25k EP`, `3` traits, `75` kills.
+    - Stage 3 (*Feral / Umbral / Arcane*): `150k EP`, `6` traits, `250` kills + branch skill & trait.
+    - Stage 4 (*Apex*): `850k EP`, Awakening, `10` traits, `1` available Fusion, `650` kills.
+    - Stage 5 (*Absolute Being*): `2.5M EP`, Awakening, **ALL `15/15` traits & genomes unlocked**, `2` available Fusions, `1,500` kills.
+- **3-Tier `Winged Membrane` Flight Progression:**
+  - Stage 1: smooth slow-fall glide -> **Stages 2–3: native Elytra flight** (works with any armor or no chestplate, supports fireworks) -> **Stages 4–5: full Winged Flight (`mayfly`)**.
+- **Shared-Genome Fusion Slot Discount:**
+  - Each equipped Genome trait participating simultaneously in **`2+` active Fusions** grants **`-1` Genome Slot used** (stacks per distinct shared hub trait; Stage 3 max Fusions raised to `2` so hybrid combos shine earlier). Unequipping a shared hub trait safely auto-trims excess trailing traits with a clear notification, and `ChimeraGenomeScreen` dynamically displays the discount and all equipped slots.
+
+---
+
+## v2.0.2.1 — Rebalanceamento da Quimera Espiritual: Carne Mutável, Evoluções, Voo de Elytra e Desconto de Fusões (Português)
+
+### Alterado
+
+- **Rebalanceamento da `Carne Mutável` e Atributos Diversificados do Tensura:**
+  - Marcos de abates dos Tiers elevados para **`0 / 50 / 200 / 500 / 1200`** com trava de Tier efetivo ao Estágio da Quimera (`min(killTier, estagio)`), preservando os abates acumulados para o próximo estágio.
+  - Nível de mineração da *Garra Escavadora* travado ao Estágio (`1=Pedra, 2=Ferro, 3=Diamante, 4+=Netherita`) + alcance de bloco (`+0.5 -> +2.0`).
+  - Dano bruto da *Lâmina Viva* contido (`+32.0` teto padrão) e Armadura total da *Carapaça Viva* ajustada (`6.5 -> 22.0`), compensados por atributos nativos do Tensura por peça (*Degradação Física*, *Nega Esquiva*, *Alcance de Entidade*, *Vida Espiritual*, *Barreira Mágica*, *Barreira Física*, *Max Aura*, *Velocidade*, *Esquiva Melee* e *Queda Segura*).
+  - Custo proporcional alto de Magicule para manifestar (**`35%`** Max MP Lâmina/Garra, **`15%`** por peça na Carapaça = `60%` completa; **`-25%`** ao dominar *Carne Mutável*) com reembolso anti-exploit de **`50%`** ao recolher manualmente (`0%` em morte/drop) e metamorfose Lâmina <-> Garra pagando apenas a diferença.
+- **Rebalanceamento da Linha de Evolução da Quimera Espiritual:**
+  - Est. 2 (*Maior*): `25k EP`, `3` traços, `75` abates | Est. 3 (*Bestial/Umbral/Arcana*): `150k EP`, `6` traços, `250` abates + skill/traço da vertente | Est. 4 (*Ápice*): `850k EP`, Awakening, `10` traços, `1` fusão, `650` abates | Est. 5 (*Ser Absoluto*): `2.5M EP`, Awakening, **TODOS os `15/15` traços e genomas desbloqueados**, `2` fusões, `1.500` abates.
+- **Progressão em 3 Níveis da `Membrana Alada`:**
+  - Est. 1: planagem suave -> **Est. 2–3: Voo de Elytra real** (funciona com qualquer armadura ou sem peitoral, com fogos de artifício) -> **Est. 4–5: Voo Livre (`mayfly`)**.
+- **Desconto de Slot para Fusões com Genoma Compartilhado:**
+  - Cada traço de Genoma participando de **`2+` Fusões ativas** economiza **`-1` Slot de Genoma** (acumulável por traço compartilhado; Estágio 3 atualizado para até `2` fusões simultâneas), com auto-remoção segura de traço excedente ao remover o hub central e exibição dinâmica na `ChimeraGenomeScreen`.
+
+---
+
 ## v2.0.2 — Spiritual Chimera (Part 3: Chimera Genome GUI, 10 Genome Traits, 6 Automatic Fusions & HUD) (English — for CurseForge)
 
 ### Added

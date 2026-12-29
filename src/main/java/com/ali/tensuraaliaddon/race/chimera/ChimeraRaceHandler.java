@@ -259,6 +259,20 @@ public final class ChimeraRaceHandler {
                                     .withStyle(ChatFormatting.YELLOW),
                             true
                     );
+                } else if (ok && wasEquipped) {
+                    java.util.List<String> trimmed = data.clampEquippedSlots(stage);
+                    if (!trimmed.isEmpty()) {
+                        ChimeraTrait firstRemoved = ChimeraTrait.fromId(trimmed.get(0));
+                        Component removedName = firstRemoved != null
+                                ? Component.translatable(firstRemoved.getNameKey())
+                                : Component.literal(trimmed.get(0));
+                        player.displayClientMessage(
+                                Component.translatable("message.tensura_ali_addon.chimera_genome_auto_trimmed",
+                                                removedName, trimmed.size())
+                                        .withStyle(ChatFormatting.YELLOW),
+                                true
+                        );
+                    }
                 }
                 refreshPlayerState(player, true);
             }
@@ -284,6 +298,26 @@ public final class ChimeraRaceHandler {
         }
     }
 
+    /**
+     * Intermediate Winged Membrane tier (Stages 2-3): grants authentic Elytra flight regardless of chestplate armor.
+     * Stage 1 uses slow-fall air glide; Stages 4-5 upgrade to full creative/winged flight (mayfly).
+     */
+    public static boolean canUseChimeraElytraFlight(LivingEntity entity) {
+        if (!(entity instanceof Player player) || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        if (player.getAbilities().flying) {
+            return false;
+        }
+        int stage = getChimeraStage(player);
+        if (stage != 2 && stage != 3) {
+            return false;
+        }
+        return player.level().isClientSide()
+                ? com.ali.tensuraaliaddon.client.ChimeraGenomeClientState.isMobilityActive(ChimeraTrait.WINGED)
+                : player.getData(ModAttachments.CHIMERA_DATA).isMobilityTraitActive(ChimeraTrait.WINGED);
+    }
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player == null || !player.isAlive()) {
@@ -291,8 +325,8 @@ public final class ChimeraRaceHandler {
         }
         int stage = getChimeraStage(player);
 
-        // Client + server smooth air-glide for Winged trait in Stages 1-2 (before true flight unlocks at Stage 3)
-        if (stage >= 1 && stage <= 2 && !player.onGround() && !player.isInWater() && !player.getAbilities().flying) {
+        // Stage 1 smooth slow-fall air glide for Winged trait (Stages 2-3 use true Elytra flight; Stages 4-5 use mayfly)
+        if (stage == 1 && !player.onGround() && !player.isInWater() && !player.getAbilities().flying && !player.isFallFlying()) {
             boolean wingedOn = player.level().isClientSide()
                     ? com.ali.tensuraaliaddon.client.ChimeraGenomeClientState.isMobilityActive(ChimeraTrait.WINGED)
                     : player.getData(ModAttachments.CHIMERA_DATA).isMobilityTraitActive(ChimeraTrait.WINGED);
@@ -416,8 +450,9 @@ public final class ChimeraRaceHandler {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
 
-        // 3) Winged true flight (Stage 3+ while Winged mobility trait is active)
-        boolean wantsWingedFlight = isChimera && stage >= 3 && data.isMobilityTraitActive(ChimeraTrait.WINGED);
+        // 3) Winged true free flight (Stage 4+ Apex/Absolute Being while Winged mobility trait is active;
+        //    Stages 2-3 use native Elytra flight, Stage 1 uses slow-fall glide)
+        boolean wantsWingedFlight = isChimera && stage >= 4 && data.isMobilityTraitActive(ChimeraTrait.WINGED);
         UUID uuid = player.getUUID();
         if (wantsWingedFlight) {
             WINGED_FLIGHT_GRANTED.add(uuid);
@@ -549,7 +584,7 @@ public final class ChimeraRaceHandler {
             double siphonPerTier = AliAddonConfig.SPEC.isLoaded()
                     ? AliAddonConfig.CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER.get() : 0.03D;
             baseHpPct += ChimericArmamentHelper.computeBladeSiphonBonus(
-                    ChimeraData.computeWeaponTier(data.getWeaponKills()), siphonPerTier);
+                    ChimeraData.computeEffectiveWeaponTier(stage, data.getWeaponKills()), siphonPerTier);
         }
 
         double stageMult = 1.0D + (stage - 1) * 0.20D;
@@ -605,9 +640,10 @@ public final class ChimeraRaceHandler {
 
     public static void recordKillAndAbsorbTraits(ServerPlayer player, LivingEntity victim, int traitProgressAmount, boolean isBoss) {
         ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
-        int oldTier = ChimeraData.computeWeaponTier(data.getWeaponKills());
+        int stage = Math.max(1, getChimeraStage(player));
+        int oldTier = ChimeraData.computeEffectiveWeaponTier(stage, data.getWeaponKills());
         data.addWeaponKill(isBoss);
-        int newTier = ChimeraData.computeWeaponTier(data.getWeaponKills());
+        int newTier = ChimeraData.computeEffectiveWeaponTier(stage, data.getWeaponKills());
 
         if (newTier > oldTier) {
             player.sendSystemMessage(Component.translatable(

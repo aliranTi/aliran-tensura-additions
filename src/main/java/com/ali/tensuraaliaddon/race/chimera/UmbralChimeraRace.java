@@ -54,13 +54,15 @@ public class UmbralChimeraRace extends AbstractChimeraRace {
 
     @Override
     public Map<EvolutionRequirement, Float> getEvolutionRequirements(ManasRaceInstance instance, LivingEntity entity) {
-        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_EP.get() : 220000.0D;
-        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_TRAITS.get() : 5;
+        double epReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_EP.get() : 150000.0D;
+        int traitsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_TRAITS.get() : 6;
+        int killsReq = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_EVO3_KILLS.get() : 250;
         Map<EvolutionRequirement, Float> reqs = new LinkedHashMap<>();
-        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 25.0F);
-        reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 25.0F);
-        reqs.put(ChimeraEvolutionRequirement.specificTrait(ChimeraTrait.NOCTURNAL), 25.0F);
-        reqs.put(new EvolutionRequirement.AbilityRequirement(ModSkills.SHIFTING_FLESH.get(), true), 25.0F);
+        reqs.put(new EvolutionRequirement.EPRequirement(epReq), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.traitCount(traitsReq), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.weaponKills(killsReq), 20.0F);
+        reqs.put(ChimeraEvolutionRequirement.specificTrait(ChimeraTrait.NOCTURNAL), 20.0F);
+        reqs.put(new EvolutionRequirement.AbilityRequirement(ModSkills.SHIFTING_FLESH.get(), true), 20.0F);
         return reqs;
     }
 

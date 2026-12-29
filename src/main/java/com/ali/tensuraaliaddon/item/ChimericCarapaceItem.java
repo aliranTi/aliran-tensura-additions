@@ -1,8 +1,10 @@
 package com.ali.tensuraaliaddon.item;
 
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +31,16 @@ public class ChimericCarapaceItem extends ArmorItem {
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return false;
+    }
+
+    @Override
+    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+        return getType() == Type.CHESTPLATE && ChimeraRaceHandler.canUseChimeraElytraFlight(entity);
+    }
+
+    @Override
+    public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
+        return getType() == Type.CHESTPLATE && ChimeraRaceHandler.canUseChimeraElytraFlight(entity);
     }
 
     @Override
