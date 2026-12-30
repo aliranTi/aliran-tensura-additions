@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptiveResistanceSkill;
 import com.ali.tensuraaliaddon.skill.adaptation.LordOfAdaptationSkill;
 import com.ali.tensuraaliaddon.skill.artifice.LordOfArtificeSkill;
+import com.ali.tensuraaliaddon.skill.chimera.ChimericPredatorSkill;
 import com.ali.tensuraaliaddon.skill.command.LordOfCommandSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.AdaptivePulseSkill;
 import com.ali.tensuraaliaddon.skill.intrinsic.CelestialSealSkill;
@@ -66,6 +67,9 @@ public final class ModSkills {
 
     public static final DeferredHolder<ManasSkill, ShiftingFleshSkill> SHIFTING_FLESH =
             SKILLS.register("shifting_flesh", ShiftingFleshSkill::new);
+
+    public static final DeferredHolder<ManasSkill, ChimericPredatorSkill> CHIMERIC_PREDATOR =
+            SKILLS.register("chimeric_predator", ChimericPredatorSkill::new);
 
     private ModSkills() {
     }

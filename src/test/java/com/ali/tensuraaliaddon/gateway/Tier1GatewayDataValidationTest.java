@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.3", props.getProperty("mod_version"));
+        assertEquals("2.0.3.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
 
@@ -282,6 +282,20 @@ class Tier1GatewayDataValidationTest {
                 "patchouli.tensura_ali_addon.aliran_guide.landing",
                 "message.tensura_ali_addon.guide_patchouli_missing",
                 "message.tensura_ali_addon.guide_book_given",
+                "chimera.tensura_ali_addon.trait.mimic_cell.name",
+                "chimera.tensura_ali_addon.trait.mimic_cell.desc",
+                "tensura_ali_addon.skill.mode.chimeric_synthesis.predation",
+                "tensura_ali_addon.skill.chimeric_predator",
+                "tensura_ali_addon.skill.mode.chimeric_predator.supreme_predation",
+                "tensura_ali_addon.skill.mode.chimeric_predator.usurpation",
+                "tensura_ali_addon.skill.mode.chimeric_predator.stomach",
+                "tensura_ali_addon.skill.mode.chimeric_predator.feast",
+                "gui.tensura_ali_addon.chimera.evolve_predator_btn",
+                "gui.tensura_ali_addon.chimera.tab.mimicry",
+                "gui.tensura_ali_addon.chimera.mimic.active_header",
+                "gui.tensura_ali_addon.chimera.mimic.library_header",
+                "message.tensura_ali_addon.chimera_mimic_remanifested",
+                "wiki.tensura_ali_addon.skill.chimeric_predator.name",
                 "tensura_ali_addon.colossus_forge_trial"
         );
 
@@ -388,7 +402,7 @@ class Tier1GatewayDataValidationTest {
                     .map(p -> ptDir.relativize(p).toString().replace('\\', '/'))
                     .collect(Collectors.toSet());
         }
-        assertEquals(10, enFiles.size(), "Expected 2 categories + 8 entries in en_us");
+        assertEquals(11, enFiles.size(), "Expected 2 categories + 9 entries in en_us");
         assertEquals(enFiles, ptFiles, "en_us and pt_br Patchouli files must stay in strict 1:1 parity");
 
         for (String rel : enFiles) {

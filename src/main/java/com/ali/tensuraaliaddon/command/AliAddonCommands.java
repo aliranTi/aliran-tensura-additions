@@ -15,6 +15,7 @@ import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraPredationHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
@@ -101,6 +102,8 @@ public final class AliAddonCommands {
                         )
                         .then(Commands.literal("chimera")
                                 .executes(ctx -> openChimeraGui(ctx.getSource().getPlayerOrException()))
+                                .then(Commands.literal("evolve_predator")
+                                        .executes(ctx -> evolveChimericPredatorCommand(ctx.getSource().getPlayerOrException())))
                         )
                         .then(Commands.literal("guide")
                                 .executes(ctx -> openOrGiveGuideBook(ctx.getSource().getPlayerOrException(), false))
@@ -142,6 +145,15 @@ public final class AliAddonCommands {
         }
         ModNetwork.syncChimeraData(player, true);
         return 1;
+    }
+
+    private static int evolveChimericPredatorCommand(ServerPlayer player) {
+        if (!ChimeraRaceHandler.isChimeraRace(player)) {
+            player.sendSystemMessage(Component.translatable("message.tensura_ali_addon.chimera_not_chimera")
+                    .withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        return ChimeraPredationHelper.tryConvertToChimericPredator(player) ? 1 : 0;
     }
 
     private static int openProgressGui(ServerPlayer player, int initialTab) {
@@ -1289,6 +1301,24 @@ public final class AliAddonCommands {
                     "evolution.tensura_ali_addon.requirement.chimera_fusions", fusions, 2));
             sendChecklistLine(player, kills >= reqKills, Component.translatable(
                     "evolution.tensura_ali_addon.requirement.chimera_kills", kills, reqKills));
+        }
+
+        // Predator / Chimeric Predator progression checklist
+        int mimics = data.getMimickedSkillsCount();
+        if (ChimeraPredationHelper.hasChimericPredator(player)) {
+            sendChecklistLine(player, true, Component.translatable(
+                    "command.tensura_ali_addon.progress.chimera_predator_done",
+                    ModSkills.CHIMERIC_PREDATOR.get().getName(), mimics));
+        } else if (ChimeraPredationHelper.hasNativePredator(player)) {
+            int reqMimics = AliAddonConfig.CHIMERA_CHIMERIC_PREDATOR_MIN_MIMICS.get();
+            sendChecklistLine(player, ChimeraPredationHelper.canConvertToChimericPredator(player),
+                    Component.translatable("command.tensura_ali_addon.progress.chimera_predator_convert",
+                            mimics, reqMimics));
+        } else {
+            int reqMimics = AliAddonConfig.CHIMERA_PREDATOR_UNLOCK_MIN_MIMICS.get();
+            sendChecklistLine(player, mimics >= reqMimics && data.isTraitUnlocked(ChimeraTrait.MIMIC_CELL),
+                    Component.translatable("command.tensura_ali_addon.progress.chimera_predator_unlock",
+                            mimics, reqMimics));
         }
         return 1;
     }

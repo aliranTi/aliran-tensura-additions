@@ -1,5 +1,5 @@
 {
-  "name": "10 Traços de Genoma",
+  "name": "11 Traços de Genoma",
   "icon": "tensura_ali_addon:adaptive_essence",
   "category": "tensura_ali_addon:spiritual_chimera",
   "sortnum": 4,
@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Slots e Combate",
-      "text": "Os $(b)10 Traços de Genoma$(r) (6 Biológicos + 4 Ecos Raciais) vão nos $(gold)Slots de Genoma (1 a 5)$(r) na Aba 1 do $(gold)Shift + R$(r).$(br2)Trocar exige $(crimson)10s fora de combate$(r) (configurável). Todos ganham $(gold)+25% de poder$(r) durante $(b)Surto Quimérico$(r)!"
+      "text": "Os $(b)11 Traços de Genoma$(r) (7 Biológicos + 4 Ecos) vão nos $(gold)Slots (1 a 5)$(r) na Aba 1 do $(gold)Shift + R$(r) (com rolagem).$(br2)Trocar exige $(crimson)10s fora de combate$(r). Ganham $(gold)+25%$(r) no Surto ($(gold)+35%$(r) no Banquete Genômico)."
     },
     {
       "type": "patchouli:text",
@@ -23,6 +23,11 @@
       "type": "patchouli:text",
       "title": "Biológicos (3/3)",
       "text": "$(gold)Vigor Dracônico (5):$(r) Ender Dragon, Wither, Charybdis, Chefes, Colossus, Hinata, Gazel.$(li)+Dano de Ataque, +Max Aura e bônus contra chefes.$(br2)$(b)Elasticidade de Slime (8):$(r) Slimes (vanilla e Tensura).$(li)Amortece dano físico e desvia projéteis."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Célula Mimética (11º)",
+      "text": "$(crimson)Célula Mimética (6):$(r) Abata/devore mobs com skills, Slimes, Vampiros, Daemons, Outromundanos, Chefes — OU devore $(gold)Fragmentos do Usurpador$(r) ($(b)#chimera_echo_mimic$(r)).$(br2)$(li)Devorar e Predação copiam $(gold)1–2 skills temporárias$(r) (60–120s). Base para $(b)Predator$(r)!"
     },
     {
       "type": "patchouli:text",

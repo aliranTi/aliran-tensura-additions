@@ -15,6 +15,11 @@ public record ChimeraActionPayload(int actionOrdinal, String targetId) implement
     public static final int ACTION_TOGGLE_MOBILITY = 0;
     public static final int ACTION_TOGGLE_GENOME_SLOT = 1;
     public static final int ACTION_SELECT_RACIAL_ACTIVE = 2;
+    public static final int ACTION_EVOLVE_CHIMERIC_PREDATOR = 3;
+    public static final int ACTION_TOGGLE_MIMIC_PIN = 4;
+    public static final int ACTION_DISCARD_ACTIVE_MIMIC = 5;
+    public static final int ACTION_REMANIFEST_MIMIC_SAMPLE = 6;
+    public static final int ACTION_REMOVE_MIMIC_SAMPLE = 7;
 
     public static final Type<ChimeraActionPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "chimera_action")
@@ -45,6 +50,26 @@ public record ChimeraActionPayload(int actionOrdinal, String targetId) implement
 
     public static ChimeraActionPayload selectRacialActive(String activeId) {
         return new ChimeraActionPayload(ACTION_SELECT_RACIAL_ACTIVE, activeId);
+    }
+
+    public static ChimeraActionPayload evolveChimericPredator() {
+        return new ChimeraActionPayload(ACTION_EVOLVE_CHIMERIC_PREDATOR, "");
+    }
+
+    public static ChimeraActionPayload toggleMimicPin(String skillId) {
+        return new ChimeraActionPayload(ACTION_TOGGLE_MIMIC_PIN, skillId);
+    }
+
+    public static ChimeraActionPayload discardActiveMimic(String skillId) {
+        return new ChimeraActionPayload(ACTION_DISCARD_ACTIVE_MIMIC, skillId);
+    }
+
+    public static ChimeraActionPayload remanifestMimicSample(String skillId) {
+        return new ChimeraActionPayload(ACTION_REMANIFEST_MIMIC_SAMPLE, skillId);
+    }
+
+    public static ChimeraActionPayload removeMimicSample(String skillId) {
+        return new ChimeraActionPayload(ACTION_REMOVE_MIMIC_SAMPLE, skillId);
     }
 
     @Override

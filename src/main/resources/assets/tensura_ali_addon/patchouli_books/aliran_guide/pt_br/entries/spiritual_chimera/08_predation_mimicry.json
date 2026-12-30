@@ -1,0 +1,43 @@
+{
+  "name": "Predação e Mimetismo",
+  "icon": "tensura_ali_addon:usurper_fragment",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Predação Quimérica",
+      "text": "$(b)Síntese Quimérica$(r) ganha o $(gold)Modo 3: Predação Quimérica$(r) — um cone curto de predação (4,5–6,5 blocos).$(br2)Executa presas (<=25% HP) com $(teal)2x progresso de traços$(r), cura HP/MP e ativa a cópia temporária da $(crimson)Célula Mimética$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Célula Mimética",
+      "text": "Equipada no Genoma, Devorar e Predação copiam $(gold)1–2 skills$(r) (Common, Intrinsic, Extra, Resistências) por $(teal)60–120s$(r).$(br2)Respeita $(b)#tensura:no_plundering$(r) e nunca copia Ultimates. Limite: $(b)2 ativas$(r) (+1 com Predador Quimérico)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gerenciador Mimético",
+      "text": "Abra a Aba 3 ($(gold)Mimetismo$(r)) no $(b)Shift + R$(r) para gerenciar skills temporárias:$(br2)$(li)$(gold)PIN:$(r) Protege a skill contra sobrescrita ao predar.$(li)$(crimson)X:$(r) Descarta imediatamente.$(li)$(teal)Biblioteca (12):$(r) Re-manifeste amostras fora de combate gastando $(b)15% Max MP$(r) (-20% com Predador Quimérico)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Despertar Predator",
+      "text": "Desperta a Unique nativa $(gold)Predator$(r) (mantendo $(b)Síntese Quimérica$(r)):$(br2)$(li)Quimera $(b)Estágio 3+$(r)$(li)$(b)Síntese 100%$(r) dominada$(li)$(crimson)Célula Mimética$(r) desbloqueada$(li)$(gold)10 mimetizações$(r) e $(gold)150k EP$(r)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Predador Quimérico",
+      "text": "$(gold)Conversão Opcional$(r) (botão no $(b)Shift + R$(r) ou $(b)/aliran chimera evolve_predator$(r)):$(br2)$(li)Est. 4+, $(b)Predator e Síntese 100%$(r)$(li)$(gold)850k EP$(r), $(gold)20 mimetizações$(r), $(teal)1 Fusão ativa$(r)$(br2)Migra todos os itens do Estômago com segurança!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Modos (1/2)",
+      "text": "$(crimson)1. Predação Suprema:$(r) Cone amplo (7–10 blocos), executa <=30% HP (35% dominada), $(gold)absorve permanentemente$(r) skills elegíveis e dá 3x traços.$(br2)$(teal)2. Usurpação de Essência:$(r) Copia até 2 skills (incl. Unique) de alvo vivo por 90–150s + drena MP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Modos (2/2) e Passiva",
+      "text": "$(gold)3. Estômago Quimérico:$(r) Armazenamento Espacial nativo (81 slots / pilha 256).$(br2)$(b)4. Banquete Genômico:$(r) Dreno em área + $(gold)+35% Overclock (12s)$(r) + estende skills mimetizadas em +30s.$(br2)$(teal)Passiva:$(r) -20% MP em Carne Mutável e +1 limite mimético."
+    }
+  ]
+}

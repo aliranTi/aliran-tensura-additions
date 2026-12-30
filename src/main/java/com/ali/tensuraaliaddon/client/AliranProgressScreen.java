@@ -1001,6 +1001,9 @@ public class AliranProgressScreen extends Screen {
 
         if (stage >= maxStage) {
             list.add(new RequirementEntry(true, Component.translatable("gui.tensura_ali_addon.race.max_stage")));
+            if (isChimera) {
+                appendChimeraPredatorProgress(player, list);
+            }
             return new DetailViewData(icon, raceName, Component.translatable("gui.tensura_ali_addon.race.stage", maxStage, maxStage), list);
         }
 
@@ -1131,6 +1134,7 @@ public class AliranProgressScreen extends Screen {
                 list.add(new RequirementEntry(availFusions >= 2, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_fusions", availFusions, 2)));
                 list.add(new RequirementEntry(curKills >= reqKills, Component.translatable("evolution.tensura_ali_addon.requirement.chimera_kills", curKills, reqKills)));
             }
+            appendChimeraPredatorProgress(player, list);
         }
 
         return new DetailViewData(
@@ -1139,6 +1143,24 @@ public class AliranProgressScreen extends Screen {
                 Component.translatable("gui.tensura_ali_addon.race.detail_title", stage, stage + 1),
                 list
         );
+    }
+
+    private static void appendChimeraPredatorProgress(LocalPlayer player, List<RequirementEntry> list) {
+        int mimics = ChimeraGenomeClientState.getMimickedSkillsCount();
+        if (ChimeraGenomeClientState.hasChimericPredator()) {
+            list.add(new RequirementEntry(true, Component.translatable(
+                    "command.tensura_ali_addon.progress.chimera_predator_done",
+                    ModSkills.CHIMERIC_PREDATOR.get().getName(), mimics)));
+        } else if (SkillUtils.hasSkillPermanently(player, UniqueSkills.PREDATOR.get())) {
+            int reqMimics = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_CHIMERIC_PREDATOR_MIN_MIMICS.get() : 20;
+            list.add(new RequirementEntry(ChimeraGenomeClientState.canConvertChimericPredator(),
+                    Component.translatable("command.tensura_ali_addon.progress.chimera_predator_convert", mimics, reqMimics)));
+        } else {
+            int reqMimics = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_PREDATOR_UNLOCK_MIN_MIMICS.get() : 10;
+            boolean mimicUnlocked = ChimeraGenomeClientState.isTraitUnlocked(ChimeraTrait.MIMIC_CELL);
+            list.add(new RequirementEntry(mimicUnlocked && mimics >= reqMimics,
+                    Component.translatable("command.tensura_ali_addon.progress.chimera_predator_unlock", mimics, reqMimics)));
+        }
     }
 
     private static RequirementEntry epEntry(double currentEp, double requiredEp) {

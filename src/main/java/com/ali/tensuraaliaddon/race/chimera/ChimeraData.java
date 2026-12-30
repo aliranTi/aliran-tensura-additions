@@ -35,13 +35,21 @@ public final class ChimeraData {
             Codec.STRING.listOf()
                     .optionalFieldOf("equipped_genome", List.of())
                     .forGetter(d -> List.copyOf(d.equippedGenomeTraits)),
+            Codec.STRING.listOf()
+                    .optionalFieldOf("mimic_library", List.of())
+                    .forGetter(d -> List.copyOf(d.mimicLibrary)),
+            Codec.STRING.listOf()
+                    .optionalFieldOf("pinned_mimic_skills", List.of())
+                    .forGetter(d -> List.copyOf(d.pinnedMimicSkills)),
             Codec.STRING.optionalFieldOf("inherited_branch", ChimeraBranch.NONE.getId())
                     .forGetter(d -> d.inheritedBranch.getId()),
             Codec.STRING.optionalFieldOf("selected_racial_active", ChimeraRacialActive.PREDATORY_LUNGE.getId())
                     .forGetter(d -> d.selectedRacialActive.getId()),
             Codec.INT.optionalFieldOf("weapon_kills", 0).forGetter(ChimeraData::getWeaponKills),
             Codec.INT.optionalFieldOf("boss_kills", 0).forGetter(ChimeraData::getBossKills),
+            Codec.INT.optionalFieldOf("mimicked_skills_count", 0).forGetter(ChimeraData::getMimickedSkillsCount),
             Codec.LONG.optionalFieldOf("overclock_until_tick", 0L).forGetter(ChimeraData::getOverclockUntilTick),
+            Codec.LONG.optionalFieldOf("feast_overclock_until_tick", 0L).forGetter(ChimeraData::getFeastOverclockUntilTick),
             Codec.LONG.optionalFieldOf("racial_active_cd_until_tick", 0L).forGetter(ChimeraData::getRacialActiveCooldownUntilTick)
     ).apply(instance, ChimeraData::fromCodec));
 
@@ -49,11 +57,15 @@ public final class ChimeraData {
     private final Set<String> unlockedTraits = new LinkedHashSet<>();
     private final Set<String> disabledMobilityTraits = new LinkedHashSet<>();
     private final List<String> equippedGenomeTraits = new ArrayList<>();
+    private final List<String> mimicLibrary = new ArrayList<>();
+    private final Set<String> pinnedMimicSkills = new LinkedHashSet<>();
     private ChimeraBranch inheritedBranch = ChimeraBranch.NONE;
     private ChimeraRacialActive selectedRacialActive = ChimeraRacialActive.PREDATORY_LUNGE;
     private int weaponKills;
     private int bossKills;
+    private int mimickedSkillsCount;
     private long overclockUntilTick;
+    private long feastOverclockUntilTick;
     private long racialActiveCooldownUntilTick;
 
     public ChimeraData() {
@@ -65,11 +77,15 @@ public final class ChimeraData {
             List<String> unlocked,
             List<String> disabledMob,
             List<String> equippedGenome,
+            List<String> mimicLibrary,
+            List<String> pinnedMimicSkills,
             String branchId,
             String racialActiveId,
             int weaponKills,
             int bossKills,
+            int mimickedSkillsCount,
             long overclockUntilTick,
+            long feastOverclockUntilTick,
             long racialActiveCdUntilTick
     ) {
         ChimeraData data = new ChimeraData();
@@ -102,6 +118,20 @@ public final class ChimeraData {
                 }
             }
         }
+        if (mimicLibrary != null) {
+            for (String id : mimicLibrary) {
+                if (id != null && !id.isBlank() && !data.mimicLibrary.contains(id)) {
+                    data.mimicLibrary.add(id);
+                }
+            }
+        }
+        if (pinnedMimicSkills != null) {
+            for (String id : pinnedMimicSkills) {
+                if (id != null && !id.isBlank()) {
+                    data.pinnedMimicSkills.add(id);
+                }
+            }
+        }
         data.inheritedBranch = ChimeraBranch.fromId(branchId);
         data.selectedRacialActive = ChimeraRacialActive.fromId(racialActiveId);
         if (!data.selectedRacialActive.isUnlocked(data)) {
@@ -109,7 +139,9 @@ public final class ChimeraData {
         }
         data.weaponKills = Math.max(0, weaponKills);
         data.bossKills = Math.max(0, bossKills);
+        data.mimickedSkillsCount = Math.max(0, mimickedSkillsCount);
         data.overclockUntilTick = Math.max(0L, overclockUntilTick);
+        data.feastOverclockUntilTick = Math.max(0L, feastOverclockUntilTick);
         data.racialActiveCooldownUntilTick = Math.max(0L, racialActiveCdUntilTick);
         return data;
     }
@@ -121,11 +153,15 @@ public final class ChimeraData {
                 List.copyOf(this.unlockedTraits),
                 List.copyOf(this.disabledMobilityTraits),
                 List.copyOf(this.equippedGenomeTraits),
+                List.copyOf(this.mimicLibrary),
+                List.copyOf(this.pinnedMimicSkills),
                 this.inheritedBranch.getId(),
                 this.selectedRacialActive.getId(),
                 this.weaponKills,
                 this.bossKills,
+                this.mimickedSkillsCount,
                 this.overclockUntilTick,
+                this.feastOverclockUntilTick,
                 this.racialActiveCooldownUntilTick
         );
     }
@@ -438,6 +474,217 @@ public final class ChimeraData {
         return Math.min(maxBonus, maxBonus * Math.max(0.0D, ratio));
     }
 
+    // ==================== Predation & Temporary Mimicry Progress ====================
+
+    public static int computeMimicDurationSeconds(int stage, boolean mastered, int baseSeconds, int stageBonusSeconds) {
+        int s = Math.max(1, Math.min(5, stage));
+        int base = Math.max(10, baseSeconds);
+        int bonus = Math.max(0, stageBonusSeconds);
+        return base + (s - 1) * bonus + (mastered ? 15 : 0);
+    }
+
+    public static int computeMaxSimultaneousMimics(int baseCap, boolean hasChimericPredator) {
+        return Math.max(1, baseCap) + (hasChimericPredator ? 1 : 0);
+    }
+
+    public static int computeMaxSkillsPerMimic(int stage, boolean hasChimericPredator) {
+        return (stage >= 4 || hasChimericPredator) ? 2 : 1;
+    }
+
+    public static boolean isSkillTypeNameEligibleForMimic(String typeName, boolean allowUnique) {
+        if (typeName == null || "ULTIMATE".equalsIgnoreCase(typeName)) {
+            return false;
+        }
+        return switch (typeName.toUpperCase(java.util.Locale.ROOT)) {
+            case "COMMON", "INTRINSIC", "EXTRA", "RESISTANCE" -> true;
+            case "UNIQUE" -> allowUnique;
+            default -> false;
+        };
+    }
+
+    public static boolean meetsPredatorUnlockRequirements(
+            int stage,
+            boolean synthesisMastered,
+            boolean mimicCellUnlocked,
+            int mimickedCount,
+            double currentEp,
+            int reqStage,
+            double reqEp,
+            int reqMimics
+    ) {
+        return stage >= reqStage
+                && synthesisMastered
+                && mimicCellUnlocked
+                && mimickedCount >= reqMimics
+                && currentEp >= reqEp;
+    }
+
+    public static boolean meetsChimericPredatorRequirements(
+            int stage,
+            boolean predatorMastered,
+            boolean synthesisMastered,
+            double currentEp,
+            int mimickedCount,
+            int activeFusionCount,
+            int reqStage,
+            double reqEp,
+            int reqMimics
+    ) {
+        return stage >= reqStage
+                && predatorMastered
+                && synthesisMastered
+                && currentEp >= reqEp
+                && mimickedCount >= reqMimics
+                && activeFusionCount >= 1;
+    }
+
+    /**
+     * Ensures a ManasSkillInstance's persisted cooldown list has at least {@code requiredModes} entries.
+     * Existing saves that learned a skill before a new mode was added deserialize with a shorter list,
+     * causing ManasCore's setCoolDown/onCoolDown to silently ignore the newly added mode index.
+     */
+    public static List<Integer> resizeCooldownList(List<Integer> existing, int requiredModes) {
+        int targetSize = Math.max(1, requiredModes);
+        List<Integer> resized = new ArrayList<>(targetSize);
+        if (existing != null) {
+            for (Integer value : existing) {
+                resized.add(value != null ? Math.max(0, value) : 0);
+            }
+        }
+        while (resized.size() < targetSize) {
+            resized.add(0);
+        }
+        return resized;
+    }
+
+    /**
+     * Conservative progressive player Max MP/AP recovery ratio across Stages/Tiers 1..5:
+     * 0.50% / 0.65% / 0.80% / 0.95% / 1.10%.
+     */
+    public static double computePredatoryPlayerPoolRatio(int stageOrTier) {
+        int s = Math.max(1, Math.min(5, stageOrTier));
+        return 0.0050D + (s - 1) * 0.0015D;
+    }
+
+    /**
+     * Conservative progressive victim EP-weight recovery ratio PER POOL (split 50/50 between MP & AP):
+     * 4% / 5% / 6% / 7% / 8% per pool (= 8%..16% of victim EP combined across MP + AP).
+     */
+    public static double computePredatoryVictimEpRatioPerPool(int stageOrTier) {
+        int s = Math.max(1, Math.min(5, stageOrTier));
+        return 0.04D + (s - 1) * 0.01D;
+    }
+
+    /**
+     * Percentage-based MP/AP recovery on Predation or Living Blade kills:
+     * min(playerMaxPool * maxCapRatio, (playerMaxPool * playerPoolRatio) + (victimEpWeight * victimEpRatioPerPool)).
+     * Falls back to victimMaxHp * 10 when a vanilla mob has 0 Tensura EP.
+     */
+    public static double computePredatoryEnergyRecovery(
+            double playerMaxPool,
+            double victimEp,
+            float victimMaxHp,
+            double playerPoolRatio,
+            double victimEpRatioPerPool,
+            double maxCapRatio
+    ) {
+        if (playerMaxPool <= 0.0D) {
+            return 0.0D;
+        }
+        double victimWeight = Math.max(Math.max(0.0D, victimEp), Math.max(0.0D, victimMaxHp) * 10.0D);
+        double raw = (playerMaxPool * Math.max(0.0D, playerPoolRatio))
+                + (victimWeight * Math.max(0.0D, victimEpRatioPerPool));
+        double cap = maxCapRatio > 0.0D ? (playerMaxPool * maxCapRatio) : Double.MAX_VALUE;
+        return Math.max(0.0D, Math.min(cap, raw));
+    }
+
+    public int getMimickedSkillsCount() {
+        return mimickedSkillsCount;
+    }
+
+    public void recordMimickedSkills(int count) {
+        if (count > 0) {
+            this.mimickedSkillsCount = Math.min(100_000, this.mimickedSkillsCount + count);
+        }
+    }
+
+    public void setMimickedSkillsCount(int count) {
+        this.mimickedSkillsCount = Math.max(0, Math.min(100_000, count));
+    }
+
+    // ==================== Mimicry Manager: Sample Library & Pinned Skills ====================
+
+    public List<String> getMimicLibraryView() {
+        return Collections.unmodifiableList(mimicLibrary);
+    }
+
+    /**
+     * Records a copied skill ID at the front of the LRU sample library, deduplicating
+     * and trimming trailing oldest samples to {@code maxSamples}.
+     */
+    public void recordMimicSample(String skillId, int maxSamples) {
+        if (skillId == null || skillId.isBlank()) {
+            return;
+        }
+        int cap = Math.max(1, maxSamples);
+        mimicLibrary.remove(skillId);
+        mimicLibrary.add(0, skillId);
+        while (mimicLibrary.size() > cap) {
+            mimicLibrary.remove(mimicLibrary.size() - 1);
+        }
+    }
+
+    public boolean removeMimicSample(String skillId) {
+        return skillId != null && mimicLibrary.remove(skillId);
+    }
+
+    public boolean hasMimicSample(String skillId) {
+        return skillId != null && mimicLibrary.contains(skillId);
+    }
+
+    public Set<String> getPinnedMimicSkillsView() {
+        return Collections.unmodifiableSet(pinnedMimicSkills);
+    }
+
+    public boolean isMimicPinned(String skillId) {
+        return skillId != null && pinnedMimicSkills.contains(skillId);
+    }
+
+    public boolean toggleMimicPinned(String skillId) {
+        if (skillId == null || skillId.isBlank()) {
+            return false;
+        }
+        if (pinnedMimicSkills.contains(skillId)) {
+            pinnedMimicSkills.remove(skillId);
+            return false;
+        }
+        pinnedMimicSkills.add(skillId);
+        return true;
+    }
+
+    public void unpinMimic(String skillId) {
+        if (skillId != null) {
+            pinnedMimicSkills.remove(skillId);
+        }
+    }
+
+    /**
+     * Computes MP cost to re-manifest a saved Mimic Sample from the Mimicry Manager.
+     * Grants a -20% discount when the player owns Chimeric Predator.
+     */
+    public static double computeMimicRemanifestMpCost(
+            double maxMp,
+            boolean hasChimericPredator,
+            double mpRatio,
+            double floorMp
+    ) {
+        double raw = Math.max(Math.max(0.0D, floorMp), Math.max(0.0D, maxMp) * Math.max(0.0D, mpRatio));
+        if (hasChimericPredator) {
+            raw *= 0.80D;
+        }
+        return Math.max(0.0D, Math.round(raw));
+    }
+
     // ==================== Overclock & Cooldowns ====================
 
     public long getOverclockUntilTick() {
@@ -448,8 +695,35 @@ public final class ChimeraData {
         this.overclockUntilTick = Math.max(0L, tick);
     }
 
+    public long getFeastOverclockUntilTick() {
+        return feastOverclockUntilTick;
+    }
+
+    public void setFeastOverclockUntilTick(long tick) {
+        this.feastOverclockUntilTick = Math.max(0L, tick);
+    }
+
     public boolean isOverclockActive(long gameTime) {
-        return gameTime < overclockUntilTick;
+        return gameTime < overclockUntilTick || gameTime < feastOverclockUntilTick;
+    }
+
+    public boolean isFeastOverclockActive(long gameTime) {
+        return gameTime < feastOverclockUntilTick;
+    }
+
+    public double getOverclockMultiplier(long gameTime) {
+        if (gameTime < feastOverclockUntilTick) {
+            return 1.35D;
+        }
+        if (gameTime < overclockUntilTick) {
+            return 1.25D;
+        }
+        return 1.0D;
+    }
+
+    public int getRemainingOverclockTicks(long gameTime) {
+        long until = Math.max(overclockUntilTick, feastOverclockUntilTick);
+        return until > gameTime ? (int) Math.min(Integer.MAX_VALUE, until - gameTime) : 0;
     }
 
     public long getRacialActiveCooldownUntilTick() {

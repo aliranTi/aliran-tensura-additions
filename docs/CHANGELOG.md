@@ -1,5 +1,63 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.3.1 — Chimeric Predation, Mimic Cell & Exclusive Unique Skill: Chimeric Predator (English — for CurseForge)
+
+### Added
+
+- **11th Genome Trait — `Mimic Cell` (`mimic_cell`, total 16 Chimera traits):**
+  - Unlocks through hybrid progression (`6` absorptions; `2x` on Devour/Predation): slaying/devouring any Tensura skill-bearing mob (or Slimes, Vampires, Daemons, Otherworlders, and Bosses) **OR** devouring Gateway `Usurper Fragments` via the new data-driven tag `#tensura_ali_addon:chimera_echo_mimic`.
+  - While equipped in a Genome Slot, `Devour Essence` and `Chimeric Predation` temporarily borrow **1–2 eligible skills** (`Common`, `Intrinsic`, `Extra`, `Resistance`) for **`60–120s`** using ManasCore's native temporary skill timer (`removeTime`), strictly honoring `#tensura:no_plundering`, `#tensura:no_skill_plunder`, `TensuraSkillEvents.SKILL_PLUNDER`, and never copying Ultimates.
+- **New Mode 3 on `Chimeric Synthesis` — `Chimeric Predation`:**
+  - Short-range one-press predation cone (`4.5–6.5` blocks) with Tensura's predation audio, executing weakened targets (`<= 25%` HP) with `2x` trait progress, HP/MP recovery, and triggering `Mimic Cell` temporary borrowing.
+- **Two-Step Predator Progression for the Spiritual Chimera:**
+  - **Step 1 — Native `Predator` Awakening:** Reaching Stage 3+, mastering `Chimeric Synthesis` (100%), unlocking `Mimic Cell`, completing `10` temporary mimicries, and holding `150,000 EP` awakens Tensura's native Unique Skill **`Predator`** while keeping `Chimeric Synthesis` intact.
+  - **Step 2 (Optional) — Exclusive Unique Skill `Chimeric Predator` (`tensura_ali_addon:chimeric_predator`):** Voluntarily convertible via the new button inside `Shift + R` (`ChimeraGenomeScreen`) or `/aliran chimera evolve_predator` at Stage 4+ with mastered `Predator` & `Chimeric Synthesis`, `850,000 EP`, `20` mimicries, and `1` active Fusion (safely migrates every item from Predator's Stomach before replacing native `Predator`, letting players choose between vanilla `Predator -> Gluttony -> Beelzebuth` or the exclusive Chimera Unique).
+  - **4 Active Modes + Passive Synergy:**
+    1. *Supreme Predation:* wide cone (`7–10` blocks), `<= 30%` HP (`35%` mastered) execute, permanent absorption of eligible non-Unique/non-Ultimate skills, and `3x` Chimera trait progress.
+    2. *Essence Usurpation:* temporarily mimics up to `2` skills (including Unique, never Ultimate) from a living target for `90–150s` + drains target Magicules without needing a kill.
+    3. *Chimeric Stomach:* native `ISpatialStorage` (`81` slots / `256` max stack, configurable).
+    4. *Genomic Feast:* area drain + **`+35%` Genome/Fusion Overclock for `12s`** + extends all active mimicked temporary skills by **`+30s`**.
+    5. *Passive Synergy:* `-20%` MP cost on `Shifting Flesh` manifestations + `+1` max simultaneous temporary mimicked skills.
+- **Mimicry Manager (Tab 3 in `Shift + R` — `ChimeraGenomeScreen`):**
+  - Displays all currently active temporary mimicked skills with live countdown timers, **`[PIN]`** protection against auto-overwrite when predating new prey, and instant **`[X]`** discard.
+  - Persists an LRU **Sample Library** (up to `12` recent copied skills, configurable) allowing out-of-combat re-manifestation by spending `15% Max MP` (floor `150 MP`, `-20%` with `Chimeric Predator`), with mouse-wheel scrolling and per-sample delete.
+- **Native Black Predator Mist Cone & Conservative Progressive MP/AP Recovery:**
+  - `Chimeric Predation` and `Supreme Predation` spawn Tensura's authentic 3D black `PredatorMistProjectile` cone visual without cluttering the action bar with hit/kill counts.
+  - Predation executions and Living Blade kills now recover **both MP and AP** progressively across Stages/Tiers 1–5 (`0.50% -> 1.10%` of player Max MP/AP + `4% -> 8%` per pool of victim EP weight, capped at `10%` per kill; `15%` cap on `Supreme Predation`).
+- **Scrollable Genome Grid & Updated Integrations:** Added mouse-wheel scrolling + compact scrollbar to `ChimeraGenomeScreen` (scales cleanly to 11+ Genome traits), bumped network protocol to `"13"`, registered `Chimeric Synthesis`, `Shifting Flesh`, and `Chimeric Predator` in `TensuraSkillWikiCompat` (including sequential evolution routes), added live progress tracking to `/aliran progress` and `AliranProgressScreen`, and added bilingual Entry 8 (*Predation & Mimicry*) to the Patchouli `Aliran's Compendium`.
+
+### Changed
+
+- **Strict Fusion Discovery (`???`):** Automatic Fusions inside `ChimeraGenomeScreen` now remain hidden as `???` until **BOTH** component Genome traits have been unlocked (previously revealed after unlocking only 1).
+
+---
+
+## v2.0.3.1 — Predação Quimérica, Célula Mimética e Skill Única Exclusiva: Predador Quimérico (Português)
+
+### Adicionado
+
+- **11º Traço de Genoma — `Célula Mimética` (`mimic_cell`, total de 16 traços):**
+  - Desbloqueio híbrido (`6` absorções; `2x` no Devorar/Predação): abater/devorar qualquer mob portador de skills do Tensura (ou Slimes, Vampiros, Daemons, Outromundanos e Chefes) **OU** devorar `Fragmentos do Usurpador` pela nova tag data-driven `#tensura_ali_addon:chimera_echo_mimic`.
+  - Equipada no Genoma, faz `Devorar Essência` e `Predação Quimérica` copiarem temporariamente **1–2 skills elegíveis** (`Common`, `Intrinsic`, `Extra`, `Resistências`) por **`60–120s`** usando o timer nativo de skills temporárias do ManasCore (`removeTime`), respeitando `#tensura:no_plundering`, `#tensura:no_skill_plunder`, `TensuraSkillEvents.SKILL_PLUNDER` e nunca copiando Ultimates.
+- **Novo Modo 3 em `Síntese Quimérica` — `Predação Quimérica`:** cone curto de 1 clique (`4,5–6,5` blocos) com áudio de predação do Tensura, executando alvos enfraquecidos (`<= 25%` HP) com `2x` progresso de traços e disparando a `Célula Mimética`.
+- **Progressão de `Predator` em 2 Etapas:**
+  - **Etapa 1 — Despertar `Predator` nativo:** no Estágio 3+ com `Síntese Quimérica` 100%, `Célula Mimética` desbloqueada, `10` mimetizações e `150.000 EP`, desperta a Unique nativa **`Predator`** mantendo `Síntese Quimérica`.
+  - **Etapa 2 (Opcional) — Unique Exclusiva `Predador Quimérico`:** conversão voluntária via botão no `Shift + R` ou `/aliran chimera evolve_predator` (Estágio 4+, `Predator` e `Síntese Quimérica` 100%, `850.000 EP`, `20` mimetizações e `1` Fusão ativa), migrando com segurança todos os itens do Estômago do `Predator` nativo.
+  - **4 Modos + Sinergia Passiva:** *Predação Suprema* (cone amplo, absorção permanente e `3x` traços), *Usurpação de Essência* (mimetiza até 2 skills incluindo Unique de alvos vivos + drena MP), *Estômago Quimérico* (`81` slots / pilha `256`) e *Banquete Genômico* (`+35%` Overclock de Genoma por `12s` + estende skills mimetizadas em `+30s`), além de passivamente conceder `-20%` custo de MP em `Carne Mutável` e `+1` limite simultâneo de mimetismo.
+- **Gerenciador de Mimetismo (Nova Aba 3 `Mimetismo` no `Shift + R`):**
+  - Exibe as skills temporárias mimetizadas ativas com contagem regressiva ao vivo, botão **`[PIN]`** para proteger contra sobrescrita ao predar e botão **`[X]`** para descartar imediatamente.
+  - Salva automaticamente uma **Biblioteca de Amostras** (até `12` skills recentes, configurável) para re-manifestar fora de combate gastando `15% Max MP` (mínimo `150 MP`, `-20%` com `Predador Quimérico`), com rolagem e exclusão individual.
+- **Cone Preto Nativo do `Predator` e Recuperação Percentual Progressiva de MP e AP:**
+  - `Predação Quimérica` e `Predação Suprema` utilizam o cone 3D preto nativo do Tensura (`PredatorMistProjectile`) sem mensagens de contagem de dano/mortos.
+  - Predações e abates com a Lâmina Viva agora recuperam **MP e AP** em curva conservadora progressiva por Estágio/Tier 1–5 (`0,50% -> 1,10%` do Max MP/AP + `4% -> 8%` por barra do EP do mob, teto de `10%` por abate; `15%` na `Predação Suprema`).
+- **Scroll no Grid de Genomas e Integrações:** rolagem suave com barra lateral na `ChimeraGenomeScreen`, protocolo de rede `"13"`, entrada completa na `Tensura Skill Wiki`, checklist em `/aliran progress` / `AliranProgressScreen` e nova entrada bilíngue (*Predação e Mimetismo*) no Compêndio do Patchouli.
+
+### Alterado
+
+- **Descoberta Estrita de Fusões (`???`):** todas as Fusões Automáticas na GUI de Genoma agora permanecem ocultas como `???` até o jogador desbloquear **AMBOS** os dois traços componentes.
+
+---
+
 ## v2.0.3 — Aliran's Compendium (Optional Patchouli In-Game Guide — Spiritual Chimera Complete Chapter) (English — for CurseForge)
 
 ### Added

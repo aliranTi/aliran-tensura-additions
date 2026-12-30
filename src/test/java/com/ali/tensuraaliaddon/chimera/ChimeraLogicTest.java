@@ -167,7 +167,8 @@ class ChimeraLogicTest {
                 "chimera_echo_adaptive.json",
                 "chimera_echo_magisteel.json",
                 "chimera_echo_umbral.json",
-                "chimera_echo_astral.json"
+                "chimera_echo_astral.json",
+                "chimera_echo_mimic.json"
         );
 
         Set<String> allReferencedIds = new HashSet<>();
@@ -195,6 +196,7 @@ class ChimeraLogicTest {
         assertTrue(allReferencedIds.contains("tensura_ali_addon:artifice_core"));
         assertTrue(allReferencedIds.contains("tensura_ali_addon:umbral_shard"));
         assertTrue(allReferencedIds.contains("tensura_ali_addon:raw_magicule_crystal"));
+        assertTrue(allReferencedIds.contains("tensura_ali_addon:usurper_fragment"));
 
         // Cooked food / bread / apples must NOT be present in any Chimera Devour tag
         assertFalse(allReferencedIds.contains("minecraft:bread"));
@@ -411,15 +413,165 @@ class ChimeraLogicTest {
     }
 
     @Test
-    void fusionDiscoveryRevealsAfterUnlockingAtLeastOneComponent() {
+    void fusionDiscoveryRequiresBothComponentTraits() {
         ChimeraFusion eclipse = ChimeraFusion.ECLIPSE_RESONANCE; // UMBRAL_ECHO + ASTRAL_ECHO
         assertFalse(eclipse.isDiscovered(Set.of()));
         assertFalse(eclipse.isDiscovered(Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
 
-        // Unlocking 1 of the 2 component traits discovers the Fusion (replaces ??? in GUI)
-        assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.UMBRAL_ECHO.getId())));
-        assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.ASTRAL_ECHO.getId())));
+        // Unlocking only 1 of the 2 component traits keeps the Fusion hidden as ???
+        assertFalse(eclipse.isDiscovered(Set.of(ChimeraTrait.UMBRAL_ECHO.getId())));
+        assertFalse(eclipse.isDiscovered(Set.of(ChimeraTrait.ASTRAL_ECHO.getId())));
+        // Unlocking BOTH component traits discovers the Fusion
         assertTrue(eclipse.isDiscovered(Set.of(ChimeraTrait.UMBRAL_ECHO.getId(), ChimeraTrait.ASTRAL_ECHO.getId())));
+    }
+
+    @Test
+    void mimicCellAndChimericPredatorRulesEnforceBoundsAndRequirements() {
+        // Total Chimera traits: 5 Mobility + 11 Genome (including Mimic Cell) = 16
+        assertEquals(16, ChimeraTrait.values().length);
+        assertTrue(ChimeraTrait.MIMIC_CELL.isGenome());
+        assertTrue(ChimeraTrait.classifyByPath("slime").contains(ChimeraTrait.MIMIC_CELL));
+        assertTrue(ChimeraTrait.classifyByPath("vampire").contains(ChimeraTrait.MIMIC_CELL));
+        assertTrue(ChimeraTrait.classifyByPath("otherworlder").contains(ChimeraTrait.MIMIC_CELL));
+
+        // Duration (seconds) scales with stage and mastery
+        assertEquals(60, ChimeraData.computeMimicDurationSeconds(1, false, 60, 15));
+        assertEquals(120, ChimeraData.computeMimicDurationSeconds(5, false, 60, 15));
+        assertEquals(135, ChimeraData.computeMimicDurationSeconds(5, true, 60, 15));
+
+        // Simultaneous cap & skills-per-mimic scaling
+        assertEquals(2, ChimeraData.computeMaxSimultaneousMimics(2, false));
+        assertEquals(3, ChimeraData.computeMaxSimultaneousMimics(2, true));
+        assertEquals(1, ChimeraData.computeMaxSkillsPerMimic(3, false));
+        assertEquals(2, ChimeraData.computeMaxSkillsPerMimic(4, false));
+        assertEquals(2, ChimeraData.computeMaxSkillsPerMimic(2, true));
+
+        // Eligibility: never Ultimates; Unique only when allowUnique == true
+        assertTrue(ChimeraData.isSkillTypeNameEligibleForMimic("COMMON", false));
+        assertTrue(ChimeraData.isSkillTypeNameEligibleForMimic("INTRINSIC", false));
+        assertTrue(ChimeraData.isSkillTypeNameEligibleForMimic("EXTRA", false));
+        assertTrue(ChimeraData.isSkillTypeNameEligibleForMimic("RESISTANCE", false));
+        assertFalse(ChimeraData.isSkillTypeNameEligibleForMimic("UNIQUE", false));
+        assertTrue(ChimeraData.isSkillTypeNameEligibleForMimic("UNIQUE", true));
+        assertFalse(ChimeraData.isSkillTypeNameEligibleForMimic("ULTIMATE", false));
+        assertFalse(ChimeraData.isSkillTypeNameEligibleForMimic("ULTIMATE", true));
+
+        // Step 1: native Predator awakening requirements
+        assertFalse(ChimeraData.meetsPredatorUnlockRequirements(2, true, true, 10, 200_000.0D, 3, 150_000.0D, 10));
+        assertFalse(ChimeraData.meetsPredatorUnlockRequirements(3, false, true, 10, 200_000.0D, 3, 150_000.0D, 10));
+        assertFalse(ChimeraData.meetsPredatorUnlockRequirements(3, true, false, 10, 200_000.0D, 3, 150_000.0D, 10));
+        assertFalse(ChimeraData.meetsPredatorUnlockRequirements(3, true, true, 9, 200_000.0D, 3, 150_000.0D, 10));
+        assertTrue(ChimeraData.meetsPredatorUnlockRequirements(3, true, true, 10, 150_000.0D, 3, 150_000.0D, 10));
+
+        // Step 2: optional Chimeric Predator conversion requirements
+        assertFalse(ChimeraData.meetsChimericPredatorRequirements(3, true, true, 900_000.0D, 20, 1, 4, 850_000.0D, 20));
+        assertFalse(ChimeraData.meetsChimericPredatorRequirements(4, false, true, 900_000.0D, 20, 1, 4, 850_000.0D, 20));
+        assertFalse(ChimeraData.meetsChimericPredatorRequirements(4, true, true, 900_000.0D, 20, 0, 4, 850_000.0D, 20));
+        assertTrue(ChimeraData.meetsChimericPredatorRequirements(4, true, true, 850_000.0D, 20, 1, 4, 850_000.0D, 20));
+
+        // ChimeraData mimickedSkillsCount & Genomic Feast (+35%) vs Surge (+25%) overclock
+        ChimeraData data = new ChimeraData();
+        assertEquals(0, data.getMimickedSkillsCount());
+        data.recordMimickedSkills(3);
+        assertEquals(3, data.getMimickedSkillsCount());
+        assertEquals(1.0D, data.getOverclockMultiplier(100L), 1.0e-6D);
+        data.setOverclockUntilTick(300L);
+        assertEquals(1.25D, data.getOverclockMultiplier(100L), 1.0e-6D);
+        data.setFeastOverclockUntilTick(340L);
+        assertEquals(1.35D, data.getOverclockMultiplier(100L), 1.0e-6D);
+        assertEquals(240, data.getRemainingOverclockTicks(100L));
+    }
+
+    @Test
+    void cooldownListMigrationExpandsSavedTwoModeSkillToThreeModes() {
+        // Regression test: existing saves learned Chimeric Synthesis when getModes() == 2,
+        // serializing CooldownList with size 2. Adding Mode 2 (Chimeric Predation) requires resizing to 3.
+        List<Integer> migrated = ChimeraData.resizeCooldownList(List.of(5, 12), 3);
+        assertEquals(List.of(5, 12, 0), migrated);
+
+        List<Integer> fromEmpty = ChimeraData.resizeCooldownList(null, 4);
+        assertEquals(List.of(0, 0, 0, 0), fromEmpty);
+
+        // Already sized list keeps all values intact
+        List<Integer> alreadySized = ChimeraData.resizeCooldownList(List.of(3, 0, 14), 3);
+        assertEquals(List.of(3, 0, 14), alreadySized);
+    }
+
+    @Test
+    void predatoryEnergyRecoveryUsesPlayerPercentPlusVictimEpWeight() {
+        // Conservative progressive ratios across Stages/Tiers 1..5: 0.50% -> 1.10% player pool, 4% -> 8% per pool (8% -> 16% combined)
+        assertEquals(0.0050D, ChimeraData.computePredatoryPlayerPoolRatio(1), 1.0e-6D);
+        assertEquals(0.0080D, ChimeraData.computePredatoryPlayerPoolRatio(3), 1.0e-6D);
+        assertEquals(0.0110D, ChimeraData.computePredatoryPlayerPoolRatio(5), 1.0e-6D);
+        assertEquals(0.04D, ChimeraData.computePredatoryVictimEpRatioPerPool(1), 1.0e-6D);
+        assertEquals(0.06D, ChimeraData.computePredatoryVictimEpRatioPerPool(3), 1.0e-6D);
+        assertEquals(0.08D, ChimeraData.computePredatoryVictimEpRatioPerPool(5), 1.0e-6D);
+
+        // Stage 1 / Tier 1: Player with 100,000 Max MP/AP killing a 10,000 EP mob: 0.5% (500) + 4% (400) = 900 per pool
+        assertEquals(900.0D,
+                ChimeraData.computePredatoryEnergyRecovery(100_000.0D, 10_000.0D, 40.0F,
+                        ChimeraData.computePredatoryPlayerPoolRatio(1),
+                        ChimeraData.computePredatoryVictimEpRatioPerPool(1),
+                        0.10D),
+                1.0e-6D);
+
+        // Stage 5 / Tier 5: 1.1% (1,100) + 8% (800) = 1,900 per pool
+        assertEquals(1900.0D,
+                ChimeraData.computePredatoryEnergyRecovery(100_000.0D, 10_000.0D, 40.0F,
+                        ChimeraData.computePredatoryPlayerPoolRatio(5),
+                        ChimeraData.computePredatoryVictimEpRatioPerPool(5),
+                        0.10D),
+                1.0e-6D);
+
+        // Anti-boss-refill cap: killing a 5,000,000 EP boss is capped at 10% of player's Max MP/AP (10,000)
+        assertEquals(10_000.0D,
+                ChimeraData.computePredatoryEnergyRecovery(100_000.0D, 5_000_000.0D, 500.0F,
+                        ChimeraData.computePredatoryPlayerPoolRatio(5),
+                        ChimeraData.computePredatoryVictimEpRatioPerPool(5),
+                        0.10D),
+                1.0e-6D);
+
+        // Vanilla mob with 0 Tensura EP and 20 HP falls back to 20 * 10 = 200 EP weight -> 500 + 8 = 508
+        assertEquals(508.0D,
+                ChimeraData.computePredatoryEnergyRecovery(100_000.0D, 0.0D, 20.0F, 0.005D, 0.04D, 0.10D),
+                1.0e-6D);
+
+        // Zero max pool restores nothing
+        assertEquals(0.0D,
+                ChimeraData.computePredatoryEnergyRecovery(0.0D, 50_000.0D, 100.0F, 0.005D, 0.04D, 0.10D),
+                1.0e-6D);
+    }
+
+    @Test
+    void mimicryManagerLibraryLruPinsAndRemanifestCostBehaveCorrectly() {
+        ChimeraData data = new ChimeraData();
+        data.recordMimicSample("tensura:self_regeneration", 3);
+        data.recordMimicSample("tensura:absorb_and_dissolve", 3);
+        data.recordMimicSample("tensura:steel_strength", 3);
+        assertEquals(List.of("tensura:steel_strength", "tensura:absorb_and_dissolve", "tensura:self_regeneration"),
+                data.getMimicLibraryView());
+
+        // Recording an existing sample promotes it to the front without duplicating
+        data.recordMimicSample("tensura:self_regeneration", 3);
+        assertEquals(List.of("tensura:self_regeneration", "tensura:steel_strength", "tensura:absorb_and_dissolve"),
+                data.getMimicLibraryView());
+
+        // Adding a 4th sample evicts the oldest trailing sample
+        data.recordMimicSample("tensura:poisonous_breath", 3);
+        assertEquals(List.of("tensura:poisonous_breath", "tensura:self_regeneration", "tensura:steel_strength"),
+                data.getMimicLibraryView());
+        assertFalse(data.hasMimicSample("tensura:absorb_and_dissolve"));
+
+        // Pin toggle & unpin
+        assertTrue(data.toggleMimicPinned("tensura:self_regeneration"));
+        assertTrue(data.isMimicPinned("tensura:self_regeneration"));
+        assertFalse(data.toggleMimicPinned("tensura:self_regeneration"));
+        assertFalse(data.isMimicPinned("tensura:self_regeneration"));
+
+        // Re-manifest MP cost: 15% of Max MP (floor 150), -20% with Chimeric Predator
+        assertEquals(150.0D, ChimeraData.computeMimicRemanifestMpCost(400.0D, false, 0.15D, 150.0D), 1.0e-6D);
+        assertEquals(1500.0D, ChimeraData.computeMimicRemanifestMpCost(10_000.0D, false, 0.15D, 150.0D), 1.0e-6D);
+        assertEquals(1200.0D, ChimeraData.computeMimicRemanifestMpCost(10_000.0D, true, 0.15D, 150.0D), 1.0e-6D);
     }
 
     @Test

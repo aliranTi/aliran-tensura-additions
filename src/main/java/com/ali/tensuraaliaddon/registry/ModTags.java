@@ -20,6 +20,7 @@ public final class ModTags {
     public static final TagKey<Item> CHIMERA_ECHO_MAGISTEEL = itemTag("chimera_echo_magisteel");
     public static final TagKey<Item> CHIMERA_ECHO_UMBRAL = itemTag("chimera_echo_umbral");
     public static final TagKey<Item> CHIMERA_ECHO_ASTRAL = itemTag("chimera_echo_astral");
+    public static final TagKey<Item> CHIMERA_ECHO_MIMIC = itemTag("chimera_echo_mimic");
 
     private ModTags() {
     }

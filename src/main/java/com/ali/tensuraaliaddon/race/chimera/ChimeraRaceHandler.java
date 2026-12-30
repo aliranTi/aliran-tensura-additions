@@ -293,6 +293,11 @@ public final class ChimeraRaceHandler {
                     ModNetwork.syncChimeraData(player, false);
                 }
             }
+            case ChimeraActionPayload.ACTION_EVOLVE_CHIMERIC_PREDATOR -> ChimeraPredationHelper.tryConvertToChimericPredator(player);
+            case ChimeraActionPayload.ACTION_TOGGLE_MIMIC_PIN -> ChimeraPredationHelper.toggleMimicPin(player, payload.targetId());
+            case ChimeraActionPayload.ACTION_DISCARD_ACTIVE_MIMIC -> ChimeraPredationHelper.discardActiveMimic(player, payload.targetId());
+            case ChimeraActionPayload.ACTION_REMANIFEST_MIMIC_SAMPLE -> ChimeraPredationHelper.remanifestMimicSample(player, payload.targetId());
+            case ChimeraActionPayload.ACTION_REMOVE_MIMIC_SAMPLE -> ChimeraPredationHelper.removeMimicSample(player, payload.targetId());
             default -> {
             }
         }
@@ -367,16 +372,32 @@ public final class ChimeraRaceHandler {
     }
 
     private static void ensureChimeraIntrinsicSkills(ServerPlayer player) {
-        if (SkillUtils.hasSkillFully(player, ModSkills.SHIFTING_FLESH.get())) {
-            return;
-        }
         SkillStorage storage = SkillAPI.getSkillsFrom(player);
-        TensuraSkillInstance shiftingFlesh = new TensuraSkillInstance(ModSkills.SHIFTING_FLESH.get());
-        shiftingFlesh.setMastery(0.0D);
-        if (!SkillHelper.learnSkill(player, shiftingFlesh, -1, Component.empty())) {
-            storage.learnSkill(shiftingFlesh, Component.empty());
+        boolean dirty = false;
+
+        if (!SkillUtils.hasSkillFully(player, ModSkills.SHIFTING_FLESH.get())) {
+            TensuraSkillInstance shiftingFlesh = new TensuraSkillInstance(ModSkills.SHIFTING_FLESH.get());
+            shiftingFlesh.setMastery(0.0D);
+            if (!SkillHelper.learnSkill(player, shiftingFlesh, -1, Component.empty())) {
+                storage.learnSkill(shiftingFlesh, Component.empty());
+            }
+            dirty = true;
         }
-        storage.markDirty();
+
+        // Repair persisted cooldown lists on existing saves whenever a skill gains new modes
+        dirty |= storage.getSkill(ModSkills.CHIMERIC_SYNTHESIS.get())
+                .map(inst -> ChimeraPredationHelper.ensureCooldownListSize(inst, ModSkills.CHIMERIC_SYNTHESIS.get().getModes(inst)))
+                .orElse(false);
+        dirty |= storage.getSkill(ModSkills.SHIFTING_FLESH.get())
+                .map(inst -> ChimeraPredationHelper.ensureCooldownListSize(inst, ModSkills.SHIFTING_FLESH.get().getModes(inst)))
+                .orElse(false);
+        dirty |= storage.getSkill(ModSkills.CHIMERIC_PREDATOR.get())
+                .map(inst -> ChimeraPredationHelper.ensureCooldownListSize(inst, ModSkills.CHIMERIC_PREDATOR.get().getModes(inst)))
+                .orElse(false);
+
+        if (dirty) {
+            storage.markDirty();
+        }
     }
 
     private static void syncModifiersAndFlight(ServerPlayer player, int stage) {
@@ -591,9 +612,7 @@ public final class ChimeraRaceHandler {
         if (activeBranch == ChimeraBranch.FERAL) {
             stageMult += 0.25D;
         }
-        if (data.isOverclockActive(attacker.level().getGameTime())) {
-            stageMult *= 1.25D;
-        }
+        stageMult *= data.getOverclockMultiplier(attacker.level().getGameTime());
         double vampMult = ChimeraGenomeEffects.getVampiricSiphonMultiplier(attacker, stage);
 
         float dmg = event.getNewDamage();
@@ -621,17 +640,30 @@ public final class ChimeraRaceHandler {
             return;
         }
 
-        // 1) Lethal Harvest: restore HP & Magicule on kill (amplified by Vampiric Hunger)
+        // 1) Lethal Harvest: restore HP + percentage-based MP (and AP when slaying with the Living Blade)
         double harvestHpPct = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_HP_FRACTION.get() : 0.18D;
-        double harvestMpFactor = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_KILL_HARVEST_MP_FACTOR.get() : 12.0D;
         double vampHarvestMult = ChimeraGenomeEffects.getVampiricHarvestMultiplier(killer, stage);
         float healAmount = (float) Math.max(2.0D, killer.getMaxHealth() * harvestHpPct * vampHarvestMult);
         if (killer.getHealth() < killer.getMaxHealth()) {
             killer.heal(healAmount);
         }
-        double victimWeight = Math.max(victim.getMaxHealth(), Math.sqrt(Math.max(0.0D, EnergyHelper.getMaxEP(victim))));
-        double mpHarvest = Math.max(40.0D, victimWeight * harvestMpFactor * (1.0D + (stage - 1) * 0.25D));
-        restoreMagicules(killer, mpHarvest);
+        if (killer.getMainHandItem().getItem() instanceof ChimericBladeItem) {
+            // Living Blade kill: conservative progressive MP & AP recovery capped at 10% per kill
+            int bladeTier = ChimeraData.computeEffectiveWeaponTier(stage,
+                    killer.getData(ModAttachments.CHIMERA_DATA).getWeaponKills());
+            restorePredatoryMpAndAp(killer, victim,
+                    ChimeraData.computePredatoryPlayerPoolRatio(bladeTier),
+                    ChimeraData.computePredatoryVictimEpRatioPerPool(bladeTier),
+                    0.10D);
+        } else {
+            double maxMp = killer.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
+            double mpHarvest = ChimeraData.computePredatoryEnergyRecovery(
+                    maxMp, EnergyHelper.getMaxEP(victim), victim.getMaxHealth(),
+                    ChimeraData.computePredatoryPlayerPoolRatio(stage),
+                    ChimeraData.computePredatoryVictimEpRatioPerPool(stage) * 0.60D,
+                    0.08D);
+            restoreMagicules(killer, mpHarvest);
+        }
 
         // 2) Record kill & absorb matching biological/spiritual traits
         boolean isBoss = victim.getMaxHealth() >= 150.0F || EnergyHelper.getMaxEP(victim) >= 50000.0D;
@@ -670,6 +702,18 @@ public final class ChimeraRaceHandler {
         // Immediately refresh live stats on carried/equipped symbiotic gear
         ChimericArmamentHelper.syncAndPurgePlayerInventory(player);
 
+        addBonusTraitProgress(player, victim, traitProgressAmount);
+    }
+
+    /**
+     * Adds extra Chimera trait absorption progress without double-counting weaponKills
+     * (used when a predation cone kills a mob directly via damage so LivingDeathEvent already counted the kill).
+     */
+    public static void addBonusTraitProgress(ServerPlayer player, LivingEntity victim, int traitProgressAmount) {
+        if (player == null || victim == null || traitProgressAmount <= 0) {
+            return;
+        }
+        ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
         Set<ChimeraTrait> matched = ChimeraTrait.classifyEntity(victim);
         boolean unlockedAny = false;
         for (ChimeraTrait trait : matched) {
@@ -684,6 +728,7 @@ public final class ChimeraRaceHandler {
         }
         if (unlockedAny) {
             refreshPlayerState(player, true);
+            ChimeraPredationHelper.tryUnlockNativePredator(player);
         } else {
             ModNetwork.syncChimeraData(player, false);
         }
@@ -699,6 +744,42 @@ public final class ChimeraRaceHandler {
             existence.setMagicule(Math.min(maxMp, existence.getMagicule() + amount));
             existence.markDirty();
         }
+    }
+
+    public static void restoreAura(LivingEntity entity, double amount) {
+        if (entity == null || amount <= 0.0D) {
+            return;
+        }
+        IExistence existence = TensuraStorages.getExistenceFrom(entity);
+        double maxAp = entity.getAttributeValue(TensuraAttributes.MAX_AURA);
+        if (maxAp > 0.0D && existence.getAura() < maxAp) {
+            existence.setAura(Math.min(maxAp, existence.getAura() + amount));
+            existence.markDirty();
+        }
+    }
+
+    /**
+     * Restores both Magicules (MP) and Aura (AP) using percentage of player's max pools
+     * plus a split fraction of the victim's EP weight, bounded by maxCapRatio of each pool.
+     */
+    public static void restorePredatoryMpAndAp(
+            LivingEntity player,
+            LivingEntity victim,
+            double playerPoolRatio,
+            double victimEpRatioPerPool,
+            double maxCapRatio
+    ) {
+        if (player == null || victim == null) {
+            return;
+        }
+        double victimEp = EnergyHelper.getMaxEP(victim);
+        float victimMaxHp = victim.getMaxHealth();
+        double maxMp = player.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
+        double maxAp = player.getAttributeValue(TensuraAttributes.MAX_AURA);
+        restoreMagicules(player, ChimeraData.computePredatoryEnergyRecovery(
+                maxMp, victimEp, victimMaxHp, playerPoolRatio, victimEpRatioPerPool, maxCapRatio));
+        restoreAura(player, ChimeraData.computePredatoryEnergyRecovery(
+                maxAp, victimEp, victimMaxHp, playerPoolRatio, victimEpRatioPerPool, maxCapRatio));
     }
 
     // ==================== Racial Ability Keybind (R / Shift + R) ====================

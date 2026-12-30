@@ -1,5 +1,5 @@
 {
-  "name": "10 Genome Traits",
+  "name": "11 Genome Traits",
   "icon": "tensura_ali_addon:adaptive_essence",
   "category": "tensura_ali_addon:spiritual_chimera",
   "sortnum": 4,
@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Slots & Combat Lock",
-      "text": "The $(b)10 Genome Traits$(r) (6 Biological + 4 Race Echoes) equip into $(gold)Genome Slots (1 to 5)$(r) via Tab 1 of $(gold)Shift + R$(r).$(br2)Swapping requires $(crimson)10s out of combat$(r) (configurable). All equipped traits gain $(gold)+25% power$(r) during $(b)Chimeric Surge$(r)!"
+      "text": "The $(b)11 Genome Traits$(r) (7 Biological + 4 Race Echoes) equip into $(gold)Genome Slots (1 to 5)$(r) via Tab 1 of $(gold)Shift + R$(r) (scrollable grid).$(br2)Swapping requires $(crimson)10s out of combat$(r). Equipped traits gain $(gold)+25%$(r) in Surge ($(gold)+35%$(r) in Feast)."
     },
     {
       "type": "patchouli:text",
@@ -23,6 +23,11 @@
       "type": "patchouli:text",
       "title": "Biological (3/3)",
       "text": "$(gold)Dragonic Might (5):$(r) Ender Dragon, Wither, Charybdis, Bosses, Colossus, Hinata, Gazel.$(li)+Attack Damage, +Max Aura & bonus boss damage.$(br2)$(b)Slime Elasticity (8):$(r) Slimes & Tensura Slimes.$(li)Softens blunt/physical hits & deflects projectiles."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Mimic Cell (11th)",
+      "text": "$(crimson)Mimic Cell (6):$(r) Slay/devour skill-bearing mobs, Slimes, Vampires, Daemons, Otherworlders, Bosses — OR devour $(gold)Usurper Fragments$(r) ($(b)#chimera_echo_mimic$(r)).$(br2)$(li)Devour & Predation borrow $(gold)1-2 temporary skills$(r) (60-120s). Basis for awakening $(b)Predator$(r)!"
     },
     {
       "type": "patchouli:text",

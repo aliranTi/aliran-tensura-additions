@@ -133,6 +133,9 @@ public final class TensuraSkillWikiCompat {
         putSkillEntry(merged, entryCtor, "shadow_sovereign");
         putSkillEntry(merged, entryCtor, "lord_of_shadows");
         putSkillEntry(merged, entryCtor, "lord_of_artifice");
+        putSkillEntry(merged, entryCtor, "chimeric_synthesis");
+        putSkillEntry(merged, entryCtor, "shifting_flesh");
+        putSkillEntry(merged, entryCtor, "chimeric_predator");
 
         wikiEntriesField.set(null, Map.copyOf(merged));
     }
@@ -303,6 +306,22 @@ public final class TensuraSkillWikiCompat {
                 rl(TensuraAliAddon.MOD_ID, "lord_of_artifice"),
                 "wiki.tensura_ali_addon.evolution.lord_of_artifice.description",
                 "", "lord_of_artifice", false, false);
+
+        // 8) Chimeric Synthesis -> Predator -> Chimeric Predator (Spiritual Chimera predation tree)
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl(TensuraAliAddon.MOD_ID, "chimeric_synthesis"),
+                rl("tensura", "predator"),
+                "wiki.tensura_ali_addon.evolution.chimera_predator_unlock.description",
+                "", "chimera_predator_unlock", true, false);
+        String chimericPredDesc = "wiki.tensura_ali_addon.evolution.chimeric_predator.description";
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl("tensura", "predator"),
+                rl(TensuraAliAddon.MOD_ID, "chimeric_predator"),
+                chimericPredDesc, "predator", "chimeric_predator", false, false);
+        changed |= addRoute(rawRoutes, routeCtor,
+                rl(TensuraAliAddon.MOD_ID, "chimeric_synthesis"),
+                rl(TensuraAliAddon.MOD_ID, "chimeric_predator"),
+                chimericPredDesc, "chimeric_synthesis", "chimeric_predator", true, true);
 
         if (changed) {
             evoRebuildVisibleMethod.invoke(null);

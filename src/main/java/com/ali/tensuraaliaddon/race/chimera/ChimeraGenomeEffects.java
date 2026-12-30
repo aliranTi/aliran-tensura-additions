@@ -71,6 +71,10 @@ public final class ChimeraGenomeEffects {
         return overclocked ? 1.25D : 1.0D;
     }
 
+    public static double overclockMultiplier(ChimeraData data, long gameTime) {
+        return data != null ? data.getOverclockMultiplier(gameTime) : 1.0D;
+    }
+
     public static double computeTitanArmor(int stage, boolean overclocked) {
         int s = Math.max(1, Math.min(5, stage));
         return (4.0D + (s - 1) * 2.0D) * overclockMultiplier(overclocked);
@@ -111,14 +115,14 @@ public final class ChimeraGenomeEffects {
 
     public static void syncGenomeAttributes(ServerPlayer player, int stage, ChimeraData data) {
         boolean active = stage > 0 && data != null;
-        boolean overclock = active && data.isOverclockActive(player.level().getGameTime());
-        double mult = overclockMultiplier(overclock);
+        long now = player.level().getGameTime();
+        double mult = active ? data.getOverclockMultiplier(now) : 1.0D;
         List<ChimeraFusion> fusions = active ? data.getActiveFusions(stage) : List.of();
 
         // 1) Titan Carapace
         boolean titan = active && data.isGenomeTraitEquipped(ChimeraTrait.TITAN_CARAPACE);
         AttributeModifierHelper.syncTransientModifier(player, Attributes.ARMOR, MOD_TITAN_ARMOR,
-                titan, computeTitanArmor(stage, overclock), AttributeModifier.Operation.ADD_VALUE);
+                titan, computeTitanArmor(stage, false) * mult, AttributeModifier.Operation.ADD_VALUE);
         AttributeModifierHelper.syncTransientModifier(player, Attributes.ARMOR_TOUGHNESS, MOD_TITAN_TOUGHNESS,
                 titan, (2.0D + (stage - 1) * 0.75D) * mult, AttributeModifier.Operation.ADD_VALUE);
         AttributeModifierHelper.syncTransientModifier(player, Attributes.KNOCKBACK_RESISTANCE, MOD_TITAN_KB,
@@ -127,14 +131,14 @@ public final class ChimeraGenomeEffects {
         // 2) Arcane Core
         boolean arcane = active && data.isGenomeTraitEquipped(ChimeraTrait.ARCANE_CORE);
         AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.MAX_MAGICULE, MOD_ARCANE_MP,
-                arcane, computeArcaneMagiculeBonus(stage, overclock), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                arcane, computeArcaneMagiculeBonus(stage, false) * mult, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.CHANT_SPEED, MOD_ARCANE_CHANT,
                 arcane, (0.35D + (stage - 1) * 0.11D) * mult, AttributeModifier.Operation.ADD_VALUE);
 
         // 3) Dragonic Might
         boolean dragon = active && data.isGenomeTraitEquipped(ChimeraTrait.DRAGONIC_MIGHT);
         AttributeModifierHelper.syncTransientModifier(player, Attributes.ATTACK_DAMAGE, MOD_DRAGON_DMG,
-                dragon, computeDragonAttackBonus(stage, overclock), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                dragon, computeDragonAttackBonus(stage, false) * mult, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         AttributeModifierHelper.syncTransientModifier(player, TensuraAttributes.MAX_AURA, MOD_DRAGON_AURA,
                 dragon, 0.20D * mult, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
@@ -220,8 +224,7 @@ public final class ChimeraGenomeEffects {
         }
         ChimeraData data = attacker.getData(ModAttachments.CHIMERA_DATA);
         long now = attacker.level().getGameTime();
-        boolean overclock = data.isOverclockActive(now);
-        double mult = overclockMultiplier(overclock);
+        double mult = data.getOverclockMultiplier(now);
         List<ChimeraFusion> fusions = data.getActiveFusions(stage);
 
         float bonusFactor = 1.0F;
@@ -248,7 +251,7 @@ public final class ChimeraGenomeEffects {
         // Calamity Sovereign fusion: hybrid EP-scaling damage surge (+12%..+25%)
         if (fusions.contains(ChimeraFusion.CALAMITY_SOVEREIGN)) {
             double ep = EnergyHelper.getMaxEP(attacker);
-            bonusFactor += (float) computeCalamitySovereignBonusRatio(ep, overclock);
+            bonusFactor += (float) (computeCalamitySovereignBonusRatio(ep, false) * mult);
         }
 
         // Abyssal Stalker fusion: +12% spiritual corrosion against debuffed targets

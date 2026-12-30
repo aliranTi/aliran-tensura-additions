@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Discovery & Caps",
-      "text": "Equipping both traits of a pair activates its $(gold)Fusion Synergy$(r) automatically!$(br2)$(b)Stage Caps:$(r) 0 / 1 / 2 / 2 / 4 active Fusions.$(br2)In the GUI, Fusions stay hidden as $(b)???$(r) until you unlock at least 1 component trait."
+      "text": "Equipping both traits of a pair activates its $(gold)Fusion Synergy$(r) automatically!$(br2)$(b)Stage Caps:$(r) 0 / 1 / 2 / 2 / 4 active Fusions.$(br2)In the GUI, Fusions stay hidden as $(b)???$(r) until you unlock $(gold)BOTH$(r) component traits."
     },
     {
       "type": "patchouli:text",

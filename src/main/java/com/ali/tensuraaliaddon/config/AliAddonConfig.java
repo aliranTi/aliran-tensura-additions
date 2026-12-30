@@ -334,6 +334,23 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue CHIMERA_EVO5_TRAITS;
     public static final ModConfigSpec.IntValue CHIMERA_EVO5_KILLS;
 
+    // Spiritual Chimera Predation, Mimic Cell & Chimeric Predator (v2.0.3.1)
+    public static final ModConfigSpec.IntValue CHIMERA_PREDATION_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue CHIMERA_MIMIC_BASE_DURATION_SECONDS;
+    public static final ModConfigSpec.IntValue CHIMERA_MIMIC_STAGE_BONUS_SECONDS;
+    public static final ModConfigSpec.IntValue CHIMERA_MIMIC_MAX_SIMULTANEOUS;
+    public static final ModConfigSpec.IntValue CHIMERA_MIMIC_LIBRARY_MAX_SIZE;
+    public static final ModConfigSpec.DoubleValue CHIMERA_MIMIC_REMANIFEST_MP_RATIO;
+    public static final ModConfigSpec.IntValue CHIMERA_PREDATOR_UNLOCK_MIN_STAGE;
+    public static final ModConfigSpec.DoubleValue CHIMERA_PREDATOR_UNLOCK_MIN_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_PREDATOR_UNLOCK_MIN_MIMICS;
+    public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_MIN_STAGE;
+    public static final ModConfigSpec.DoubleValue CHIMERA_CHIMERIC_PREDATOR_MIN_EP;
+    public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_MIN_MIMICS;
+    public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_STORAGE_SLOTS;
+    public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_STORAGE_MAX_STACK;
+    public static final ModConfigSpec.DoubleValue CHIMERA_CHIMERIC_PREDATOR_SHIFTING_DISCOUNT;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -1575,7 +1592,7 @@ public final class AliAddonConfig {
 
         CHIMERA_EVO2_TRAITS = builder
                 .comment("Minimum absorbed traits required for Greater Chimera (Stage 2).")
-                .defineInRange("evo2Traits", 3, 1, 15);
+                .defineInRange("evo2Traits", 3, 1, 16);
 
         CHIMERA_EVO2_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Greater Chimera (Stage 2).")
@@ -1587,7 +1604,7 @@ public final class AliAddonConfig {
 
         CHIMERA_EVO3_TRAITS = builder
                 .comment("Minimum absorbed traits required for Stage 3 branches.")
-                .defineInRange("evo3Traits", 6, 1, 15);
+                .defineInRange("evo3Traits", 6, 1, 16);
 
         CHIMERA_EVO3_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Stage 3 branches (Feral / Umbral / Arcane).")
@@ -1599,7 +1616,7 @@ public final class AliAddonConfig {
 
         CHIMERA_EVO4_TRAITS = builder
                 .comment("Minimum absorbed traits required for Apex Chimera (Stage 4).")
-                .defineInRange("evo4Traits", 10, 1, 15);
+                .defineInRange("evo4Traits", 10, 1, 16);
 
         CHIMERA_EVO4_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Apex Chimera (Stage 4).")
@@ -1610,12 +1627,72 @@ public final class AliAddonConfig {
                 .defineInRange("evo5Ep", 2500000.0D, 0.0D, 1000000000.0D);
 
         CHIMERA_EVO5_TRAITS = builder
-                .comment("Minimum absorbed traits required for Absolute Being (Stage 5; 15 = all Mobility & Genome traits unlocked).")
-                .defineInRange("evo5Traits", 15, 1, 15);
+                .comment("Minimum absorbed traits required for Absolute Being (Stage 5; 16 = all Mobility & Genome traits unlocked).")
+                .defineInRange("evo5Traits", 16, 1, 16);
 
         CHIMERA_EVO5_KILLS = builder
                 .comment("Minimum recorded Chimera kills required for Absolute Being (Stage 5).")
                 .defineInRange("evo5Kills", 1500, 1, 200000);
+
+        CHIMERA_PREDATION_COOLDOWN_SECONDS = builder
+                .comment("Base cooldown in seconds for Chimeric Synthesis Mode 3 (Chimeric Predation).")
+                .defineInRange("chimericPredationCooldownSeconds", 14, 3, 300);
+
+        CHIMERA_MIMIC_BASE_DURATION_SECONDS = builder
+                .comment("Base duration in seconds of temporary skills borrowed via Mimic Cell.")
+                .defineInRange("mimicBaseDurationSeconds", 60, 15, 600);
+
+        CHIMERA_MIMIC_STAGE_BONUS_SECONDS = builder
+                .comment("Extra duration in seconds added per Chimera evolution stage above Stage 1 for Mimic Cell.")
+                .defineInRange("mimicStageBonusSeconds", 15, 0, 120);
+
+        CHIMERA_MIMIC_MAX_SIMULTANEOUS = builder
+                .comment("Maximum number of simultaneous temporary mimicked skills (+1 with Chimeric Predator passive).")
+                .defineInRange("mimicMaxSimultaneous", 2, 1, 8);
+
+        CHIMERA_MIMIC_LIBRARY_MAX_SIZE = builder
+                .comment("Maximum number of recent mimicked skill samples kept in the Mimicry Manager library.")
+                .defineInRange("mimicLibraryMaxSize", 12, 4, 24);
+
+        CHIMERA_MIMIC_REMANIFEST_MP_RATIO = builder
+                .comment("Fraction of Max Magicule spent to re-manifest a saved skill from the Mimicry Manager (0.15 = 15% Max MP, -20% with Chimeric Predator).")
+                .defineInRange("mimicRemanifestMpRatio", 0.15D, 0.0D, 0.50D);
+
+        CHIMERA_PREDATOR_UNLOCK_MIN_STAGE = builder
+                .comment("Minimum Chimera evolution stage required to awaken native Unique Skill: Predator.")
+                .defineInRange("predatorUnlockMinStage", 3, 1, 5);
+
+        CHIMERA_PREDATOR_UNLOCK_MIN_EP = builder
+                .comment("Minimum EP required to awaken native Unique Skill: Predator from Chimeric Synthesis + Mimic Cell.")
+                .defineInRange("predatorUnlockMinEp", 150000.0D, 0.0D, 1000000000.0D);
+
+        CHIMERA_PREDATOR_UNLOCK_MIN_MIMICS = builder
+                .comment("Minimum temporary skills mimicked via Mimic Cell required to awaken native Predator.")
+                .defineInRange("predatorUnlockMinMimics", 10, 1, 500);
+
+        CHIMERA_CHIMERIC_PREDATOR_MIN_STAGE = builder
+                .comment("Minimum Chimera evolution stage required to optionally evolve Predator into Chimeric Predator.")
+                .defineInRange("chimericPredatorMinStage", 4, 1, 5);
+
+        CHIMERA_CHIMERIC_PREDATOR_MIN_EP = builder
+                .comment("Minimum EP required to optionally evolve Predator into Chimeric Predator.")
+                .defineInRange("chimericPredatorMinEp", 850000.0D, 0.0D, 1000000000.0D);
+
+        CHIMERA_CHIMERIC_PREDATOR_MIN_MIMICS = builder
+                .comment("Minimum temporary skills mimicked required to optionally evolve Predator into Chimeric Predator.")
+                .defineInRange("chimericPredatorMinMimics", 20, 1, 1000);
+
+        CHIMERA_CHIMERIC_PREDATOR_STORAGE_SLOTS = builder
+                .comment("Spatial Storage slots for Chimeric Predator's Chimeric Stomach (must be >= 63 to safely migrate Predator).")
+                .defineInRange("chimericPredatorStorageSlots", 81, 63, 216);
+
+        CHIMERA_CHIMERIC_PREDATOR_STORAGE_MAX_STACK = builder
+                .comment("Maximum stack size per slot inside Chimeric Predator's Chimeric Stomach.")
+                .defineInRange("chimericPredatorStorageMaxStack", 256, 128, 2048);
+
+        CHIMERA_CHIMERIC_PREDATOR_SHIFTING_DISCOUNT = builder
+                .comment("Passive MP cost discount on Shifting Flesh granted while possessing Chimeric Predator (0.20 = -20%).")
+                .defineInRange("chimericPredatorShiftingDiscount", 0.20D, 0.0D, 0.75D);
 
         builder.pop();
 

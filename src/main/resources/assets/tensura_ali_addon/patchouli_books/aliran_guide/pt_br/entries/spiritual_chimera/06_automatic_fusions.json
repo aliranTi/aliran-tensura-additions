@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Descoberta e Limites",
-      "text": "Equipar os 2 traços de um par ativa sua $(gold)Sinergia de Fusão$(r) automaticamente!$(br2)$(b)Limite por Estágio:$(r) 0 / 1 / 2 / 2 / 4 Fusões ativas.$(br2)Na GUI, Fusões ficam ocultas como $(b)???$(r) até desbloquear ao menos 1 traço componente."
+      "text": "Equipar os 2 traços de um par ativa sua $(gold)Sinergia de Fusão$(r) automaticamente!$(br2)$(b)Limite por Estágio:$(r) 0 / 1 / 2 / 2 / 4 Fusões ativas.$(br2)Na GUI, Fusões ficam ocultas como $(b)???$(r) até você desbloquear $(gold)AMBOS$(r) os traços componentes."
     },
     {
       "type": "patchouli:text",

@@ -1,7 +1,9 @@
 package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
+import com.ali.tensuraaliaddon.network.ChimeraDataSyncPayload;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
@@ -9,6 +11,9 @@ import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRacialActive;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
+import io.github.manasmods.manascore.skill.api.ManasSkill;
+import io.github.manasmods.manascore.skill.api.SkillAPI;
+import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,7 +41,8 @@ public class ChimeraGenomeScreen extends Screen {
 
     private static final int WIN_W = 316;
     private static final int WIN_H = 234;
-    private static final int TAB_W = 149;
+    private static final int TAB_W = 98;
+    private static final int TAB_GAP = 5;
     private static final int TAB_H = 16;
 
     // Shared layout constants so render() and mouseClicked() can never drift out of sync
@@ -46,10 +52,29 @@ public class ChimeraGenomeScreen extends Screen {
     private static final int SLOT_GAP = 3;
 
     private static final int TRAIT_GRID_Y_OFF = 84;
-    private static final int TRAIT_CARD_W = 150;
+    private static final int TRAIT_VISIBLE_ROWS = 5;
+    private static final int TRAIT_CARD_W = 146;
     private static final int TRAIT_CARD_H = 17;
     private static final int TRAIT_GAP_X = 4;
     private static final int TRAIT_GAP_Y = 2;
+
+    private static final int EVOLVE_BTN_W = 114;
+    private static final int EVOLVE_BTN_H = 10;
+
+    // Tab 2 (Mimicry Manager) layout constants
+    private static final int MIMIC_ACTIVE_Y_OFF = 64;
+    private static final int MIMIC_ACTIVE_W = 304;
+    private static final int MIMIC_ACTIVE_H = 16;
+    private static final int MIMIC_ACTIVE_GAP = 2;
+    private static final int MIMIC_ACTIVE_MAX_VISIBLE = 3;
+    private static final int MIMIC_PIN_W = 24;
+    private static final int MIMIC_DISCARD_W = 14;
+    private static final int MIMIC_LIB_HEADER_Y_OFF = 121;
+    private static final int MIMIC_LIB_Y_OFF = 132;
+    private static final int MIMIC_LIB_VISIBLE_ROWS = 5;
+    private static final int MIMIC_LIB_CARD_W = 146;
+    private static final int MIMIC_LIB_CARD_H = 17;
+    private static final int MIMIC_LIB_DEL_W = 13;
 
     private static final int MOB_COL_X_OFF = 6;
     private static final int MOB_LIST_Y_OFF = 64;
@@ -92,8 +117,26 @@ public class ChimeraGenomeScreen extends Screen {
     }
 
     private int activeTab = 0;
+    private int genomeScrollRow = 0;
+    private int mimicLibScrollRow = 0;
     private int leftPos;
     private int topPos;
+
+    private static int getTotalGenomeRows() {
+        return (GENOME_TRAITS.size() + 1) / 2;
+    }
+
+    private static int getMaxGenomeScrollRow() {
+        return Math.max(0, getTotalGenomeRows() - TRAIT_VISIBLE_ROWS);
+    }
+
+    private static int getTotalMimicLibRows() {
+        return (ChimeraGenomeClientState.getMimicLibrary().size() + 1) / 2;
+    }
+
+    private static int getMaxMimicLibScrollRow() {
+        return Math.max(0, getTotalMimicLibRows() - MIMIC_LIB_VISIBLE_ROWS);
+    }
 
     public ChimeraGenomeScreen() {
         super(Component.translatable("gui.tensura_ali_addon.chimera.title"));
@@ -118,7 +161,7 @@ public class ChimeraGenomeScreen extends Screen {
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_TAB) {
-            activeTab = (activeTab + 1) % 2;
+            activeTab = (activeTab + 1) % 3;
             playClick();
             return true;
         }
@@ -144,8 +187,10 @@ public class ChimeraGenomeScreen extends Screen {
         List<Component> hoveredTooltip = null;
         if (activeTab == 0) {
             hoveredTooltip = renderGenomeTab(g, stage, mouseX, mouseY);
-        } else {
+        } else if (activeTab == 1) {
             hoveredTooltip = renderMobilityAndActiveTab(g, stage, mouseX, mouseY);
+        } else {
+            hoveredTooltip = renderMimicryTab(g, stage, mouseX, mouseY);
         }
 
         if (hoveredTooltip != null && !hoveredTooltip.isEmpty()) {
@@ -201,7 +246,8 @@ public class ChimeraGenomeScreen extends Screen {
     private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
         int ty = topPos + 33;
         int t0x = leftPos + 6;
-        int t1x = t0x + TAB_W + 6;
+        int t1x = t0x + TAB_W + TAB_GAP;
+        int t2x = t1x + TAB_W + TAB_GAP;
 
         drawTabButton(g, t0x, ty, TAB_W, TAB_H,
                 Component.translatable("gui.tensura_ali_addon.chimera.tab.genome"),
@@ -209,6 +255,9 @@ public class ChimeraGenomeScreen extends Screen {
         drawTabButton(g, t1x, ty, TAB_W, TAB_H,
                 Component.translatable("gui.tensura_ali_addon.chimera.tab.mobility_active"),
                 activeTab == 1, isInside(mouseX, mouseY, t1x, ty, TAB_W, TAB_H));
+        drawTabButton(g, t2x, ty, TAB_W, TAB_H,
+                Component.translatable("gui.tensura_ali_addon.chimera.tab.mimicry"),
+                activeTab == 2, isInside(mouseX, mouseY, t2x, ty, TAB_W, TAB_H));
     }
 
     private void drawTabButton(GuiGraphics g, int x, int y, int w, int h, Component label, boolean selected, boolean hovered) {
@@ -270,12 +319,19 @@ public class ChimeraGenomeScreen extends Screen {
             }
         }
 
-        // 2) 10 Genome Traits (2 columns x 5 rows)
+        // 2) Scrollable Genome Traits grid (2 columns x 5 visible rows + slim scrollbar for 11+ traits)
         int gridY = topPos + TRAIT_GRID_Y_OFF;
-        for (int i = 0; i < GENOME_TRAITS.size(); i++) {
+        int totalRows = getTotalGenomeRows();
+        int maxScroll = getMaxGenomeScrollRow();
+        genomeScrollRow = Math.max(0, Math.min(maxScroll, genomeScrollRow));
+        int startIndex = genomeScrollRow * 2;
+        int endIndex = Math.min(GENOME_TRAITS.size(), startIndex + TRAIT_VISIBLE_ROWS * 2);
+
+        for (int i = startIndex; i < endIndex; i++) {
             ChimeraTrait trait = GENOME_TRAITS.get(i);
-            int col = i % 2;
-            int row = i / 2;
+            int rel = i - startIndex;
+            int col = rel % 2;
+            int row = rel / 2;
             int cx = x0 + col * (TRAIT_CARD_W + TRAIT_GAP_X);
             int cy = gridY + row * (TRAIT_CARD_H + TRAIT_GAP_Y);
 
@@ -295,7 +351,7 @@ public class ChimeraGenomeScreen extends Screen {
 
             String name = Component.translatable(trait.getNameKey()).getString();
             int nameColor = eq ? 0xFFFFE6B8 : (unlocked ? 0xFFE3EEF8 : 0xFF6B7E91);
-            g.drawString(this.font, trimText(name, 104), cx + 11, cy + 5, nameColor, false);
+            g.drawString(this.font, trimText(name, 100), cx + 11, cy + 5, nameColor, false);
 
             if (eq) {
                 g.drawString(this.font, "ON", cx + TRAIT_CARD_W - 18, cy + 5, 0xFF7BE8A6, false);
@@ -318,12 +374,42 @@ public class ChimeraGenomeScreen extends Screen {
             }
         }
 
-        // 3) 6 Automatic Fusions footer (3 columns x 2 rows) — hidden as "???" until discovered!
-        int fusHeaderY = gridY + 5 * (TRAIT_CARD_H + TRAIT_GAP_Y) + 2;
+        // Compact scrollbar track & thumb when Genome traits exceed 5 rows
+        if (maxScroll > 0) {
+            int trackX = leftPos + WIN_W - 10;
+            int trackH = TRAIT_VISIBLE_ROWS * (TRAIT_CARD_H + TRAIT_GAP_Y) - TRAIT_GAP_Y;
+            g.fill(trackX, gridY, trackX + 4, gridY + trackH, 0xFF0A1420);
+            drawBorder(g, trackX, gridY, 4, trackH, 0xFF22364C);
+            int thumbH = Math.max(16, (trackH * TRAIT_VISIBLE_ROWS) / Math.max(1, totalRows));
+            int thumbY = gridY + (int) Math.round((trackH - thumbH) * (genomeScrollRow / (double) maxScroll));
+            g.fill(trackX + 1, thumbY + 1, trackX + 3, thumbY + thumbH - 1, 0xFFD99A4E);
+        }
+
+        // 3) 6 Automatic Fusions footer (3 columns x 2 rows) — hidden as "???" until BOTH component traits are unlocked
+        int fusHeaderY = gridY + TRAIT_VISIBLE_ROWS * (TRAIT_CARD_H + TRAIT_GAP_Y) + 2;
         List<ChimeraFusion> activeFusions = ChimeraGenomeClientState.getActiveFusions(stage);
         int maxFus = ChimeraData.getMaxFusionsForStage(stage);
         g.drawString(this.font, Component.translatable("gui.tensura_ali_addon.chimera.fusions_header", activeFusions.size(), maxFus),
                 x0 + 2, fusHeaderY, 0xFFD9B26F, false);
+
+        // Optional voluntary conversion button: Native Predator -> Chimeric Predator
+        if (ChimeraGenomeClientState.canConvertChimericPredator()) {
+            int bx = leftPos + WIN_W - 6 - EVOLVE_BTN_W;
+            int by = fusHeaderY - 1;
+            boolean bHover = isInside(mouseX, mouseY, bx, by, EVOLVE_BTN_W, EVOLVE_BTN_H);
+            g.fill(bx, by, bx + EVOLVE_BTN_W, by + EVOLVE_BTN_H, bHover ? 0xFF5A1E34 : 0xFF3A1224);
+            drawBorder(g, bx, by, EVOLVE_BTN_W, EVOLVE_BTN_H, bHover ? 0xFFFFE07A : 0xFFD99A4E);
+            Component btnLabel = Component.translatable("gui.tensura_ali_addon.chimera.evolve_predator_btn");
+            g.drawCenteredString(this.font, trimText(btnLabel.getString(), EVOLVE_BTN_W - 4),
+                    bx + EVOLVE_BTN_W / 2, by + 1, 0xFFFFE899);
+            if (bHover) {
+                tooltip = List.of(
+                        Component.translatable("gui.tensura_ali_addon.chimera.evolve_predator_title").withStyle(ChatFormatting.GOLD),
+                        Component.translatable("gui.tensura_ali_addon.chimera.evolve_predator_desc").withStyle(ChatFormatting.WHITE),
+                        Component.translatable("gui.tensura_ali_addon.chimera.evolve_predator_warn").withStyle(ChatFormatting.AQUA)
+                );
+            }
+        }
 
         int fusY = fusHeaderY + 10;
         int fw = 99;
@@ -468,6 +554,243 @@ public class ChimeraGenomeScreen extends Screen {
         return tooltip;
     }
 
+    // ==================== Tab 2: Mimicry Manager (Active Temp Skills + Sample Library) ====================
+
+    private List<Component> renderMimicryTab(GuiGraphics g, int stage, int mouseX, int mouseY) {
+        List<Component> tooltip = null;
+        int x0 = leftPos + 6;
+        int y0 = topPos + 53;
+
+        List<ChimeraDataSyncPayload.ActiveMimicEntry> actives = ChimeraGenomeClientState.getActiveMimics();
+        int cap = ChimeraGenomeClientState.getMaxSimultaneousMimics();
+        g.drawString(this.font,
+                Component.translatable("gui.tensura_ali_addon.chimera.mimic.active_header", actives.size(), cap),
+                x0 + 2, y0, 0xFFE6A6FF, false);
+
+        Component totalLabel = Component.translatable("gui.tensura_ali_addon.chimera.mimic.total_count",
+                ChimeraGenomeClientState.getMimickedSkillsCount());
+        g.drawString(this.font, totalLabel,
+                leftPos + WIN_W - 8 - this.font.width(totalLabel), y0, 0xFF9BB4CC, false);
+
+        int ay = topPos + MIMIC_ACTIVE_Y_OFF;
+        if (actives.isEmpty()) {
+            int emptyH = 38;
+            g.fill(x0, ay, x0 + MIMIC_ACTIVE_W, ay + emptyH, COL_PANEL);
+            drawBorder(g, x0, ay, MIMIC_ACTIVE_W, emptyH, COL_BORDER_INNER);
+            g.drawCenteredString(this.font,
+                    Component.translatable("gui.tensura_ali_addon.chimera.mimic.empty_active"),
+                    x0 + MIMIC_ACTIVE_W / 2, ay + 10, 0xFF7A8FA6);
+            g.drawCenteredString(this.font,
+                    Component.translatable("gui.tensura_ali_addon.chimera.mimic.empty_hint"),
+                    x0 + MIMIC_ACTIVE_W / 2, ay + 21, 0xFF5D748C);
+        } else {
+            int shown = Math.min(MIMIC_ACTIVE_MAX_VISIBLE, actives.size());
+            for (int i = 0; i < shown; i++) {
+                ChimeraDataSyncPayload.ActiveMimicEntry entry = actives.get(i);
+                int cy = ay + i * (MIMIC_ACTIVE_H + MIMIC_ACTIVE_GAP);
+                boolean pinned = entry.pinned();
+
+                int discX = x0 + MIMIC_ACTIVE_W - MIMIC_DISCARD_W - 2;
+                int pinX = discX - MIMIC_PIN_W - 3;
+                int btnY = cy + 2;
+                int btnH = MIMIC_ACTIVE_H - 4;
+
+                boolean pinHover = isInside(mouseX, mouseY, pinX, btnY, MIMIC_PIN_W, btnH);
+                boolean discHover = isInside(mouseX, mouseY, discX, btnY, MIMIC_DISCARD_W, btnH);
+                boolean cardHover = isInside(mouseX, mouseY, x0, cy, MIMIC_ACTIVE_W, MIMIC_ACTIVE_H);
+
+                g.fill(x0, cy, x0 + MIMIC_ACTIVE_W, cy + MIMIC_ACTIVE_H, pinned ? 0xFF28192C : COL_CARD);
+                drawBorder(g, x0, cy, MIMIC_ACTIVE_W, MIMIC_ACTIVE_H, pinned ? COL_BORDER_ACTIVE : 0xFF6B3E8C);
+                g.fill(x0 + 2, cy + 2, x0 + 6, cy + MIMIC_ACTIVE_H - 2, pinned ? 0xFFFFD86B : 0xFFD966FF);
+
+                String skillName = resolveSkillDisplayName(entry.skillId());
+                g.drawString(this.font, trimText(skillName, 195), x0 + 10, cy + 4,
+                        pinned ? 0xFFFFE899 : 0xFFE8F2FC, false);
+
+                String timer = entry.remainingSeconds() + "s";
+                g.drawString(this.font, timer, pinX - this.font.width(timer) - 5, cy + 4, 0xFF7BE8F5, false);
+
+                // [PIN] button
+                int pinBg = pinned ? (pinHover ? 0xFF6B4C18 : 0xFF4C3510) : (pinHover ? COL_CARD_HOVER : COL_PANEL);
+                int pinBr = pinned ? 0xFFFFD86B : (pinHover ? 0xFF7A9CC0 : COL_BORDER_INNER);
+                g.fill(pinX, btnY, pinX + MIMIC_PIN_W, btnY + btnH, pinBg);
+                drawBorder(g, pinX, btnY, MIMIC_PIN_W, btnH, pinBr);
+                g.drawCenteredString(this.font, "PIN", pinX + MIMIC_PIN_W / 2, btnY + 2,
+                        pinned ? 0xFFFFE899 : 0xFF8AA2B8);
+
+                // [X] discard button
+                int discBg = discHover ? 0xFF6A1A26 : 0xFF3A1219;
+                g.fill(discX, btnY, discX + MIMIC_DISCARD_W, btnY + btnH, discBg);
+                drawBorder(g, discX, btnY, MIMIC_DISCARD_W, btnH, discHover ? 0xFFFF8088 : 0xFF8A2B36);
+                g.drawCenteredString(this.font, "X", discX + MIMIC_DISCARD_W / 2, btnY + 2, 0xFFFFB0B6);
+
+                if (pinHover) {
+                    tooltip = List.of(
+                            Component.translatable(pinned
+                                    ? "gui.tensura_ali_addon.chimera.mimic.unpin_tip"
+                                    : "gui.tensura_ali_addon.chimera.mimic.pin_tip").withStyle(ChatFormatting.GOLD),
+                            Component.translatable("gui.tensura_ali_addon.chimera.mimic.pin_desc").withStyle(ChatFormatting.GRAY)
+                    );
+                } else if (discHover) {
+                    tooltip = List.of(
+                            Component.translatable("gui.tensura_ali_addon.chimera.mimic.discard_tip").withStyle(ChatFormatting.RED)
+                    );
+                } else if (cardHover) {
+                    tooltip = List.of(
+                            Component.literal(skillName).withStyle(pinned ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE),
+                            Component.translatable("gui.tensura_ali_addon.chimera.mimic.remaining_tip", entry.remainingSeconds())
+                                    .withStyle(ChatFormatting.AQUA)
+                    );
+                }
+            }
+        }
+
+        // Bottom section: Scrollable Mimic Sample Library
+        int libHeaderY = topPos + MIMIC_LIB_HEADER_Y_OFF;
+        List<String> library = ChimeraGenomeClientState.getMimicLibrary();
+        int maxLib = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_LIBRARY_MAX_SIZE.get() : 12;
+        g.drawString(this.font,
+                Component.translatable("gui.tensura_ali_addon.chimera.mimic.library_header", library.size(), maxLib),
+                x0 + 2, libHeaderY, 0xFFD9B26F, false);
+
+        long mpCost = computeClientRemanifestCost();
+        Component costLabel = Component.translatable("gui.tensura_ali_addon.chimera.mimic.cost_label", mpCost);
+        g.drawString(this.font, costLabel,
+                leftPos + WIN_W - 8 - this.font.width(costLabel), libHeaderY, 0xFF7BE8F5, false);
+
+        int libY = topPos + MIMIC_LIB_Y_OFF;
+        if (library.isEmpty()) {
+            int emptyH = 38;
+            g.fill(x0, libY, x0 + MIMIC_ACTIVE_W, libY + emptyH, COL_PANEL);
+            drawBorder(g, x0, libY, MIMIC_ACTIVE_W, emptyH, COL_BORDER_INNER);
+            g.drawCenteredString(this.font,
+                    Component.translatable("gui.tensura_ali_addon.chimera.mimic.empty_library"),
+                    x0 + MIMIC_ACTIVE_W / 2, libY + 15, 0xFF7A8FA6);
+            return tooltip;
+        }
+
+        int totalRows = getTotalMimicLibRows();
+        int maxScroll = getMaxMimicLibScrollRow();
+        mimicLibScrollRow = Math.max(0, Math.min(maxScroll, mimicLibScrollRow));
+        int startIndex = mimicLibScrollRow * 2;
+        int endIndex = Math.min(library.size(), startIndex + MIMIC_LIB_VISIBLE_ROWS * 2);
+
+        for (int i = startIndex; i < endIndex; i++) {
+            String skillId = library.get(i);
+            int rel = i - startIndex;
+            int col = rel % 2;
+            int row = rel / 2;
+            int cx = x0 + col * (MIMIC_LIB_CARD_W + TRAIT_GAP_X);
+            int cy = libY + row * (MIMIC_LIB_CARD_H + TRAIT_GAP_Y);
+
+            boolean active = ChimeraGenomeClientState.isSkillActivelyMimicked(skillId);
+            int delX = cx + MIMIC_LIB_CARD_W - MIMIC_LIB_DEL_W - 2;
+            int delY = cy + 2;
+            int delH = MIMIC_LIB_CARD_H - 4;
+            boolean delHover = isInside(mouseX, mouseY, delX, delY, MIMIC_LIB_DEL_W, delH);
+            boolean cardHover = isInside(mouseX, mouseY, cx, cy, MIMIC_LIB_CARD_W, MIMIC_LIB_CARD_H);
+
+            int bg = active ? 0xFF28192C : (cardHover && !delHover ? COL_CARD_HOVER : COL_CARD);
+            int br = active ? COL_BORDER_ACTIVE : (cardHover ? 0xFF8C5AD6 : COL_BORDER_INNER);
+            g.fill(cx, cy, cx + MIMIC_LIB_CARD_W, cy + MIMIC_LIB_CARD_H, bg);
+            drawBorder(g, cx, cy, MIMIC_LIB_CARD_W, MIMIC_LIB_CARD_H, br);
+
+            g.fill(cx + 3, cy + 3, cx + 7, cy + MIMIC_LIB_CARD_H - 3, active ? 0xFF7BE8A6 : 0xFFD966FF);
+
+            String name = resolveSkillDisplayName(skillId);
+            g.drawString(this.font, trimText(name, 98), cx + 10, cy + 5,
+                    active ? 0xFFFFE6B8 : 0xFFE3EEF8, false);
+
+            if (active) {
+                g.drawString(this.font, "ON", delX - 15, cy + 5, 0xFF7BE8A6, false);
+            } else {
+                g.drawString(this.font, "+", delX - 9, cy + 5, 0xFF5CF2FF, false);
+            }
+
+            // Tiny [x] remove sample button
+            g.fill(delX, delY, delX + MIMIC_LIB_DEL_W, delY + delH, delHover ? 0xFF6A1A26 : 0xFF1A2230);
+            drawBorder(g, delX, delY, MIMIC_LIB_DEL_W, delH, delHover ? 0xFFFF8088 : 0xFF334254);
+            g.drawCenteredString(this.font, "x", delX + MIMIC_LIB_DEL_W / 2, delY + 2,
+                    delHover ? 0xFFFFB0B6 : 0xFF7A8FA6);
+
+            if (delHover) {
+                tooltip = List.of(
+                        Component.translatable("gui.tensura_ali_addon.chimera.mimic.remove_sample_tip").withStyle(ChatFormatting.RED)
+                );
+            } else if (cardHover) {
+                List<Component> lines = new ArrayList<>();
+                lines.add(Component.literal(name).withStyle(active ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+                if (ChimeraGenomeClientState.getCombatLockRemainingTicks() > 0) {
+                    int sec = Math.max(1, (ChimeraGenomeClientState.getCombatLockRemainingTicks() + 19) / 20);
+                    lines.add(Component.translatable("gui.tensura_ali_addon.chimera.tooltip.combat_locked", sec)
+                            .withStyle(ChatFormatting.RED));
+                } else {
+                    lines.add(Component.translatable(active
+                                    ? "gui.tensura_ali_addon.chimera.mimic.click_refresh"
+                                    : "gui.tensura_ali_addon.chimera.mimic.click_remanifest", mpCost)
+                            .withStyle(ChatFormatting.GREEN));
+                }
+                tooltip = lines;
+            }
+        }
+
+        if (maxScroll > 0) {
+            int trackX = leftPos + WIN_W - 10;
+            int trackH = MIMIC_LIB_VISIBLE_ROWS * (MIMIC_LIB_CARD_H + TRAIT_GAP_Y) - TRAIT_GAP_Y;
+            g.fill(trackX, libY, trackX + 4, libY + trackH, 0xFF0A1420);
+            drawBorder(g, trackX, libY, 4, trackH, 0xFF22364C);
+            int thumbH = Math.max(16, (trackH * MIMIC_LIB_VISIBLE_ROWS) / Math.max(1, totalRows));
+            int thumbY = libY + (int) Math.round((trackH - thumbH) * (mimicLibScrollRow / (double) maxScroll));
+            g.fill(trackX + 1, thumbY + 1, trackX + 3, thumbY + thumbH - 1, 0xFFD966FF);
+        }
+
+        return tooltip;
+    }
+
+    private long computeClientRemanifestCost() {
+        Minecraft mc = Minecraft.getInstance();
+        double maxMp = mc.player != null ? Math.max(0.0D, mc.player.getAttributeValue(TensuraAttributes.MAX_MAGICULE)) : 0.0D;
+        double ratio = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_REMANIFEST_MP_RATIO.get() : 0.15D;
+        return (long) Math.ceil(ChimeraData.computeMimicRemanifestMpCost(
+                maxMp, ChimeraGenomeClientState.hasChimericPredator(), ratio, 150.0D));
+    }
+
+    private static String resolveSkillDisplayName(String skillId) {
+        if (skillId == null || skillId.isBlank()) {
+            return "Unknown";
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(skillId);
+        if (rl != null) {
+            ManasSkill skill = SkillAPI.getSkillRegistry().get(rl);
+            if (skill != null && skill.getName() != null) {
+                return skill.getName().getString();
+            }
+            return rl.getPath().replace('_', ' ');
+        }
+        return skillId;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int delta = scrollY < 0 ? 1 : (scrollY > 0 ? -1 : 0);
+        if (delta != 0) {
+            if (activeTab == 0 && getMaxGenomeScrollRow() > 0) {
+                int next = Math.max(0, Math.min(getMaxGenomeScrollRow(), genomeScrollRow + delta));
+                if (next != genomeScrollRow) {
+                    genomeScrollRow = next;
+                    return true;
+                }
+            } else if (activeTab == 2 && getMaxMimicLibScrollRow() > 0) {
+                int next = Math.max(0, Math.min(getMaxMimicLibScrollRow(), mimicLibScrollRow + delta));
+                if (next != mimicLibScrollRow) {
+                    mimicLibScrollRow = next;
+                    return true;
+                }
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) {
@@ -476,10 +799,11 @@ public class ChimeraGenomeScreen extends Screen {
         int mx = (int) mouseX;
         int my = (int) mouseY;
 
-        // Tab switching
+        // Tab switching (3 tabs)
         int ty = topPos + 33;
         int t0x = leftPos + 6;
-        int t1x = t0x + TAB_W + 6;
+        int t1x = t0x + TAB_W + TAB_GAP;
+        int t2x = t1x + TAB_W + TAB_GAP;
         if (isInside(mx, my, t0x, ty, TAB_W, TAB_H)) {
             if (activeTab != 0) {
                 activeTab = 0;
@@ -490,6 +814,13 @@ public class ChimeraGenomeScreen extends Screen {
         if (isInside(mx, my, t1x, ty, TAB_W, TAB_H)) {
             if (activeTab != 1) {
                 activeTab = 1;
+                playClick();
+            }
+            return true;
+        }
+        if (isInside(mx, my, t2x, ty, TAB_W, TAB_H)) {
+            if (activeTab != 2) {
+                activeTab = 2;
                 playClick();
             }
             return true;
@@ -515,13 +846,16 @@ public class ChimeraGenomeScreen extends Screen {
                 }
             }
 
-            // 2) Click any unlocked Genome Trait card to equip / unequip
+            // 2) Click any visible unlocked Genome Trait card to equip / unequip
             int x0 = leftPos + 6;
             int gridY = topPos + TRAIT_GRID_Y_OFF;
-            for (int i = 0; i < GENOME_TRAITS.size(); i++) {
+            int startIndex = genomeScrollRow * 2;
+            int endIndex = Math.min(GENOME_TRAITS.size(), startIndex + TRAIT_VISIBLE_ROWS * 2);
+            for (int i = startIndex; i < endIndex; i++) {
                 ChimeraTrait trait = GENOME_TRAITS.get(i);
-                int cx = x0 + (i % 2) * (TRAIT_CARD_W + TRAIT_GAP_X);
-                int cy = gridY + (i / 2) * (TRAIT_CARD_H + TRAIT_GAP_Y);
+                int rel = i - startIndex;
+                int cx = x0 + (rel % 2) * (TRAIT_CARD_W + TRAIT_GAP_X);
+                int cy = gridY + (rel / 2) * (TRAIT_CARD_H + TRAIT_GAP_Y);
                 if (isInside(mx, my, cx, cy, TRAIT_CARD_W, TRAIT_CARD_H)) {
                     if (ChimeraGenomeClientState.isTraitUnlocked(trait)) {
                         ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleGenomeSlot(trait.getId()));
@@ -530,7 +864,19 @@ public class ChimeraGenomeScreen extends Screen {
                     return true;
                 }
             }
-        } else {
+
+            // 3) Click optional "Evolve Chimeric Predator" button when eligible
+            if (ChimeraGenomeClientState.canConvertChimericPredator()) {
+                int fusHeaderY = gridY + TRAIT_VISIBLE_ROWS * (TRAIT_CARD_H + TRAIT_GAP_Y) + 2;
+                int bx = leftPos + WIN_W - 6 - EVOLVE_BTN_W;
+                int by = fusHeaderY - 1;
+                if (isInside(mx, my, bx, by, EVOLVE_BTN_W, EVOLVE_BTN_H)) {
+                    ModNetwork.sendChimeraAction(ChimeraActionPayload.evolveChimericPredator());
+                    playClick();
+                    return true;
+                }
+            }
+        } else if (activeTab == 1) {
             int leftX = leftPos + MOB_COL_X_OFF;
             int rightX = leftPos + ACT_COL_X_OFF;
 
@@ -561,6 +907,53 @@ public class ChimeraGenomeScreen extends Screen {
                         ModNetwork.sendChimeraAction(ChimeraActionPayload.selectRacialActive(act.getId()));
                         playClick();
                     }
+                    return true;
+                }
+            }
+        } else {
+            // Tab 2: Mimicry Manager clicks
+            int x0 = leftPos + 6;
+            List<ChimeraDataSyncPayload.ActiveMimicEntry> actives = ChimeraGenomeClientState.getActiveMimics();
+            int ay = topPos + MIMIC_ACTIVE_Y_OFF;
+            int shown = Math.min(MIMIC_ACTIVE_MAX_VISIBLE, actives.size());
+            for (int i = 0; i < shown; i++) {
+                ChimeraDataSyncPayload.ActiveMimicEntry entry = actives.get(i);
+                int cy = ay + i * (MIMIC_ACTIVE_H + MIMIC_ACTIVE_GAP);
+                int discX = x0 + MIMIC_ACTIVE_W - MIMIC_DISCARD_W - 2;
+                int pinX = discX - MIMIC_PIN_W - 3;
+                int btnY = cy + 2;
+                int btnH = MIMIC_ACTIVE_H - 4;
+                if (isInside(mx, my, pinX, btnY, MIMIC_PIN_W, btnH)) {
+                    ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleMimicPin(entry.skillId()));
+                    playClick();
+                    return true;
+                }
+                if (isInside(mx, my, discX, btnY, MIMIC_DISCARD_W, btnH)) {
+                    ModNetwork.sendChimeraAction(ChimeraActionPayload.discardActiveMimic(entry.skillId()));
+                    playClick();
+                    return true;
+                }
+            }
+
+            List<String> library = ChimeraGenomeClientState.getMimicLibrary();
+            int libY = topPos + MIMIC_LIB_Y_OFF;
+            int startIndex = mimicLibScrollRow * 2;
+            int endIndex = Math.min(library.size(), startIndex + MIMIC_LIB_VISIBLE_ROWS * 2);
+            for (int i = startIndex; i < endIndex; i++) {
+                String skillId = library.get(i);
+                int rel = i - startIndex;
+                int cx = x0 + (rel % 2) * (MIMIC_LIB_CARD_W + TRAIT_GAP_X);
+                int cy = libY + (rel / 2) * (MIMIC_LIB_CARD_H + TRAIT_GAP_Y);
+                if (isInside(mx, my, cx, cy, MIMIC_LIB_CARD_W, MIMIC_LIB_CARD_H)) {
+                    int delX = cx + MIMIC_LIB_CARD_W - MIMIC_LIB_DEL_W - 2;
+                    int delY = cy + 2;
+                    int delH = MIMIC_LIB_CARD_H - 4;
+                    if (isInside(mx, my, delX, delY, MIMIC_LIB_DEL_W, delH)) {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.removeMimicSample(skillId));
+                    } else {
+                        ModNetwork.sendChimeraAction(ChimeraActionPayload.remanifestMimicSample(skillId));
+                    }
+                    playClick();
                     return true;
                 }
             }

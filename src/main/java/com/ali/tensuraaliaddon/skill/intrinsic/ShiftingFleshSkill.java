@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.skill.intrinsic;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraPredationHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
@@ -259,14 +260,25 @@ public class ShiftingFleshSkill extends Skill {
         double maxMp = Math.max(0.0D, player.getAttributeValue(TensuraAttributes.MAX_MAGICULE));
         double ratio = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_WEAPON_MP_COST_RATIO.get() : 0.35D;
         double disc = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SHIFTING_MASTERY_DISCOUNT.get() : 0.25D;
-        return ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 80.0D, mastered, disc);
+        double cost = ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 80.0D, mastered, disc);
+        return applyPredatorSynergyDiscount(player, cost);
     }
 
     private static double computeCarapacePieceCost(ServerPlayer player, boolean mastered) {
         double maxMp = Math.max(0.0D, player.getAttributeValue(TensuraAttributes.MAX_MAGICULE));
         double ratio = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_CARAPACE_PIECE_MP_COST_RATIO.get() : 0.15D;
         double disc = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SHIFTING_MASTERY_DISCOUNT.get() : 0.25D;
-        return ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 40.0D, mastered, disc);
+        double cost = ChimericArmamentHelper.computeManifestMpCost(maxMp, ratio, 40.0D, mastered, disc);
+        return applyPredatorSynergyDiscount(player, cost);
+    }
+
+    private static double applyPredatorSynergyDiscount(ServerPlayer player, double cost) {
+        if (ChimeraPredationHelper.hasChimericPredator(player)) {
+            double predDisc = AliAddonConfig.SPEC.isLoaded()
+                    ? AliAddonConfig.CHIMERA_CHIMERIC_PREDATOR_SHIFTING_DISCOUNT.get() : 0.20D;
+            return Math.max(1.0D, Math.round(cost * Math.max(0.1D, 1.0D - predDisc)));
+        }
+        return cost;
     }
 
     private static double getRefundRatio() {

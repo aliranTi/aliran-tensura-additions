@@ -43,7 +43,7 @@ import java.util.Set;
 /**
  * Modular catalog of absorbable Spiritual Chimera traits:
  * - MOBILITY (5): Permanent once unlocked, individually toggleable.
- * - GENOME (10): Equippable into 1..5 Genome Slots (6 biological/Tensura + 4 addon race echoes).
+ * - GENOME (11): Equippable into 1..5 Genome Slots (7 biological/Tensura + 4 addon race echoes).
  */
 public enum ChimeraTrait {
     // ==================== Permanent Mobility & Utility Traits ====================
@@ -60,6 +60,7 @@ public enum ChimeraTrait {
     ARCANE_CORE("arcane_core", Category.GENOME, 8, 0xFF56B8FF),
     DRAGONIC_MIGHT("dragonic_might", Category.GENOME, 5, 0xFFFFC94D),
     SLIME_ELASTICITY("slime_elasticity", Category.GENOME, 8, 0xFF5CE6B8),
+    MIMIC_CELL("mimic_cell", Category.GENOME, 6, 0xFFD966FF),
 
     // ==================== Addon Race Echo Modules ====================
     ADAPTIVE_ECHO("adaptive_echo", Category.GENOME, 4, 0xFFFFD86B),
@@ -233,6 +234,31 @@ public enum ChimeraTrait {
             matched.add(SLIME_ELASTICITY);
         }
 
+        // Mimic Cell (any skill-bearing Tensura entity, or Slimes / Vampires / Daemons / Otherworlders / Bosses)
+        boolean hasSkills = false;
+        try {
+            hasSkills = !io.github.manasmods.manascore.skill.api.SkillAPI.getSkillsFrom(entity).getLearnedSkills().isEmpty();
+        } catch (Throwable ignored) {
+            // Safe fallback in headless unit tests or non-skill entities
+        }
+        if (hasSkills
+                || entity instanceof Slime
+                || entity instanceof EnderDragon
+                || entity instanceof WitherBoss
+                || entity.getMaxHealth() >= 150.0F
+                || path.contains("slime")
+                || path.contains("vampire")
+                || path.contains("daemon")
+                || path.contains("otherworlder")
+                || path.contains("hinata")
+                || path.contains("shizu")
+                || path.contains("gazel")
+                || path.contains("charybdis")
+                || path.contains("orc_disaster")
+                || path.contains("mimic")) {
+            matched.add(MIMIC_CELL);
+        }
+
         return matched;
     }
 
@@ -292,6 +318,12 @@ public enum ChimeraTrait {
         }
         if (path.contains("slime")) {
             matched.add(SLIME_ELASTICITY);
+        }
+        if (path.contains("slime") || path.contains("vampire") || path.contains("daemon")
+                || path.contains("otherworlder") || path.contains("hinata") || path.contains("shizu")
+                || path.contains("gazel") || path.contains("charybdis") || path.contains("orc_disaster")
+                || path.contains("mimic") || path.contains("dragon") || path.contains("wither")) {
+            matched.add(MIMIC_CELL);
         }
         return matched;
     }

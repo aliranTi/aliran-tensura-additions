@@ -14,6 +14,7 @@ import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraPredationHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
@@ -51,7 +52,7 @@ public final class ModNetwork {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("11");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("13");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -319,12 +320,19 @@ public final class ModNetwork {
         }
         ChimeraData data = player.getData(ModAttachments.CHIMERA_DATA);
         long now = player.level().getGameTime();
-        int surgeRem = (int) Math.max(0L, data.getOverclockUntilTick() - now);
+        int surgeRem = data.getRemainingOverclockTicks(now);
         int activeCdRem = (int) Math.max(0L, data.getRacialActiveCooldownUntilTick() - now);
         int combatLockRem = ChimeraRaceHandler.getCombatLockRemainingTicks(player);
+        boolean canConvertPredator = ChimeraPredationHelper.canConvertToChimericPredator(player);
+        boolean hasChimericPredator = ChimeraPredationHelper.hasChimericPredator(player);
+        List<ChimeraDataSyncPayload.ActiveMimicEntry> activeMimics = ChimeraPredationHelper.collectActiveMimicEntries(player);
+        int maxMimics = ChimeraPredationHelper.getMaxSimultaneousMimics(player);
         PacketDistributor.sendToPlayer(
                 player,
-                ChimeraDataSyncPayload.fromData(data, surgeRem, activeCdRem, combatLockRem, openGenomeScreen)
+                ChimeraDataSyncPayload.fromData(
+                        data, activeMimics, maxMimics, surgeRem, activeCdRem, combatLockRem,
+                        canConvertPredator, hasChimericPredator, openGenomeScreen
+                )
         );
     }
 
