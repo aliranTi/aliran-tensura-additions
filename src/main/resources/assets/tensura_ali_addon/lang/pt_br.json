@@ -1136,5 +1136,60 @@
   "wiki.tensura_ali_addon.skill.chimeric_predator.name": "Predador Quimérico",
   "wiki.tensura_ali_addon.skill.chimeric_predator.description": "Skill Única exclusiva da Quimera com 4 modos: Predação Suprema (absorção permanente + 3x progresso de traços), Usurpação de Essência (mimetiza temporariamente até Únicas em alvos vivos), Estômago Quimérico (81 slots) e Banquete Genômico (+35% Overclock + estende skills mimetizadas), além de -20% MP em Carne Mutável e +1 limite mimético.",
   "wiki.tensura_ali_addon.evolution.chimera_predator_unlock.description": "Quimera Estágio 3+, Síntese Quimérica 100%, Célula Mimética desbloqueada, 10 skills mimetizadas e 150.000 EP despertam o Predator nativo (mantém Síntese Quimérica).",
-  "wiki.tensura_ali_addon.evolution.chimeric_predator.description": "Conversão opcional no Estágio 4+ com Predator 100%, Síntese Quimérica 100%, 850.000 EP, 20 mimetizações e 1 Fusão ativa. Migra todos os itens do Estômago com segurança."
+  "wiki.tensura_ali_addon.evolution.chimeric_predator.description": "Conversão opcional no Estágio 4+ com Predator 100%, Síntese Quimérica 100%, 850.000 EP, 20 mimetizações e 1 Fusão ativa. Migra todos os itens do Estômago com segurança.",
+
+  "item.tensura_ali_addon.chimeric_marrow": "Medula Quimérica",
+  "item.tensura_ali_addon.chimera_core": "Núcleo Quimérico",
+  "tensura_ali_addon.chimera_trial": "Provão Quimérico",
+
+  "jei.tensura_ali_addon.info.chimeric_marrow": "Essência biológica predatória dropada pelo Gateway Provão Quimérico (e drop bônus em Horda de Criaturas e Ninho Venenoso). Usada para criar o Núcleo Quimérico.",
+  "jei.tensura_ali_addon.info.chimera_core": "Crafte vazio (0/5) com 1 Coração de Portal, 4 Medulas Quiméricas e 4 Ossos. Carregue no inventário enquanto abate 1 criatura de cada um dos 5 domínios sem sobreposição: Céus, Profundezas, Submundo, Sombras e Espiritual. Segure botão direito em 5/5: Não-Quimeras mutam para Quimera Menor preservando até 40 HP; Quimeras de Reencarnação ativam 1x o bônus permanente de 2x HP; Núcleos extras concedem +1 em traços bloqueados e +10 abates.",
+
+  "tooltip.tensura_ali_addon.chimera_core.charge": "Domínios Absorvidos: %s / %s",
+  "tooltip.tensura_ali_addon.chimera_core.hint": "Carregue no inventário e abata 1 criatura de cada domínio pendente.",
+  "tooltip.tensura_ali_addon.chimera_core.domain.sky": "Céus (Phantom, Morcego, Breeze, Hell Moth, Dragão Celeste...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.aquatic": "Profundezas (Guardião, Afogado, Megalodon, Lizardman, Serpente...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.nether": "Submundo (Blaze, Ghast, Piglin, Esqueleto Wither, Daemon...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.shadow": "Sombras (Enderman, Warden, Aranha Negra, Barghest, Vampiro...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.spiritual": "Espiritual (Slimes, Elementais, Espíritos, Vex, Evoker...)",
+  "tooltip.tensura_ali_addon.chimera_core.ready_use": "Carregado! Segure Botão Direito para iniciar o Ritual.",
+  "tooltip.tensura_ali_addon.chimera_core.effect_non_chimera": "Não-Quimera: Muta em Quimera Menor (preserva HP anterior até 40 HP).",
+  "tooltip.tensura_ali_addon.chimera_core.effect_reincarnation": "Quimera de Reencarnação (1x): Ativa 2x HP permanente!",
+
+  "message.tensura_ali_addon.chimera_core_charged": "Núcleo Quimérico absorveu o domínio: %s (%s/%s).",
+  "message.tensura_ali_addon.chimera_core_ready": "Seu Núcleo Quimérico unificou os 5 domínios e pulsa com poder ritual!",
+  "message.tensura_ali_addon.chimera_core_incomplete": "O Núcleo Quimérico precisa de %s/%s domínios antes do ritual.",
+  "message.tensura_ali_addon.chimera_core_mutation_failed": "O ritual do Núcleo Quimérico não pôde alterar sua raça atual.",
+  "message.tensura_ali_addon.chimera_core_mutated": "O Núcleo Quimérico reescreve sua linhagem! Você mutou em Quimera Menor começando com %s HP Máximo.",
+  "message.tensura_ali_addon.chimera_core_empowered_2x": "Ritual da Quimera de Reencarnação concluído! Sua vitalidade dobrou permanentemente (2x HP)!",
+  "message.tensura_ali_addon.chimera_core_absorbed_bonus": "Núcleo Quimérico absorvido! +%s traços bloqueados avançaram (+1 cada) e +%s abates quiméricos.",
+
+  "message.tensura_ali_addon.chimera_milestone_kills": "Meta da Quimera (%s Abates): Vida Máxima evoluiu para %s HP!",
+  "message.tensura_ali_addon.chimera_milestone_bosses": "Meta de Chefes (%s Chefes): Nível %s (+SHP, Tenacidade e Ataque)!",
+  "message.tensura_ali_addon.chimera_milestone_traits": "Meta de Traços (%s Traços): +%s%% Max MP/AP e Resistência a Repulsão!",
+  "message.tensura_ali_addon.chimera_milestone_mimics": "Meta de Mimetismo (%s Mimetizações): +%ss na duração de skills mimetizadas!",
+
+  "gui.tensura_ali_addon.chimera.visual_on": "3D: ON",
+  "gui.tensura_ali_addon.chimera.visual_off": "3D: OFF",
+  "gui.tensura_ali_addon.chimera.visual_tooltip_title": "Exoesqueleto Ósseo 3D e Asas",
+  "gui.tensura_ali_addon.chimera.visual_tooltip_desc": "Clique para exibir ou ocultar o exoesqueleto ósseo 3D e as asas da Quimera.",
+  "gui.tensura_ali_addon.chimera.milestones.title": "Curva Contínua de HP e Metas da Quimera",
+  "gui.tensura_ali_addon.chimera.milestones.kills": "Abates: %s / %s (Marco %s) -> %s HP | +%s SHP",
+  "gui.tensura_ali_addon.chimera.milestones.bosses": "Chefes: %s (Nível %s/5) -> +%s%% Ataque e Tenacidade",
+  "gui.tensura_ali_addon.chimera.milestones.traits": "Traços: %s/16 (Nível %s/4) -> +%s%% Max MP/AP",
+  "gui.tensura_ali_addon.chimera.milestones.mimics": "Mimetizações: %s (Nível %s/4) -> +%ss Duração Mimética",
+  "gui.tensura_ali_addon.chimera.milestones.ritual_2x": "Estado Ritual: Quimera de Reencarnação Empoderada (2x HP Ativo)",
+  "gui.tensura_ali_addon.chimera.milestones.ritual_mutated": "Estado Ritual: Mutado via Núcleo (Início com %s HP)",
+
+  "command.tensura_ali_addon.progress.chimera_milestones_summary": "Metas: Marco Abates %s (%s HP) | Chefes T%s/5 | Traços T%s/4 | Mimetismo T%s/4",
+
+  "advancement.tensura_ali_addon.chimera_origin.title": "Sangue Quimérico",
+  "advancement.tensura_ali_addon.chimera_origin.description": "Inicie ou mute-se para a linhagem da Quimera Espiritual.",
+  "advancement.tensura_ali_addon.chimeric_predator.title": "Predador Quimérico",
+  "advancement.tensura_ali_addon.chimeric_predator.description": "Evolua Predator para a Skill Única exclusiva Predador Quimérico.",
+  "advancement.tensura_ali_addon.absolute_being.title": "Ser Absoluto",
+  "advancement.tensura_ali_addon.absolute_being.description": "Alcance o Estágio 5 final da linhagem da Quimera Espiritual.",
+
+  "tensura_ali_addon.configuration.chimeraMilestonesEnabled": "Ativar Metas e Curva Contínua de HP da Quimera",
+  "tensura_ali_addon.configuration.renderChimeraOrnament": "Renderizar Exoesqueleto Ósseo 3D e Asas da Quimera"
 }

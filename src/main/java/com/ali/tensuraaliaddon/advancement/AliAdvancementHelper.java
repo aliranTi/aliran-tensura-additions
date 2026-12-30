@@ -4,6 +4,7 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.race.shadowborn.ShadowbornRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModSkills;
@@ -45,6 +46,9 @@ public final class AliAdvancementHelper {
     public static final ResourceLocation ADV_LORD_OF_SHADOWS = id("lord_of_shadows");
     public static final ResourceLocation ADV_LORD_OF_ARTIFICE = id("lord_of_artifice");
     public static final ResourceLocation ADV_ARTIFICE_GRIMOIRE_COMPLETE = id("artifice_grimoire_complete");
+    public static final ResourceLocation ADV_CHIMERA_ORIGIN = id("chimera_origin");
+    public static final ResourceLocation ADV_CHIMERIC_PREDATOR = id("chimeric_predator");
+    public static final ResourceLocation ADV_ABSOLUTE_BEING = id("absolute_being");
 
     private AliAdvancementHelper() {
     }
@@ -142,6 +146,18 @@ public final class AliAdvancementHelper {
                 award(player, ADV_CELESTIAL_SOVEREIGN);
             }
         }
+
+        int chimeraStage = ChimeraRaceHandler.getChimeraStage(player);
+        if (chimeraStage > 0) {
+            award(player, ADV_CHIMERA_ORIGIN);
+            if (chimeraStage >= 5) {
+                award(player, ADV_ABSOLUTE_BEING);
+            }
+        }
+        if (SkillUtils.hasSkillFully(player, ModSkills.CHIMERIC_PREDATOR.get())) {
+            award(player, ADV_CHIMERA_ORIGIN);
+            award(player, ADV_CHIMERIC_PREDATOR);
+        }
     }
 
     public static void grantForSkill(ServerPlayer player, ManasSkill skill) {
@@ -175,6 +191,10 @@ public final class AliAdvancementHelper {
         } else if (skill.equals(ModSkills.LORD_OF_ARTIFICE.get())) {
             award(player, ADV_ROOT);
             award(player, ADV_LORD_OF_ARTIFICE);
+        } else if (skill.equals(ModSkills.CHIMERIC_PREDATOR.get())) {
+            award(player, ADV_ROOT);
+            award(player, ADV_CHIMERA_ORIGIN);
+            award(player, ADV_CHIMERIC_PREDATOR);
         }
     }
 

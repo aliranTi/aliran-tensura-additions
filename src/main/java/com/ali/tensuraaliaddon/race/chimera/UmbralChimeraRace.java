@@ -23,7 +23,7 @@ import java.util.Map;
 public class UmbralChimeraRace extends AbstractChimeraRace {
     public UmbralChimeraRace() {
         super(Difficulty.EXTREME);
-        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, 12.0D, AttributeModifier.Operation.ADD_VALUE); // 32 HP
+        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -12.0D, AttributeModifier.Operation.ADD_VALUE); // 8 HP base (continuous milestone curve)
         addAttributeModifier(Attributes.ARMOR, DEFAULT_RACE_ID, 3.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, DEFAULT_RACE_ID, 7.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, DEFAULT_RACE_ID, 0.022D, AttributeModifier.Operation.ADD_VALUE);

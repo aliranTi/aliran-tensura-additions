@@ -1,5 +1,85 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.4.1 — Chimera Core 5-Domain Ritual, Totem Activation, Hardcore Safety & 3D Wing/Predation Fixes (English — for CurseForge)
+
+### Added
+
+- **5 Non-Overlapping Ecological/Spiritual Domains on `Chimera Core`:** Replaced generic 5-species charging with 5 strictly disjoint, data-driven creature domains (`#tensura_ali_addon:chimera_core_sky`, `_aquatic`, `_nether`, `_shadow`, `_spiritual`) — **Sky, Depths (Aquatic), Nether, Shadows, and Spiritual** — with a live `[+]` / `[ ]` checklist tooltip.
+- **Totem-Style Screen Activation & Marionette Heart Ritual Burst:** Completing the Chimera Core ritual now triggers Minecraft's full-screen spinning Totem activation animation (`ChimeraCoreEffectPayload` -> `GameRenderer.displayItemActivation`) with the enchanted-shimmering Chimera Core, paired with `TOTEM_USE`, `WARDEN_HEARTBEAT`, `EXPLOSION_EMITTER`, `SOLAR_FLASH`, and crimson spore particles.
+
+### Fixed & Polished
+
+- **Hardcore-Safe Chimera Core Ritual:** Removed the lethal `ENERGY_DRAIN` recoil hit (which could zero out `Lesser Chimera`'s `10 SHP` and kill players on mutation) and restored full `SHP` after mutating.
+- **Supreme Predation Channeling (`Chimeric Predator` Mode 0):** Kept `PredatorMistProjectile` in its continuous loop (`life = 60`, `life - age >= 29`) so the black cone remains visible for the entire `8s` channel, tuned pulse cadence to a Predator-like `10` ticks (`0.5s`), and routed all slain mob drops (`LivingDropsEvent`) plus loose cone items directly into `Chimeric Stomach`.
+- **3D Bone Exoskeleton & Fan Wings (`chimera_ornament.geo.json`):** Rebuilt wings into articulated bat/dragon fan wings with a `64x64` alpha-cutout veined crimson membrane, expanded the ribcage to **5 pairs of curved ribs + central anatomical sternum**, and fixed GeckoLib's X-axis negation sign in bone/wing rotations and UVs.
+- **Chimeric Marrow Sprite:** Redesigned `chimeric_marrow.png` into an organic fibrous vertebra-and-tendon `16x16` sprite.
+
+---
+
+## v2.0.4.1 — Ritual dos 5 Domínios, Animação de Totem, Segurança Hardcore e Ajustes nas Asas 3D / Predação (Português)
+
+### Adicionado
+
+- **5 Domínios Sem Sobreposição no `Núcleo Quimérico`:** substituído o carregamento genérico por 5 domínios disjuntos e data-driven (`#tensura_ali_addon:chimera_core_*`) — **Céus, Profundezas, Submundo, Sombras e Espiritual** — com checklist ao vivo `[+]` / `[ ]` na tooltip.
+- **Animação de Totem na Tela e Efeito *Marionette Heart*:** concluir o ritual agora dispara a animação nativa de Totem girando na tela com o *Núcleo Quimérico* brilhando (`ChimeraCoreEffectPayload`), junto de `TOTEM_USE`, `WARDEN_HEARTBEAT`, `EXPLOSION_EMITTER`, `SOLAR_FLASH` e esporos carmesim.
+
+### Corrigido e Polido
+
+- **Segurança Total no Hardcore:** removido o dano de `ENERGY_DRAIN` no ritual (que podia zerar os `10 SHP` da *Quimera Menor* e matar o jogador na mutação) e garantida restauração completa do `SHP`.
+- **Predação Suprema Canalizada:** cone preto agora permanece visível em loop durante os `8s` (`life = 60`), cadência ajustada para `10` ticks (`0,5s`, estilo *Predator*) e drops de mobs abatidos + itens soltos no cone enviados diretamente ao *Estômago Quimérico*.
+- **Exoesqueleto Ósseo 3D e Asas em Leque:** asas reconstruídas em leque com membrana carmesim recortada `64x64`, caixa torácica ampliada para **5 pares de costelas + esterno central** e corrigidos os sinais de rotação/UV no GeckoLib.
+- **Medula Quimérica:** novo sprite `16x16` orgânico de vértebra com fibras musculares e tendões.
+
+---
+
+## v2.0.4 — Chimera Core Ritual, Chimera Trial Gateway, Zero-Jump Continuous HP Curve (1,000+ HP), 3D Bone Exoskeleton, Better Combat & Channeled Supreme Predation (English — for CurseForge)
+
+### Added
+
+- **Channeled `Supreme Predation` (`Chimeric Predator` Mode 0):**
+  - Reworked into a Gluttony-style sustained black cone channel (`onHeld` up to **`8s` / `160` ticks**, stops immediately when releasing the keybind with smooth cone retraction and applies a **`4s` cooldown**), pulsing magic damage, `<= 30%` (`35%` mastered) execution, permanent skill absorption, `3x` trait progress, and progressive MP/AP recovery without ever duplicating vanilla mist damage or breaking blocks.
+- **Zero-Jump Continuous HP Curve (`8 -> 1,000+ HP`) & Chimera Racial Milestones:**
+  - Unified base `MAX_HEALTH` across all 7 Chimera races to **`8 HP`** so evolving never produces artificial HP jumps.
+  - 100% of HP growth flows smoothly from **25-kill milestones** capped by stage kill gates (`75 -> 32 HP`, `250 -> 116 HP`, `650 -> 372 HP`, `1,500 -> 984 HP`, crossing **`1,000 HP` at 1,525 kills** in Stage 5 with uncapped gentle logarithmic growth past `2,000` kills).
+  - Added complementary **Boss (`1/3/5/10/20`)**, **Trait (`4/8/12/16`)**, and **Mimicry (`5/15/30/50`)** milestones, live chat announcements, header summary tooltip in `Shift + R`, `/aliran progress race` summary, and `chimeraMilestonesEnabled` config toggle.
+- **New Gateway Material (`Chimeric Marrow` / `chimeric_marrow`) & 20th Gateway (`Chimera Trial` / `chimera_trial`):**
+  - Added the 4-wave predatory `Chimera Trial` Gateway (locked by `tensura:a_rank` + `creature_horde`), dropping `Chimeric Marrow` (also added as a bonus drop in `creature_horde` and `venom_nest`) with crafting recipe, JEI info, and full tracker/advancement lock integration.
+- **Ritual of the Chimera Core (`ChimeraCoreItem` / `chimera_core`):**
+  - Crafted empty (`0/5`) from `1x Gateway Heart + 4x Chimeric Marrow + 4x Bone` and charged in inventory by slaying 1 creature from each of **5 non-overlapping domains** (`Sky`, `Depths/Aquatic`, `Nether`, `Shadows`, and `Spiritual` — data-driven via `#tensura_ali_addon:chimera_core_*` entity tags with live checklist tooltip).
+  - Holding right-click at `5/5` triggers a Hardcore-safe Totem-style full-screen item animation + Marionette Heart burst: **Non-Chimeras** mutate into `Lesser Chimera` keeping their previous Max HP (up to `40 HP`); **Reincarnation-origin Chimeras** unlock a 1x permanent **`2x HP`** multiplier; extra Cores grant `+1` progress to all locked traits and `+10` kills.
+- **Evolving 3D Bone Exoskeleton & Dynamic Wings (GeckoLib 4.7.5 — `ChimeraOrnamentRenderLayer`):**
+  - Ivory white bone dorsal spine (Stages 1–2), curved exoskeleton ribcage (Stages 3–5), shoulder bone spurs (Stages 4–5), branch-tinted bio-veins, and articulated **organic 3D wings** shown only when `Winged Membrane` is `ON`.
+  - Toggleable per-player directly in the `Shift + R` GUI header (`3D: ON/OFF`) and globally via `renderChimeraOrnament` in Config, with multiplayer sync (`ChimeraVisualSyncPayload`, protocol `"14"`).
+- **Better Combat Support, Native `SwordItem` & Green Weapon Tooltips:**
+  - `ChimericBladeItem` now extends `SwordItem` (`#minecraft:swords`, `#c:tools/melee_weapon`), Living Blade & Excavator Claw use native `Item.BASE_ATTACK_DAMAGE_ID` / `Item.BASE_ATTACK_SPEED_ID` for vanilla green weapon tooltips, and optional Better Combat presets (`bettercombat:katana` / `bettercombat:claw`) were added.
+- **3 Chimera Advancements & Patchouli Entry 9:** Added `chimera_origin`, `chimeric_predator`, and `absolute_being` advancements plus bilingual Entry 9 (*Ritual & Milestones*) and updated Entry 8 in `Aliran's Compendium`.
+
+---
+
+## v2.0.4 — Ritual do Núcleo Quimérico, Provão Quimérico, Curva Contínua de HP (1.000+ HP), Exoesqueleto Ósseo 3D, Better Combat e Predação Suprema Canalizada (Português)
+
+### Adicionado
+
+- **Predação Suprema Canalizada (`Predador Quimérico` — Modo 0):**
+  - Canalização contínua estilo `Gluttony` (`onHeld` até **`8s` / `160` ticks**, interrompe imediatamente ao soltar a keybind com retração suave do cone preto e aplica **cooldown de `4s`**), aplicando pulsos de dano mágico, execução `<= 30%` (`35%` dominada), absorção permanente de skills, `3x` progresso de traços e recuperação progressiva de MP/AP sem dano duplicado ou quebra de blocos.
+- **Curva Contínua de HP Sem Saltos (`8 -> 1.000+ HP`) e Metas da Raça Quimera:**
+  - Base `MAX_HEALTH` unificada em **`8 HP`** nos 7 estágios da Quimera (zero salto ao evoluir).
+  - Crescimento contínuo a cada `25` abates travado por Estágio (`75 -> 32 HP`, `250 -> 116 HP`, `650 -> 372 HP`, `1.500 -> 984 HP`, cruzando **`1.000 HP` em `1.525` abates** no Estágio 5 e continuando crescendo sem teto com retorno logarítmico suave após `2.000` kills).
+  - Metas complementares de **Chefes (`1/3/5/10/20`)**, **Traços (`4/8/12/16`)** e **Mimetizações (`5/15/30/50`)**, anúncios no chat, tooltip de resumo no `Shift + R`, resumo no `/aliran progress race` e toggle `chimeraMilestonesEnabled` na Config.
+- **Novo Material (`Medula Quimérica` / `chimeric_marrow`) e 20º Gateway (`Provão Quimérico` / `chimera_trial`):**
+  - Novo Gateway temático de 4 ondas predatórias dropando `Medula Quimérica` (também drop bônus em *Horda de Criaturas* e *Ninho Venenoso*), com receita da pérola, info JEI e integração completa no rastreador e travas.
+- **Ritual do Núcleo Quimérico (`ChimeraCoreItem` / `chimera_core`):**
+  - Craftado vazio (`0/5`) com `1x Coração de Portal + 4x Medula Quimérica + 4x Osso` e carregado no inventário abatendo 1 criatura de cada um dos **5 domínios sem sobreposição** (`Céus`, `Profundezas`, `Submundo`, `Sombras` e `Espiritual` — data-driven via tags `#tensura_ali_addon:chimera_core_*` e checklist ao vivo na tooltip).
+  - Segurar botão direito com `5/5` dispara a animação estilo Totem na tela + efeito *Marionette Heart* (100% seguro no Hardcore): **Não-Quimeras** mutam em `Quimera Menor` preservando o HP anterior (até `40 HP`); **Quimeras de Reencarnação** ativam 1x o bônus permanente de **`2x HP`**; núcleos extras concedem `+1` progresso em traços bloqueados e `+10` abates.
+- **Exoesqueleto Ósseo 3D e Asas Dinâmicas (GeckoLib 4.7.5 — `ChimeraOrnamentRenderLayer`):**
+  - Coluna dorsal branca (Est. 1–2), costelas curvas estilo exoesqueleto (Est. 3–5), esporas nos ombros (Est. 4–5), veios coloridos por vertente e **asas orgânicas 3D** visíveis apenas com *Membrana Alada* `ON`.
+  - Toggle individual direto no cabeçalho do `Shift + R` (`3D: ON/OFF`) e global na Config (`renderChimeraOrnament`), com sincronização multiplayer (`ChimeraVisualSyncPayload`, protocolo `"14"`).
+- **Suporte Better Combat, `SwordItem` e Tooltips Verdes:**
+  - `ChimericBladeItem` agora estende `SwordItem` (`#minecraft:swords`, `#c:tools/melee_weapon`), Lâmina Viva e Garra Escavadora exibem dano/velocidade em verde nativo e presets opcionais do Better Combat (`bettercombat:katana` / `bettercombat:claw`) foram incluídos.
+- **3 Conquistas da Quimera e Entrada 9 no Patchouli:** adicionadas `chimera_origin`, `chimeric_predator` e `absolute_being` + entrada bilíngue 9 (*Ritual e Metas*) e atualização da Entrada 8 no *Compêndio de Aliran*.
+
+---
+
 ## v2.0.3.1 — Chimeric Predation, Mimic Cell & Exclusive Unique Skill: Chimeric Predator (English — for CurseForge)
 
 ### Added

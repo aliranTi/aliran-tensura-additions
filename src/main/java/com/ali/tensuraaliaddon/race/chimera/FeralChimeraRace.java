@@ -23,7 +23,7 @@ import java.util.Map;
 public class FeralChimeraRace extends AbstractChimeraRace {
     public FeralChimeraRace() {
         super(Difficulty.EXTREME);
-        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, 20.0D, AttributeModifier.Operation.ADD_VALUE); // 40 HP
+        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -12.0D, AttributeModifier.Operation.ADD_VALUE); // 8 HP base (continuous milestone curve)
         addAttributeModifier(Attributes.ARMOR, DEFAULT_RACE_ID, 5.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, DEFAULT_RACE_ID, 9.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, DEFAULT_RACE_ID, 0.015D, AttributeModifier.Operation.ADD_VALUE);

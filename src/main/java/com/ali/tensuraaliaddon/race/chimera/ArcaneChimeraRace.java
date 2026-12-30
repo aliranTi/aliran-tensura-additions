@@ -23,7 +23,7 @@ import java.util.Map;
 public class ArcaneChimeraRace extends AbstractChimeraRace {
     public ArcaneChimeraRace() {
         super(Difficulty.EXTREME);
-        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, 16.0D, AttributeModifier.Operation.ADD_VALUE); // 36 HP
+        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -12.0D, AttributeModifier.Operation.ADD_VALUE); // 8 HP base (continuous milestone curve)
         addAttributeModifier(Attributes.ARMOR, DEFAULT_RACE_ID, 7.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ARMOR_TOUGHNESS, DEFAULT_RACE_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, DEFAULT_RACE_ID, 5.0D, AttributeModifier.Operation.ADD_VALUE);

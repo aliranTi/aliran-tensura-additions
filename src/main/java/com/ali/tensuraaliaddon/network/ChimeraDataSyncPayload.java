@@ -35,6 +35,10 @@ public record ChimeraDataSyncPayload(
         int combatLockRemainingTicks,
         boolean canConvertChimericPredator,
         boolean hasChimericPredator,
+        boolean ritualMutated,
+        double ritualStartingHpBonus,
+        boolean ritualEmpowered,
+        boolean ornamentVisible,
         boolean openGenomeScreen
 ) implements CustomPacketPayload {
 
@@ -73,13 +77,19 @@ public record ChimeraDataSyncPayload(
             int combatLockTicks = buf.readVarInt();
             boolean canConvertPredator = buf.readBoolean();
             boolean hasChimericPredator = buf.readBoolean();
+            boolean ritualMutated = buf.readBoolean();
+            double ritualStartingHpBonus = buf.readDouble();
+            boolean ritualEmpowered = buf.readBoolean();
+            boolean ornamentVisible = buf.readBoolean();
             boolean openScreen = buf.readBoolean();
             return new ChimeraDataSyncPayload(
                     progress, unlocked, disabledMob, equippedGenome,
                     activeMimics, mimicLibrary, maxSimultaneousMimics,
                     branchId, activeId, weaponKills, bossKills, mimickedCount,
                     surgeTicks, activeCdTicks, combatLockTicks,
-                    canConvertPredator, hasChimericPredator, openScreen
+                    canConvertPredator, hasChimericPredator,
+                    ritualMutated, ritualStartingHpBonus, ritualEmpowered, ornamentVisible,
+                    openScreen
             );
         }
 
@@ -111,6 +121,10 @@ public record ChimeraDataSyncPayload(
             buf.writeVarInt(payload.combatLockRemainingTicks);
             buf.writeBoolean(payload.canConvertChimericPredator);
             buf.writeBoolean(payload.hasChimericPredator);
+            buf.writeBoolean(payload.ritualMutated);
+            buf.writeDouble(payload.ritualStartingHpBonus);
+            buf.writeBoolean(payload.ritualEmpowered);
+            buf.writeBoolean(payload.ornamentVisible);
             buf.writeBoolean(payload.openGenomeScreen);
         }
 
@@ -160,6 +174,10 @@ public record ChimeraDataSyncPayload(
                 Math.max(0, combatLockRemainingTicks),
                 canConvertChimericPredator,
                 hasChimericPredator,
+                data.isRitualMutated(),
+                data.getRitualStartingHpBonus(),
+                data.isRitualEmpowered(),
+                data.isOrnamentVisible(),
                 openGenomeScreen
         );
     }

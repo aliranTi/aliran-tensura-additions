@@ -697,8 +697,10 @@ public final class AliAddonCommands {
                 List.of("spider_swarm", "barghest_pack", "direwolf_pack", "venom_nest", "otherworlder_gauntlet", "luminous_nightmare"));
         sendMaterialSourceLine(player, ModItems.ARTIFICE_CORE.get(),
                 List.of("dwargon_trial", "colossus_forge_trial", "orc_disaster_trial", "elemental_sanctum", "otherworlder_gauntlet", "hinata_judgment", "rimuru_challenge"));
+        sendMaterialSourceLine(player, ModItems.CHIMERIC_MARROW.get(),
+                List.of("chimera_trial", "creature_horde", "venom_nest"));
         sendMaterialSourceLine(player, ModItems.GATEWAY_HEART.get(),
-                List.of("colossus_forge_trial", "hinata_judgment", "carrion_hunt", "rimuru_challenge", "luminous_nightmare"));
+                List.of("chimera_trial", "colossus_forge_trial", "hinata_judgment", "carrion_hunt", "rimuru_challenge", "luminous_nightmare"));
 
         return 1;
     }
@@ -1319,6 +1321,28 @@ public final class AliAddonCommands {
             sendChecklistLine(player, mimics >= reqMimics && data.isTraitUnlocked(ChimeraTrait.MIMIC_CELL),
                     Component.translatable("command.tensura_ali_addon.progress.chimera_predator_unlock",
                             mimics, reqMimics));
+        }
+
+        // Racial Milestones & Ritual summary
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        int killSteps = ChimeraData.computeKillMilestoneCount(stage, kills);
+        double totalHp = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeTotalChimeraHpModifier(
+                stage, kills, milestonesOn,
+                data.isRitualMutated(), data.getRitualStartingHpBonus(), data.isRitualEmpowered());
+        int bossTier = milestonesOn ? ChimeraData.computeBossMilestoneTier(data.getBossKills()) : 0;
+        int traitTier = milestonesOn ? ChimeraData.computeTraitMilestoneTier(unlockedTraits) : 0;
+        int mimicTier = milestonesOn ? ChimeraData.computeMimicMilestoneTier(mimics) : 0;
+        player.sendSystemMessage(Component.translatable(
+                "command.tensura_ali_addon.progress.chimera_milestones_summary",
+                killSteps, (int) Math.round(totalHp), bossTier, traitTier, mimicTier
+        ).withStyle(ChatFormatting.GOLD));
+        if (data.isRitualEmpowered()) {
+            player.sendSystemMessage(Component.translatable("gui.tensura_ali_addon.chimera.milestones.ritual_2x")
+                    .withStyle(ChatFormatting.YELLOW));
+        } else if (data.isRitualMutated()) {
+            player.sendSystemMessage(Component.translatable("gui.tensura_ali_addon.chimera.milestones.ritual_mutated",
+                    (int) Math.round(ChimeraData.CHIMERA_BASE_HP + data.getRitualStartingHpBonus()))
+                    .withStyle(ChatFormatting.YELLOW));
         }
         return 1;
     }

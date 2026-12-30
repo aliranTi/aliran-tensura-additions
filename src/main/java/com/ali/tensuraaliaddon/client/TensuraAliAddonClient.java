@@ -3,9 +3,12 @@ package com.ali.tensuraaliaddon.client;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.compat.TensuraSkillWikiCompat;
+import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -57,6 +60,13 @@ public final class TensuraAliAddonClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 mc.setScreen(new ChimeraGenomeScreen());
+            }
+        });
+        ModNetwork.setClientCoreEffectCallback(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.gameRenderer != null) {
+                ItemStack coreDisplay = ChimeraCoreItem.createChargedDisplayStack(new ItemStack(ModItems.CHIMERA_CORE.get()));
+                mc.gameRenderer.displayItemActivation(coreDisplay);
             }
         });
     }
@@ -122,6 +132,7 @@ public final class TensuraAliAddonClient {
         AdapterWheelClientState.remove(id);
         ConstructCoreClientState.remove(id);
         AstralHaloClientState.remove(id);
+        ChimeraVisualClientState.remove(id);
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -132,6 +143,7 @@ public final class TensuraAliAddonClient {
         AdapterWheelClientState.clear();
         HudStatusClientState.clear();
         ChimeraGenomeClientState.clear();
+        ChimeraVisualClientState.clear();
         wasJumpingLastTick = false;
         wasOnGroundLastTick = true;
     }
@@ -142,6 +154,7 @@ public final class TensuraAliAddonClient {
                 playerRenderer.addLayer(new AdapterWheelRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new ConstructCoreRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new AstralHaloRenderLayer(playerRenderer));
+                playerRenderer.addLayer(new ChimeraOrnamentRenderLayer(playerRenderer));
             }
         }
     }

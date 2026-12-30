@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:blaze",
+    "minecraft:ghast",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:wither_skeleton",
+    "minecraft:magma_cube",
+    "minecraft:strider",
+    {"id": "tensura:lesser_daemon", "required": false},
+    {"id": "tensura:greater_daemon", "required": false},
+    {"id": "tensura:arch_daemon", "required": false},
+    {"id": "tensura:hound_dog", "required": false}
+  ]
+}

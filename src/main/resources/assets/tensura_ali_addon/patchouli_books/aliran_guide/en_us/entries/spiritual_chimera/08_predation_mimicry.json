@@ -32,7 +32,7 @@
     {
       "type": "patchouli:text",
       "title": "Modes (1/2)",
-      "text": "$(crimson)1. Supreme Predation:$(r) Wide cone (7-10 blocks), executes <=30% HP (35% mastered), $(gold)permanently absorbs$(r) eligible skills & grants 3x traits.$(br2)$(teal)2. Essence Usurpation:$(r) Borrow up to 2 skills (incl. Unique) from a living foe for 90-150s + drains MP."
+      "text": "$(crimson)1. Supreme Predation:$(r) Hold to channel up to $(gold)8s$(r) (stops early on release, $(b)4s CD$(r)). Wide cone (7-10 blocks), executes <=30% HP (35% mastered), permanently absorbs skills & 3x traits.$(br2)$(teal)2. Essence Usurpation:$(r) Borrow 2 skills (incl. Unique) from living prey (90-150s)."
     },
     {
       "type": "patchouli:text",

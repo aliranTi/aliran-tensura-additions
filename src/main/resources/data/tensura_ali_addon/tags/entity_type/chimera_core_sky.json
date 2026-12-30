@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:phantom",
+    "minecraft:bat",
+    "minecraft:breeze",
+    "minecraft:ender_dragon",
+    "minecraft:bee",
+    "minecraft:parrot",
+    {"id": "tensura:giant_bat", "required": false},
+    {"id": "tensura:hell_moth", "required": false},
+    {"id": "tensura:sky_dragon", "required": false},
+    {"id": "tensura:charybdis", "required": false}
+  ]
+}

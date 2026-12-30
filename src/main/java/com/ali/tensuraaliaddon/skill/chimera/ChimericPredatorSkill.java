@@ -12,6 +12,7 @@ import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import io.github.manasmods.tensura.ability.TensuraSkill;
 import io.github.manasmods.tensura.ability.skill.Skill;
 import io.github.manasmods.tensura.ability.subclass.ISpatialStorage;
+import io.github.manasmods.tensura.entity.magic.beam.PredatorMistProjectile;
 import io.github.manasmods.tensura.menu.container.SpatialStorageContainer;
 import io.github.manasmods.tensura.registry.sound.TensuraSoundEvents;
 import io.github.manasmods.tensura.storage.TensuraStorages;
@@ -20,12 +21,14 @@ import io.github.manasmods.tensura.util.ObjectSelectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -39,8 +42,9 @@ import java.util.List;
  * Optionally evolved from mastered native Predator + mastered Chimeric Synthesis at Stage 4+.
  *
  * 4 Active Modes + Passive Synergy (-20% Shifting Flesh MP cost, +1 max simultaneous mimicked skills):
- * - Mode 0 (Supreme Predation): wide cone (7-10 blocks), executes <= 30% HP (35% mastered),
- *   permanently absorbs eligible non-Unique/non-Ultimate skills, 3x Chimera trait progress, heavy heal/MP.
+ * - Mode 0 (Supreme Predation): Gluttony-style channeled black cone (up to 8s / 160 ticks, stops early on release,
+ *   4s cooldown), wide cone (7-10 blocks), executes <= 30% HP (35% mastered), permanently absorbs eligible
+ *   non-Unique/non-Ultimate skills, 3x Chimera trait progress, progressive MP/AP & HP recovery.
  * - Mode 1 (Essence Usurpation): living target mimicry (up to 2 skills including Unique, never Ultimate)
  *   for 90-150s + Magicule siphon without needing to kill the target.
  * - Mode 2 (Chimeric Stomach): native ISpatialStorage (81 slots / 256 max stack configurable).
@@ -51,6 +55,13 @@ public class ChimericPredatorSkill extends Skill implements ISpatialStorage {
     public static final int MODE_ESSENCE_USURPATION = 1;
     public static final int MODE_CHIMERIC_STOMACH = 2;
     public static final int MODE_GENOMIC_FEAST = 3;
+
+    public static final int SUPREME_MAX_HELD_TICKS = 160; // 8 seconds max channel
+    public static final int SUPREME_COOLDOWN_SECONDS = 4; // 4 seconds cooldown on release
+    private static final int SUPREME_PULSE_INTERVAL_TICKS = 10; // Predator-like 0.5s pulse rhythm
+    private static final int SUPREME_MIST_ALIVE_LIFE = 60; // >= 29 so GeckoLib plays gluttony_mist.loop continuously
+    private static final String TAG_SUPREME_MIST_ID = "SupremeMistId";
+    private static final String TAG_SUPREME_CHANNELING = "SupremeChanneling";
 
     public ChimericPredatorSkill() {
         super(SkillType.UNIQUE);
@@ -105,6 +116,16 @@ public class ChimericPredatorSkill extends Skill implements ISpatialStorage {
     }
 
     @Override
+    public int getMaxHeldTime(ManasSkillInstance instance, LivingEntity entity) {
+        return SUPREME_MAX_HELD_TICKS;
+    }
+
+    @Override
+    public boolean shouldTriggerReleaseOnHeldInterrupt(ManasSkillInstance instance, LivingEntity entity, int keyNumber, int mode) {
+        return mode == MODE_SUPREME_PREDATION;
+    }
+
+    @Override
     public void onPressed(ManasSkillInstance instance, LivingEntity entity, int keyNumber, int mode) {
         if (!(entity instanceof ServerPlayer player) || !player.isAlive()) {
             return;
@@ -125,13 +146,130 @@ public class ChimericPredatorSkill extends Skill implements ISpatialStorage {
                 );
             }
             case MODE_GENOMIC_FEAST -> executeGenomicFeast(instance, player, stage, mastered);
-            default -> executeSupremePredation(instance, player, stage, mastered);
+            default -> startSupremePredation(instance, player, stage, mastered);
         }
     }
 
-    private void executeSupremePredation(ManasSkillInstance instance, ServerPlayer player, int stage, boolean mastered) {
-        ServerLevel level = player.serverLevel();
+    @Override
+    public boolean onHeld(ManasSkillInstance instance, LivingEntity entity, int heldTicks, int mode) {
+        if (mode != MODE_SUPREME_PREDATION) {
+            return false;
+        }
+        if (!(entity instanceof ServerPlayer player) || !player.isAlive()) {
+            if (entity instanceof ServerPlayer sp) {
+                releaseSupremePredation(instance, sp);
+            }
+            return false;
+        }
+        ChimeraPredationHelper.ensureCooldownListSize(instance, getModes(instance));
+        if (heldTicks >= SUPREME_MAX_HELD_TICKS) {
+            releaseSupremePredation(instance, player);
+            return false;
+        }
+
+        int stage = Math.max(1, ChimeraRaceHandler.getChimeraStage(player));
+        boolean mastered = instance.isMastered(player);
         double range = 7.0D + Math.min(3.0D, Math.max(0, stage - 2)); // 7..10 blocks
+
+        ensureChanneledMistAlive(instance, player, range);
+
+        if (heldTicks > 0 && heldTicks % SUPREME_PULSE_INTERVAL_TICKS == 0) {
+            applySupremePredationPulse(instance, player, stage, mastered, range);
+        }
+        if (heldTicks > 0 && heldTicks % 15 == 0) {
+            player.serverLevel().playSound(null, player.blockPosition(), TensuraSoundEvents.PREDATION.get(),
+                    TensuraSkill.ABILITY_SOUND, 0.70F, 0.92F);
+        }
+        return true;
+    }
+
+    @Override
+    public void onRelease(ManasSkillInstance instance, LivingEntity entity, int heldTicks, int keyNumber, int mode) {
+        if (mode == MODE_SUPREME_PREDATION && entity instanceof ServerPlayer player) {
+            releaseSupremePredation(instance, player);
+        }
+    }
+
+    private void startSupremePredation(ManasSkillInstance instance, ServerPlayer player, int stage, boolean mastered) {
+        double range = 7.0D + Math.min(3.0D, Math.max(0, stage - 2)); // 7..10 blocks
+        CompoundTag tag = instance.getOrCreateTag();
+        tag.putBoolean(TAG_SUPREME_CHANNELING, true);
+
+        // Retract any stale mist before spawning a fresh one
+        retractExistingMist(player.serverLevel(), tag);
+
+        PredatorMistProjectile mist = ChimeraPredationHelper.spawnPredationMistVisual(player, range, SUPREME_MIST_ALIVE_LIFE);
+        if (mist != null) {
+            tag.putInt(TAG_SUPREME_MIST_ID, mist.getId());
+        }
+
+        player.serverLevel().playSound(null, player.blockPosition(), TensuraSoundEvents.PREDATION.get(),
+                TensuraSkill.ABILITY_SOUND, 0.95F, 0.95F);
+
+        // Immediate opening pulse so quick taps feel responsive
+        applySupremePredationPulse(instance, player, stage, mastered, range);
+        instance.markDirty();
+    }
+
+    private void ensureChanneledMistAlive(ManasSkillInstance instance, ServerPlayer player, double range) {
+        ServerLevel level = player.serverLevel();
+        CompoundTag tag = instance.getOrCreateTag();
+        tag.putBoolean(TAG_SUPREME_CHANNELING, true);
+
+        Entity existing = tag.contains(TAG_SUPREME_MIST_ID) ? level.getEntity(tag.getInt(TAG_SUPREME_MIST_ID)) : null;
+        if (existing instanceof PredatorMistProjectile mist && mist.isAlive()) {
+            // Keep life - age >= 29 (60 - 0 = 60) so GeckoLib plays gluttony_mist.loop continuously without shrinking
+            mist.setLife(SUPREME_MIST_ALIVE_LIFE);
+            mist.setAge(0);
+            mist.setDamage(0.0F);
+            mist.setSecondaryDamage(0.0F);
+            mist.setBlockMode(0);
+            float clampedRange = (float) Math.max(2.0D, Math.min(12.0D, range));
+            mist.setAttackingRange(clampedRange);
+            mist.setRange(clampedRange);
+            mist.setSize(Math.max(1.2F, 5.0F * clampedRange / 10.0F));
+        } else {
+            PredatorMistProjectile mist = ChimeraPredationHelper.spawnPredationMistVisual(player, range, SUPREME_MIST_ALIVE_LIFE);
+            if (mist != null) {
+                tag.putInt(TAG_SUPREME_MIST_ID, mist.getId());
+            }
+        }
+    }
+
+    private void releaseSupremePredation(ManasSkillInstance instance, ServerPlayer player) {
+        CompoundTag tag = instance.getOrCreateTag();
+        if (!tag.getBoolean(TAG_SUPREME_CHANNELING)) {
+            return;
+        }
+        tag.remove(TAG_SUPREME_CHANNELING);
+        retractExistingMist(player.serverLevel(), tag);
+
+        ChimeraPredationHelper.ensureCooldownListSize(instance, getModes(instance));
+        instance.setCoolDown(SUPREME_COOLDOWN_SECONDS, MODE_SUPREME_PREDATION);
+        instance.markDirty();
+    }
+
+    private static void retractExistingMist(ServerLevel level, CompoundTag tag) {
+        if (level == null || tag == null || !tag.contains(TAG_SUPREME_MIST_ID)) {
+            return;
+        }
+        int mistId = tag.getInt(TAG_SUPREME_MIST_ID);
+        tag.remove(TAG_SUPREME_MIST_ID);
+        Entity existing = level.getEntity(mistId);
+        if (existing instanceof PredatorMistProjectile mist && mist.isAlive()) {
+            // Smooth 24-tick retraction without ever reaching life - age >= 29
+            mist.setLife(mist.getAge() + 24);
+        }
+    }
+
+    private void applySupremePredationPulse(
+            ManasSkillInstance instance,
+            ServerPlayer player,
+            int stage,
+            boolean mastered,
+            double range
+    ) {
+        ServerLevel level = player.serverLevel();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();
 
@@ -152,12 +290,14 @@ public class ChimericPredatorSkill extends Skill implements ISpatialStorage {
         }
 
         double execThreshold = mastered ? 0.35D : 0.30D;
-        float coneDamage = (float) (10.0D + stage * 5.0D + (mastered ? 6.0D : 0.0D));
+        float coneDamage = (float) (8.0D + stage * 4.0D + (mastered ? 5.0D : 0.0D));
         int executed = 0;
         int damaged = 0;
         float totalHeal = 0.0F;
 
         for (LivingEntity target : inCone) {
+            // Route any drops from this victim directly into Chimeric Stomach if killed during this pulse
+            ChimeraPredationHelper.markVictimForStomachLoot(target, player);
             boolean canExecute = target.getHealth() <= target.getMaxHealth() * execThreshold;
             boolean killedByCone = false;
             if (!canExecute) {
@@ -189,25 +329,22 @@ public class ChimericPredatorSkill extends Skill implements ISpatialStorage {
                     ChimeraRaceHandler.addBonusTraitProgress(player, target, 2);
                 }
                 executed++;
-                totalHeal += (float) Math.max(6.0D, player.getMaxHealth() * (0.22D + stage * 0.03D));
+                totalHeal += (float) Math.max(6.0D, player.getMaxHealth() * (0.16D + stage * 0.025D));
+            } else if (target.isAlive()) {
+                ChimeraPredationHelper.unmarkVictimForStomachLoot(target);
             }
         }
 
+        // Also vacuum any loose ItemEntities inside the predation cone straight into Chimeric Stomach
+        ChimeraPredationHelper.vacuumConeItemsToStomach(player, range);
+
         if (totalHeal > 0.0F) {
-            player.heal(Math.min(player.getMaxHealth() * 0.65F, totalHeal));
+            player.heal(Math.min(player.getMaxHealth() * 0.45F, totalHeal));
         }
 
-        // Authentic Tensura black Predator mist cone visual + predation sound
-        ChimeraPredationHelper.spawnPredationMistVisual(player, range, 28);
-        level.playSound(null, player.blockPosition(), TensuraSoundEvents.PREDATION.get(),
-                TensuraSkill.ABILITY_SOUND, 0.95F, 0.95F);
-
-        int cd = mastered ? 8 : 12;
-        instance.setCoolDown(cd, MODE_SUPREME_PREDATION);
         if (!mastered && (executed > 0 || damaged > 0)) {
-            addMasteryPoint(instance, player, executed > 0 ? 5 : 2);
+            addMasteryPoint(instance, player, executed > 0 ? 3 : 1);
         }
-        instance.markDirty();
     }
 
     private void executeEssenceUsurpation(ManasSkillInstance instance, ServerPlayer player, int stage, boolean mastered) {

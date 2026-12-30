@@ -48,6 +48,7 @@ public final class GatewayCompletionTracker {
             "lizardman_warband",
             "creature_horde",
             "venom_nest",
+            "chimera_trial",
             "slime_surge",
             "dwargon_trial",
             "colossus_forge_trial",

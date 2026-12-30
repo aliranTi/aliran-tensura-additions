@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:enderman",
+    "minecraft:endermite",
+    "minecraft:shulker",
+    "minecraft:warden",
+    "minecraft:wither",
+    "minecraft:cave_spider",
+    {"id": "tensura:black_spider", "required": false},
+    {"id": "tensura:knight_spider", "required": false},
+    {"id": "tensura:barghest", "required": false},
+    {"id": "tensura:wight", "required": false},
+    {"id": "tensura:vampire", "required": false}
+  ]
+}

@@ -1,5 +1,6 @@
 package com.ali.tensuraaliaddon.chimera;
 
+import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
@@ -611,5 +612,104 @@ class ChimeraLogicTest {
         assertEquals(15, ChimeraGenomeEffects.computeFluidNullifierDuration(15));
         assertEquals(20, ChimeraGenomeEffects.computeFluidNullifierDuration(30));
         assertEquals(100, ChimeraGenomeEffects.computeFluidNullifierDuration(200));
+    }
+
+    @Test
+    void continuousZeroJumpHpCurveReaches1000PlusAtStage5WithZeroEvolutionJump() {
+        // Exact boundary continuity: evolving at each stage's minimum kill requirement gives 0 HP jump
+        assertEquals(
+                ChimeraData.computeKillMilestoneHpBonus(1, 75),
+                ChimeraData.computeKillMilestoneHpBonus(2, 75),
+                1.0e-6D
+        );
+        assertEquals(
+                ChimeraData.computeKillMilestoneHpBonus(2, 250),
+                ChimeraData.computeKillMilestoneHpBonus(3, 250),
+                1.0e-6D
+        );
+        assertEquals(
+                ChimeraData.computeKillMilestoneHpBonus(3, 650),
+                ChimeraData.computeKillMilestoneHpBonus(4, 650),
+                1.0e-6D
+        );
+        assertEquals(
+                ChimeraData.computeKillMilestoneHpBonus(4, 1500),
+                ChimeraData.computeKillMilestoneHpBonus(5, 1500),
+                1.0e-6D
+        );
+
+        // Exact milestone totals (Base 8 HP + milestone bonus): 32 / 116 / 372 / 984 / 1,000 at 1525 / 1,304 at 2000
+        assertEquals(32.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(1, 75), 1.0e-6D);
+        assertEquals(116.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(2, 250), 1.0e-6D);
+        assertEquals(372.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(3, 650), 1.0e-6D);
+        assertEquals(984.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(4, 1500), 1.0e-6D);
+        assertEquals(1000.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(5, 1525), 1.0e-6D);
+        assertEquals(1304.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(5, 2000), 1.0e-6D);
+
+        // Stage 5 uncapped gentle logarithmic growth past 2,000 kills
+        double hp2000 = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(5, 2000);
+        double hp3500 = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(5, 3500);
+        double hp6000 = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeKillMilestoneHpBonus(5, 6000);
+        assertTrue(hp3500 > hp2000 && hp6000 > hp3500);
+        assertTrue((hp6000 - hp3500) < (hp3500 - hp2000) * 1.5D, "Tail should grow with diminishing returns");
+
+        // Stage kill cap prevents early-stage runaway while preserving stored kills for evolution
+        assertEquals(ChimeraData.computeKillMilestoneHpBonus(1, 75), ChimeraData.computeKillMilestoneHpBonus(1, 500), 1.0e-6D);
+    }
+
+    @Test
+    void ritualHpRulesAndComplementaryMilestonesAndCoreSpeciesCharging() {
+        // Non-Chimera mutation keeps previous race Max HP up to 40 HP (+32 bonus above 8 HP) and CANNOT get 2x
+        assertEquals(0.0D, ChimeraData.computeRitualStartingHpBonus(6.0D), 1.0e-6D);
+        assertEquals(12.0D, ChimeraData.computeRitualStartingHpBonus(20.0D), 1.0e-6D);
+        assertEquals(32.0D, ChimeraData.computeRitualStartingHpBonus(120.0D), 1.0e-6D);
+
+        ChimeraData mutated = new ChimeraData();
+        mutated.applyRitualMutation(80.0D);
+        assertTrue(mutated.isRitualMutated());
+        assertEquals(32.0D, mutated.getRitualStartingHpBonus(), 1.0e-6D);
+        assertFalse(mutated.tryApplyRitualEmpowerment(), "Ritual-mutated players must not unlock the 2x Reincarnation bonus");
+        assertEquals(40.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeTotalChimeraHpModifier(
+                1, 0, true, mutated.isRitualMutated(), mutated.getRitualStartingHpBonus(), mutated.isRitualEmpowered()), 1.0e-6D);
+
+        // Reincarnation-origin Chimera unlocks 1x permanent 2x HP empowerment
+        ChimeraData reincarnated = new ChimeraData();
+        assertTrue(reincarnated.tryApplyRitualEmpowerment());
+        assertFalse(reincarnated.tryApplyRitualEmpowerment(), "2x HP empowerment must be one-time only");
+        assertEquals(2000.0D, ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeTotalChimeraHpModifier(
+                5, 1525, true, false, 0.0D, true), 1.0e-6D);
+
+        // Boss, Trait, and Mimicry milestone tiers
+        assertEquals(0, ChimeraData.computeBossMilestoneTier(0));
+        assertEquals(3, ChimeraData.computeBossMilestoneTier(5));
+        assertEquals(5, ChimeraData.computeBossMilestoneTier(25));
+        assertEquals(4, ChimeraData.computeTraitMilestoneTier(16));
+        assertEquals(20, ChimeraData.computeMimicMilestoneBonusSeconds(50, true));
+        assertEquals(0, ChimeraData.computeMimicMilestoneBonusSeconds(50, false));
+
+        // Chimera Core 5 non-overlapping domain classification & charging (0/5 -> 5/5)
+        assertEquals(ChimeraCoreItem.CoreDomain.SKY, ChimeraCoreItem.classifyByEntityPath("minecraft:phantom"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SKY, ChimeraCoreItem.classifyByEntityPath("tensura:hell_moth"));
+        assertEquals(ChimeraCoreItem.CoreDomain.AQUATIC, ChimeraCoreItem.classifyByEntityPath("minecraft:guardian"));
+        assertEquals(ChimeraCoreItem.CoreDomain.AQUATIC, ChimeraCoreItem.classifyByEntityPath("minecraft:drowned"));
+        assertEquals(ChimeraCoreItem.CoreDomain.AQUATIC, ChimeraCoreItem.classifyByEntityPath("tensura:lizardman"));
+        assertEquals(ChimeraCoreItem.CoreDomain.NETHER, ChimeraCoreItem.classifyByEntityPath("minecraft:blaze"));
+        assertEquals(ChimeraCoreItem.CoreDomain.NETHER, ChimeraCoreItem.classifyByEntityPath("minecraft:wither_skeleton"));
+        assertEquals(ChimeraCoreItem.CoreDomain.NETHER, ChimeraCoreItem.classifyByEntityPath("tensura:arch_daemon"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SHADOW, ChimeraCoreItem.classifyByEntityPath("minecraft:enderman"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SHADOW, ChimeraCoreItem.classifyByEntityPath("tensura:black_spider"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SPIRITUAL, ChimeraCoreItem.classifyByEntityPath("tensura:slime"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SPIRITUAL, ChimeraCoreItem.classifyByEntityPath("tensura:ifrit"));
+        assertEquals(ChimeraCoreItem.CoreDomain.SPIRITUAL, ChimeraCoreItem.classifyByEntityPath("tensura:undine"));
+
+        List<String> charged = new java.util.ArrayList<>();
+        assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SKY));
+        assertFalse(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SKY));
+        assertFalse(ChimeraCoreItem.addDomain(charged, null));
+        assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.AQUATIC));
+        assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.NETHER));
+        assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SHADOW));
+        assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SPIRITUAL));
+        assertEquals(5, charged.size());
     }
 }

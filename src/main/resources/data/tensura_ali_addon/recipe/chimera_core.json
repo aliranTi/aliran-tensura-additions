@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BMB",
+    "MHM",
+    "BMB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bone"
+    },
+    "M": {
+      "item": "tensura_ali_addon:chimeric_marrow"
+    },
+    "H": {
+      "item": "tensura_ali_addon:gateway_heart"
+    }
+  },
+  "result": {
+    "id": "tensura_ali_addon:chimera_core",
+    "count": 1
+  }
+}

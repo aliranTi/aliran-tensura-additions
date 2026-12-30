@@ -23,7 +23,7 @@ public class GreaterChimeraRace extends AbstractChimeraRace {
     public GreaterChimeraRace() {
         super(Difficulty.EXTREME);
         addAttributeModifier(Attributes.SCALE, DEFAULT_RACE_ID, -0.04D, AttributeModifier.Operation.ADD_VALUE);
-        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -4.0D, AttributeModifier.Operation.ADD_VALUE); // 16 HP = 8 hearts
+        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -12.0D, AttributeModifier.Operation.ADD_VALUE); // 8 HP base (continuous milestone curve)
         addAttributeModifier(Attributes.ARMOR, DEFAULT_RACE_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, DEFAULT_RACE_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.MOVEMENT_SPEED, DEFAULT_RACE_ID, 0.008D, AttributeModifier.Operation.ADD_VALUE);

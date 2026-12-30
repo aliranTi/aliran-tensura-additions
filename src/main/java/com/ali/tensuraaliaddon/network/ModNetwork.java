@@ -5,6 +5,7 @@ import com.ali.tensuraaliaddon.client.AdaptationTriggerClientState;
 import com.ali.tensuraaliaddon.client.AdapterWheelClientState;
 import com.ali.tensuraaliaddon.client.AstralHaloClientState;
 import com.ali.tensuraaliaddon.client.ChimeraGenomeClientState;
+import com.ali.tensuraaliaddon.client.ChimeraVisualClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.HudStatusClientState;
@@ -13,9 +14,11 @@ import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
 import com.ali.tensuraaliaddon.race.adapter.AdapterRaceHandler;
 import com.ali.tensuraaliaddon.race.astral.AstralRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraPredationHelper;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
+import com.ali.tensuraaliaddon.race.chimera.ChimeraTrait;
 import com.ali.tensuraaliaddon.race.construct.ConstructRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.skill.adaptation.AdaptationTriggerHandler;
@@ -35,6 +38,7 @@ import java.util.function.IntConsumer;
 public final class ModNetwork {
     private static volatile IntConsumer clientOpenGuiCallback;
     private static volatile Runnable clientOpenChimeraGuiCallback;
+    private static volatile Runnable clientCoreEffectCallback;
 
     private ModNetwork() {
     }
@@ -47,12 +51,16 @@ public final class ModNetwork {
         clientOpenChimeraGuiCallback = callback;
     }
 
+    public static void setClientCoreEffectCallback(Runnable callback) {
+        clientCoreEffectCallback = callback;
+    }
+
     public static void register(IEventBus modBus) {
         modBus.addListener(ModNetwork::onRegisterPayloads);
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("13");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("14");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -98,6 +106,35 @@ public final class ModNetwork {
                 ChimeraActionPayload.STREAM_CODEC,
                 ModNetwork::handleChimeraAction
         );
+        registrar.playToClient(
+                ChimeraVisualSyncPayload.TYPE,
+                ChimeraVisualSyncPayload.STREAM_CODEC,
+                ModNetwork::handleChimeraVisualSync
+        );
+        registrar.playToClient(
+                ChimeraCoreEffectPayload.TYPE,
+                ChimeraCoreEffectPayload.STREAM_CODEC,
+                ModNetwork::handleChimeraCoreEffect
+        );
+    }
+
+    private static void handleChimeraCoreEffect(ChimeraCoreEffectPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Runnable cb = clientCoreEffectCallback;
+            if (cb != null) {
+                cb.run();
+            }
+        });
+    }
+
+    private static void handleChimeraVisualSync(ChimeraVisualSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ChimeraVisualClientState.handlePayload(
+                payload.entityId(),
+                payload.stage(),
+                payload.branchOrdinal(),
+                payload.wingedActive(),
+                payload.ornamentVisible()
+        ));
     }
 
     private static void handleChimeraAction(ChimeraActionPayload payload, IPayloadContext context) {
@@ -341,5 +378,55 @@ public final class ModNetwork {
             return;
         }
         PacketDistributor.sendToServer(payload);
+    }
+
+    public static void sendChimeraCoreEffect(ServerPlayer player) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, ChimeraCoreEffectPayload.INSTANCE);
+    }
+
+    public static void syncChimeraVisual(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        int stage = ChimeraRaceHandler.getChimeraStage(entity);
+        int branchOrd = ChimeraBranch.NONE.ordinal();
+        boolean winged = false;
+        boolean visible = true;
+        if (stage > 0 && entity instanceof ServerPlayer sp) {
+            ChimeraData data = sp.getData(ModAttachments.CHIMERA_DATA);
+            branchOrd = ChimeraRaceHandler.getEffectiveBranch(sp).ordinal();
+            winged = data.isMobilityTraitActive(ChimeraTrait.WINGED);
+            visible = data.isOrnamentVisible();
+        }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                entity,
+                new ChimeraVisualSyncPayload(entity.getId(), stage, branchOrd, winged, visible)
+        );
+    }
+
+    public static void syncChimeraVisualTo(LivingEntity target, ServerPlayer viewer) {
+        if (target == null || viewer == null || target.level().isClientSide()) {
+            return;
+        }
+        int stage = ChimeraRaceHandler.getChimeraStage(target);
+        if (stage <= 0) {
+            return;
+        }
+        int branchOrd = ChimeraBranch.NONE.ordinal();
+        boolean winged = false;
+        boolean visible = true;
+        if (target instanceof ServerPlayer sp) {
+            ChimeraData data = sp.getData(ModAttachments.CHIMERA_DATA);
+            branchOrd = ChimeraRaceHandler.getEffectiveBranch(sp).ordinal();
+            winged = data.isMobilityTraitActive(ChimeraTrait.WINGED);
+            visible = data.isOrnamentVisible();
+        }
+        PacketDistributor.sendToPlayer(
+                viewer,
+                new ChimeraVisualSyncPayload(target.getId(), stage, branchOrd, winged, visible)
+        );
     }
 }

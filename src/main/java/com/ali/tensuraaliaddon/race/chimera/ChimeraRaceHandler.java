@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.race.chimera;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
+import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import com.ali.tensuraaliaddon.item.ChimericBladeItem;
 import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
@@ -53,6 +54,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -89,6 +91,13 @@ public final class ChimeraRaceHandler {
     private static final ResourceLocation MOD_HERITAGE_FERAL_DMG = rl("chimera_heritage_feral_dmg");
     private static final ResourceLocation MOD_HERITAGE_UMBRAL_DODGE = rl("chimera_heritage_umbral_dodge");
     private static final ResourceLocation MOD_HERITAGE_ARCANE_CHANT = rl("chimera_heritage_arcane_chant");
+    private static final ResourceLocation MOD_MILESTONE_HP = rl("chimera_milestone_hp");
+    private static final ResourceLocation MOD_MILESTONE_SHP = rl("chimera_milestone_shp");
+    private static final ResourceLocation MOD_MILESTONE_TOUGHNESS = rl("chimera_milestone_toughness");
+    private static final ResourceLocation MOD_MILESTONE_ATTACK = rl("chimera_milestone_attack");
+    private static final ResourceLocation MOD_MILESTONE_MP = rl("chimera_milestone_mp");
+    private static final ResourceLocation MOD_MILESTONE_AP = rl("chimera_milestone_ap");
+    private static final ResourceLocation MOD_MILESTONE_KB = rl("chimera_milestone_kb");
 
     private static final Set<UUID> WINGED_FLIGHT_GRANTED = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> LAST_COMBAT_TICK = new ConcurrentHashMap<>();
@@ -102,11 +111,13 @@ public final class ChimeraRaceHandler {
         forgeBus.addListener(ChimeraRaceHandler::onPlayerLoggedIn);
         forgeBus.addListener(ChimeraRaceHandler::onPlayerRespawn);
         forgeBus.addListener(ChimeraRaceHandler::onPlayerLoggedOut);
+        forgeBus.addListener(ChimeraRaceHandler::onStartTracking);
         forgeBus.addListener(ChimeraRaceHandler::onPlayerTick);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingIncomingDamage);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDamagePost);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onPlayerDeathPurgeSymbiotic);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDeath);
+        forgeBus.addListener(EventPriority.LOWEST, ChimeraRaceHandler::onLivingDrops);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onItemToss);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onEntityJoinLevel);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onMobEffectAdded);
@@ -179,6 +190,12 @@ public final class ChimeraRaceHandler {
             WINGED_FLIGHT_GRANTED.remove(id);
             LAST_COMBAT_TICK.remove(id);
             ChimeraGenomeEffects.clearPlayerState(id);
+        }
+    }
+
+    private static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof LivingEntity target) {
+            ModNetwork.syncChimeraVisualTo(target, viewer);
         }
     }
 
@@ -298,6 +315,11 @@ public final class ChimeraRaceHandler {
             case ChimeraActionPayload.ACTION_DISCARD_ACTIVE_MIMIC -> ChimeraPredationHelper.discardActiveMimic(player, payload.targetId());
             case ChimeraActionPayload.ACTION_REMANIFEST_MIMIC_SAMPLE -> ChimeraPredationHelper.remanifestMimicSample(player, payload.targetId());
             case ChimeraActionPayload.ACTION_REMOVE_MIMIC_SAMPLE -> ChimeraPredationHelper.removeMimicSample(player, payload.targetId());
+            case ChimeraActionPayload.ACTION_TOGGLE_ORNAMENT -> {
+                data.toggleOrnamentVisible();
+                ModNetwork.syncChimeraData(player, false);
+                ModNetwork.syncChimeraVisual(player);
+            }
             default -> {
             }
         }
@@ -368,6 +390,7 @@ public final class ChimeraRaceHandler {
         ChimericArmamentHelper.syncAndPurgePlayerInventory(player);
         if (syncPacket) {
             ModNetwork.syncChimeraData(player, false);
+            ModNetwork.syncChimeraVisual(player);
         }
     }
 
@@ -519,6 +542,111 @@ public final class ChimeraRaceHandler {
 
         // 5) Equippable Genome Traits (10) & Automatic Fusion Synergies (6)
         ChimeraGenomeEffects.syncGenomeAttributes(player, stage, data);
+
+        // 6) Continuous Zero-Jump HP Curve, Ritual Bonuses & Racial Milestones
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        double hpBonus = isChimera ? ChimeraData.computeTotalChimeraHpModifier(
+                stage, data.getWeaponKills(), milestonesOn,
+                data.isRitualMutated(), data.getRitualStartingHpBonus(), data.isRitualEmpowered()
+        ) : 0.0D;
+        int bossTier = (isChimera && milestonesOn) ? ChimeraData.computeBossMilestoneTier(data.getBossKills()) : 0;
+        int traitTier = (isChimera && milestonesOn) ? ChimeraData.computeTraitMilestoneTier(data.getUnlockedTraitCount()) : 0;
+        double shpBonus = (isChimera && milestonesOn)
+                ? ChimeraData.computeKillMilestoneShpBonus(stage, data.getWeaponKills()) + bossTier * 15.0D
+                : 0.0D;
+
+        AttributeModifierHelper.syncTransientModifier(
+                player, Attributes.MAX_HEALTH, MOD_MILESTONE_HP,
+                isChimera && hpBonus > 1.0e-4D, hpBonus, AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, TensuraAttributes.MAX_SPIRITUAL_HEALTH, MOD_MILESTONE_SHP,
+                isChimera && shpBonus > 1.0e-4D, shpBonus, AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, Attributes.ARMOR_TOUGHNESS, MOD_MILESTONE_TOUGHNESS,
+                bossTier > 0, bossTier * 0.5D, AttributeModifier.Operation.ADD_VALUE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, Attributes.ATTACK_DAMAGE, MOD_MILESTONE_ATTACK,
+                bossTier > 0, bossTier * 0.02D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, TensuraAttributes.MAX_MAGICULE, MOD_MILESTONE_MP,
+                traitTier > 0, traitTier * 0.05D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, TensuraAttributes.MAX_AURA, MOD_MILESTONE_AP,
+                traitTier > 0, traitTier * 0.05D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        AttributeModifierHelper.syncTransientModifier(
+                player, Attributes.KNOCKBACK_RESISTANCE, MOD_MILESTONE_KB,
+                traitTier > 0, traitTier * 0.05D, AttributeModifier.Operation.ADD_VALUE
+        );
+    }
+
+    /**
+     * Announces newly reached Chimera racial milestones once in chat and refreshes modifiers immediately.
+     */
+    public static void checkAndAnnounceMilestones(ServerPlayer player, int stage, ChimeraData data) {
+        if (player == null || data == null || stage <= 0) {
+            return;
+        }
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        if (!milestonesOn) {
+            return;
+        }
+        boolean changed = false;
+
+        int killSteps = ChimeraData.computeKillMilestoneCount(stage, data.getWeaponKills());
+        if (killSteps > data.getAnnouncedKillMilestone()) {
+            data.setAnnouncedKillMilestone(killSteps);
+            double totalHp = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeTotalChimeraHpModifier(
+                    stage, data.getWeaponKills(), true,
+                    data.isRitualMutated(), data.getRitualStartingHpBonus(), data.isRitualEmpowered());
+            player.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.chimera_milestone_kills",
+                    killSteps * ChimeraData.KILLS_PER_MILESTONE,
+                    (int) Math.round(totalHp)
+            ).withStyle(ChatFormatting.GOLD));
+            changed = true;
+        }
+
+        int bossTier = ChimeraData.computeBossMilestoneTier(data.getBossKills());
+        if (bossTier > data.getAnnouncedBossTier()) {
+            data.setAnnouncedBossTier(bossTier);
+            player.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.chimera_milestone_bosses",
+                    data.getBossKills(), bossTier
+            ).withStyle(ChatFormatting.GOLD));
+            changed = true;
+        }
+
+        int traitTier = ChimeraData.computeTraitMilestoneTier(data.getUnlockedTraitCount());
+        if (traitTier > data.getAnnouncedTraitTier()) {
+            data.setAnnouncedTraitTier(traitTier);
+            player.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.chimera_milestone_traits",
+                    data.getUnlockedTraitCount(), traitTier * 5
+            ).withStyle(ChatFormatting.AQUA));
+            changed = true;
+        }
+
+        int mimicTier = ChimeraData.computeMimicMilestoneTier(data.getMimickedSkillsCount());
+        if (mimicTier > data.getAnnouncedMimicTier()) {
+            data.setAnnouncedMimicTier(mimicTier);
+            player.sendSystemMessage(Component.translatable(
+                    "message.tensura_ali_addon.chimera_milestone_mimics",
+                    data.getMimickedSkillsCount(), mimicTier * 5
+            ).withStyle(ChatFormatting.LIGHT_PURPLE));
+            changed = true;
+        }
+
+        if (changed) {
+            syncModifiersAndFlight(player, stage);
+            player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.85F, 1.25F);
+        }
     }
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
@@ -626,6 +754,21 @@ public final class ChimeraRaceHandler {
         ChimeraGenomeEffects.onPostAttackHit(attacker, victim, stage, dmg);
     }
 
+    private static void onLivingDrops(LivingDropsEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim == null || victim.level().isClientSide()) {
+            return;
+        }
+        UUID ownerId = ChimeraPredationHelper.consumeStomachLootOwner(victim);
+        if (ownerId == null) {
+            return;
+        }
+        if (victim.level() instanceof ServerLevel serverLevel
+                && serverLevel.getServer().getPlayerList().getPlayer(ownerId) instanceof ServerPlayer killer) {
+            ChimeraPredationHelper.storeDropsInChimericStomach(killer, event.getDrops());
+        }
+    }
+
     private static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim == null || victim.level().isClientSide()) {
@@ -635,6 +778,9 @@ public final class ChimeraRaceHandler {
         if (source == null || !(source.getEntity() instanceof ServerPlayer killer) || killer == victim) {
             return;
         }
+        // Charge carried Chimera Core (0/5 -> 5/5 distinct species) for BOTH Chimera and non-Chimera players
+        ChimeraCoreItem.chargeInventoryCores(killer, victim);
+
         int stage = getChimeraStage(killer);
         if (stage <= 0) {
             return;
@@ -699,8 +845,9 @@ public final class ChimeraRaceHandler {
             });
         }
 
-        // Immediately refresh live stats on carried/equipped symbiotic gear
+        // Immediately refresh live stats on carried/equipped symbiotic gear & announce any newly reached milestone
         ChimericArmamentHelper.syncAndPurgePlayerInventory(player);
+        checkAndAnnounceMilestones(player, stage, data);
 
         addBonusTraitProgress(player, victim, traitProgressAmount);
     }
@@ -727,6 +874,7 @@ public final class ChimeraRaceHandler {
             }
         }
         if (unlockedAny) {
+            checkAndAnnounceMilestones(player, getChimeraStage(player), data);
             refreshPlayerState(player, true);
             ChimeraPredationHelper.tryUnlockNativePredator(player);
         } else {

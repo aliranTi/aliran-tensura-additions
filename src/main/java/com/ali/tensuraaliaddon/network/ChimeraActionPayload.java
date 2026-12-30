@@ -20,6 +20,7 @@ public record ChimeraActionPayload(int actionOrdinal, String targetId) implement
     public static final int ACTION_DISCARD_ACTIVE_MIMIC = 5;
     public static final int ACTION_REMANIFEST_MIMIC_SAMPLE = 6;
     public static final int ACTION_REMOVE_MIMIC_SAMPLE = 7;
+    public static final int ACTION_TOGGLE_ORNAMENT = 8;
 
     public static final Type<ChimeraActionPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "chimera_action")
@@ -70,6 +71,10 @@ public record ChimeraActionPayload(int actionOrdinal, String targetId) implement
 
     public static ChimeraActionPayload removeMimicSample(String skillId) {
         return new ChimeraActionPayload(ACTION_REMOVE_MIMIC_SAMPLE, skillId);
+    }
+
+    public static ChimeraActionPayload toggleOrnament() {
+        return new ChimeraActionPayload(ACTION_TOGGLE_ORNAMENT, "");
     }
 
     @Override

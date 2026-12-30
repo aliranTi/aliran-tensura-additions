@@ -42,13 +42,20 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Modular predation, temporary skill mimicry, permanent absorption, and Unique Skill progression
@@ -61,6 +68,9 @@ import java.util.Optional;
 public final class ChimeraPredationHelper {
     public static final String TAG_CHIMERA_MIMIC = "AliranChimeraMimic";
     public static final String TAG_CHIMERA_MIMIC_ORDER = "AliranChimeraMimicOrder";
+
+    // Maps victims being executed by Supreme Predation -> killer UUID so LivingDropsEvent routes all drops into Chimeric Stomach
+    private static final Map<UUID, UUID> SUPREME_PREDATION_LOOT_OWNERS = new ConcurrentHashMap<>();
 
     public static final TagKey<EntityType<?>> TAG_NO_SKILL_PLUNDER = TagKey.create(
             Registries.ENTITY_TYPE,
@@ -306,6 +316,7 @@ public final class ChimeraPredationHelper {
         if (!learned.isEmpty()) {
             data.recordMimickedSkills(learned.size());
             playerStorage.markDirty();
+            ChimeraRaceHandler.checkAndAnnounceMilestones(player, ChimeraRaceHandler.getChimeraStage(player), data);
 
             Component names = joinSkillNames(learned);
             player.displayClientMessage(
@@ -604,7 +615,9 @@ public final class ChimeraPredationHelper {
         boolean synthMastered = SkillUtils.isSkillMastered(player, ModSkills.CHIMERIC_SYNTHESIS.get());
         int baseSec = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_BASE_DURATION_SECONDS.get() : 60;
         int stageBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_STAGE_BONUS_SECONDS.get() : 15;
-        int durSec = computeMimicDurationSeconds(stage, synthMastered, baseSec, stageBonus);
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        int durSec = computeMimicDurationSeconds(stage, synthMastered, baseSec, stageBonus)
+                + ChimeraData.computeMimicMilestoneBonusSeconds(data.getMimickedSkillsCount(), milestonesOn);
 
         ManasSkillInstance tempInst = new TensuraSkillInstance(skill);
         CompoundTag tag = tempInst.getOrCreateTag();
@@ -658,15 +671,108 @@ public final class ChimeraPredationHelper {
     }
 
     /**
-     * Spawns Tensura's authentic black Predator cone mesh (PredatorMistProjectile) purely as a visual effect.
-     * Using lifeTicks <= 28 guarantees hitEntity() and block-eating early-return (getLife() - getAge() < 29),
-     * while tick() smoothly retracts the black cone over ~1.2-1.4s following the player's gaze.
+     * Marks a victim about to be damaged/executed by Supreme Predation so its loot drops
+     * are routed directly into the killer's Chimeric Stomach instead of dropping on the ground.
      */
-    public static void spawnPredationMistVisual(ServerPlayer player, double range, int lifeTicks) {
-        if (player == null || player.level().isClientSide()) {
-            return;
+    public static void markVictimForStomachLoot(LivingEntity victim, ServerPlayer killer) {
+        if (victim != null && killer != null) {
+            SUPREME_PREDATION_LOOT_OWNERS.put(victim.getUUID(), killer.getUUID());
         }
-        int clampedLife = Math.max(12, Math.min(28, lifeTicks));
+    }
+
+    public static void unmarkVictimForStomachLoot(LivingEntity victim) {
+        if (victim != null) {
+            SUPREME_PREDATION_LOOT_OWNERS.remove(victim.getUUID());
+        }
+    }
+
+    public static UUID consumeStomachLootOwner(LivingEntity victim) {
+        return victim == null ? null : SUPREME_PREDATION_LOOT_OWNERS.remove(victim.getUUID());
+    }
+
+    /**
+     * Routes all ItemEntity drops from a Supreme Predation kill directly into the killer's Chimeric Stomach
+     * in a single atomic load/save of the SpatialStorageContainer. Removes every stored drop from {@code drops}.
+     */
+    public static int storeDropsInChimericStomach(ServerPlayer player, java.util.Collection<ItemEntity> drops) {
+        if (player == null || drops == null || drops.isEmpty()) {
+            return 0;
+        }
+        SkillStorage storage = SkillAPI.getSkillsFrom(player);
+        ChimericPredatorSkill skill = ModSkills.CHIMERIC_PREDATOR.get();
+        Optional<ManasSkillInstance> instOpt = storage.getSkill(skill);
+        if (instOpt.isEmpty()) {
+            return 0;
+        }
+        ManasSkillInstance inst = instOpt.get();
+        SpatialStorageContainer container = skill.getSpatialStorage(inst, player.registryAccess());
+        int storedCount = 0;
+        Iterator<ItemEntity> it = drops.iterator();
+        while (it.hasNext()) {
+            ItemEntity drop = it.next();
+            if (drop == null || !drop.isAlive()) {
+                continue;
+            }
+            ItemStack stack = drop.getItem();
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remainder = container.addItem(stack.copy());
+            if (remainder.isEmpty()) {
+                it.remove();
+                drop.discard();
+                storedCount++;
+            } else if (remainder.getCount() < stack.getCount()) {
+                drop.setItem(remainder);
+                storedCount++;
+            }
+        }
+        if (storedCount > 0) {
+            skill.saveContainer(inst, player, container);
+            inst.markDirty();
+            storage.markDirty();
+        }
+        return storedCount;
+    }
+
+    /**
+     * Vacuums loose ItemEntities inside the Supreme Predation cone directly into Chimeric Stomach.
+     */
+    public static int vacuumConeItemsToStomach(ServerPlayer player, double range) {
+        if (player == null || player.level().isClientSide()) {
+            return 0;
+        }
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle().normalize();
+        AABB box = player.getBoundingBox().expandTowards(look.scale(range)).inflate(2.2D);
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box, e -> e != null && e.isAlive() && !e.getItem().isEmpty());
+        if (items.isEmpty()) {
+            return 0;
+        }
+        List<ItemEntity> inCone = new ArrayList<>();
+        for (ItemEntity item : items) {
+            Vec3 toItem = item.position().subtract(eye);
+            double dist = toItem.length();
+            if (dist <= range && (dist < 1.8D || toItem.normalize().dot(look) >= 0.45D)) {
+                inCone.add(item);
+            }
+        }
+        return storeDropsInChimericStomach(player, inCone);
+    }
+
+    /**
+     * Spawns Tensura's authentic black Predator cone mesh (PredatorMistProjectile) purely as a visual effect.
+     * - For short one-shot casts (lifeTicks <= 28): triggers immediate smooth retraction.
+     * - For channeled Supreme Predation (lifeTicks >= 40, e.g. 60): keeps getLife() - getAge() >= 29 so GeckoLib
+     *   plays animation.gluttony_mist.loop continuously without disappearing, while damage=0 & blockMode=0 guarantee
+     *   zero unwanted vanilla damage, hurt-frames, or block destruction.
+     */
+    public static PredatorMistProjectile spawnPredationMistVisual(ServerPlayer player, double range, int lifeTicks) {
+        if (player == null || player.level().isClientSide()) {
+            return null;
+        }
+        int clampedLife = Math.max(12, Math.min(200, lifeTicks));
         float clampedRange = (float) Math.max(2.0D, Math.min(12.0D, range));
         PredatorMistProjectile mist = new PredatorMistProjectile(
                 MiscEntityTypes.PREDATOR_MIST.get(),
@@ -675,6 +781,7 @@ public final class ChimeraPredationHelper {
         );
         mist.setLife(clampedLife);
         mist.setDamage(0.0F);
+        mist.setSecondaryDamage(0.0F);
         mist.setAttackingRange(clampedRange);
         mist.setRange(clampedRange);
         mist.setSize(Math.max(1.2F, 5.0F * clampedRange / 10.0F));
@@ -683,6 +790,7 @@ public final class ChimeraPredationHelper {
         mist.setPos(player.position().add(0.0D, player.getEyeHeight() * 0.7D, 0.0D));
         player.level().addFreshEntity(mist);
         mist.triggerAnim("controller", "start");
+        return mist;
     }
 
     // ==================== Step 1: Awaken Native Unique Skill: Predator ====================

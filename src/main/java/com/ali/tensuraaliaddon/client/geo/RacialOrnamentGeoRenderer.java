@@ -57,7 +57,9 @@ public final class RacialOrnamentGeoRenderer extends GeoObjectRenderer<RacialOrn
         boolean isGlowBone = name.contains("glow")
                 || name.contains("crystal")
                 || name.contains("stage3")
-                || name.contains("star");
+                || name.contains("star")
+                || name.contains("vein")
+                || name.contains("membrane");
         int boneColor = isGlowBone ? animatable.getCoreArgb() : animatable.getFrameArgb();
         int boneLight = isGlowBone ? LightTexture.FULL_BRIGHT : animatable.getFrameLight();
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer,

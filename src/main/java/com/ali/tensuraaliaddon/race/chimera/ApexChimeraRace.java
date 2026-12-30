@@ -24,7 +24,7 @@ public class ApexChimeraRace extends AbstractChimeraRace {
     public ApexChimeraRace() {
         super(Difficulty.EXTREME);
         addAttributeModifier(Attributes.SCALE, DEFAULT_RACE_ID, 0.04D, AttributeModifier.Operation.ADD_VALUE);
-        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, 60.0D, AttributeModifier.Operation.ADD_VALUE); // 80 HP
+        addAttributeModifier(Attributes.MAX_HEALTH, DEFAULT_RACE_ID, -12.0D, AttributeModifier.Operation.ADD_VALUE); // 8 HP base (continuous milestone curve)
         addAttributeModifier(Attributes.ARMOR, DEFAULT_RACE_ID, 10.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ARMOR_TOUGHNESS, DEFAULT_RACE_ID, 4.0D, AttributeModifier.Operation.ADD_VALUE);
         addAttributeModifier(Attributes.ATTACK_DAMAGE, DEFAULT_RACE_ID, 14.0D, AttributeModifier.Operation.ADD_VALUE);

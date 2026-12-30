@@ -41,7 +41,9 @@ public final class AliJeiPlugin implements IModPlugin {
         addInfo(registration, ModItems.RAW_MAGICULE_CRYSTAL.get(), "jei.tensura_ali_addon.info.raw_magicule_crystal");
         addInfo(registration, ModItems.UMBRAL_SHARD.get(), "jei.tensura_ali_addon.info.umbral_shard");
         addInfo(registration, ModItems.ARTIFICE_CORE.get(), "jei.tensura_ali_addon.info.artifice_core");
+        addInfo(registration, ModItems.CHIMERIC_MARROW.get(), "jei.tensura_ali_addon.info.chimeric_marrow");
         addInfo(registration, ModItems.GATEWAY_HEART.get(), "jei.tensura_ali_addon.info.gateway_heart");
+        addInfo(registration, ModItems.CHIMERA_CORE.get(), "jei.tensura_ali_addon.info.chimera_core");
 
         // 9 Tiered Curios Relics — slot, tier exclusivity, bonuses & drawbacks
         addInfo(registration, ModItems.ADAPTATION_CHARM.get(), "jei.tensura_ali_addon.info.adaptation_charm");

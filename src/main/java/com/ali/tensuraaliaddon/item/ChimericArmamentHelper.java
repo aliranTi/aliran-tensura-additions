@@ -39,13 +39,9 @@ public final class ChimericArmamentHelper {
     public static final String TAG_KILL_TIER = "ChimeraKillTier";
     public static final String TAG_PAID_MP = "ChimeraPaidMp";
 
-    private static final ResourceLocation BLADE_DAMAGE_ID = rl("chimeric_blade_damage");
-    private static final ResourceLocation BLADE_SPEED_ID = rl("chimeric_blade_speed");
     private static final ResourceLocation BLADE_REACH_ID = rl("chimeric_blade_reach");
     private static final ResourceLocation BLADE_DODGE_NEGATE_ID = rl("chimeric_blade_dodge_negate");
     private static final ResourceLocation BLADE_PHYS_DEG_ID = rl("chimeric_blade_phys_deg");
-    private static final ResourceLocation CLAW_DAMAGE_ID = rl("chimeric_claw_damage");
-    private static final ResourceLocation CLAW_SPEED_ID = rl("chimeric_claw_speed");
     private static final ResourceLocation CLAW_BLOCK_REACH_ID = rl("chimeric_claw_block_reach");
 
     private ChimericArmamentHelper() {
@@ -344,6 +340,10 @@ public final class ChimericArmamentHelper {
                 && Math.abs(stack.getOrDefault(TensuraDataComponents.MAX_EP.get(), 0.0D) - itemEp) < 1.0D;
         boolean hasDurability = !stack.has(DataComponents.UNBREAKABLE)
                 && stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) == maxDurability;
+        boolean hasBaseWeaponIds = isArmor
+                || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .modifiers().stream()
+                .anyMatch(e -> Item.BASE_ATTACK_DAMAGE_ID.equals(e.modifier().id()));
 
         boolean unchanged = tag.hasUUID(TAG_OWNER)
                 && ownerUuid.equals(tag.getUUID(TAG_OWNER))
@@ -353,6 +353,7 @@ public final class ChimericArmamentHelper {
                 && tag.getInt(TAG_KILL_TIER) == killTier
                 && hasNativeEp
                 && hasDurability
+                && hasBaseWeaponIds
                 && stack.has(DataComponents.ATTRIBUTE_MODIFIERS);
         if (unchanged) {
             return;
@@ -389,10 +390,10 @@ public final class ChimericArmamentHelper {
 
             ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
                     .add(Attributes.ATTACK_DAMAGE,
-                            new AttributeModifier(BLADE_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
+                            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(Attributes.ATTACK_SPEED,
-                            new AttributeModifier(BLADE_SPEED_ID, spd, AttributeModifier.Operation.ADD_VALUE),
+                            new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, spd, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(TensuraAttributes.DODGE_NEGATE_CHANCE,
                             new AttributeModifier(BLADE_DODGE_NEGATE_ID, dodgeNeg, AttributeModifier.Operation.ADD_VALUE),
@@ -413,10 +414,10 @@ public final class ChimericArmamentHelper {
             double blockReach = computeClawBlockReach(clampedStage, tier);
             ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
                     .add(Attributes.ATTACK_DAMAGE,
-                            new AttributeModifier(CLAW_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
+                            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(Attributes.ATTACK_SPEED,
-                            new AttributeModifier(CLAW_SPEED_ID, -2.8D, AttributeModifier.Operation.ADD_VALUE),
+                            new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.8D, AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND)
                     .add(Attributes.BLOCK_INTERACTION_RANGE,
                             new AttributeModifier(CLAW_BLOCK_REACH_ID, blockReach, AttributeModifier.Operation.ADD_VALUE),

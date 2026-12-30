@@ -1,0 +1,39 @@
+{
+  "name": "Ritual & Milestones",
+  "icon": "tensura_ali_addon:chimera_core",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Chimera Trial",
+      "text": "The $(crimson)Chimera Trial$(r) is a 4-wave predatory Gateway dropping $(gold)Chimeric Marrow$(r) (also a bonus drop in Creature Horde & Venom Nest).$(br2)Its diverse monster waves are ideal for farming Marrow, charging a $(b)Chimera Core$(r), and unlocking biological traits."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:chimera_core",
+      "title": "Chimera Core",
+      "text": "Craft empty $(gold)(0/5)$(r) with $(b)1 Gateway Heart + 4 Chimeric Marrow + 4 Bone$(r). Slay 1 foe from each domain: $(teal)Sky, Depths, Nether, Shadows & Spiritual$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ritual Outcomes",
+      "text": "Hold right-click at $(gold)5/5 domains$(r):$(br2)$(li)$(teal)Non-Chimera:$(r) Mutates into Lesser Chimera keeping previous Max HP (up to $(b)40 HP$(r)).$(li)$(gold)Reincarnation Chimera (1x):$(r) Activates permanent $(crimson)2x HP$(r)!$(li)$(b)Extra Cores:$(r) +1 progress to all locked traits & +10 kills."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Zero-Jump HP Curve",
+      "text": "All 7 Chimera forms share an $(b)8 HP$(r) base with $(gold)zero jump$(r) on evolution. Growth comes smoothly every $(teal)25 kills$(r) (capped by Stage):$(br2)$(li)Stg 1 (75): $(b)32 HP$(r)$(li)Stg 2 (250): $(b)116 HP$(r)$(li)Stg 3 (650): $(b)372 HP$(r)$(li)Stg 4 (1500): $(b)984 HP$(r)$(li)Stg 5 (1525+): $(gold)1,000+ HP$(r) (uncapped!)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Racial Milestones",
+      "text": "Complementary milestones scale automatically:$(br2)$(li)$(crimson)Bosses (1/3/5/10/20):$(r) +15 SHP, +0.5 Toughness & +2% Attack per tier.$(li)$(teal)Traits (4/8/12/16):$(r) +5% Max MP/AP & +0.05 KB Res per tier.$(li)$(gold)Mimics (5/15/30/50):$(r) +5s mimic duration per tier."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3D Bone Exoskeleton",
+      "text": "As you evolve, a $(b)3D white bone exoskeleton$(r) manifests: dorsal spine (Stg 1-2), curved ribcage (Stg 3+), shoulder spurs (Stg 4-5), and $(crimson)organic 3D wings$(r) whenever $(teal)Winged Membrane$(r) is ON.$(br2)Toggle visibility anytime in $(gold)Shift + R$(r) or Config."
+    }
+  ]
+}

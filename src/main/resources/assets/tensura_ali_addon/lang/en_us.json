@@ -1136,5 +1136,60 @@
   "wiki.tensura_ali_addon.skill.chimeric_predator.name": "Chimeric Predator",
   "wiki.tensura_ali_addon.skill.chimeric_predator.description": "Exclusive Spiritual Chimera Unique Skill with 4 modes: Supreme Predation (permanent absorption + 3x trait progress), Essence Usurpation (temporary mimicry up to Unique on living targets), Chimeric Stomach (81-slot Spatial Storage), and Genomic Feast (+35% Overclock + extends mimicked skills), plus passive -20% Shifting Flesh MP cost and +1 simultaneous mimic cap.",
   "wiki.tensura_ali_addon.evolution.chimera_predator_unlock.description": "Spiritual Chimera Stage 3+, Mastered Chimeric Synthesis, Mimic Cell unlocked, 10 mimicked skills, and 150,000 EP awaken native Predator (keeps Chimeric Synthesis).",
-  "wiki.tensura_ali_addon.evolution.chimeric_predator.description": "Optional conversion at Stage 4+ with Mastered Predator, Mastered Chimeric Synthesis, 850,000 EP, 20 mimicked skills, and 1 active Fusion. Safely migrates all Stomach items."
+  "wiki.tensura_ali_addon.evolution.chimeric_predator.description": "Optional conversion at Stage 4+ with Mastered Predator, Mastered Chimeric Synthesis, 850,000 EP, 20 mimicked skills, and 1 active Fusion. Safely migrates all Stomach items.",
+
+  "item.tensura_ali_addon.chimeric_marrow": "Chimeric Marrow",
+  "item.tensura_ali_addon.chimera_core": "Chimera Core",
+  "tensura_ali_addon.chimera_trial": "Chimera Trial",
+
+  "jei.tensura_ali_addon.info.chimeric_marrow": "Predatory biological essence dropped by the Chimera Trial Gateway (and bonus drop in Creature Horde and Venom Nest). Used to craft the ritual Chimera Core.",
+  "jei.tensura_ali_addon.info.chimera_core": "Craft empty (0/5) from 1 Gateway Heart, 4 Chimeric Marrow, and 4 Bone. Carry in inventory while slaying 1 creature from each of the 5 non-overlapping domains: Sky, Depths (Aquatic), Nether, Shadows, and Spiritual. Hold right-click at 5/5: Non-Chimeras mutate into Lesser Chimera preserving up to 40 HP; Reincarnation-origin Chimeras unlock a 1x permanent 2x HP empowerment; additional Cores grant +1 progress to all locked traits and +10 kills.",
+
+  "tooltip.tensura_ali_addon.chimera_core.charge": "Absorbed Domains: %s / %s",
+  "tooltip.tensura_ali_addon.chimera_core.hint": "Carry in inventory and slay 1 creature from each missing domain.",
+  "tooltip.tensura_ali_addon.chimera_core.domain.sky": "Sky (Phantom, Bat, Breeze, Hell Moth, Sky Dragon...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.aquatic": "Depths (Guardian, Drowned, Megalodon, Lizardman, Serpent...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.nether": "Nether (Blaze, Ghast, Piglin, Wither Skeleton, Daemon...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.shadow": "Shadows (Enderman, Warden, Black Spider, Barghest, Vampire...)",
+  "tooltip.tensura_ali_addon.chimera_core.domain.spiritual": "Spiritual (Slimes, Elementals, Spirits, Vex, Evoker...)",
+  "tooltip.tensura_ali_addon.chimera_core.ready_use": "Fully charged! Hold Right-Click to perform the Ritual.",
+  "tooltip.tensura_ali_addon.chimera_core.effect_non_chimera": "Non-Chimera: Mutate into Lesser Chimera (keeps previous HP up to 40 HP).",
+  "tooltip.tensura_ali_addon.chimera_core.effect_reincarnation": "Reincarnation Chimera (1x): Permanent 2x HP empowerment!",
+
+  "message.tensura_ali_addon.chimera_core_charged": "Chimera Core absorbed domain: %s (%s/%s).",
+  "message.tensura_ali_addon.chimera_core_ready": "Your Chimera Core has unified all 5 domains and pulses with ritual power!",
+  "message.tensura_ali_addon.chimera_core_incomplete": "Chimera Core requires %s/%s domains before the ritual can begin.",
+  "message.tensura_ali_addon.chimera_core_mutation_failed": "The Chimera Core ritual could not alter your current race.",
+  "message.tensura_ali_addon.chimera_core_mutated": "The Chimera Core rewrites your lineage! You mutated into a Lesser Chimera starting with %s Max HP.",
+  "message.tensura_ali_addon.chimera_core_empowered_2x": "Reincarnation Chimera Ritual Complete! Your biological vitality permanently doubles (2x HP)!",
+  "message.tensura_ali_addon.chimera_core_absorbed_bonus": "Absorbed Chimera Core! +%s locked traits progressed (+1 each) and +%s Chimera kills.",
+
+  "message.tensura_ali_addon.chimera_milestone_kills": "Chimera Milestone (%s Kills): Max HP evolved to %s HP!",
+  "message.tensura_ali_addon.chimera_milestone_bosses": "Chimera Boss Milestone (%s Bosses): Tier %s (+SHP, Toughness & Attack)!",
+  "message.tensura_ali_addon.chimera_milestone_traits": "Chimera Trait Milestone (%s Traits): +%s%% Max MP/AP & Knockback Resistance!",
+  "message.tensura_ali_addon.chimera_milestone_mimics": "Chimera Mimicry Milestone (%s Mimics): +%ss bonus duration on mimicked skills!",
+
+  "gui.tensura_ali_addon.chimera.visual_on": "3D: ON",
+  "gui.tensura_ali_addon.chimera.visual_off": "3D: OFF",
+  "gui.tensura_ali_addon.chimera.visual_tooltip_title": "3D Bone Exoskeleton & Wings",
+  "gui.tensura_ali_addon.chimera.visual_tooltip_desc": "Click to show or hide your 3D Chimera bone exoskeleton and wings.",
+  "gui.tensura_ali_addon.chimera.milestones.title": "Chimera Continuous HP & Milestones",
+  "gui.tensura_ali_addon.chimera.milestones.kills": "Kills: %s / %s (Step %s) -> %s HP | +%s SHP",
+  "gui.tensura_ali_addon.chimera.milestones.bosses": "Bosses: %s (Tier %s/5) -> +%s%% Attack & Toughness",
+  "gui.tensura_ali_addon.chimera.milestones.traits": "Traits: %s/16 (Tier %s/4) -> +%s%% Max MP/AP",
+  "gui.tensura_ali_addon.chimera.milestones.mimics": "Mimics: %s (Tier %s/4) -> +%ss Mimic Duration",
+  "gui.tensura_ali_addon.chimera.milestones.ritual_2x": "Ritual Status: Reincarnation Empowered (2x HP Active)",
+  "gui.tensura_ali_addon.chimera.milestones.ritual_mutated": "Ritual Status: Mutated via Core (%s HP start)",
+
+  "command.tensura_ali_addon.progress.chimera_milestones_summary": "Milestones: Kill Step %s (%s HP) | Boss T%s/5 | Traits T%s/4 | Mimics T%s/4",
+
+  "advancement.tensura_ali_addon.chimera_origin.title": "Chimeric Blood",
+  "advancement.tensura_ali_addon.chimera_origin.description": "Begin or mutate into the Spiritual Chimera lineage.",
+  "advancement.tensura_ali_addon.chimeric_predator.title": "Chimeric Predator",
+  "advancement.tensura_ali_addon.chimeric_predator.description": "Evolve Predator into the Chimera-exclusive Unique Skill Chimeric Predator.",
+  "advancement.tensura_ali_addon.absolute_being.title": "Absolute Being",
+  "advancement.tensura_ali_addon.absolute_being.description": "Reach the Stage 5 pinnacle of the Spiritual Chimera lineage.",
+
+  "tensura_ali_addon.configuration.chimeraMilestonesEnabled": "Enable Chimera Milestones & Continuous HP Curve",
+  "tensura_ali_addon.configuration.renderChimeraOrnament": "Render 3D Chimera Bone Exoskeleton & Wings"
 }

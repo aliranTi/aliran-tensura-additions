@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.race.chimera;
 
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.StaticRaceDisplayConfig;
+import com.ali.tensuraaliaddon.advancement.AliAdvancementHelper;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.manascore.race.api.ManasRaceInstance;
@@ -107,6 +108,7 @@ public abstract class AbstractChimeraRace extends DefaultRace {
         grantIntrinsicSkills(instance, entity);
         syncStageHeritageAndAlignment(entity);
         clampHealthToMax(entity);
+        grantChimeraAdvancements(entity);
         ChimeraRaceHandler.refreshPlayerState(entity, true);
     }
 
@@ -119,7 +121,18 @@ public abstract class AbstractChimeraRace extends DefaultRace {
         grantIntrinsicSkills(to != null ? to : from, entity);
         syncStageHeritageAndAlignment(entity);
         clampHealthToMax(entity);
+        grantChimeraAdvancements(entity);
         ChimeraRaceHandler.refreshPlayerState(entity, true);
+    }
+
+    private void grantChimeraAdvancements(LivingEntity entity) {
+        if (entity instanceof net.minecraft.server.level.ServerPlayer sp) {
+            AliAdvancementHelper.award(sp, AliAdvancementHelper.ADV_ROOT);
+            AliAdvancementHelper.award(sp, AliAdvancementHelper.ADV_CHIMERA_ORIGIN);
+            if (getChimeraStage() >= 5) {
+                AliAdvancementHelper.award(sp, AliAdvancementHelper.ADV_ABSOLUTE_BEING);
+            }
+        }
     }
 
     private void syncStageHeritageAndAlignment(LivingEntity entity) {

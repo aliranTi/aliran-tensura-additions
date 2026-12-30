@@ -37,6 +37,10 @@ public final class ChimeraGenomeClientState {
     private static volatile int combatLockRemainingTicks = 0;
     private static volatile boolean canConvertChimericPredator = false;
     private static volatile boolean hasChimericPredator = false;
+    private static volatile boolean ritualMutated = false;
+    private static volatile double ritualStartingHpBonus = 0.0D;
+    private static volatile boolean ritualEmpowered = false;
+    private static volatile boolean ornamentVisible = true;
     private static volatile int version = 0;
 
     private ChimeraGenomeClientState() {
@@ -64,6 +68,10 @@ public final class ChimeraGenomeClientState {
         combatLockRemainingTicks = Math.max(0, payload.combatLockRemainingTicks());
         canConvertChimericPredator = payload.canConvertChimericPredator();
         hasChimericPredator = payload.hasChimericPredator();
+        ritualMutated = payload.ritualMutated();
+        ritualStartingHpBonus = Math.max(0.0D, payload.ritualStartingHpBonus());
+        ritualEmpowered = payload.ritualEmpowered();
+        ornamentVisible = payload.ornamentVisible();
         version++;
     }
 
@@ -86,6 +94,10 @@ public final class ChimeraGenomeClientState {
         combatLockRemainingTicks = 0;
         canConvertChimericPredator = false;
         hasChimericPredator = false;
+        ritualMutated = false;
+        ritualStartingHpBonus = 0.0D;
+        ritualEmpowered = false;
+        ornamentVisible = true;
         version++;
     }
 
@@ -207,6 +219,22 @@ public final class ChimeraGenomeClientState {
 
     public static boolean hasChimericPredator() {
         return hasChimericPredator;
+    }
+
+    public static boolean isRitualMutated() {
+        return ritualMutated;
+    }
+
+    public static double getRitualStartingHpBonus() {
+        return ritualStartingHpBonus;
+    }
+
+    public static boolean isRitualEmpowered() {
+        return ritualEmpowered;
+    }
+
+    public static boolean isOrnamentVisible() {
+        return ornamentVisible;
     }
 
     public static int getSurgeRemainingTicks() {

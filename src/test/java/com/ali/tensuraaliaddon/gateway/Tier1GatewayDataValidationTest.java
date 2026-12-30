@@ -39,19 +39,20 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.3.1", props.getProperty("mod_version"));
+        assertEquals("2.0.4.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
-        assertTrue(desc.contains("19"), "mod_description should reflect 19 gateways");
+        assertTrue(desc.contains("20"), "mod_description should reflect 20 gateways");
 
         assertTrue(GatewayCompletionTracker.BASE_GATEWAYS.contains("colossus_forge_trial"));
-        assertEquals(16, GatewayCompletionTracker.BASE_GATEWAYS.size());
+        assertTrue(GatewayCompletionTracker.BASE_GATEWAYS.contains("chimera_trial"));
+        assertEquals(17, GatewayCompletionTracker.BASE_GATEWAYS.size());
         assertEquals(3, GatewayCompletionTracker.NEB_GATEWAYS.size());
 
         List<Path> jsonFiles;
         try (Stream<Path> stream = Files.list(GATEWAYS_DIR)) {
             jsonFiles = stream.filter(p -> p.getFileName().toString().endsWith(".json")).toList();
         }
-        assertEquals(19, jsonFiles.size(), "Expected exactly 19 gateway JSON files");
+        assertEquals(20, jsonFiles.size(), "Expected exactly 20 gateway JSON files");
 
         Set<String> fileIds = jsonFiles.stream()
                 .map(p -> p.getFileName().toString().replaceFirst("\\.json$", ""))
@@ -402,7 +403,7 @@ class Tier1GatewayDataValidationTest {
                     .map(p -> ptDir.relativize(p).toString().replace('\\', '/'))
                     .collect(Collectors.toSet());
         }
-        assertEquals(11, enFiles.size(), "Expected 2 categories + 9 entries in en_us");
+        assertEquals(12, enFiles.size(), "Expected 2 categories + 10 entries in en_us");
         assertEquals(enFiles, ptFiles, "en_us and pt_br Patchouli files must stay in strict 1:1 parity");
 
         for (String rel : enFiles) {
@@ -442,6 +443,56 @@ class Tier1GatewayDataValidationTest {
                             () -> "Missing description in " + file);
                 }
             }
+        }
+    }
+
+    @Test
+    void chimeraV204AssetsGatewaysBetterCombatAndAdvancementsAreValid() throws IOException {
+        // 1) Chimera Trial Gateway & Recipe + Chimera Core Recipe
+        Path chimeraTrial = GATEWAYS_DIR.resolve("chimera_trial.json");
+        assertTrue(Files.exists(chimeraTrial), "Missing chimera_trial.json");
+        JsonObject trialJson = JsonParser.parseString(Files.readString(chimeraTrial, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertTrue(hasGatewaysModCondition(trialJson));
+        assertEquals(4, trialJson.getAsJsonArray("waves").size());
+        assertTrue(Files.readString(chimeraTrial, StandardCharsets.UTF_8).contains("ali_gateway_finale:chimera_trial"));
+
+        Path trialRecipe = Path.of("src/main/resources/data/tensura_ali_addon/recipe/gateway_chimera_trial.json");
+        assertTrue(Files.exists(trialRecipe), "Missing gateway_chimera_trial.json");
+        JsonObject trialRecipeJson = JsonParser.parseString(Files.readString(trialRecipe, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("tensura_ali_addon:chimera_trial", trialRecipeJson.get("gateway").getAsString());
+
+        Path coreRecipe = Path.of("src/main/resources/data/tensura_ali_addon/recipe/chimera_core.json");
+        assertTrue(Files.exists(coreRecipe), "Missing chimera_core.json recipe");
+        String coreRaw = Files.readString(coreRecipe, StandardCharsets.UTF_8);
+        assertTrue(coreRaw.contains("tensura_ali_addon:gateway_heart"));
+        assertTrue(coreRaw.contains("tensura_ali_addon:chimeric_marrow"));
+        assertTrue(coreRaw.contains("tensura_ali_addon:chimera_core"));
+
+        // 2) Better Combat data-driven weapon attributes & weapon tags
+        Path bcBlade = Path.of("src/main/resources/data/tensura_ali_addon/weapon_attributes/chimeric_blade.json");
+        Path bcClaw = Path.of("src/main/resources/data/tensura_ali_addon/weapon_attributes/chimeric_claw.json");
+        assertEquals("bettercombat:katana", JsonParser.parseString(Files.readString(bcBlade, StandardCharsets.UTF_8))
+                .getAsJsonObject().get("parent").getAsString());
+        assertEquals("bettercombat:claw", JsonParser.parseString(Files.readString(bcClaw, StandardCharsets.UTF_8))
+                .getAsJsonObject().get("parent").getAsString());
+        assertTrue(Files.readString(Path.of("src/main/resources/data/minecraft/tags/item/swords.json"), StandardCharsets.UTF_8)
+                .contains("tensura_ali_addon:chimeric_blade"));
+
+        // 3) GeckoLib 3D Chimera bone exoskeleton model, animation & texture
+        Path geo = Path.of("src/main/resources/assets/tensura_ali_addon/geo/chimera_ornament.geo.json");
+        Path anim = Path.of("src/main/resources/assets/tensura_ali_addon/animations/chimera_ornament.animation.json");
+        Path tex = Path.of("src/main/resources/assets/tensura_ali_addon/textures/entity/chimera_ornament.png");
+        assertTrue(Files.exists(geo) && Files.exists(anim) && Files.exists(tex));
+        String geoRaw = Files.readString(geo, StandardCharsets.UTF_8);
+        assertTrue(geoRaw.contains("\"ribcage_ribs\"") && geoRaw.contains("\"wing_left\"") && geoRaw.contains("\"wing_right\""));
+        JsonParser.parseString(Files.readString(anim, StandardCharsets.UTF_8)).getAsJsonObject();
+
+        // 4) 3 Chimera Advancements
+        for (String adv : List.of("chimera_origin.json", "chimeric_predator.json", "absolute_being.json")) {
+            Path advPath = Path.of("src/main/resources/data/tensura_ali_addon/advancement").resolve(adv);
+            assertTrue(Files.exists(advPath), () -> "Missing advancement: " + adv);
+            JsonObject advObj = JsonParser.parseString(Files.readString(advPath, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertNotNull(advObj.getAsJsonObject("display"));
         }
     }
 

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+    "minecraft:drowned",
+    "minecraft:squid",
+    "minecraft:glow_squid",
+    "minecraft:pufferfish",
+    "minecraft:dolphin",
+    "minecraft:axolotl",
+    {"id": "tensura:lizardman", "required": false},
+    {"id": "tensura:tempest_serpent", "required": false},
+    {"id": "tensura:megalodon", "required": false},
+    {"id": "tensura:sissie", "required": false},
+    {"id": "tensura:spear_toro", "required": false}
+  ]
+}

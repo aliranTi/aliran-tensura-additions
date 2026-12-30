@@ -92,6 +92,10 @@ public final class GatewayAdvancementLockManager {
                 List.of("tensura:hiss_tory"),
                 List.of()
         ));
+        rules.put("tensura_ali_addon:chimera_trial", rule(
+                List.of("tensura:a_rank"),
+                List.of("creature_horde")
+        ));
 
         // Group 2: 7 Tensura Base Boss & Faction Gateways
         rules.put("tensura_ali_addon:slime_surge", rule(

@@ -384,7 +384,9 @@ public class ChimericSynthesisSkill extends Skill {
         }
         int baseSec = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_BASE_DURATION_SECONDS.get() : 60;
         int stageBonus = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_MIMIC_STAGE_BONUS_SECONDS.get() : 15;
-        int durSec = ChimeraPredationHelper.computeMimicDurationSeconds(stage, mastered, baseSec, stageBonus);
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        int durSec = ChimeraPredationHelper.computeMimicDurationSeconds(stage, mastered, baseSec, stageBonus)
+                + ChimeraData.computeMimicMilestoneBonusSeconds(data.getMimickedSkillsCount(), milestonesOn);
         int maxCopy = ChimeraPredationHelper.computeMaxSkillsPerMimic(stage, ChimeraPredationHelper.hasChimericPredator(player));
         ChimeraPredationHelper.tryMimicSkillsFromTarget(player, target, maxCopy, durSec, false);
     }

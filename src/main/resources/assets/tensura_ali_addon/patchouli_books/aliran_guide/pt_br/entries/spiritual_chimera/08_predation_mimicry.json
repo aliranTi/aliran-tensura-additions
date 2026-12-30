@@ -32,7 +32,7 @@
     {
       "type": "patchouli:text",
       "title": "Modos (1/2)",
-      "text": "$(crimson)1. Predação Suprema:$(r) Cone amplo (7–10 blocos), executa <=30% HP (35% dominada), $(gold)absorve permanentemente$(r) skills elegíveis e dá 3x traços.$(br2)$(teal)2. Usurpação de Essência:$(r) Copia até 2 skills (incl. Unique) de alvo vivo por 90–150s + drena MP."
+      "text": "$(crimson)1. Predação Suprema:$(r) Segure para canalizar até $(gold)8s$(r) (para ao soltar, $(b)4s CD$(r)). Cone amplo (7–10 blocos), executa <=30% HP (35% dom.), absorve skills e 3x traços.$(br2)$(teal)2. Usurpação:$(r) Copia até 2 skills (incl. Unique) de alvo vivo (90–150s)."
     },
     {
       "type": "patchouli:text",

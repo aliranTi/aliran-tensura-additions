@@ -14,8 +14,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * (Adapter Wheel, Construct Core, and Astral Constellation Halo).
  */
 public final class RacialOrnamentAnimatable implements GeoAnimatable {
+    private static final ResourceLocation DEFAULT_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "textures/entity/adaptation_wheel.png");
+
     private final String ornamentId;
     private final ResourceLocation modelResource;
+    private final ResourceLocation textureResource;
     private final ResourceLocation animationResource;
     private final RawAnimation idleAnimation;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this, false);
@@ -26,11 +30,19 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
     private int coreArgb = 0xFFFFFFFF;
     private int frameLight = 0x00F000F0;
     private float extraSpinRad = 0.0F;
+    private boolean showWings = false;
+    private float wingSpreadRad = 0.0F;
+    private float wingFlapRad = 0.0F;
     private double tickTime = 0.0D;
 
     public RacialOrnamentAnimatable(String ornamentId) {
+        this(ornamentId, DEFAULT_TEXTURE);
+    }
+
+    public RacialOrnamentAnimatable(String ornamentId, ResourceLocation textureResource) {
         this.ornamentId = ornamentId;
         this.modelResource = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "geo/" + ornamentId + ".geo.json");
+        this.textureResource = textureResource != null ? textureResource : DEFAULT_TEXTURE;
         this.animationResource = ResourceLocation.fromNamespaceAndPath(TensuraAliAddon.MOD_ID, "animations/" + ornamentId + ".animation.json");
         this.idleAnimation = RawAnimation.begin().thenLoop("animation." + ornamentId + ".idle");
     }
@@ -43,6 +55,10 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
         return modelResource;
     }
 
+    public ResourceLocation getTextureResource() {
+        return textureResource;
+    }
+
     public ResourceLocation getAnimationResource() {
         return animationResource;
     }
@@ -53,7 +69,43 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
         this.coreArgb = coreArgb;
         this.frameLight = frameLight;
         this.extraSpinRad = (float) Math.toRadians(extraSpinDeg);
+        this.showWings = false;
+        this.wingSpreadRad = 0.0F;
+        this.wingFlapRad = 0.0F;
         this.tickTime = tickTime;
+    }
+
+    public void prepareChimeraFrame(
+            int stage,
+            int frameArgb,
+            int coreArgb,
+            int frameLight,
+            boolean showWings,
+            float wingSpreadDeg,
+            float wingFlapDeg,
+            double tickTime
+    ) {
+        this.stage = stage;
+        this.frameArgb = frameArgb;
+        this.coreArgb = coreArgb;
+        this.frameLight = frameLight;
+        this.extraSpinRad = 0.0F;
+        this.showWings = showWings;
+        this.wingSpreadRad = (float) Math.toRadians(wingSpreadDeg);
+        this.wingFlapRad = (float) Math.toRadians(wingFlapDeg);
+        this.tickTime = tickTime;
+    }
+
+    public boolean isShowWings() {
+        return showWings;
+    }
+
+    public float getWingSpreadRad() {
+        return wingSpreadRad;
+    }
+
+    public float getWingFlapRad() {
+        return wingFlapRad;
     }
 
     public int getStage() {

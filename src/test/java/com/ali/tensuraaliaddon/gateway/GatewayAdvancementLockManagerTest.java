@@ -33,7 +33,7 @@ class GatewayAdvancementLockManagerTest {
         Map<String, GatewayAdvancementLockManager.GatewayLockRule> defaults =
                 GatewayAdvancementLockManager.getDefaultRules();
 
-        assertEquals(19, defaults.size(), "All 19 Gateways must have lock rules");
+        assertEquals(20, defaults.size(), "All 20 Gateways must have lock rules");
 
         // Verify exact 1:1 coverage with GatewayCompletionTracker
         Set<String> expectedKeys = new HashSet<>();
@@ -50,6 +50,8 @@ class GatewayAdvancementLockManagerTest {
                 List.of("tensura:empowerment"), List.of());
         assertRule(defaults.get("tensura_ali_addon:lizardman_warband"),
                 List.of("tensura:a_rank"), List.of("orc_raiders"));
+        assertRule(defaults.get("tensura_ali_addon:chimera_trial"),
+                List.of("tensura:a_rank"), List.of("creature_horde"));
         assertRule(defaults.get("tensura_ali_addon:slime_surge"),
                 List.of("tensura:tamed_a_slime", "tensura:a_rank"), List.of());
         assertRule(defaults.get("tensura_ali_addon:dwargon_trial"),

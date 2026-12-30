@@ -1,0 +1,26 @@
+{
+  "parent": "tensura_ali_addon:chimera_origin",
+  "display": {
+    "icon": {
+      "id": "tensura_ali_addon:chimeric_marrow"
+    },
+    "title": {
+      "translate": "advancement.tensura_ali_addon.chimeric_predator.title"
+    },
+    "description": {
+      "translate": "advancement.tensura_ali_addon.chimeric_predator.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

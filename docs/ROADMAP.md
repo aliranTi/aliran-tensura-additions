@@ -162,9 +162,18 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
   - *Regra de Espaço das Fusões:* `-1` Slot de Genoma por cada traço compartilhado por `2+` Fusões ativas (acumulável, com auto-remoção segura de excedentes e suporte dinâmico na GUI).
 - [x] **Entrega 4 (v2.0.3) — Guia Geral In-Game via Patchouli *(Integração Opcional — Módulo Inicial: Quimera)*:** base do livro oficial do mod (`tensura_ali_addon:aliran_guide` — *Compêndio de Aliran*) via **Patchouli** (100% opcional sem crash se ausente, receita condicional `Livro + Osso`, comando `/aliran guide [item]`, localizado com paridade total em `en_us` e `pt_br`, estruturado em categorias modulares), inaugurando com o capítulo completo da **Quimera Espiritual** (7 entradas cobrindo os 5 estágios e 3 vertentes atualizados na `v2.0.2.1`, sustentação predatória e *Devorar Essência*, *Carne Mutável* com custos/reembolso de MP e atributos do Tensura, catálogo completo dos 5 traços de mobilidade + Voo de Elytra, os 10 traços de genoma + 4 Ecos Raciais, receitas das 6 Fusões + desconto de slot compartilhado e as 7 habilidades ativas do `R`).
 - [x] **Entrega 4.1 (v2.0.3.1) — Predação Quimérica, Célula Mimética, Gerenciador de Mimetismo & Unique Exclusiva `Predador Quimérico`:** 11º traço de Genoma (`Célula Mimética`, total `16/16` traços; desbloqueio híbrido por mobs com skills ou `#chimera_echo_mimic`), Modo 3 em `Síntese Quimérica` (`Predação Quimérica` com cone 3D preto nativo `PredatorMistProjectile`), mimetização temporária nativa via ManasCore (`60–120s`, respeitando `no_plundering` / `SkillPlunderEvent`), despertar de `Predator` nativo (Est. 3+), conversão voluntária na Unique exclusiva `Predador Quimérico` (4 modos + Estômago 81 slots migrando itens do `Predator` + `-20%` MP em `Carne Mutável` + `+1` cap mimético), nova **Aba 3 (`Mimetismo`)** na `ChimeraGenomeScreen` (timer ao vivo, `[PIN]` anti-sobrescrita, `[X]` descarte e Biblioteca LRU de 12 amostras re-manifestáveis com MP), recuperação percentual progressiva conservadora de MP e AP em Predações e abates com a Lâmina Viva, rolagem na `ChimeraGenomeScreen`, descoberta estrita de Fusões (`???` até AMBOS os traços), migração automática de `CooldownList` em saves existentes e entrada 8 no Compêndio Patchouli.
-- [ ] **Metas da Raça Quimera *(Pendência planejada)*:** marcos de crescimento orgânico Zero-to-God integrados ao `ChimeraData` — meta de abates a cada `25` kills concedendo `+2 HP` (e `+5 SHP`) com teto por Estágio (`+6 / +14 / +26 / +44 / +60 HP`, até `200 HP` no ápice), além de metas complementares por Chefes abatidos (`1/3/5/10/20`), Traços absorvidos (`4/8/12/16`) e Mimetizações (`5/15/30/50`), com notificação ao atingir cada marco e resumo em `/aliran progress race` e na GUI da Quimera.
-- [ ] **Entrega 5 (v2.0.4) — Ritual do Núcleo Quimérico, Visual 3D Dinâmico (GeckoLib) & Polimento:** `ChimeraCoreItem` (craftar vazio -> carregar `5/5` espécies em combate -> consumir para mutar), `ChimeraOrnamentRenderLayer` (espinha dorsal por vertente + Asas 3D dinâmicas quando *Alado* ativo), entrada final do Ritual no livro Patchouli, conquistas e `Tensura Skill Wiki`.
-- [ ] **Entrega 6 (v2.0.5) — Upgrade 3D do Armamento Simbiótico (GeckoLib):** modelos 3D customizados para a **Carapaça Viva** (armadura anatômica de carne/osso com elmo aberto preservando o rosto da skin), **Garra Escavadora 3D** acoplada ao braço e **Lâmina Biomórfica 3D** com evolução visual progressiva nos 5 Tiers.
+- [x] **Entrega 5 (v2.0.4) — Ritual do Núcleo Quimérico, Provão Quimérico, Curva Contínua de HP (`1.000+ HP`), Visual Ósseo 3D (GeckoLib), Better Combat & Predação Suprema Canalizada:**
+  - **Predação Suprema Canalizada (`Predador Quimérico` — Modo 0):** canalização estilo `Gluttony` (`onHeld` até `8s` / `160` ticks, interrompe imediatamente ao soltar a keybind com retração suave do cone preto sem dano duplicado ou quebra de blocos e aplica cooldown de `4s`).
+  - **Curva Contínua de HP Sem Saltos & Metas Quiméricas:** base fixa `8 HP` em todos os 7 estágios da Quimera (zero salto ao evoluir), crescendo a cada `25` abates (`32 -> 116 -> 372 -> 984 -> 1.000+ HP` no Estágio 5 sem teto, com cauda logarítmica suave após `2.000` kills), + metas complementares de Chefes (`1/3/5/10/20`), Traços (`4/8/12/16`) e Mimetizações (`5/15/30/50`).
+  - **Medula Quimérica (`chimeric_marrow`) + 20º Gateway (`Provão Quimérico` / `chimera_trial`):** material próprio dropado no novo Gateway temático de 4 ondas predatórias (e drop bônus em *Horda de Criaturas* e *Ninho Venenoso*).
+  - **Ritual do Núcleo Quimérico (`ChimeraCoreItem`):** craftado com `1x Coração de Portal + 4x Medula Quimérica + 4x Osso` — muta Não-Quimeras preservando até `40 HP` da raça anterior; concede **`2x HP` permanente (1x)** exclusivamente para Quimeras de Reencarnação (`8 HP`); núcleos extras concedem `+1` progresso em traços bloqueados e `+10` abates.
+  - **Exoesqueleto Ósseo 3D + Asas Dinâmicas (GeckoLib 4.7.5):** `ChimeraOrnamentRenderLayer` com coluna vertebral, costelas curvas (Est. 3+), esporas dorsais (Est. 4–5) e asas orgânicas 3D quando *Membrana Alada* está `ON`, com toggle no cabeçalho do `Shift + R` e na Config + sync multiplayer (`ChimeraVisualSyncPayload`, protocolo `"14"`).
+  - **Suporte Better Combat + `SwordItem` + Tooltip Verde**, 3 Conquistas (`chimera_origin`, `chimeric_predator`, `absolute_being`), JEI e Entrada 9 do Patchouli (*Ritual e Metas*).
+- [x] **Hotfix v2.0.4.1 — Ritual dos 5 Domínios Sem Sobreposição, Animação de Totem, Segurança Hardcore & Polimento 3D/Predação:**
+  - *Núcleo Quimérico:* carregamento migrado para **5 domínios disjuntos e data-driven** (`Céus`, `Profundezas`, `Submundo`, `Sombras`, `Espiritual`) com checklist `[+]/[ ]` na tooltip, animação nativa de **Totem na tela** (`ChimeraCoreEffectPayload`) + efeito *Marionette Heart* **100% seguro no Hardcore** (sem dano de `ENERGY_DRAIN` em SHP).
+  - *Predação Suprema:* cone preto contínuo durante os `8s` (`life = 60`), cadência `10` ticks (`0,5s`) estilo *Predator* e drops de mobs + itens no cone roteados ao *Estômago Quimérico*.
+  - *Visual 3D & Arte:* asas em leque com membrana carmesim recortada `64x64`, **5 pares de costelas + esterno central**, correção dos sinais de rotação/UV no GeckoLib e novo sprite orgânico de vértebra/tendões da *Medula Quimérica*.
+- [ ] **Entrega 6 (v2.0.5) — Armadura 3D da Carapaça Viva & Upgrade 3D do Armamento Simbiótico (GeckoLib):** modelo 3D completo para a **Carapaça Viva** via `GeoItem` + `IClientItemExtensions` + `GeoArmorRenderer` (padrão oficial `bernie-g/geckolib-examples` 1.21.1) e upgrade visual 3D para a **Garra Escavadora** e **Lâmina Biomórfica**, tendo como **principal inspiração estrutural o modelo da `Body Armor` do Tensura** (tanto para a armadura quanto para a *Claw*), porém mantendo integralmente a **aparência orgânica de carne e osso** da Quimera (e elmo aberto preservando o rosto da skin).
 - [ ] **Expansão Futura de Genomas e Fusões da Quimera *(Pendência planejada)*:** adicionar novos traços de Genoma, novas receitas de Fusões automáticas (com suporte a rolagem/paginação na grade da `ChimeraGenomeScreen`) e novas ativas do `R` em atualizações futuras.
 
 ---
@@ -174,7 +183,30 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 
 - [ ] **`Apothic Attributes`:** harmonizar bônus de ganho de XP, cura/regeneração, esquiva e modificadores de atributos das Relíquias e Raças com os atributos nativos do Apothic Attributes quando presente.
 - [ ] **`Apothic Enchanting`:** compatibilizar `Lord of Artifice` (grimório, extração em lote, Descoberta e Sobreforja Suprema) com os limites expandidos e encantamentos do Apothic Enchanting.
-- [ ] **`Apotheosis` (World Tiers, Afixos e Gemas):** garantir coexistência limpa com os 19 Gateways (evitando conflito de escalamento em chefes/ondas) e explorar sinergias/recompensas opcionais temáticas sem exigir dependência obrigatória.
+- [ ] **`Apotheosis` (World Tiers, Afixos e Gemas):** garantir coexistência limpa com os 20 Gateways (evitando conflito de escalamento em chefes/ondas) e explorar sinergias/recompensas opcionais temáticas sem exigir dependência obrigatória.
+
+---
+
+## Fase 9 (Futura) — Projeto de Entidades Customizadas *(Planejada)*
+**Objetivo:** Desenvolver criaturas, invocações e chefes próprios do **Aliran Tensura Additions** usando GeckoLib 4.7.5 (modelos 3D, animações e IA dedicada), expandindo a fauna do mundo, os Gateways temáticos e o ecossistema de predação/absorção de skills.
+
+- [ ] **Bestiário & Chefes Temáticos Próprios:** entidades exclusivas ligadas às linhagens do mod (ex.: feras quiméricas selvagens, construtos autômatos renegados, sombras abissais e sentinelas astrais) integráveis ao *Provão Quimérico* e futuros Gateways.
+- [ ] **Integração com Tensura & Quimera:** EP nativo, habilidades equipáveis para mimetismo/predação, drops exclusivos e entradas dedicadas no *Compêndio de Aliran* (Patchouli).
+
+---
+
+## Fase 10 (Futura) — Proposta de Skill: Barreira Física (`Physical Barrier` / *Égide Cinética*) *(Planejada)*
+**Objetivo:** Introduzir uma linha de barreira focada em **combate corpo a corpo, impacto cinético e colisão física real**, criando uma identidade própria e complementar à **`Ranged Barrier`** nativa do Tensura (sem duplicá-la ou substituí-la).
+
+- [ ] **Diferenciação clara em relação à `Ranged Barrier` do Tensura:**
+  - *`Ranged Barrier` (Tensura nativo):* foco defensivo em bloquear/mitigar **projéteis e ataques à distância/mágicos** ao redor do usuário.
+  - *`Barreira Física` (Addon):* foco em **força cinética, golpes corpo a corpo, repulsão e obstrução física no espaço** — ignora/não substitui defesa contra magia pura, permitindo uso complementar sem sobreposição.
+- [ ] **Conceito Mecânico (rascunho inicial para refinamento via `/grill-me`):**
+  - **Passiva Toggle (*Escudo Cinético*):** reserva própria de integridade (sustentada por Aura/AP) que absorve exclusivamente **dano corpo a corpo, impacto de queda, investidas e knockback**, regenerando fora de combate ou ao aparar golpes.
+  - **Modo 1 — *Muralha Tangível / Cúpula Física*:** materializa uma barreira física sólida/colidível no terreno (com durabilidade própria e efeito visual 3D) que bloqueia fisicamente o avanço e investidas de mobs, diferente de uma aura passiva de redução de dano.
+  - **Modo 2 — *Aparar Cinético (Parry)*:** janela curta de bloqueio ativo que anula um golpe corpo a corpo, repele/atordoa o atacante e converte parte do impacto absorvido em onda de choque ou Aura.
+  - **Modo 3 — *Ruptura Cinética* (ao dominar):** estilhaça a carga restante da barreira em um pulso radial físico que afasta inimigos cercados.
+- [ ] **Integração & Balanceamento:** custos em **AP (Aura)** em vez de apenas MP, possível progressão `Extra -> Unique` (ou sinergia com `Multilayer Barrier` do Tensura e `Construto de Magicule`), totalmente configurável em `AliAddonConfig` e documentada no *Compêndio de Aliran*.
 
 ---
 
@@ -182,3 +214,4 @@ Este documento mantém o planejamento vivo do mod **Aliran Tensura Additions** (
 - **Compatibilidade opcional:** `Gateways to Eternity`, `Tensura: Not Enough Bosses`, `Tensura: Unique Monsters`, `Tensura Skill Wiki` e `Patchouli` devem permanecer dependências opcionais sem causar crash quando ausentes.
 - **Configurabilidade:** novos valores de balanceamento, custos, cooldowns e toggles devem ser expostos em `AliAddonConfig` com traduções EN-US e PT-BR.
 - **Localização completa:** todo texto voltado ao jogador (skills, comandos, conquistas, wiki e config) deve ser entregue em `en_us.json` e `pt_br.json`.
+- **Compilação apenas quando finalizar a etapa:** toda versao precisa ser ajustada antes de compilar, compilar apenas quando permitido

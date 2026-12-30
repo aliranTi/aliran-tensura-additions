@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:slime",
+    "minecraft:allay",
+    "minecraft:vex",
+    "minecraft:evoker",
+    "minecraft:witch",
+    {"id": "tensura:slime", "required": false},
+    {"id": "tensura:metal_slime", "required": false},
+    {"id": "tensura:supermassive_slime", "required": false},
+    {"id": "tensura:elemental_colossus", "required": false},
+    {"id": "tensura:ifrit", "required": false},
+    {"id": "tensura:sylphide", "required": false},
+    {"id": "tensura:undine", "required": false},
+    {"id": "tensura:salamander", "required": false},
+    {"id": "tensura:war_gnome", "required": false}
+  ]
+}

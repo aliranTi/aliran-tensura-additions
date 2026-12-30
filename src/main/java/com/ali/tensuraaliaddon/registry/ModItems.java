@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.registry;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericBladeItem;
 import com.ali.tensuraaliaddon.item.ChimericCarapaceItem;
 import com.ali.tensuraaliaddon.item.ChimericClawItem;
@@ -132,6 +133,16 @@ public final class ModItems {
             new Item.Properties().rarity(Rarity.UNCOMMON)
     );
 
+    public static final DeferredItem<Item> CHIMERIC_MARROW = ITEMS.registerSimpleItem(
+            "chimeric_marrow",
+            new Item.Properties().rarity(Rarity.UNCOMMON)
+    );
+
+    public static final DeferredItem<ChimeraCoreItem> CHIMERA_CORE = ITEMS.register(
+            "chimera_core",
+            ChimeraCoreItem::new
+    );
+
     // Spiritual Chimera Symbiotic Armament items (manifested solely via Chimeric Armament intrinsic skill)
     public static final DeferredItem<ChimericBladeItem> CHIMERIC_BLADE = ITEMS.register(
             "chimeric_blade",
@@ -184,7 +195,9 @@ public final class ModItems {
                         output.accept(RAW_MAGICULE_CRYSTAL.get());
                         output.accept(UMBRAL_SHARD.get());
                         output.accept(ARTIFICE_CORE.get());
+                        output.accept(CHIMERIC_MARROW.get());
                         output.accept(GATEWAY_HEART.get());
+                        output.accept(CHIMERA_CORE.get());
                     })
                     .build()
     );

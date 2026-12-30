@@ -60,6 +60,8 @@ public class ChimeraGenomeScreen extends Screen {
 
     private static final int EVOLVE_BTN_W = 114;
     private static final int EVOLVE_BTN_H = 10;
+    private static final int VISUAL_BTN_W = 42;
+    private static final int VISUAL_BTN_H = 14;
 
     // Tab 2 (Mimicry Manager) layout constants
     private static final int MIMIC_ACTIVE_Y_OFF = 64;
@@ -181,16 +183,19 @@ public class ChimeraGenomeScreen extends Screen {
         g.fill(leftPos, topPos, leftPos + WIN_W, topPos + WIN_H, COL_BG);
         drawBorder(g, leftPos + 2, topPos + 2, WIN_W - 4, WIN_H - 4, COL_BORDER_INNER);
 
-        renderHeader(g, stage);
+        List<Component> hoveredTooltip = renderHeader(g, stage, mouseX, mouseY);
         renderTabs(g, mouseX, mouseY);
 
-        List<Component> hoveredTooltip = null;
+        List<Component> tabTooltip;
         if (activeTab == 0) {
-            hoveredTooltip = renderGenomeTab(g, stage, mouseX, mouseY);
+            tabTooltip = renderGenomeTab(g, stage, mouseX, mouseY);
         } else if (activeTab == 1) {
-            hoveredTooltip = renderMobilityAndActiveTab(g, stage, mouseX, mouseY);
+            tabTooltip = renderMobilityAndActiveTab(g, stage, mouseX, mouseY);
         } else {
-            hoveredTooltip = renderMimicryTab(g, stage, mouseX, mouseY);
+            tabTooltip = renderMimicryTab(g, stage, mouseX, mouseY);
+        }
+        if (tabTooltip != null && !tabTooltip.isEmpty()) {
+            hoveredTooltip = tabTooltip;
         }
 
         if (hoveredTooltip != null && !hoveredTooltip.isEmpty()) {
@@ -198,7 +203,15 @@ public class ChimeraGenomeScreen extends Screen {
         }
     }
 
-    private void renderHeader(GuiGraphics g, int stage) {
+    private int getCombatBadgeWidth() {
+        int combatTicks = ChimeraGenomeClientState.getCombatLockRemainingTicks();
+        Component badge = combatTicks > 0
+                ? Component.translatable("gui.tensura_ali_addon.chimera.combat_lock", Math.max(1, (combatTicks + 19) / 20))
+                : Component.translatable("gui.tensura_ali_addon.chimera.ready_swap");
+        return Math.min(64, this.font.width(badge) + 8);
+    }
+
+    private List<Component> renderHeader(GuiGraphics g, int stage, int mouseX, int mouseY) {
         int hx = leftPos + 6;
         int hy = topPos + 6;
         int hw = WIN_W - 12;
@@ -219,7 +232,7 @@ public class ChimeraGenomeScreen extends Screen {
                 ChimeraGenomeClientState.getWeaponKills(),
                 regenPct
         );
-        g.drawString(this.font, trimText(sub.getString(), 200), hx + 24, hy + 13, 0xFF9BB4CC, false);
+        g.drawString(this.font, trimText(sub.getString(), 162), hx + 24, hy + 13, 0xFF9BB4CC, false);
 
         // Live Combat Lock badge on top-right
         int combatTicks = ChimeraGenomeClientState.getCombatLockRemainingTicks();
@@ -236,11 +249,78 @@ public class ChimeraGenomeScreen extends Screen {
             badgeBg = 0xFF103126;
             badgeText = 0xFF7BE8A6;
         }
-        int bw = Math.min(76, this.font.width(badge) + 8);
+        int bw = getCombatBadgeWidth();
         int bx = hx + hw - bw - 4;
         g.fill(bx, hy + 5, bx + bw, hy + 19, badgeBg);
         drawBorder(g, bx, hy + 5, bw, 14, combatTicks > 0 ? 0xFFA62A34 : 0xFF287552);
         g.drawCenteredString(this.font, trimText(badge.getString(), bw - 4), bx + bw / 2, hy + 8, badgeText);
+
+        // 3D Exoskeleton Visual toggle button left of the Combat Lock badge
+        boolean visOn = ChimeraGenomeClientState.isOrnamentVisible();
+        int vx = bx - VISUAL_BTN_W - 3;
+        int vy = hy + 5;
+        boolean visHover = isInside(mouseX, mouseY, vx, vy, VISUAL_BTN_W, VISUAL_BTN_H);
+        int visBg = visOn ? (visHover ? 0xFF3E1B24 : 0xFF2B1218) : (visHover ? 0xFF233245 : 0xFF141E2B);
+        int visBorder = visOn ? COL_BORDER_ACTIVE : 0xFF4A5F75;
+        g.fill(vx, vy, vx + VISUAL_BTN_W, vy + VISUAL_BTN_H, visBg);
+        drawBorder(g, vx, vy, VISUAL_BTN_W, VISUAL_BTN_H, visBorder);
+        Component visLabel = Component.translatable(visOn
+                ? "gui.tensura_ali_addon.chimera.visual_on"
+                : "gui.tensura_ali_addon.chimera.visual_off");
+        g.drawCenteredString(this.font, trimText(visLabel.getString(), VISUAL_BTN_W - 4),
+                vx + VISUAL_BTN_W / 2, vy + 3, visOn ? COL_BONE : 0xFF8899AA);
+
+        if (visHover) {
+            return List.of(
+                    Component.translatable("gui.tensura_ali_addon.chimera.visual_tooltip_title").withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.tensura_ali_addon.chimera.visual_tooltip_desc").withStyle(ChatFormatting.GRAY)
+            );
+        }
+        if (isInside(mouseX, mouseY, hx, hy, hw, 24)) {
+            return buildMilestonesTooltip(stage);
+        }
+        return null;
+    }
+
+    private List<Component> buildMilestonesTooltip(int stage) {
+        boolean milestonesOn = !AliAddonConfig.SPEC.isLoaded() || AliAddonConfig.CHIMERA_MILESTONES_ENABLED.get();
+        int kills = ChimeraGenomeClientState.getWeaponKills();
+        int bosses = ChimeraGenomeClientState.getBossKills();
+        int traits = ChimeraGenomeClientState.getUnlockedTraitCount();
+        int mimics = ChimeraGenomeClientState.getMimickedSkillsCount();
+
+        int killSteps = ChimeraData.computeKillMilestoneCount(stage, kills);
+        int killCap = ChimeraData.getMilestoneKillCapForStage(stage);
+        double totalHp = ChimeraData.CHIMERA_BASE_HP + ChimeraData.computeTotalChimeraHpModifier(
+                stage, kills, milestonesOn,
+                ChimeraGenomeClientState.isRitualMutated(),
+                ChimeraGenomeClientState.getRitualStartingHpBonus(),
+                ChimeraGenomeClientState.isRitualEmpowered());
+        double shpBonus = milestonesOn ? ChimeraData.computeKillMilestoneShpBonus(stage, kills) : 0.0D;
+        int bossTier = milestonesOn ? ChimeraData.computeBossMilestoneTier(bosses) : 0;
+        int traitTier = milestonesOn ? ChimeraData.computeTraitMilestoneTier(traits) : 0;
+        int mimicTier = milestonesOn ? ChimeraData.computeMimicMilestoneTier(mimics) : 0;
+
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.title").withStyle(ChatFormatting.GOLD));
+        String capStr = killCap == Integer.MAX_VALUE ? "∞" : String.valueOf(killCap);
+        tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.kills",
+                kills, capStr, killSteps, (int) Math.round(totalHp), (int) Math.round(shpBonus + bossTier * 15.0D))
+                .withStyle(ChatFormatting.WHITE));
+        tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.bosses",
+                bosses, bossTier, bossTier * 2).withStyle(ChatFormatting.RED));
+        tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.traits",
+                traits, traitTier, traitTier * 5).withStyle(ChatFormatting.AQUA));
+        tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.mimics",
+                mimics, mimicTier, mimicTier * 5).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (ChimeraGenomeClientState.isRitualEmpowered()) {
+            tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.ritual_2x").withStyle(ChatFormatting.GOLD));
+        } else if (ChimeraGenomeClientState.isRitualMutated()) {
+            tip.add(Component.translatable("gui.tensura_ali_addon.chimera.milestones.ritual_mutated",
+                    (int) Math.round(ChimeraData.CHIMERA_BASE_HP + ChimeraGenomeClientState.getRitualStartingHpBonus()))
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+        return tip;
     }
 
     private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
@@ -798,6 +878,20 @@ public class ChimeraGenomeScreen extends Screen {
         }
         int mx = (int) mouseX;
         int my = (int) mouseY;
+
+        // Header 3D Visual toggle button
+        int headerX = leftPos + 6;
+        int headerY = topPos + 6;
+        int headerW = WIN_W - 12;
+        int badgeW = getCombatBadgeWidth();
+        int badgeX = headerX + headerW - badgeW - 4;
+        int visX = badgeX - VISUAL_BTN_W - 3;
+        int visY = headerY + 5;
+        if (isInside(mx, my, visX, visY, VISUAL_BTN_W, VISUAL_BTN_H)) {
+            ModNetwork.sendChimeraAction(ChimeraActionPayload.toggleOrnament());
+            playClick();
+            return true;
+        }
 
         // Tab switching (3 tabs)
         int ty = topPos + 33;

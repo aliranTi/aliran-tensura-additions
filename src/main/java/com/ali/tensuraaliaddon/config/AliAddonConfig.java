@@ -350,6 +350,8 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_STORAGE_SLOTS;
     public static final ModConfigSpec.IntValue CHIMERA_CHIMERIC_PREDATOR_STORAGE_MAX_STACK;
     public static final ModConfigSpec.DoubleValue CHIMERA_CHIMERIC_PREDATOR_SHIFTING_DISCOUNT;
+    public static final ModConfigSpec.BooleanValue CHIMERA_MILESTONES_ENABLED;
+    public static final ModConfigSpec.BooleanValue CHIMERA_RENDER_ORNAMENT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -1693,6 +1695,14 @@ public final class AliAddonConfig {
         CHIMERA_CHIMERIC_PREDATOR_SHIFTING_DISCOUNT = builder
                 .comment("Passive MP cost discount on Shifting Flesh granted while possessing Chimeric Predator (0.20 = -20%).")
                 .defineInRange("chimericPredatorShiftingDiscount", 0.20D, 0.0D, 0.75D);
+
+        CHIMERA_MILESTONES_ENABLED = builder
+                .comment("Enable Spiritual Chimera racial milestones (continuous 25-kill HP/SHP curve + Boss, Trait, and Mimicry milestones).")
+                .define("chimeraMilestonesEnabled", true);
+
+        CHIMERA_RENDER_ORNAMENT = builder
+                .comment("Render the Spiritual Chimera 3D bone exoskeleton & dynamic wings ornament (GeckoLib).")
+                .define("renderChimeraOrnament", true);
 
         builder.pop();
 

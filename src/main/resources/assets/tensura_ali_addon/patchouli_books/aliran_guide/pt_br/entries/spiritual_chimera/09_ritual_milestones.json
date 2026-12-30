@@ -1,0 +1,39 @@
+{
+  "name": "Ritual e Metas",
+  "icon": "tensura_ali_addon:chimera_core",
+  "category": "tensura_ali_addon:spiritual_chimera",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Provão Quimérico",
+      "text": "O $(crimson)Provão Quimérico$(r) é um Gateway de 4 ondas predatórias que dropa $(gold)Medula Quimérica$(r) (também drop bônus em Horda de Criaturas e Ninho Venenoso).$(br2)Ideal para farmar Medula, carregar o $(b)Núcleo Quimérico$(r) e absorver traços."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:chimera_core",
+      "title": "Núcleo Quimérico",
+      "text": "Crafte $(gold)(0/5)$(r) com $(b)1 Coração de Portal + 4 Medulas + 4 Ossos$(r). Abata 1 criatura de cada domínio: $(teal)Céus, Profundezas, Submundo, Sombras e Espiritual$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Efeitos do Ritual",
+      "text": "Segure botão direito com $(gold)5/5 domínios$(r):$(br2)$(li)$(teal)Não-Quimera:$(r) Muta em Quimera Menor preservando o HP anterior (até $(b)40 HP$(r)).$(li)$(gold)Quimera de Reencarnação (1x):$(r) Ativa $(crimson)2x HP$(r) permanente!$(li)$(b)Núcleos extras:$(r) +1 em traços bloqueados e +10 abates."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Curva Sem Saltos",
+      "text": "Todos os 7 estágios têm base $(b)8 HP$(r) ($(gold)0 salto$(r) ao evoluir). A vida sobe a cada $(teal)25 abates$(r) (teto por Estágio):$(br2)$(li)Est. 1 (75): $(b)32 HP$(r)$(li)Est. 2 (250): $(b)116 HP$(r)$(li)Est. 3 (650): $(b)372 HP$(r)$(li)Est. 4 (1500): $(b)984 HP$(r)$(li)Est. 5 (1525+): $(gold)1.000+ HP$(r) (sem teto!)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Metas da Raça",
+      "text": "Metas complementares escalam automaticamente:$(br2)$(li)$(crimson)Chefes (1/3/5/10/20):$(r) +15 SHP, +0,5 Tenacidade e +2% Dano por marco.$(li)$(teal)Traços (4/8/12/16):$(r) +5% Max MP/AP e +0,05 KB Res.$(li)$(gold)Mimetizações (5/15/30/50):$(r) +5s na duração mimetizada."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Exoesqueleto 3D",
+      "text": "Conforme evolui, um $(b)exoesqueleto ósseo 3D$(r) surge: coluna (Est. 1–2), costelas curvas (Est. 3+), esporas dorsais (Est. 4–5) e $(crimson)asas 3D$(r) quando $(teal)Membrana Alada$(r) está ON.$(br2)Alterne a visibilidade no $(gold)Shift + R$(r) ou Config."
+    }
+  ]
+}

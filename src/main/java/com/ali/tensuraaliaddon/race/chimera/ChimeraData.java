@@ -50,8 +50,34 @@ public final class ChimeraData {
             Codec.INT.optionalFieldOf("mimicked_skills_count", 0).forGetter(ChimeraData::getMimickedSkillsCount),
             Codec.LONG.optionalFieldOf("overclock_until_tick", 0L).forGetter(ChimeraData::getOverclockUntilTick),
             Codec.LONG.optionalFieldOf("feast_overclock_until_tick", 0L).forGetter(ChimeraData::getFeastOverclockUntilTick),
-            Codec.LONG.optionalFieldOf("racial_active_cd_until_tick", 0L).forGetter(ChimeraData::getRacialActiveCooldownUntilTick)
+            Codec.LONG.optionalFieldOf("racial_active_cd_until_tick", 0L).forGetter(ChimeraData::getRacialActiveCooldownUntilTick),
+            RitualAndVisualState.CODEC.optionalFieldOf("ritual_state", RitualAndVisualState.DEFAULT)
+                    .forGetter(ChimeraData::toRitualAndVisualState)
     ).apply(instance, ChimeraData::fromCodec));
+
+    private record RitualAndVisualState(
+            boolean ritualMutated,
+            double ritualStartingHpBonus,
+            boolean ritualEmpowered,
+            boolean ornamentVisible,
+            int announcedKillMilestone,
+            int announcedBossTier,
+            int announcedTraitTier,
+            int announcedMimicTier
+    ) {
+        static final RitualAndVisualState DEFAULT = new RitualAndVisualState(false, 0.0D, false, true, 0, 0, 0, 0);
+
+        static final Codec<RitualAndVisualState> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.BOOL.optionalFieldOf("ritual_mutated", false).forGetter(RitualAndVisualState::ritualMutated),
+                Codec.DOUBLE.optionalFieldOf("ritual_starting_hp_bonus", 0.0D).forGetter(RitualAndVisualState::ritualStartingHpBonus),
+                Codec.BOOL.optionalFieldOf("ritual_empowered", false).forGetter(RitualAndVisualState::ritualEmpowered),
+                Codec.BOOL.optionalFieldOf("ornament_visible", true).forGetter(RitualAndVisualState::ornamentVisible),
+                Codec.INT.optionalFieldOf("announced_kill_milestone", 0).forGetter(RitualAndVisualState::announcedKillMilestone),
+                Codec.INT.optionalFieldOf("announced_boss_tier", 0).forGetter(RitualAndVisualState::announcedBossTier),
+                Codec.INT.optionalFieldOf("announced_trait_tier", 0).forGetter(RitualAndVisualState::announcedTraitTier),
+                Codec.INT.optionalFieldOf("announced_mimic_tier", 0).forGetter(RitualAndVisualState::announcedMimicTier)
+        ).apply(inst, RitualAndVisualState::new));
+    }
 
     private final Map<String, Integer> absorptionProgress = new LinkedHashMap<>();
     private final Set<String> unlockedTraits = new LinkedHashSet<>();
@@ -67,8 +93,29 @@ public final class ChimeraData {
     private long overclockUntilTick;
     private long feastOverclockUntilTick;
     private long racialActiveCooldownUntilTick;
+    private boolean ritualMutated;
+    private double ritualStartingHpBonus;
+    private boolean ritualEmpowered;
+    private boolean ornamentVisible = true;
+    private int announcedKillMilestone;
+    private int announcedBossTier;
+    private int announcedTraitTier;
+    private int announcedMimicTier;
 
     public ChimeraData() {
+    }
+
+    private RitualAndVisualState toRitualAndVisualState() {
+        return new RitualAndVisualState(
+                ritualMutated,
+                ritualStartingHpBonus,
+                ritualEmpowered,
+                ornamentVisible,
+                announcedKillMilestone,
+                announcedBossTier,
+                announcedTraitTier,
+                announcedMimicTier
+        );
     }
 
     private static ChimeraData fromCodec(
@@ -86,7 +133,8 @@ public final class ChimeraData {
             int mimickedSkillsCount,
             long overclockUntilTick,
             long feastOverclockUntilTick,
-            long racialActiveCdUntilTick
+            long racialActiveCdUntilTick,
+            RitualAndVisualState ritualState
     ) {
         ChimeraData data = new ChimeraData();
         if (progress != null) {
@@ -143,6 +191,15 @@ public final class ChimeraData {
         data.overclockUntilTick = Math.max(0L, overclockUntilTick);
         data.feastOverclockUntilTick = Math.max(0L, feastOverclockUntilTick);
         data.racialActiveCooldownUntilTick = Math.max(0L, racialActiveCdUntilTick);
+        RitualAndVisualState rs = ritualState != null ? ritualState : RitualAndVisualState.DEFAULT;
+        data.ritualMutated = rs.ritualMutated();
+        data.ritualStartingHpBonus = Math.max(0.0D, Math.min(32.0D, rs.ritualStartingHpBonus()));
+        data.ritualEmpowered = rs.ritualEmpowered() && !data.ritualMutated;
+        data.ornamentVisible = rs.ornamentVisible();
+        data.announcedKillMilestone = Math.max(0, rs.announcedKillMilestone());
+        data.announcedBossTier = Math.max(0, rs.announcedBossTier());
+        data.announcedTraitTier = Math.max(0, rs.announcedTraitTier());
+        data.announcedMimicTier = Math.max(0, rs.announcedMimicTier());
         return data;
     }
 
@@ -162,7 +219,8 @@ public final class ChimeraData {
                 this.mimickedSkillsCount,
                 this.overclockUntilTick,
                 this.feastOverclockUntilTick,
-                this.racialActiveCooldownUntilTick
+                this.racialActiveCooldownUntilTick,
+                this.toRitualAndVisualState()
         );
     }
 
@@ -736,5 +794,248 @@ public final class ChimeraData {
 
     public boolean isRacialActiveOnCooldown(long gameTime) {
         return gameTime < racialActiveCooldownUntilTick;
+    }
+
+    // ==================== Continuous Zero-Jump HP Curve, Milestones & Ritual State ====================
+
+    public static final double CHIMERA_BASE_HP = 8.0D;
+    public static final double RITUAL_MUTATION_MAX_START_HP = 40.0D;
+    public static final int KILLS_PER_MILESTONE = 25;
+
+    public boolean isRitualMutated() {
+        return ritualMutated;
+    }
+
+    public double getRitualStartingHpBonus() {
+        return ritualStartingHpBonus;
+    }
+
+    public boolean isRitualEmpowered() {
+        return ritualEmpowered && !ritualMutated;
+    }
+
+    /**
+     * Marks a non-Chimera player who mutated into Lesser Chimera via the Chimera Core Ritual,
+     * preserving their previous race's Max HP up to 40 HP (never eligible for the 2x Reincarnation bonus).
+     */
+    public void applyRitualMutation(double previousMaxHp) {
+        this.ritualMutated = true;
+        this.ritualEmpowered = false;
+        this.ritualStartingHpBonus = computeRitualStartingHpBonus(previousMaxHp);
+    }
+
+    /**
+     * Activates the 1x permanent 2x HP Ritual Empowerment for Reincarnation-origin Chimeras only.
+     * Returns true if newly activated, false if already empowered or if mutated via Ritual.
+     */
+    public boolean tryApplyRitualEmpowerment() {
+        if (this.ritualMutated || this.ritualEmpowered) {
+            return false;
+        }
+        this.ritualEmpowered = true;
+        return true;
+    }
+
+    public boolean isOrnamentVisible() {
+        return ornamentVisible;
+    }
+
+    public void setOrnamentVisible(boolean visible) {
+        this.ornamentVisible = visible;
+    }
+
+    public boolean toggleOrnamentVisible() {
+        this.ornamentVisible = !this.ornamentVisible;
+        return this.ornamentVisible;
+    }
+
+    public int getAnnouncedKillMilestone() {
+        return announcedKillMilestone;
+    }
+
+    public void setAnnouncedKillMilestone(int milestone) {
+        this.announcedKillMilestone = Math.max(0, milestone);
+    }
+
+    public int getAnnouncedBossTier() {
+        return announcedBossTier;
+    }
+
+    public void setAnnouncedBossTier(int tier) {
+        this.announcedBossTier = Math.max(0, tier);
+    }
+
+    public int getAnnouncedTraitTier() {
+        return announcedTraitTier;
+    }
+
+    public void setAnnouncedTraitTier(int tier) {
+        this.announcedTraitTier = Math.max(0, tier);
+    }
+
+    public int getAnnouncedMimicTier() {
+        return announcedMimicTier;
+    }
+
+    public void setAnnouncedMimicTier(int tier) {
+        this.announcedMimicTier = Math.max(0, tier);
+    }
+
+    /**
+     * Starting HP bonus above 8 HP for a non-Chimera player mutating via Chimera Core (capped at 40 HP total -> +32 bonus).
+     */
+    public static double computeRitualStartingHpBonus(double previousMaxHp) {
+        double clampedTarget = Math.max(CHIMERA_BASE_HP, Math.min(RITUAL_MUTATION_MAX_START_HP, previousMaxHp));
+        return Math.max(0.0D, Math.round((clampedTarget - CHIMERA_BASE_HP) * 2.0D) / 2.0D);
+    }
+
+    /**
+     * Kill milestone caps aligned with Chimera evolution kill gates (zero jump upon evolving):
+     * Stage 1: 75 | Stage 2: 250 | Stage 3: 650 | Stage 4: 1500 | Stage 5: uncapped.
+     */
+    public static int getMilestoneKillCapForStage(int stage) {
+        return switch (Math.max(1, Math.min(5, stage))) {
+            case 1 -> 75;
+            case 2 -> 250;
+            case 3 -> 650;
+            case 4 -> 1500;
+            default -> Integer.MAX_VALUE;
+        };
+    }
+
+    public static int computeEffectiveMilestoneKills(int stage, int weaponKills) {
+        return Math.min(Math.max(0, weaponKills), getMilestoneKillCapForStage(stage));
+    }
+
+    public static int computeKillMilestoneCount(int stage, int weaponKills) {
+        return computeEffectiveMilestoneKills(stage, weaponKills) / KILLS_PER_MILESTONE;
+    }
+
+    /**
+     * Smooth zero-jump continuous HP bonus above the uniform 8 HP Chimera racial base:
+     * - Steps 1..3   (kills 25..75,   Stage 1): +8 HP/step  ->  8 ->  32 HP
+     * - Steps 4..10  (kills 100..250, Stage 2): +12 HP/step -> 32 -> 116 HP
+     * - Steps 11..26 (kills 275..650, Stage 3): +16 HP/step -> 116 -> 372 HP
+     * - Steps 27..60 (kills 675..1500,Stage 4): +18 HP/step -> 372 -> 984 HP
+     * - Steps 61..80 (kills 1525..2000,Stg 5):  +16 HP/step -> 1,000 HP at 1,525 kills; 1,304 HP at 2,000 kills
+     * - Steps > 80   (kills > 2000,   Stg 5 ∞): gentle logarithmic diminishing tail with no hard cap.
+     */
+    public static double computeKillMilestoneHpBonus(int stage, int weaponKills) {
+        int steps = computeKillMilestoneCount(stage, weaponKills);
+        if (steps <= 0) {
+            return 0.0D;
+        }
+        double bonus = 0.0D;
+        int s1 = Math.min(steps, 3);
+        bonus += s1 * 8.0D;
+        if (steps > 3) {
+            int s2 = Math.min(steps - 3, 7);
+            bonus += s2 * 12.0D;
+        }
+        if (steps > 10) {
+            int s3 = Math.min(steps - 10, 16);
+            bonus += s3 * 16.0D;
+        }
+        if (steps > 26) {
+            int s4 = Math.min(steps - 26, 34);
+            bonus += s4 * 18.0D;
+        }
+        if (steps > 60) {
+            int s5 = Math.min(steps - 60, 20);
+            bonus += s5 * 16.0D;
+        }
+        if (steps > 80) {
+            double extraKills = (steps - 80) * (double) KILLS_PER_MILESTONE;
+            bonus += Math.floor(220.0D * Math.log1p(extraKills / 600.0D));
+        }
+        return bonus;
+    }
+
+    /**
+     * Smooth zero-jump continuous SHP bonus from 25-kill milestones matching the HP curve.
+     */
+    public static double computeKillMilestoneShpBonus(int stage, int weaponKills) {
+        int steps = computeKillMilestoneCount(stage, weaponKills);
+        if (steps <= 0) {
+            return 0.0D;
+        }
+        double bonus = 0.0D;
+        bonus += Math.min(steps, 3) * 10.0D;
+        if (steps > 3) {
+            bonus += Math.min(steps - 3, 7) * 15.0D;
+        }
+        if (steps > 10) {
+            bonus += Math.min(steps - 10, 16) * 20.0D;
+        }
+        if (steps > 26) {
+            bonus += Math.min(steps - 26, 54) * 25.0D;
+        }
+        if (steps > 80) {
+            double extraKills = (steps - 80) * (double) KILLS_PER_MILESTONE;
+            bonus += Math.floor(300.0D * Math.log1p(extraKills / 600.0D));
+        }
+        return bonus;
+    }
+
+    /**
+     * Total additive MAX_HEALTH modifier above the uniform 8 HP Chimera base:
+     * - Reincarnation-origin with Ritual Empowerment (2x): 8 + 2 * milestoneHp  (total = 2 * (8 + milestoneHp))
+     * - Ritual-mutated player: milestoneHp + ritualStartingHpBonus (up to +32 -> 40 HP start, never 2x)
+     * - Standard Chimera: milestoneHp
+     */
+    public static double computeTotalChimeraHpModifier(
+            int stage,
+            int weaponKills,
+            boolean milestonesEnabled,
+            boolean ritualMutated,
+            double ritualStartingHpBonus,
+            boolean ritualEmpowered
+    ) {
+        double milestoneHp = milestonesEnabled ? computeKillMilestoneHpBonus(stage, weaponKills) : 0.0D;
+        if (ritualEmpowered && !ritualMutated) {
+            return CHIMERA_BASE_HP + (2.0D * milestoneHp);
+        }
+        if (ritualMutated) {
+            return milestoneHp + Math.max(0.0D, Math.min(32.0D, ritualStartingHpBonus));
+        }
+        return milestoneHp;
+    }
+
+    /**
+     * Boss kills milestone tier (0..5) at 1 / 3 / 5 / 10 / 20 bosses slain.
+     */
+    public static int computeBossMilestoneTier(int bossKills) {
+        if (bossKills >= 20) return 5;
+        if (bossKills >= 10) return 4;
+        if (bossKills >= 5) return 3;
+        if (bossKills >= 3) return 2;
+        if (bossKills >= 1) return 1;
+        return 0;
+    }
+
+    /**
+     * Absorbed trait milestone tier (0..4) at 4 / 8 / 12 / 16 unlocked traits.
+     */
+    public static int computeTraitMilestoneTier(int unlockedTraits) {
+        if (unlockedTraits >= 16) return 4;
+        if (unlockedTraits >= 12) return 3;
+        if (unlockedTraits >= 8) return 2;
+        if (unlockedTraits >= 4) return 1;
+        return 0;
+    }
+
+    /**
+     * Mimicked skills milestone tier (0..4) at 5 / 15 / 30 / 50 mimicked skills (+5s duration per tier).
+     */
+    public static int computeMimicMilestoneTier(int mimickedCount) {
+        if (mimickedCount >= 50) return 4;
+        if (mimickedCount >= 30) return 3;
+        if (mimickedCount >= 15) return 2;
+        if (mimickedCount >= 5) return 1;
+        return 0;
+    }
+
+    public static int computeMimicMilestoneBonusSeconds(int mimickedCount, boolean milestonesEnabled) {
+        return milestonesEnabled ? computeMimicMilestoneTier(mimickedCount) * 5 : 0;
     }
 }

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.chimera_ornament.idle": {
+      "loop": true,
+      "animation_length": 3.0,
+      "bones": {
+        "ribcage_ribs": {
+          "scale": {
+            "0.0": [1.0, 1.0, 1.0],
+            "1.5": [1.025, 1.015, 1.025],
+            "3.0": [1.0, 1.0, 1.0]
+          }
+        },
+        "shoulder_spurs": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "1.5": [3, 0, 0],
+            "3.0": [0, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}
