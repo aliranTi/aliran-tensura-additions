@@ -275,13 +275,15 @@ class ChimeraLogicTest {
         assertEquals(0.5D, ChimericArmamentHelper.computeBladePhysicalResistDegradation(3), 1.0e-6D);
         assertEquals(1.5D, ChimericArmamentHelper.computeBladePhysicalResistDegradation(5), 1.0e-6D);
 
-        // Living Carapace piece-specific Tensura attributes
+        // Living Carapace piece-specific Tensura attributes (barriers replaced with non-overlay defenses)
         assertEquals(20.0D, ChimericArmamentHelper.computeCarapaceHelmetShp(1, 1), 1.0e-6D);
         assertEquals(120.0D, ChimericArmamentHelper.computeCarapaceHelmetShp(5, 5), 1.0e-6D);
-        assertEquals(1.0D, ChimericArmamentHelper.computeCarapaceHelmetMagicBarrier(1, 1), 1.0e-6D);
-        assertEquals(5.0D, ChimericArmamentHelper.computeCarapaceHelmetMagicBarrier(5, 5), 1.0e-6D);
-        assertEquals(1.5D, ChimericArmamentHelper.computeCarapaceChestPhysicalBarrier(1, 1), 1.0e-6D);
-        assertEquals(7.0D, ChimericArmamentHelper.computeCarapaceChestPhysicalBarrier(5, 5), 1.0e-6D);
+        assertEquals(0.5D, ChimericArmamentHelper.computeCarapaceHelmetMagicResist(1, 1), 1.0e-6D);
+        assertEquals(2.5D, ChimericArmamentHelper.computeCarapaceHelmetMagicResist(5, 5), 1.0e-6D);
+        assertEquals(0.06D, ChimericArmamentHelper.computeCarapaceChestMaxHealthBonus(1, 1), 1.0e-6D);
+        assertEquals(0.18D, ChimericArmamentHelper.computeCarapaceChestMaxHealthBonus(5, 5), 1.0e-6D);
+        assertEquals(0.5D, ChimericArmamentHelper.computeCarapaceChestShpRegen(1, 1), 1.0e-6D);
+        assertEquals(2.5D, ChimericArmamentHelper.computeCarapaceChestShpRegen(5, 5), 1.0e-6D);
         assertEquals(0.03D, ChimericArmamentHelper.computeCarapaceLegsAuraBonus(1, 1), 1.0e-6D);
         assertEquals(0.12D, ChimericArmamentHelper.computeCarapaceLegsAuraBonus(5, 5), 1.0e-6D);
         assertEquals(0.02D, ChimericArmamentHelper.computeCarapaceLegsSpeedBonus(1, 1), 1.0e-6D);

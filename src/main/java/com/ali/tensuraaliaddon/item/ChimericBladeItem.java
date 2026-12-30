@@ -1,24 +1,36 @@
 package com.ali.tensuraaliaddon.item;
 
+import com.ali.tensuraaliaddon.client.geo.ChimericKatanaItemRenderer;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
+import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
- * Symbiotic Living Weapon manifested by Shifting Flesh (Mode 0).
+ * Symbiotic Living Katana ("Flesh Razor") manifested by Shifting Flesh (Mode 0).
  * Extends vanilla SwordItem (tagged #minecraft:swords and #c:tools/melee_weapon, with Better Combat katana preset)
- * so Minecraft, Tensura Battlewill/sword checks, and combat mods recognize it as a genuine melee weapon.
- * Evolves smoothly across 5 visual/name tiers as the Chimera racks up weaponKills (capped by stage),
- * scaling Attack Damage, Attack Speed, Predatory Siphon, real Durability, and native Tensura Item EP.
+ * and renders as an animated 3D organic GeckoLib weapon that visibly evolves across 5 Tiers
+ * while keeping a single iconic format name and a clean 32x32 GUI icon.
  */
-public class ChimericBladeItem extends SwordItem {
+public class ChimericBladeItem extends SwordItem implements GeoItem {
+    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.chimeric_katana.idle");
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+
     public ChimericBladeItem() {
         super(
                 Tiers.NETHERITE,
@@ -32,14 +44,38 @@ public class ChimericBladeItem extends SwordItem {
     }
 
     @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
+            private ChimericKatanaItemRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new ChimericKatanaItemRenderer();
+                }
+                return this.renderer;
+            }
+        });
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "katana_controller", 0, state -> state.setAndContinue(IDLE_ANIM)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    @Override
     public Component getName(ItemStack stack) {
-        int tier = ChimericArmamentHelper.getStoredTier(stack);
-        return Component.translatable("item.tensura_ali_addon.chimeric_blade.tier_" + tier);
+        return Component.translatable("item.tensura_ali_addon.chimeric_blade");
     }
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return ChimericArmamentHelper.getStoredTier(stack) >= 3;
+        return false;
     }
 
     @Override

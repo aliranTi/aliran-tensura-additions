@@ -187,12 +187,16 @@ public final class ChimericArmamentHelper {
         return Math.round(20.0D + computeCarapaceProgress(stage, effectiveTier) * 100.0D);
     }
 
-    public static double computeCarapaceHelmetMagicBarrier(int stage, int effectiveTier) {
-        return roundHalf(1.0D + computeCarapaceProgress(stage, effectiveTier) * 4.0D);
+    public static double computeCarapaceHelmetMagicResist(int stage, int effectiveTier) {
+        return roundHalf(0.5D + computeCarapaceProgress(stage, effectiveTier) * 2.0D);
     }
 
-    public static double computeCarapaceChestPhysicalBarrier(int stage, int effectiveTier) {
-        return roundHalf(1.5D + computeCarapaceProgress(stage, effectiveTier) * 5.5D);
+    public static double computeCarapaceChestMaxHealthBonus(int stage, int effectiveTier) {
+        return Math.round((0.06D + computeCarapaceProgress(stage, effectiveTier) * 0.12D) * 100.0D) / 100.0D;
+    }
+
+    public static double computeCarapaceChestShpRegen(int stage, int effectiveTier) {
+        return roundHalf(0.5D + computeCarapaceProgress(stage, effectiveTier) * 2.0D);
     }
 
     public static double computeCarapaceLegsAuraBonus(int stage, int effectiveTier) {
@@ -344,6 +348,17 @@ public final class ChimericArmamentHelper {
                 || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                 .modifiers().stream()
                 .anyMatch(e -> Item.BASE_ATTACK_DAMAGE_ID.equals(e.modifier().id()));
+        boolean hasUpdatedArmorAttrs = !isArmor
+                || (stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .modifiers().stream()
+                .noneMatch(e -> e.attribute().equals(TensuraAttributes.MAGIC_BARRIER)
+                        || e.attribute().equals(TensuraAttributes.PHYSICAL_BARRIER))
+                && (!(stack.getItem() instanceof ChimericCarapaceItem c)
+                || (c.getType() != ArmorItem.Type.HELMET && c.getType() != ArmorItem.Type.CHESTPLATE)
+                || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .modifiers().stream()
+                .anyMatch(e -> e.attribute().equals(TensuraAttributes.MAGIC_RESISTANCE)
+                        || e.attribute().equals(Attributes.MAX_HEALTH))));
 
         boolean unchanged = tag.hasUUID(TAG_OWNER)
                 && ownerUuid.equals(tag.getUUID(TAG_OWNER))
@@ -354,6 +369,7 @@ public final class ChimericArmamentHelper {
                 && hasNativeEp
                 && hasDurability
                 && hasBaseWeaponIds
+                && hasUpdatedArmorAttrs
                 && stack.has(DataComponents.ATTRIBUTE_MODIFIERS);
         if (unchanged) {
             return;
@@ -451,13 +467,18 @@ public final class ChimericArmamentHelper {
                     builder.add(TensuraAttributes.MAX_SPIRITUAL_HEALTH,
                             new AttributeModifier(rl("chimeric_carapace_shp"), computeCarapaceHelmetShp(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
                             slotGroup);
-                    builder.add(TensuraAttributes.MAGIC_BARRIER,
-                            new AttributeModifier(rl("chimeric_carapace_mbarrier"), computeCarapaceHelmetMagicBarrier(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                    builder.add(TensuraAttributes.MAGIC_RESISTANCE,
+                            new AttributeModifier(rl("chimeric_carapace_mres"), computeCarapaceHelmetMagicResist(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
                             slotGroup);
                 }
-                case CHESTPLATE -> builder.add(TensuraAttributes.PHYSICAL_BARRIER,
-                        new AttributeModifier(rl("chimeric_carapace_pbarrier"), computeCarapaceChestPhysicalBarrier(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
-                        slotGroup);
+                case CHESTPLATE -> {
+                    builder.add(Attributes.MAX_HEALTH,
+                            new AttributeModifier(rl("chimeric_carapace_hp"), computeCarapaceChestMaxHealthBonus(clampedStage, tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+                            slotGroup);
+                    builder.add(TensuraAttributes.SPIRITUAL_HEALTH_REGENERATION,
+                            new AttributeModifier(rl("chimeric_carapace_shpregen"), computeCarapaceChestShpRegen(clampedStage, tier), AttributeModifier.Operation.ADD_VALUE),
+                            slotGroup);
+                }
                 case LEGGINGS -> {
                     builder.add(TensuraAttributes.MAX_AURA,
                             new AttributeModifier(rl("chimeric_carapace_aura"), computeCarapaceLegsAuraBonus(clampedStage, tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE),

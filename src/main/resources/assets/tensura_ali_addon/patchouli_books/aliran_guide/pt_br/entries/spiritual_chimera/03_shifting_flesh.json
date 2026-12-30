@@ -34,7 +34,7 @@
     {
       "type": "patchouli:text",
       "title": "Peças da Carapaça",
-      "text": "$(gold)Coroa:$(r) +20..120 SHP e +1..5 Barreira Mágica.$(br2)$(crimson)Peitoral:$(r) +1.5..7 Barreira Física e KB Res.$(br2)$(teal)Calças:$(r) +3..12% Max Aura e +2..8% Vel.$(br2)$(b)Botas:$(r) +2..8% Esquiva Melee e +1.5..5 Queda Segura."
+      "text": "$(gold)Coroa:$(r) +20..120 SHP Máx. e +0.5..2.5 Resist. Mágica.$(br2)$(crimson)Peitoral:$(r) +6..18% Vida Máx., +0.5..2.5 Regen SHP e KB Res.$(br2)$(teal)Calças:$(r) +3..12% Max Aura e +2..8% Vel.$(br2)$(b)Botas:$(r) +2..8% Esquiva Melee e +1.5..5 Queda Segura."
     },
     {
       "type": "patchouli:spotlight",

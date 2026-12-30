@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.4.1", props.getProperty("mod_version"));
+        assertEquals("2.0.5", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("20"), "mod_description should reflect 20 gateways");
 

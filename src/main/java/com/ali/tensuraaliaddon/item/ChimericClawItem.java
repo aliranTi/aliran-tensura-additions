@@ -64,7 +64,7 @@ public class ChimericClawItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return ChimericArmamentHelper.getStoredTier(stack) >= 4;
+        return false;
     }
 
     @Override

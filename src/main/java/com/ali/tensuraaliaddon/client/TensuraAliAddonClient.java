@@ -1,6 +1,8 @@
 package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.client.geo.CarapaceAnimClientState;
+import com.ali.tensuraaliaddon.client.geo.KatanaAnimClientState;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.compat.TensuraSkillWikiCompat;
 import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
@@ -96,6 +98,8 @@ public final class TensuraAliAddonClient {
         }
         HudStatusClientState.tickDown();
         ChimeraGenomeClientState.tickDown();
+        CarapaceAnimClientState.tickClientLevel(mc.level);
+        KatanaAnimClientState.tickLocalPlayer(mc.player);
 
         // Client mid-air Jump rising-edge trigger for Spiritual Chimera Stages 2-3 native Elytra flight.
         // Requires wasOnGroundLastTick == false so the initial ground jump (which clears onGround() before Post tick)
@@ -133,6 +137,7 @@ public final class TensuraAliAddonClient {
         ConstructCoreClientState.remove(id);
         AstralHaloClientState.remove(id);
         ChimeraVisualClientState.remove(id);
+        CarapaceAnimClientState.remove(id);
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -144,6 +149,8 @@ public final class TensuraAliAddonClient {
         HudStatusClientState.clear();
         ChimeraGenomeClientState.clear();
         ChimeraVisualClientState.clear();
+        CarapaceAnimClientState.clear();
+        KatanaAnimClientState.clear();
         wasJumpingLastTick = false;
         wasOnGroundLastTick = true;
     }
@@ -155,6 +162,7 @@ public final class TensuraAliAddonClient {
                 playerRenderer.addLayer(new ConstructCoreRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new AstralHaloRenderLayer(playerRenderer));
                 playerRenderer.addLayer(new ChimeraOrnamentRenderLayer(playerRenderer));
+                playerRenderer.addLayer(new CarapaceRetractRenderLayer(playerRenderer));
             }
         }
     }

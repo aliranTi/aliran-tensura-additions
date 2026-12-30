@@ -1,5 +1,31 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.5 — 3D Living Carapace Armor, 3D Chimeric Claw & Animated 3D Flesh Razor (English — for CurseForge)
+
+### Added
+
+- **3D Living Carapace Armor (GeckoLib 4.7.5):** Full 4-piece 3D `GeoArmorRenderer` model (`chimeric_carapace.geo.json`, `128x128` seamless striated oxblood muscle & weathered ivory bone texture) structurally inspired by Tensura's *Body Armor* in organic flesh-and-bone — featuring an open-face crimson **M-crown with bone-tipped sideburns** and swept twin curved horns, sculpted pectoral shields, V-chevron abdominal ribs, 5-vertebrae dorsal spine, **pauldron-only arms** (leaving forearms bare for zero clipping with the 3D Claw), 3-tier overlapping outer bone hip-tassets, and raptor-claw boots.
+- **Cascading Equip & Unequip Armor Animations:** Equipping any Living Carapace piece (via *Shifting Flesh* or inventory) plays a `0.45s` 3-phase organic growth cascade (muscle -> bone plates -> horns/crests/claws) with subtle living breathing idle; unequipping triggers a `0.38s` reverse retraction ghost pass (`CarapaceRetractRenderLayer`) shrinking horns, plates, and muscle smoothly back into the player's body with zero inventory lag, visible in both singleplayer and multiplayer.
+- **3D Chimeric Claw (`neoforge:separate_transforms`):** Full forearm gauntlet 3D model (`chimeric_claw_3d.json`, `64x64`) with striated muscle sleeve, 3 ivory bone ribs, 3 swept razor dorsal fins, bone knuckle plate, and 3 long curved blood-tipped talons + thumb dewclaw in 1st/3rd person, while keeping a crisp `32x32` sprite in GUI/ground/fixed perspectives.
+- **3D Animated `Flesh Razor` (Living Katana, GeckoLib 4.7.5):** Hyper-organic 3D living katana (`chimeric_katana.geo.json`, `64x64`) with sinuous tendon-wrapped grip, sleek continuous razor bone edge, curved rib handguard, sweeping curved dorsal ribs, pulsing living guard heart, and emissive arterial veins that visibly evolve across **Tiers 1–5** (growing from Raw Flesh Razor into an extended Apex Odachi with molten crimson-gold fullbright veins at Tier 5), with a `0.40s` cascading organic sprout animation on draw, subtle heartbeat idle, and clean `32x32` GUI icon.
+- **Unified Format Naming:** Standardized the Living Katana to a single format name (`Flesh Razor` / `Navalha de Carne`) with Evolutionary Tier (`1/5`–`5/5`) displayed cleanly on the tooltip, paving the way for future multi-form weapons (`Bonebreaker`, `Spine Lance`, `Rib Reaper`, `Tendon Bow`).
+- **Clean Skin & Glint Polish:** Disabled enchantment glint on symbiotic Chimera gear (`Chimeric Claw`, `Flesh Razor`, and `Living Carapace` — `isFoil = false` regardless of Tier/enchantments, while keeping the charged shimmer on `Chimera Core`), and replaced `Living Carapace`'s visual-overlay `Magic/Physical Barrier` attributes with non-overlay defenses (`+0.5..2.5 Magic Resistance` on Crown, `+6..18% Max Health` and `+0.5..2.5 SHP Regeneration` on Cuirass).
+
+---
+
+## v2.0.5 — Armadura 3D Carapaça Viva, Garra 3D e Navalha de Carne 3D Animada (Português)
+
+### Adicionado
+
+- **Armadura 3D Carapaça Viva (GeckoLib 4.7.5):** modelo 3D completo de 4 peças via `GeoArmorRenderer` (`chimeric_carapace.geo.json`, textura `128x128` em músculo estriado carmesim e osso marfim) inspirado estruturalmente na *Body Armor* do Tensura em carne e osso — com **elmo aberto de coroa em M + costeletas com pontas de osso** e chifres curvos, placas peitorais, costelas abdominais em V, coluna vertebral nas costas, **braços apenas com ombreiras** (antebraços livres para encaixe sem sobreposição com a Garra 3D), 3 camadas de *hip-tassets* ósseos nas coxas e botas com garras.
+- **Animações de Equipar e Desequipar em Cascata:** equipar qualquer peça da Carapaça Viva dispara uma manifestação orgânica em 3 fases (`0,45s`: músculo -> placas ósseas -> chifres/cristas/garras) + respiração sutil em idle; desequipar dispara uma retração visual inversa (`0,38s`, via `CarapaceRetractRenderLayer`) recolhendo a carapaça de volta para dentro do corpo sem travar o inventário, visível também no multiplayer.
+- **Garra Escavadora 3D (`neoforge:separate_transforms`):** modelo 3D de manopla de antebraço (`chimeric_claw_3d.json`, `64x64`) com manga muscular, 3 costelas de osso, 3 barbatanas dorsais afiadas, placa nos nós dos dedos e 3 garras longas curvas + polegar em 1ª/3ª pessoa, mantendo o ícone `32x32` limpo no inventário.
+- **`Navalha de Carne` (`Flesh Razor`) 3D Animada (GeckoLib 4.7.5):** katana viva hiper-orgânica (`chimeric_katana.geo.json`, `64x64`) com cabo muscular de tendões cruzados, fio cortante limpo de osso, guarda de costela curva, costelas dorsais em arco, coração orgânico pulsante e veias arteriais fullbright evoluindo visualmente nos **Tiers 1 a 5** (até *Odachi* com veias carmesim-douradas no Tier 5), com animação de saque em cascata (`0,40s`), pulsação viva em idle e ícone `32x32` no inventário.
+- **Nome Único por Formato:** padronização do nome da Katana Viva para **`Navalha de Carne`** (`Flesh Razor`), mantendo o Tier Evolutivo (`1/5`–`5/5`) na tooltip e preparando a base para os futuros formatos do arsenal (`Bonebreaker`, `Spine Lance`, `Rib Reaper` e `Tendon Bow`).
+- **Skin Limpa e Sem Glint no Armamento Simbiótico:** removido o glint do armamento da Quimera (`Chimeric Claw`, `Navalha de Carne` e `Carapaça Viva` — `isFoil = false` independente de Tier/encantamentos, mantendo o brilho no `Núcleo Quimérico` carregado) e substituídas as barreiras visuais da `Carapaça Viva` por defesas sem overlay na skin (`+0.5..2.5 Resistência Mágica` na Coroa; `+6..18% Vida Máx.` e `+0.5..2.5 Regen de SHP` no Peitoral).
+
+---
+
 ## v2.0.4.1 — Chimera Core 5-Domain Ritual, Totem Activation, Hardcore Safety & 3D Wing/Predation Fixes (English — for CurseForge)
 
 ### Added

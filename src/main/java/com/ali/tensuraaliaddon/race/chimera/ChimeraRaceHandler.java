@@ -827,7 +827,7 @@ public final class ChimeraRaceHandler {
             player.sendSystemMessage(Component.translatable(
                     "message.tensura_ali_addon.chimeric_blade_tier_up",
                     newTier,
-                    Component.translatable("item.tensura_ali_addon.chimeric_blade.tier_" + newTier).withStyle(ChatFormatting.GOLD)
+                    Component.translatable("item.tensura_ali_addon.chimeric_blade").withStyle(ChatFormatting.GOLD)
             ).withStyle(ChatFormatting.LIGHT_PURPLE));
             player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1.15F);
         }

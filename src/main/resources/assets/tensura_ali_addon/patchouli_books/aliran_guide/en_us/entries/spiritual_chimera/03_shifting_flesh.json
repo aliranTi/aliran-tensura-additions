@@ -34,7 +34,7 @@
     {
       "type": "patchouli:text",
       "title": "Carapace Piece Stats",
-      "text": "$(gold)Crown:$(r) +20..120 SHP & +1..5 Magic Barrier.$(br2)$(crimson)Cuirass:$(r) +1.5..7 Phys. Barrier & KB Res.$(br2)$(teal)Greaves:$(r) +3..12% Max Aura & +2..8% Speed.$(br2)$(b)Treads:$(r) +2..8% Melee Dodge & +1.5..5 Safe Fall."
+      "text": "$(gold)Crown:$(r) +20..120 Max SHP & +0.5..2.5 Magic Resist.$(br2)$(crimson)Cuirass:$(r) +6..18% Max HP, +0.5..2.5 SHP Regen & KB Res.$(br2)$(teal)Greaves:$(r) +3..12% Max Aura & +2..8% Speed.$(br2)$(b)Treads:$(r) +2..8% Melee Dodge & +1.5..5 Safe Fall."
     },
     {
       "type": "patchouli:spotlight",

@@ -1,6 +1,17 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "tensura_ali_addon:item/chimeric_claw"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tensura_ali_addon:item/chimeric_claw_3d"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "tensura_ali_addon:item/chimeric_claw_gui"
+    },
+    "ground": {
+      "parent": "tensura_ali_addon:item/chimeric_claw_gui"
+    },
+    "fixed": {
+      "parent": "tensura_ali_addon:item/chimeric_claw_gui"
+    }
   }
 }

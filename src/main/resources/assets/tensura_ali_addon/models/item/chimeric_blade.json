@@ -1,28 +1,17 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "tensura_ali_addon:item/chimeric_blade"
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "tensura_ali_addon:item/chimeric_blade_3d"
   },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [0, -90, 55],
-      "translation": [0, 7.0, 0.5],
-      "scale": [1.38, 1.38, 0.88]
+  "perspectives": {
+    "gui": {
+      "parent": "tensura_ali_addon:item/chimeric_blade_gui"
     },
-    "thirdperson_lefthand": {
-      "rotation": [0, 90, -55],
-      "translation": [0, 7.0, 0.5],
-      "scale": [1.38, 1.38, 0.88]
+    "ground": {
+      "parent": "tensura_ali_addon:item/chimeric_blade_gui"
     },
-    "firstperson_righthand": {
-      "rotation": [0, -90, 25],
-      "translation": [1.13, 4.4, 1.13],
-      "scale": [1.08, 1.08, 0.82]
-    },
-    "firstperson_lefthand": {
-      "rotation": [0, 90, -25],
-      "translation": [1.13, 4.4, 1.13],
-      "scale": [1.08, 1.08, 0.82]
+    "fixed": {
+      "parent": "tensura_ali_addon:item/chimeric_blade_gui"
     }
   }
 }
