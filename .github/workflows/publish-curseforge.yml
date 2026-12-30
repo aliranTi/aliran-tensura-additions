@@ -72,6 +72,7 @@ jobs:
             tensura-reincarnated(required)
             manascore(required)
             curios(required)
+            patchouli(optional)
             gateways-to-eternity(optional)
             tensura-skill-wiki(optional)
             tensura-unique-monsters(optional)
