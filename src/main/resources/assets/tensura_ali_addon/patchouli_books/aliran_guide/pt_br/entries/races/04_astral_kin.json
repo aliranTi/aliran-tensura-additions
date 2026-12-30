@@ -1,0 +1,23 @@
+{
+  "name": "Descendente Astral",
+  "icon": "tensura_ali_addon:condensed_magicule_core",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Mago Glass Cannon",
+      "text": "$(b)Descendente Astral$(r) é um conjurador de 4 estágios com um $(b)Halo Astral 3D$(r) atrás dos ombros.$(br2)Começa com $(crimson)14 HP, 0 Armadura, -25% dano físico$(r), mas ganha +25% Max MP, +35% Chant Speed, -8% custo mágico e $(gold)Selo Celestial$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Céu Aberto e Subsolo",
+      "text": "$(b)Céu Noturno:$(r) Sob céu aberto à noite, ganha +15% Chant Speed e +0.30 Regen MP extras.$(br2)$(b)Contrapesos:$(r)$(li)Penalidade em cavernas/subsolo (metade no Est. 3, removida no Est. 4).$(li)+20% dano corpo a corpo até resistir."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 1 a 4",
+      "text": "$(li)$(b)1. Descendente Astral:$(r) +25% MP, +35% Chant.$(li)$(b)2. Nascido das Estrelas:$(r) $(gold)45k EP$(r), Selo 100%, 3 Resist. Ganha Thought Accel.$(li)$(b)3. Sábio Astral:$(r) $(gold)280k EP$(r), 6 Resist. Ganha Magic Resist.$(li)$(b)4. Soberano Celestial:$(r) $(gold)1.5M EP$(r), Despertar, 9 Resist. Voo, Chant Annulment e Magic Null."
+    }
+  ]
+}

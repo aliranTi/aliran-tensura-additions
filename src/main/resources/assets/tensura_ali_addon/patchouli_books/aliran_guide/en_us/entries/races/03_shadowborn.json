@@ -1,0 +1,23 @@
+{
+  "name": "Shadowborn",
+  "icon": "tensura_ali_addon:umbral_cloak",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Agile Shadow Assassin",
+      "text": "$(b)Shadowborn$(r) is a slender (0.90x -> 1.00x) 4-stage stealth & dodge lineage with subtle shadow particles.$(br2)Starts with $(crimson)16 HP, 0 Armor$(r), +15% Speed, 8% native Dodge, Night Vision, Darkness Resist, and $(gold)Umbral Domain$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tradeoffs & Synergy",
+      "text": "$(b)Tradeoffs:$(r)$(li)Photosensitivity under direct sunlight (+20% dmg taken, -10% Speed, half dodge).$(li)+25% Holy/Fire vulnerability until resisted.$(br2)$(b)Synergy:$(r) -10% to -30% MP/CD and +10% to +25% Ambush damage on $(l:skills/05_shadow_line)Space & Shadow Skills$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 1 to 4",
+      "text": "$(li)$(b)1. Shadowkin:$(r) 8% dodge, +15% spd.$(li)$(b)2. Phantom Stalker:$(r) $(gold)40k EP$(r), Domain 100%, 3 Resists. Gains Shadow Motion.$(li)$(b)3. Umbral Lord:$(r) $(gold)250k EP$(r), Shadow Motion 100%, 6 Resists. Gains Spatial Motion, half sun penalty.$(li)$(b)4. Abyssal Sovereign:$(r) $(gold)1.5M EP$(r), Awakening, 9 Resists. Flight, 22% dodge, sun immune."
+    }
+  ]
+}

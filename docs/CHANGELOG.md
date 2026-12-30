@@ -1,5 +1,149 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.0 — The Spiritual Chimera, 3D Living Arsenal, Chimeric Predator & Complete Aliran's Compendium (English — for CurseForge)
+
+Major release introducing the **Spiritual Chimera** starter/ritual race line, **3D GeckoLib Living Arsenal & Bone Exoskeleton**, **Chimeric Predation & Mimicry**, the **20th Gateway**, and the complete **6-category bilingual Patchouli Compendium**.
+
+### New Starter & Ritual Race — Spiritual Chimera (5-Stage Branching Tree, 7 Races)
+
+- **Zero-to-God 5-Stage Diamond Progression (`Difficulty.EXTREME`):**
+  - **Stage 1 — `Lesser Chimera`:** Brutal start (`8 HP`, `0` Armor, `-25%` base melee damage, `0%` natural HP/MP regen, `Alignment.DEFAULT` requiring air & food).
+  - **Stage 2 — `Greater Chimera`:** Unlocks a **3-way branch evolution** (`Feral Chimera` 3A / `Umbral Chimera` 3B / `Arcane Chimera` 3C) ascending to `Alignment.CHAOS` (opening both *True Demon Lord* and *True Hero* paths).
+  - **Stage 4 — `Apex Chimera` & Stage 5 — `Absolute Being`:** Convergence retaining your Stage 3 branch heritage, restoring `50% -> 100%` passive regen, Divine flight, and up to `5` Genome Slots / `4` active Fusions.
+- **Zero-Jump Continuous HP Curve (`8 -> 1,000+ HP`) & Racial Milestones:**
+  - Base `MAX_HEALTH` stays unified at `8 HP` across all 7 Chimera races — 100% of HP growth flows smoothly from **25-kill milestones** gated by stage (`75 -> 32 HP`, `250 -> 116 HP`, `650 -> 372 HP`, `1,500 -> 984 HP`, crossing **`1,000 HP`** at 1,525 kills in Stage 5 with uncapped gentle logarithmic growth past `2,000` kills).
+  - Complementary **Boss (`1/3/5/10/20`)**, **Trait (`4/8/12/16`)**, and **Mimicry (`5/15/30/50`)** milestones with live announcements and GUI summaries.
+- **Ritual of the Chimera Core (`ChimeraCoreItem`) & 20th Gateway (`Chimera Trial`):**
+  - New 4-wave predatory **`Chimera Trial`** Gateway dropping **`Chimeric Marrow`** (also a bonus drop in *Creature Horde* and *Venom Nest*).
+  - Craft **`Chimera Core`** (`Gateway Heart + 4x Chimeric Marrow + 4x Bone`), charge `5/5` by slaying 1 creature from each of **5 non-overlapping data-driven domains** (**Sky, Depths, Nether, Shadows, Spiritual**), and hold right-click for a **Hardcore-safe** Totem-style full-screen activation + *Marionette Heart* ritual burst: mutates Non-Chimeras preserving up to `40 HP`, grants Reincarnation Chimeras a permanent 1x **`2x HP`** blessing, or grants extra trait progress & kills.
+
+### Predatory Sustain, Genomes, Fusions, Predation & Mimicry
+
+- **Intrinsic Skill — `Chimeric Synthesis` (3 Modes):**
+  - *Mode 1 — `Devour Essence`:* Executes weakened prey (`<= 25%` HP) with `2x` trait progress, or consumes data-driven raw meats, monster drops, and Gateway essences (`9` datapack Item Tags).
+  - *Mode 2 — `Chimeric Surge`:* Area siphon pulse + `+25%` Genome/Fusion Overclock for `10s`.
+  - *Mode 3 — `Chimeric Predation`:* Short-range black `PredatorMistProjectile` cone executing `<= 25%` HP prey with progressive MP/AP recovery and triggering `Mimic Cell`.
+- **16 Absorbable Traits + 6 Automatic Fusions + 7 Selectable `[R]` Actives:**
+  - **5 Permanent Mobility Traits** (instant combat ON/OFF toggles): *Aquatic Fins*, *Winged Membrane* (3-tier flight: Stage 1 Glide -> Stages 2–3 native **Elytra flight** -> Stages 4–5 **Free Flight**), *Predator Sinew*, *Nocturnal Eyes*, and *Thermal Hide*.
+  - **11 Equippable Genome Traits** (`6` Biological + `4` dual-effect Addon Race Echoes + **`Mimic Cell`** for `60–120s` native ManasCore temporary skill borrowing honoring `#tensura:no_plundering` / `SKILL_PLUNDER`).
+  - **6 Automatic Fusions** (hidden as `???` until **both** component traits are unlocked) with **Shared-Genome Slot Discount** (`-1` Genome Slot per hub trait shared by `2+` active Fusions).
+  - **Dedicated 3-Tab Chimera GUI (`Shift + R` / `/aliran chimera`):** Scrollable Genome & Fusions manager (`10s` out-of-combat swap lock), Mobility & `[R]` Active selector, and **Mimicry Manager** (live timers, `[PIN]` protection, `[X]` discard, and 12-skill LRU Sample Library re-manifestable with MP).
+- **Two-Step Predator Evolution & Exclusive Unique Skill — `Chimeric Predator`:**
+  - Awaken native `Predator` at Stage 3+ and optionally evolve into **`Chimeric Predator`** at Stage 4+ (safely migrating Predator's Stomach):
+    - *Mode 0 — `Supreme Predation`:* Channeled black cone (`onHeld` up to `8s`, stops on release, `4s` cooldown), `10`-tick cadence, `<= 30%` (`35%` mastered) execution, permanent eligible skill absorption, `3x` trait progress, conservative progressive MP/AP recovery, and direct item routing into *Chimeric Stomach*.
+    - *Mode 1 — `Essence Usurpation`:* Temporarily mimics up to `2` skills (including Unique, never Ultimate) from living foes + drains MP.
+    - *Mode 2 — `Chimeric Stomach`:* Native `ISpatialStorage` (`81` slots / `256` stack).
+    - *Mode 3 — `Genomic Feast`:* Area drain + `+35%` Overclock (`12s`) + `+30s` mimicked skill extension, plus passive `-20%` *Shifting Flesh* MP cost & `+1` simultaneous mimicry cap.
+
+### 3D Living Arsenal (`Shifting Flesh`), 3D Exoskeleton & Visual Polish
+
+- **Intrinsic Skill — `Shifting Flesh` (3 Modes, Real Durability & Native Tensura Item EP):**
+  - Scales durability and native `TensuraDataComponents.EP` from invested Magicules (`35%` Max MP weapon/claw, `15%`/piece armor, `-25%` mastered, up to `50%` durability-scaled manual retract refund) with zero enchantment glint (`isFoil = false`) and soulbound anti-dupe protection.
+  - **`Flesh Razor` (3D Animated GeckoLib Living Katana):** `SwordItem` with vanilla green weapon tooltips, optional **Better Combat** `katana` preset, `5` visible evolutionary Tiers (`0/50/200/500/1200` kills, capped by Stage) growing into an Apex Odachi with pulsing guard heart, emissive veins, `0.40s` draw sprout animation, and conservative MP/AP recovery on kills.
+  - **`Living Carapace` (3D GeckoLib 4-Piece Armor):** Inspired structurally by Tensura's *Body Armor* in organic flesh and ivory bone — open-face crimson M-crown with bone-tipped sideburns and twin swept horns, pectoral/V-rib plates, pauldron-only arms (zero clipping with the 3D Claw), hip-tassets, raptor-claw boots, `0.45s` cascading equip growth, `0.38s` reverse retraction ghost animation (`CarapaceRetractRenderLayer`), and non-overlay defenses (`Magic Resistance`, `% Max Health`, `SHP Regen`, `Max Aura`, `Auto Melee Dodge`).
+  - **`Chimeric Claw` (3D Gauntlet + Shield Blocking):** 4-in-1 tool (`Pick + Axe + Shovel + Hoe`, stage-scaled harvest `Stone -> Netherite`), optional Better Combat `claw` preset, native **`ItemAbilities.SHIELD_BLOCK`** (`UseAnim.BLOCK`) with compact smooth first-person forearm guard pose (main hand & offhand paired with `Flesh Razor`), and geometrically mirrored left-hand 3D model (`chimeric_claw_3d_left.json`) eliminating offhand backface culling artifacts.
+- **3D Bone Exoskeleton & Folding Dynamic Wings (`ChimeraOrnamentRenderLayer`):**
+  - Evolving dorsal spine, 5-pair curved ribcage with central anatomical sternum, shoulder bone spurs, branch-tinted bio-veins, and articulated bat-fan wings with `64x64` veined crimson membrane that **smoothly fold sleekly against the back while grounded** and unfurl automatically when flying or Elytra-gliding (toggleable in `Shift + R` and Config, synced in multiplayer).
+
+### Complete 6-Category Aliran's Compendium (Optional Patchouli Guide), GUI & Integrations
+
+- **Complete Bilingual `Aliran's Compendium` (`en_us` & `pt_br` — `39` files per language, `78` total):**
+  - Craftable with `Book + Bone`, accessible via `/aliran guide [item]`, or via the new **1-click Compendium bookmark button** in both `AliranProgressScreen` (`K`) and `ChimeraGenomeScreen` (`Shift + R`).
+  - Covers the entire mod in **6 top-level categories** (**Overview, Races [incl. 9-entry Spiritual Chimera chapter], Skills, Relics & Materials, Gateways, Extra Mechanics**) with **38 verified clickable internal cross-links** per locale and live `patchouli:crafting` recipes.
+- **HUD, Advancements, Wiki & JEI:** Added dynamic HUD pills (*Chimeric Surge* & `[R]` Active cooldown), `3` Chimera Advancements (`chimera_origin`, `chimeric_predator`, `absolute_being`), `Tensura Skill Wiki` entries & evolution routes, JEI info pages for `Chimeric Marrow` / `Chimera Core` / `Chimera Trial`, and full `AliAddonConfig` customization.
+
+---
+
+## v2.0.0 — A Quimera Espiritual, Arsenal Vivo 3D, Predador Quimérico e Compêndio Completo de Aliran (Português)
+
+Grande atualização de lançamento trazendo a linhagem completa da **Quimera Espiritual** (inicial e por ritual), **Arsenal Vivo e Exoesqueleto Ósseo 3D em GeckoLib**, **Predação Quimérica e Mimetismo**, o **20º Gateway** e o **Compêndio Oficial de Aliran em 6 categorias (Patchouli)**.
+
+### Nova Raça Inicial e de Ritual — Quimera Espiritual (Árvore Ramificada de 5 Estágios, 7 Raças)
+
+- **Progressão Zero-to-God em 5 Estágios (`Difficulty.EXTREME`):**
+  - **Estágio 1 — `Quimera Menor`:** início brutal (`8 HP`, `0` Armadura, `-25%` dano físico, `0%` regen passiva de HP/MP, `Alignment.DEFAULT` exigindo ar e comida).
+  - **Estágio 2 — `Quimera Maior`:** abre **3 vertentes evolutivas** (`Quimera Bestial` 3A / `Quimera Umbral` 3B / `Quimera Arcana` 3C) ascendendo para `Alignment.CHAOS` (liberando *True Demon Lord* e *True Hero*).
+  - **Estágio 4 — `Quimera Ápice` e Estágio 5 — `Ser Absoluto`:** convergência herdando o bônus da vertente 3, restaurando `50% -> 100%` da regen passiva, voo Divino e até `5` Slots de Genoma / `4` Fusões ativas.
+- **Curva Contínua de HP Sem Saltos (`8 -> 1.000+ HP`) e Metas Raciais:**
+  - Base `MAX_HEALTH` unificada em `8 HP` nos 7 estágios (zero salto artificial ao evoluir) — todo crescimento de vida vem de **metas a cada 25 abates** travadas por estágio (`75 -> 32 HP`, `250 -> 116 HP`, `650 -> 372 HP`, `1.500 -> 984 HP`, cruzando **`1.000 HP`** em 1.525 abates no Estágio 5, com crescimento logarítmico suave sem teto após `2.000` kills).
+  - Metas complementares de **Chefes (`1/3/5/10/20`)**, **Traços (`4/8/12/16`)** e **Mimetizações (`5/15/30/50`)** com anúncios e resumo na GUI.
+- **Ritual do Núcleo Quimérico (`ChimeraCoreItem`) e 20º Gateway (`Provão Quimérico`):**
+  - Novo Gateway predatório de 4 ondas **`Provão Quimérico`** dropando **`Medula Quimérica`** (também drop bônus em *Horda de Criaturas* e *Ninho Venenoso*).
+  - Crafte o **`Núcleo Quimérico`** (`Coração de Portal + 4x Medula Quimérica + 4x Osso`), carregue `5/5` abatendo 1 criatura de cada um dos **5 domínios disjuntos e data-driven** (**Céus, Profundezas, Submundo, Sombras, Espiritual**) e segure o botão direito para o ritual **100% seguro no Hardcore** com animação de Totem na tela + explosão estilo *Marionette Heart*: muta Não-Quimeras preservando até `40 HP`, concede às Quimeras de Reencarnação a bênção permanente de **`2x HP`** (1x) e núcleos extras dão progresso em traços bloqueados + abates.
+
+### Sustentação Predatória, Genomas, Fusões, Predação e Mimetismo
+
+- **Skill Intrínseca — `Síntese Quimérica` (3 Modos):**
+  - *Modo 1 — `Devorar Essência`:* executa presas enfraquecidas (`<= 25%` HP) com `2x` progresso de traços, ou consome carnes cruas, drops de monstros e essências de Gateways (`9` Item Tags data-driven).
+  - *Modo 2 — `Surto Quimérico`:* pulso de sifão em área + `+25%` Overclock em Genomas/Fusões por `10s`.
+  - *Modo 3 — `Predação Quimérica`:* cone preto nativo `PredatorMistProjectile` executando alvos `<= 25%` HP com recuperação progressiva de MP/AP e acionando a `Célula Mimética`.
+- **16 Traços Absorvíveis + 6 Fusões Automáticas + 7 Ativas do `[R]`:**
+  - **5 Traços Permanentes de Mobilidade** (toggles instantâneos mesmo em combate): *Barbatanas Aquáticas*, *Membrana Alada* (3 níveis: Est. 1 Planagem -> Est. 2–3 **Voo de Elytra nativo** -> Est. 4–5 **Voo Livre**), *Tendões de Predador*, *Olhos Noturnos* e *Couro Térmico*.
+  - **11 Traços de Genoma Equipáveis** (`6` Biológicos + `4` Ecos duplos das raças do addon + **`Célula Mimética`** para empréstimo temporário de skills via ManasCore por `60–120s`, respeitando `#tensura:no_plundering` / `SKILL_PLUNDER`).
+  - **6 Fusões Automáticas** (ocultas como `???` até desbloquear **ambos** os traços componentes) com **Desconto de Slot Compartilhado** (`-1` Slot de Genoma por traço hub compartilhado por `2+` Fusões ativas).
+  - **GUI Exclusiva da Quimera em 3 Abas (`Shift + R` / `/aliran chimera`):** Genomas e Fusões com rolagem (trava `10s` fora de combate), Mobilidades e seletor do `[R]`, e **Gerenciador de Mimetismo** (timers ao vivo, `[PIN]` anti-sobrescrita, `[X]` descarte e Biblioteca LRU de 12 amostras re-manifestáveis com MP).
+- **Progressão de `Predator` em 2 Etapas e Unique Exclusiva — `Predador Quimérico`:**
+  - Desperte o `Predator` nativo no Estágio 3+ e converta opcionalmente em **`Predador Quimérico`** no Estágio 4+ (migrando todos os itens do Estômago):
+    - *Modo 0 — `Predação Suprema`:* cone preto canalizado (`onHeld` até `8s`, para ao soltar, cooldown `4s`), cadência de `10` ticks, execução `<= 30%` (`35%` dominada), absorção permanente de skills elegíveis, `3x` progresso de traços, recuperação progressiva de MP/AP e envio direto de drops/itens ao *Estômago Quimérico*.
+    - *Modo 1 — `Usurpação de Essência`:* mimetiza até `2` skills (incluindo Unique, nunca Ultimate) de alvos vivos + drena MP.
+    - *Modo 2 — `Estômago Quimérico`:* `ISpatialStorage` nativo (`81` slots / pilha `256`).
+    - *Modo 3 — `Banquete Genômico`:* dreno em área + `+35%` Overclock (`12s`) + `+30s` nas skills mimetizadas, além de `-20%` custo MP na *Carne Mutável* e `+1` limite simultâneo de mimetismo.
+
+### Arsenal Vivo 3D (`Carne Mutável`), Exoesqueleto 3D e Polimento Visual
+
+- **Skill Intrínseca — `Carne Mutável` (3 Modos, Durabilidade Real e EP Nativo do Tensura):**
+  - Durabilidade real e `TensuraDataComponents.EP` derivados dos Magicules investidos (`35%` Max MP arma/garra, `15%`/peça armadura, `-25%` dominada, reembolso de até `50%` proporcional à durabilidade ao recolher), sem glint (`isFoil = false`) e com proteção soulbound anti-dupe.
+  - **`Navalha de Carne` (`Flesh Razor` — Katana Viva 3D Animada em GeckoLib):** `SwordItem` com tooltips verdes nativas, preset opcional **Better Combat** `katana`, `5` Tiers visuais evolutivos (`0/50/200/500/1200` abates travados pelo Estágio) até *Odachi* com coração pulsante, veias emissivas, animação de saque `0,40s` e recuperação progressiva de MP/AP em abates.
+  - **`Carapaça Viva` (Armadura 3D GeckoLib de 4 Peças):** inspirada na *Body Armor* do Tensura em carne e osso — coroa em M aberta com costeletas ósseas e chifres curvos, placas peitorais/costelas em V, braços só com ombreiras (encaixe limpo com a Garra 3D), *hip-tassets*, botas com garras, crescimento em cascata ao equipar (`0,45s`), retração reversa ao desequipar (`0,38s`, `CarapaceRetractRenderLayer`) e defesas sem overlay na skin (`Resistência Mágica`, `% Vida Máx.`, `Regen de SHP`, `Max Aura`, `Esquiva Melee`).
+  - **`Garra Escavadora` (`Chimeric Claw` — Manopla 3D + Bloqueio de Escudo):** ferramenta 4-em-1 (`Pic+Mach+Pá+Enxada`, nível `Pedra -> Netherita` por Estágio), preset opcional Better Combat `claw`, **bloqueio de escudo nativo (`ItemAbilities.SHIELD_BLOCK`)** com pose compacta de guarda em 1ª pessoa (mão principal e offhand em dupla com a `Navalha de Carne`) e modelo 3D espelhado para a mão esquerda (`chimeric_claw_3d_left.json`) sem faces invertidas.
+- **Exoesqueleto Ósseo 3D e Asas Retráteis (`ChimeraOrnamentRenderLayer`):**
+  - Coluna dorsal, 5 pares de costelas curvas com esterno central, esporas nos ombros, veios coloridos por vertente e asas em leque `64x64` que **se dobram suavemente nas costas quando no chão** e se abrem ao voar ou planar com Elytra (toggle em `Shift + R` e na Config, sincronizado no multiplayer).
+
+### Compêndio Completo de Aliran em 6 Categorias (Patchouli Opcional), GUI e Integrações
+
+- **Compêndio Oficial Bilíngue (`en_us` e `pt_br` — `39` arquivos por idioma, `78` no total):**
+  - Craftável com `Livro + Osso`, acessível via `/aliran guide [item]` ou pelo novo **botão lateral de 1 clique** na `AliranProgressScreen` (`K`) e na `ChimeraGenomeScreen` (`Shift + R`).
+  - Cobre todo o mod em **6 categorias principais** (**Visão Geral, Raças [incl. 9 entradas da Quimera Espiritual], Skills, Relíquias e Materiais, Gateways e Mecânicas Extras**) com **38 links internos clicáveis** validados por idioma e receitas `patchouli:crafting` ao vivo.
+- **HUD, Conquistas, Wiki e JEI:** pílulas dinâmicas na HUD (*Surto Quimérico* e recarga do `[R]`), `3` conquistas da Quimera (`chimera_origin`, `chimeric_predator`, `absolute_being`), entradas e rotas na `Tensura Skill Wiki`, páginas de info no JEI para `Medula Quimérica` / `Núcleo Quimérico` / `Provão Quimérico` e configuração completa em `AliAddonConfig`.
+
+---
+
+> **Histórico das Entregas Intermediárias (Ciclo Beta da v2.0.0)** — preservado abaixo para referência técnica completa.
+
+## v2.0.5.1 — Complete 6-Category Aliran's Compendium (Patchouli Guide), Claw Shield & Wing Polish (English — for CurseForge)
+
+### Added
+
+- **Complete Bilingual Patchouli Compendium (`aliran_guide` — EN-US & PT-BR):** Expanded the official in-game guidebook from 2 starter categories to all **6 complete top-level categories** (`39` JSON files per language, `78` total, strictly validated for 1:1 parity, zero page auto-shrink overflow, and live crafting recipe references):
+  1. **Overview:** Welcome, crafting (`Book + Bone`), keybinds, player commands, and all optional mod integrations (`Curios`, `JEI/EMI`, `Patchouli`, `Tensura Skill Wiki`, `Better Combat`, `Gateways`, `NEB`, `Apothic Attributes`).
+  2. **Races:** Complete guides for **The Adapter**, **Construct of Magicule**, **Shadowborn**, and **Astral Kin**, plus the **Spiritual Chimera** subcategory (all 9 deep chapters, with *Shifting Flesh* updated for `Flesh Razor` & 3D gear).
+  3. **Skills:** All **6 Racial Intrinsic Skills** and all **5 Unique/Ultimate Skill Lines** (*Adaptation*, *Possession*, *Command*, *Space & Shadows*, and *Forge & Artifice / Lord of Artifice*'s 6 modes).
+  4. **Relics & Materials:** All **8 Gateway Materials** with exact drop sources, plus live `patchouli:crafting` recipes, bonuses, drawbacks, and tier exclusivity for all **6 Basic Relics**, **2 Intermediate Reliquaries**, and the **Crown of Gateways**.
+  5. **Gateways:** Global Advancement/Chain Lock system and all **20 Gateways to Eternity** (10 Horde/Themed, 7 Boss/Faction, and 3 Endgame `tensura_neb` trials).
+  6. **Extra Mechanics:** Progress GUI (`K`) & Dynamic HUD Overlay, 3D GeckoLib Ornaments & Armor/Weapon Animations, Better Combat presets, Advancements, Admin commands, and `AliAddonConfig`.
+- **1-Click Compendium Button in Mod GUIs:** Added a dedicated Patchouli book bookmark button beside the top-right frame of both `AliranProgressScreen` (`K` — opens main entry) and `ChimeraGenomeScreen` (`Shift + R` — opens the Spiritual Chimera chapter directly) when Patchouli is loaded, plus clickable internal cross-links (`$(l:...)`) throughout all 6 categories.
+- **Chimeric Claw Shield Blocking, Mirrored Offhand Model & First-Person Guard Pose:** `Chimeric Claw` now supports `ItemAbilities.SHIELD_BLOCK` (`UseAnim.BLOCK`) when holding right-click with a smooth compact first-person forearm guard pose (`IClientItemExtensions.applyForgeHandTransform`, working symmetrically in main hand & offhand paired with `Flesh Razor`) and a geometrically mirrored left-hand 3D model (`chimeric_claw_3d_left.json`, positive scale) eliminating offhand backface culling.
+- **Folding Chimera Back Wings (`ChimeraOrnamentRenderLayer`):** Chimera 3D wings now fold sleekly against the back while grounded/walking and smoothly unfurl when flying, Elytra-gliding, or dropping from heights.
+
+---
+
+## v2.0.5.1 — Compêndio Completo de Aliran em 6 Categorias (Patchouli), Escudo na Garra e Asas Retráteis (Português)
+
+### Adicionado
+
+- **Compêndio Oficial Completo em EN-US e PT-BR (`aliran_guide`):** expandido o guia in-game para cobrir todo o mod em **6 categorias principais** (`39` arquivos por idioma, `78` no total, validados automaticamente com paridade 1:1, limite anti-encolhimento de texto e checagem de receitas reais):
+  1. **Visão Geral:** boas-vindas, receita (`Livro + Osso`), atalhos, comandos e integrações opcionais (`Curios`, `JEI/EMI`, `Patchouli`, `Tensura Skill Wiki`, `Better Combat`, `Gateways`, `NEB`, `Apothic Attributes`).
+  2. **Raças:** guias completos de **O Adaptador**, **Construto de Magicule**, **Nascido das Sombras** e **Descendente Astral**, mais a subcategoria **Quimera Espiritual** (todos os 9 capítulos, com *Carne Mutável* atualizada para `Navalha de Carne` e gear 3D).
+  3. **Skills:** todas as **6 Skills Intrínsecas Raciais** e todas as **5 Linhas Unique/Ultimate** (*Adaptação*, *Possessão*, *Comando*, *Espaço e Sombras* e *Forja / Senhor da Forja* com os 6 modos).
+  4. **Relíquias e Materiais:** os **8 Materiais de Portais** com fontes de drop + receitas `patchouli:crafting`, bônus, drawbacks e exclusividade de tier para as **6 Relíquias Base**, **2 Relíquias Intermediárias** e a **Coroa dos Portais**.
+  5. **Gateways:** sistema global de trava por conquistas/cadeia e todos os **20 Portais** (10 de Horda/Temáticos, 7 de Chefes/Facções e 3 Endgame `tensura_neb`).
+  6. **Mecânicas Extras:** GUI de Progresso (`K`), HUD Dinâmico, Ornamentos e Animações 3D GeckoLib, Better Combat, Conquistas, comandos Admin e `AliAddonConfig`.
+- **Botão de 1 Clique nas GUIs e Links Internos no Compêndio:** adicionado botão lateral com o ícone real do *Compêndio de Aliran* na `AliranProgressScreen` (`K` — abre a entrada principal) e na `ChimeraGenomeScreen` (`Shift + R` — abre direto no capítulo da Quimera Espiritual), além de **links internos clicáveis** conectando raças, skills, relíquias, gateways e mecânicas entre as 6 categorias.
+- **Bloqueio de Escudo, Offhand Espelhada e Guarda em 1ª Pessoa na `Chimeric Claw`:** a Garra Escavadora agora suporta `ItemAbilities.SHIELD_BLOCK` (`UseAnim.BLOCK`) ao segurar o botão direito com pose compacta de guarda em 1ª pessoa (`applyForgeHandTransform`, simétrica na mão principal e na offhand com a `Navalha de Carne`) e modelo 3D espelhado para a mão esquerda (`chimeric_claw_3d_left.json`) corrigindo o backface culling na offhand.
+- **Asas 3D da Quimera Recolhidas nas Costas:** as asas orgânicas 3D agora ficam dobradas suavemente nas costas quando o jogador não está voando e se abrem com transição suave ao voar, planar com Elytra ou cair de grandes alturas.
+
+---
+
 ## v2.0.5 — 3D Living Carapace Armor, 3D Chimeric Claw & Animated 3D Flesh Razor (English — for CurseForge)
 
 ### Added
@@ -321,7 +465,7 @@
 
 ---
 
-## v2.0.0 — Spiritual Chimera (Part 1: Branching Lineage, Predatory Sustain & Mobility Traits) (English — for CurseForge)
+## v2.0.0-beta.1 — Spiritual Chimera (Part 1: Branching Lineage, Predatory Sustain & Mobility Traits) (English — for CurseForge)
 
 ### Added
 
@@ -347,7 +491,7 @@
 
 ---
 
-## v2.0.0 — Quimera Espiritual (Entrega 1: Árvore Ramificada, Sustentação Predatória e Mobilidade) (Português)
+## v2.0.0-beta.1 — Quimera Espiritual (Entrega 1: Árvore Ramificada, Sustentação Predatória e Mobilidade) (Português)
 
 ### Adicionado
 

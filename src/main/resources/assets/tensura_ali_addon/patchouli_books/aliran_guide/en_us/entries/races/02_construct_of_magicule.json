@@ -1,0 +1,23 @@
+{
+  "name": "Construct of Magicule",
+  "icon": "tensura_ali_addon:raw_magicule_crystal",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Living Automaton",
+      "text": "$(b)Construct of Magicule$(r) is a heavy 4-stage tank & Artifice specialist with a floating $(l:extra_mechanics/02_visuals_3d_animations)3D Magisteel Core$(/l) behind its back.$(br2)Immune to hunger, drowning & poison. Intrinsic: $(l:skills/01_intrinsic_skills)Core Overload$(/l) (shield, resistance & armor repair)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tradeoffs & Synergy",
+      "text": "$(b)Tradeoffs:$(r)$(li)Heavy Body: -10% Speed & faster sinking (lessens with stages).$(li)Core Maintenance: no free food regen.$(li)+25% Lightning/Corrosion vulnerability until resisted.$(br2)$(b)Synergy:$(r) -8% to -28% MP/CD on $(l:skills/06_artifice_line)Lord of Artifice$(/l)!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 1 to 4",
+      "text": "$(li)$(b)1. Magisteel Automaton:$(r) -8% phys dmg.$(li)$(b)2. Arcane Golem:$(r) $(gold)40k EP$(r), 4 Resists. Gains Strengthen Body (-12%).$(li)$(b)3. Sovereign Construct:$(r) $(gold)250k EP$(r), Strengthen 100%, 7 Resists. Clears weakness; Phys Resist & Steel Strength.$(li)$(b)4. Divine Automaton:$(r) $(gold)1.5M EP$(r), Awakening, 10 Resists. Flight, -20% phys."
+    }
+  ]
+}

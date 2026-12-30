@@ -1,0 +1,18 @@
+{
+  "name": "Linha de Possessão",
+  "icon": "tensura_ali_addon:usurper_seal",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Possessão Usurpadora",
+      "text": "$(b)Unique — Possessão Usurpadora:$(r)$(li)Exige: $(b)Possession$(r) 100% + $(b)Absorb & Dissolve$(r) + Seed/Egg + EP e extras (veja $(teal)/aliran progress possession$(r)).$(li)Toma o corpo de alvos enfraquecidos e usurpa skills/atributos.$(br2)Relíquia: $(l:relics_materials/02_basic_relics)Selo do Usurpador$(/l) remove trava de HP/SHP."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Senhor da Possessão",
+      "text": "$(b)Ultimate — Senhor da Possessão:$(r)$(li)Exige: $(teal)Possessão Usurpadora$(r) 100% + $(b)Body Double$(r) + Despertar + EP + $(gold)10 skills absorvidas$(r).$(li)Libera alcance supremo de possessão, maior taxa de usurpação e domínio absoluto dos hospedeiros."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Adaptation Line",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Adaptive Resistance",
+      "text": "$(b)Unique Skill — Adaptive Resistance:$(r) Automatically learns Tensura $(teal)Resistances$(r) and later $(gold)Nullifications$(r) by enduring repeated hits of any damage type.$(br2)Unlock naturally via $(b)4 survival triggers$(r) (7 Resistances, distinct damage types, near-death saves, simultaneous debuffs) or $(l:races/01_the_adapter)Adapter Stage 3$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lord of Adaptation",
+      "text": "$(b)Ultimate Skill — Lord of Adaptation:$(r)$(li)Requires: Mastered $(teal)Adaptive Resistance$(r) + mastered $(l:skills/01_intrinsic_skills)Adaptive Pulse$(/l) + Awakening (True DL/Hero).$(li)Accelerates adaptation dramatically, elevates Resistances into $(gold)Nullifications$(r), and mitigates hits.$(br2)Relic: $(l:relics_materials/02_basic_relics)Adaptation Charm$(/l)."
+    }
+  ]
+}

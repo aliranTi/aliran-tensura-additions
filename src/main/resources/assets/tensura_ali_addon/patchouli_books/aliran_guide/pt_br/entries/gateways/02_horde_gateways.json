@@ -1,0 +1,18 @@
+{
+  "name": "10 Portais de Horda",
+  "icon": "tensura_ali_addon:sovereign_crest",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Hordas Iniciais (1-5)",
+      "text": "$(li)$(b)Patrulha Goblin:$(r) Empowerment (Emblema)$(li)$(b)Caçada Florestal:$(r) Better Leathers (Frag. Usurp.)$(li)$(b)Alcateia Lobos:$(r) Direwolves (Usurp./Umbral)$(li)$(b)Enxame Aranhas:$(r) Arachnophobic (Essência)$(li)$(b)Invasores Orcs:$(r) Rank B (Emblema)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Hordas Médias (6-10)",
+      "text": "$(li)$(b)Alcateia Barghest:$(r) Monster Tamer (Usurp./Umbral)$(li)$(b)Bando Lizardmen:$(r) Rank A + Orcs (Emblema)$(li)$(b)Horda Criaturas:$(r) Vigilant (Essência/Medula)$(li)$(b)Ninho Venenoso:$(r) Hiss-tory (Essência/Medula)$(li)$(crimson)Provão Quimérico:$(r) Rank A + Horda (Medula)"
+    }
+  ]
+}

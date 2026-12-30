@@ -784,6 +784,9 @@
   "gui.tensura_ali_addon.race.resist_summary": "Resistances: %s  |  Nullifications: %s",
   "gui.tensura_ali_addon.race.chimera_summary": "Traits: %s/16 | Kills: %s | Fusions: %s",
   "gui.tensura_ali_addon.open_genome": "Genome",
+  "gui.tensura_ali_addon.open_guide": "Aliran's Compendium",
+  "gui.tensura_ali_addon.open_guide.hint": "Click to open the main guide entry",
+  "gui.tensura_ali_addon.open_chimera_guide.hint": "Click to open the Spiritual Chimera chapter",
   "gui.tensura_ali_addon.race.max_stage": "Max Evolution",
   "gui.tensura_ali_addon.race.next_ep": "Next: %s EP",
   "gui.tensura_ali_addon.line.adaptation": "Adaptation",
@@ -904,7 +907,7 @@
   "tooltip.tensura_ali_addon.chimeric_claw.level_2": "Iron",
   "tooltip.tensura_ali_addon.chimeric_claw.level_3": "Diamond",
   "tooltip.tensura_ali_addon.chimeric_claw.level_4": "Netherite",
-  "tooltip.tensura_ali_addon.chimeric_claw.hint": "Pickaxe + Axe + Shovel + Hoe (Shift + Use to till soil)",
+  "tooltip.tensura_ali_addon.chimeric_claw.hint": "Pickaxe + Axe + Shovel + Hoe (Shift+Use tills) | Hold Right-Click to Block",
   "tooltip.tensura_ali_addon.chimeric_carapace.scaling": "Symbiotic Armor — Stage %s | Weapon Tier %s/5",
   "tooltip.tensura_ali_addon.chimeric_armament.bound": "Soulbound Symbiotic Manifestation (vanishes if dropped)",
 
@@ -1094,7 +1097,7 @@
   "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Click to bind to [R]",
 
   "item.tensura_ali_addon.aliran_guide": "Aliran's Compendium",
-  "patchouli.tensura_ali_addon.aliran_guide.landing": "Official modular guidebook for Aliran Tensura Additions. Features the complete Spiritual Chimera manual — evolutions, predatory sustain, Shifting Flesh, all 16 traits, 6 Fusions, 7 R actives, Mimic Cell & Chimeric Predator.",
+  "patchouli.tensura_ali_addon.aliran_guide.landing": "Complete official guidebook for Aliran Tensura Additions. Covers all 6 categories: Overview, all 5 Starter Races (including the full Spiritual Chimera manual), all Intrinsic/Unique/Ultimate Skill lines, 8 Materials & 9 Curios Relics, 20 Gateways, and Extra Mechanics.",
   "message.tensura_ali_addon.guide_patchouli_missing": "Aliran's Compendium requires the optional Patchouli mod to open in-game.",
   "message.tensura_ali_addon.guide_book_given": "Received Aliran's Compendium!",
 

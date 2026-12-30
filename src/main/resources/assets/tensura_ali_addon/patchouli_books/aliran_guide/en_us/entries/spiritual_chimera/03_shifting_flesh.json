@@ -7,29 +7,29 @@
     {
       "type": "patchouli:text",
       "title": "Living Gear (3 Modes)",
-      "text": "$(b)Shifting Flesh$(r) shapes your flesh & bone into soulbound gear with $(b)real durability and native Tensura EP$(r):$(li)$(crimson)Mode 1:$(r) Living Blade$(li)$(crimson)Mode 2:$(r) Living Carapace (4 pcs)$(li)$(crimson)Mode 3:$(r) Excavator Claw$(br2)Items vanish if dropped or on death."
+      "text": "$(b)Shifting Flesh$(r) shapes your flesh & bone into soulbound $(b)3D gear$(r) with real durability & native Tensura EP:$(li)$(crimson)Mode 1:$(r) Flesh Razor (3D Katana)$(li)$(crimson)Mode 2:$(r) Living Carapace (3D Armor)$(li)$(crimson)Mode 3:$(r) Excavator Claw (3D Gauntlet)$(br2)Items vanish if dropped or on death."
     },
     {
       "type": "patchouli:text",
       "title": "MP Cost, EP & Refund",
-      "text": "$(b)Manifest Cost (= Item EP):$(r)$(li)Blade / Claw: $(crimson)35% Max MP$(r)$(li)Carapace: $(crimson)15% Max MP / piece$(r)$(li)Mastery 100%: $(teal)-25% cost$(r)$(br2)$(b)Manual Retract:$(r) refunds up to $(teal)50% MP$(r) scaled by remaining durability. Morphing Blade <-> Claw pays only the difference."
+      "text": "$(b)Manifest Cost (= Item EP):$(r)$(li)Razor / Claw: $(crimson)35% Max MP$(r)$(li)Carapace: $(crimson)15% Max MP / piece$(r)$(li)Mastery 100%: $(teal)-25% cost$(r)$(br2)$(b)Manual Retract:$(r) refunds up to $(teal)50% MP$(r) scaled by durability. Morphing Razor <-> Claw pays only the difference."
     },
     {
       "type": "patchouli:spotlight",
       "item": "tensura_ali_addon:chimeric_blade",
-      "title": "Living Blade",
-      "text": "5 Tiers at $(gold)0 / 50 / 200 / 500 / 1200 kills$(r). Both effective Tier and kill-damage bonus are capped by your $(b)Chimera Stage$(r) (surplus kills unlock upon evolving)."
+      "title": "Flesh Razor",
+      "text": "Animated 3D Katana evolving across $(gold)5 visual Tiers$(r) at 0/50/200/500/1200 kills (capped by Stage). Better Combat $(b)katana$(r) preset."
     },
     {
       "type": "patchouli:text",
-      "title": "Living Blade Stats",
+      "title": "Flesh Razor Stats",
       "text": "$(li)Damage: 4..10 base + up to +32 kills$(li)Extra HP Siphon: +3% per Tier$(li)$(teal)Entity Reach:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Dodge Negate:$(r) +5%..25%$(li)$(crimson)Phys. Resist Degrad.:$(r) +0.5..1.5 (T3-5)$(br2)Durability scales with Stage, Tier, and invested MP."
     },
     {
       "type": "patchouli:spotlight",
       "item": "tensura_ali_addon:chimeric_carapace_chestplate",
       "title": "Living Carapace",
-      "text": "Fills empty armor slots without overwriting worn gear. Total Armor $(b)6.5 -> 22.0$(r), Toughness $(b)0 -> 10.0$(r), plus unique Tensura stats on every piece."
+      "text": "3D GeckoLib armor with cascading equip/unequip animations, open M-crown & pauldron-only arms. Armor $(b)6.5 -> 22.0$(r), Toughness $(b)0 -> 10.0$(r)."
     },
     {
       "type": "patchouli:text",
@@ -40,7 +40,7 @@
       "type": "patchouli:spotlight",
       "item": "tensura_ali_addon:chimeric_claw",
       "title": "Excavator Claw",
-      "text": "Pickaxe + Axe + Shovel + Hoe ($(b)Shift + Use$(r) tills soil). Stage harvest tier: $(b)1=Stone, 2=Iron, 3=Diamond, 4+=Netherite$(r), plus $(teal)+0.5..2.0 Block Reach$(r)."
+      "text": "3D gauntlet (Pick+Axe+Shovel+Hoe; Shift+Use tills). $(gold)Hold Right-Click to Block like a Shield$(r) (works in offhand with Flesh Razor!). Stage tier: 1=Stone..4+=Netherite."
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "name": "Racial Intrinsic Skills",
+  "icon": "tensura_ali_addon:chimeric_marrow",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "6 Racial Intrinsics",
+      "text": "Each starter race begins with its own equippable $(b)Intrinsic Skill$(r) (with Mastery & HUD cooldowns):$(li)$(gold)Adaptive Pulse$(r) — The Adapter$(li)$(gold)Core Overload$(r) — Construct$(li)$(gold)Umbral Domain$(r) — Shadowborn$(li)$(gold)Celestial Seal$(r) — Astral Kin$(li)$(crimson)Chimeric Synthesis & Shifting Flesh$(r)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pulse & Core Overload",
+      "text": "$(b)Adaptive Pulse:$(r) Cleanses harmful debuffs, grants Resistance & restores HP. Mastering it unlocks Evolved Adapter & Lord of Adaptation (-20% MP/CD at 100%).$(br2)$(b)Core Overload:$(r) Surges the 3D Core for Absorption shields, Resistance & partial armor repair."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Umbral & Celestial",
+      "text": "$(b)Umbral Domain:$(r) Shadow cloak boosting stealth, dodge & Ambush setup; unlocks $(l:races/03_shadowborn)Phantom Stalker$(/l).$(br2)$(b)Celestial Seal:$(r) Pulses the 3D Halo for spellpower & chant speed; unlocks $(l:races/04_astral_kin)Starborn$(/l).$(br2)Chimera skills: $(l:spiritual_chimera)Spiritual Chimera$(/l)."
+    }
+  ]
+}

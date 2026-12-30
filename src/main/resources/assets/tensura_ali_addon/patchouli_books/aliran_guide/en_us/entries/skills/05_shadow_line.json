@@ -1,0 +1,18 @@
+{
+  "name": "Space & Shadow Line",
+  "icon": "tensura_ali_addon:umbral_cloak",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Shadow Sovereign",
+      "text": "$(b)Unique — Shadow Sovereign:$(r)$(li)Requires: Mastered $(b)Shadow Motion$(r) + mastered $(b)Spatial Motion$(r) + $(b)Black Flame$(r) + Seed/Egg + $(gold)350k EP$(r).$(li)Shadow Walk without suffocation, 18-block Shadow Step behind foes, $(teal)Shadow Ambush (+35% dmg)$(r), 15-block Shadow Storage & +4 Warp points."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lord of Shadows",
+      "text": "$(b)Ultimate — Lord of Shadows:$(r)$(li)Requires: Mastered $(teal)Shadow Sovereign$(r) + mastered $(b)Spatial Domination$(r) + Awakening + $(gold)1.5M EP$(r).$(li)40-block $(b)Shadow Army$(r) store/deploy all (Shift+Press), $(teal)2.5% HP/SHP passive shadow healing$(r) every 2s, $(crimson)+60% Abyssal Ambush$(r) & +8 Warp points (Dimensional Travel)."
+    }
+  ]
+}

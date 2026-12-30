@@ -1,0 +1,18 @@
+{
+  "name": "Linha de Comando",
+  "icon": "tensura_ali_addon:sovereign_insignia",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Senhor do Comando",
+      "text": "$(b)Ultimate — Senhor do Comando:$(r)$(li)Exige: $(b)Commander$(r) dominada (100%) + $(b)Spearhead$(r) desbloqueada (veja $(teal)/aliran progress command$(r)).$(li)Projeta uma aura tática massiva fortalecendo aliados e subordinados próximos."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Chamado Soberano",
+      "text": "$(b)Chamado Soberano:$(r) Pulso ativo de comando amplificando ataque, defesa e moral dos aliados na aura.$(br2)$(b)Sinergia:$(r) A $(l:relics_materials/02_basic_relics)Insígnia do Soberano$(/l) soma +15 blocos de aura, -25% recarga do Chamado e +15% Chant Speed (drawback: -35% dano físico pessoal)."
+    }
+  ]
+}

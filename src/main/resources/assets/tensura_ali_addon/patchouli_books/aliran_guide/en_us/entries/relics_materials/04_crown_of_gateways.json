@@ -1,0 +1,24 @@
+{
+  "name": "Crown of Gateways",
+  "icon": "tensura_ali_addon:gateway_sovereign_crown",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_gateway_sovereign_crown",
+      "title": "Crown of Gateways",
+      "text": "$(b)Slot: Head (Advanced Tier).$(r) Ultimate fusion of all 6 Relic paths & Gateway Heart. $(gold)ZERO drawbacks!$(r) Exclusive from Intermediate Reliquaries."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Blended Bonuses (1/2)",
+      "text": "$(li)$(teal)Adaptation:$(r) -5% hits to adapt$(li)$(crimson)Possession:$(r) +2b range & +25% HP/SHP tolerance$(li)$(gold)Command:$(r) +8b aura, -12% Rally CD & +10% Chant Speed$(li)$(b)Defense & Energy:$(r) +12% Max MP/Aura, +25% regen, +4 Armor & +3 Toughness"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Blended Bonuses (2/2)",
+      "text": "$(li)$(b)Shadows:$(r) +4b storage range, -8% MP, -10% Warp CD, +5% Ambush & +18% Shadow Heal$(li)$(b)Artifice:$(r) -15% Forge CD, -12% MP & +20% XP gain$(br2)Craft it once to also unlock the $(gold)Crown of Gateways$(r) advancement!"
+    }
+  ]
+}

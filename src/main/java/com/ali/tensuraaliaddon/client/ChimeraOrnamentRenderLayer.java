@@ -115,24 +115,39 @@ public class ChimeraOrnamentRenderLayer extends RenderLayer<AbstractClientPlayer
         }
         int frameLight = stage >= 5 ? LightTexture.FULL_BRIGHT : packedLight;
 
-        // Dynamic wing angle: swept gracefully back (+24 deg) on ground so wings frame the silhouette cleanly,
-        // spread wide open (+8..12 deg) with smooth rhythmic flapping while airborne/gliding/flying.
-        boolean airborne = !player.onGround() || player.isFallFlying() || player.getAbilities().flying;
-        float wingSpreadDeg = airborne ? 10.0F : 24.0F;
+        // Smooth fold/unfold: wings fold sleekly against the back while grounded/walking/small-hopping,
+        // and smoothly unfurl wide open when flying, Elytra-gliding, or dropping from a high ledge.
+        boolean flying = player.isFallFlying()
+                || player.getAbilities().flying
+                || (!player.onGround() && !player.isInWater() && !player.isPassenger() && player.fallDistance > 2.2F);
+        float open = wingedActive
+                ? ChimeraVisualClientState.stepWingOpenFactor(player.getId(), flying, ageInTicks)
+                : 0.0F;
+
+        // GeckoLib negates Bedrock X when baking bones (wing_left sits at -X, wing_right at +X).
+        // Therefore POSITIVE rotY on wing_left sweeps backward (+Z behind the back), and POSITIVE rotZ tilts downward;
+        // wing_right mirrors automatically with -rotY and -rotZ.
+        float openSpreadDeg = player.isFallFlying() ? 22.0F : 12.0F;
+        float openTiltDeg = player.isFallFlying() ? 4.0F : 0.0F;
+        float wingSpreadDeg = Mth.lerp(open, 64.0F, openSpreadDeg);
+        float wingTiltDeg = Mth.lerp(open, 8.0F, openTiltDeg);
+        float wingScaleX = Mth.lerp(open, 0.42F, 1.0F);
+        float wingScaleY = Mth.lerp(open, 0.82F, 1.0F);
+
         float wingFlapDeg = 0.0F;
         if (wingedActive) {
-            if (player.isFallFlying()) {
-                wingSpreadDeg = 18.0F;
-                wingFlapDeg = Mth.sin(ageInTicks * 0.22F) * 5.0F;
-            } else if (airborne) {
-                wingFlapDeg = Mth.sin(ageInTicks * 0.42F) * 18.0F;
-            } else {
-                wingFlapDeg = Mth.sin(ageInTicks * 0.08F) * 2.5F;
-            }
+            float idleBreathe = Mth.sin(ageInTicks * 0.08F) * 1.5F;
+            float flightFlap = player.isFallFlying()
+                    ? Mth.sin(ageInTicks * 0.22F) * 5.0F
+                    : Mth.sin(ageInTicks * 0.42F) * 18.0F;
+            wingFlapDeg = Mth.lerp(open, idleBreathe, flightFlap);
         }
 
         double levelClock = player.level().getGameTime() + partialTick;
-        animatable.prepareChimeraFrame(stage, boneArgb, veinArgb, frameLight, wingedActive, wingSpreadDeg, wingFlapDeg, levelClock);
+        animatable.prepareChimeraFrame(
+                stage, boneArgb, veinArgb, frameLight, wingedActive,
+                wingSpreadDeg, wingFlapDeg, wingTiltDeg, wingScaleX, wingScaleY, levelClock
+        );
 
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);

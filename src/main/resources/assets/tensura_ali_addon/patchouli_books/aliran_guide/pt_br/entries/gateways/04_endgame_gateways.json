@@ -1,0 +1,18 @@
+{
+  "name": "3 Portais Endgame",
+  "icon": "tensura_ali_addon:gateway_sovereign_crown",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Provações Endgame NEB",
+      "text": "Ativados automaticamente com $(b)Tensura: Not Enough Bosses$(r). Todos exigem $(gold)Julgamento de Hinata$(r) e rendem materiais raros e Corações de Portal:$(li)$(crimson)Caçada de Carrion:$(r) Higher Form + Ruler of the Skies + Hinata."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Rimuru e Luminous",
+      "text": "$(li)$(teal)Desafio de Rimuru:$(r) Higher Form + Rank SS + Ruler of Monsters + Slime Surge + Hinata.$(br2)$(crimson)Rainha dos Pesadelos:$(r) Higher Form + Rank SS + Hell + Hinata + Carrion.$(br2)Concluir todos os portais ativos libera $(gold)Mestre dos Portais$(r)!"
+    }
+  ]
+}

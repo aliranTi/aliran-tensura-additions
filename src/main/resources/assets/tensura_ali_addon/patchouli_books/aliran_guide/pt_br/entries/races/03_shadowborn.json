@@ -1,0 +1,23 @@
+{
+  "name": "Nascido das Sombras",
+  "icon": "tensura_ali_addon:umbral_cloak",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Assassino Sombrio",
+      "text": "$(b)Nascido das Sombras$(r) é uma linhagem ágil (0.90x -> 1.00x) de 4 estágios focada em furtividade e esquiva.$(br2)Começa com $(crimson)16 HP, 0 Armadura$(r), +15% Vel., 8% esquiva nativa, Visão Noturna e $(gold)Domínio da Penumbra$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Contrapesos e Sinergia",
+      "text": "$(b)Contrapesos:$(r)$(li)Fotossensibilidade sob sol direto (+20% dano sofrido, -10% Vel., metade da esquiva).$(li)+25% fraqueza a Sagrado/Fogo até resistir.$(br2)$(b)Sinergia:$(r) -10% a -30% MP/CD e +10% a +25% Emboscada na linha das $(l:skills/05_shadow_line)Sombras$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 1 a 4",
+      "text": "$(li)$(b)1. Nascido das Sombras:$(r) 8% esquiva.$(li)$(b)2. Espreitador Fantasma:$(r) $(gold)40k EP$(r), Penumbra 100%, 3 Resist. Ganha Shadow Motion.$(li)$(b)3. Senhor Umbral:$(r) $(gold)250k EP$(r), Shadow Motion 100%, 6 Resist. Ganha Spatial Motion.$(li)$(b)4. Soberano Abissal:$(r) $(gold)1.5M EP$(r), Despertar, 9 Resist. Voo, 22% esquiva, imune ao sol."
+    }
+  ]
+}

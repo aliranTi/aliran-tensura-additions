@@ -784,6 +784,9 @@
   "gui.tensura_ali_addon.race.resist_summary": "Resistências: %s  |  Nulificações: %s",
   "gui.tensura_ali_addon.race.chimera_summary": "Traços: %s/16 | Abates: %s | Fusões: %s",
   "gui.tensura_ali_addon.open_genome": "Genoma",
+  "gui.tensura_ali_addon.open_guide": "Compêndio de Aliran",
+  "gui.tensura_ali_addon.open_guide.hint": "Clique para abrir a entrada principal do guia",
+  "gui.tensura_ali_addon.open_chimera_guide.hint": "Clique para abrir o capítulo da Quimera Espiritual",
   "gui.tensura_ali_addon.race.max_stage": "Estágio Máximo",
   "gui.tensura_ali_addon.race.next_ep": "Próx.: %s EP",
   "gui.tensura_ali_addon.line.adaptation": "Adaptação",
@@ -904,7 +907,7 @@
   "tooltip.tensura_ali_addon.chimeric_claw.level_2": "Ferro",
   "tooltip.tensura_ali_addon.chimeric_claw.level_3": "Diamante",
   "tooltip.tensura_ali_addon.chimeric_claw.level_4": "Netherita",
-  "tooltip.tensura_ali_addon.chimeric_claw.hint": "Picareta + Machado + Pá + Enxada (Shift + Usar para arar)",
+  "tooltip.tensura_ali_addon.chimeric_claw.hint": "Picareta + Machado + Pá + Enxada (Shift+Usar ara) | Segure Botão Dir. para Bloquear",
   "tooltip.tensura_ali_addon.chimeric_carapace.scaling": "Armadura Simbiótica — Estágio %s | Tier da Arma %s/5",
   "tooltip.tensura_ali_addon.chimeric_armament.bound": "Manifestação Simbiótica Vinculada (dissipa se solta)",
 
@@ -1094,7 +1097,7 @@
   "gui.tensura_ali_addon.chimera.tooltip.click_select_active": "Clique para equipar em [R]",
 
   "item.tensura_ali_addon.aliran_guide": "Compêndio de Aliran",
-  "patchouli.tensura_ali_addon.aliran_guide.landing": "Guia modular oficial do Aliran Tensura Additions. Estreia com o manual completo da Quimera Espiritual — evoluções, sustentação predatória, Carne Mutável, os 16 traços, 6 Fusões, 7 ativas do R, Célula Mimética e Predador Quimérico.",
+  "patchouli.tensura_ali_addon.aliran_guide.landing": "Guia oficial completo do Aliran Tensura Additions. Cobre todas as 6 categorias: Visão Geral, as 5 Raças Iniciais (incluindo o manual completo da Quimera Espiritual), todas as linhas de Skills, 8 Materiais e 9 Relíquias Curios, 20 Gateways e Mecânicas Extras.",
   "message.tensura_ali_addon.guide_patchouli_missing": "O Compêndio de Aliran requer o mod opcional Patchouli instalado para abrir no jogo.",
   "message.tensura_ali_addon.guide_book_given": "Você recebeu o Compêndio de Aliran!",
 

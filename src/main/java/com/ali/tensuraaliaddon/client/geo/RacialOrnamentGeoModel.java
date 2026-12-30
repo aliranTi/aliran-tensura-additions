@@ -43,12 +43,18 @@ public final class RacialOrnamentGeoModel extends GeoModel<RacialOrnamentAnimata
             bone.setHidden(hideWings);
             if (!hideWings) {
                 bone.setRotY(animatable.getWingSpreadRad() + animatable.getWingFlapRad());
+                bone.setRotZ(animatable.getWingTiltRad());
+                bone.setScaleX(animatable.getWingScaleX());
+                bone.setScaleY(animatable.getWingScaleY());
             }
         });
         getBone("wing_right").ifPresent(bone -> {
             bone.setHidden(hideWings);
             if (!hideWings) {
                 bone.setRotY(-(animatable.getWingSpreadRad() + animatable.getWingFlapRad()));
+                bone.setRotZ(-animatable.getWingTiltRad());
+                bone.setScaleX(animatable.getWingScaleX());
+                bone.setScaleY(animatable.getWingScaleY());
             }
         });
 

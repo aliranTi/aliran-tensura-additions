@@ -1,0 +1,23 @@
+{
+  "name": "Materiais de Portais",
+  "icon": "tensura_ali_addon:gateway_heart",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "8 Materiais Exclusivos",
+      "text": "Concluir os $(l:gateways/01_lock_system)20 Gateways$(/l) rende $(b)8 materiais exclusivos$(r) para forjar as $(l:relics_materials/02_basic_relics)9 Relíquias$(/l) e o $(l:spiritual_chimera/09_ritual_milestones)Núcleo Quimérico$(/l).$(br2)Relíquias equipam nos $(gold)slots Curios$(r) (ou funcionam na $(b)mão secundária$(r))."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Onde Dropam (1/2)",
+      "text": "$(li)$(teal)Essência Adaptativa:$(r) Ninho Venenoso, Slime Surge, Aranhas, Horda de Criaturas, Santuário.$(li)$(crimson)Frag. Usurpador:$(r) Caçada, Barghest, Lobos, Orc Disaster, Otherworlder.$(li)$(gold)Emblema Soberano:$(r) Goblins, Orcs, Lizardmen, Dwargon, Hinata."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Onde Dropam (2/2)",
+      "text": "$(li)$(b)Cristal Magicule:$(r) Slime Surge, Dwargon, Santuário, Forja do Colosso.$(li)$(b)Frag. Umbral:$(r) Barghest, Lobos, Otherworlder, Pesadelos.$(li)$(b)Núcleo Artífice:$(r) Dwargon, Forja do Colosso, Santuário.$(li)$(crimson)Medula Quimérica:$(r) Provão Quimérico.$(li)$(gold)Coração de Portal:$(r) Gateways de Boss."
+    }
+  ]
+}

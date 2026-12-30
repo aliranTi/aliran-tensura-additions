@@ -1,0 +1,44 @@
+{
+  "name": "6 Basic Relics",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_adaptation_charm",
+      "title": "Adaptation Charm",
+      "text": "$(b)Slot: Charm.$(r) $(teal)-10% hits to adapt$(r) Resistances & Nullifications. $(crimson)Drawback: +100% incoming damage.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_usurper_seal",
+      "title": "Usurper's Seal",
+      "text": "$(b)Slot: Ring.$(r) $(teal)Removes HP/SHP weakening rule$(r) on Possession & +4 block range. $(crimson)Drawback: +50% Possession MP.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_sovereign_insignia",
+      "title": "Sovereign's Insignia",
+      "text": "$(b)Slot: Necklace.$(r) $(teal)+15b Command aura, -25% Rally CD, +15% Chant.$(r) $(crimson)Drawback: -35% melee dmg, +35% Rally MP.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_condensed_magicule_core",
+      "title": "Magicule Core",
+      "text": "$(b)Slot: Charm.$(r) $(teal)+25% Max MP/Aura & +50% regen.$(r) $(crimson)Drawback: -50% Max Health.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_umbral_cloak",
+      "title": "Umbral Cloak",
+      "text": "$(b)Slot: Back.$(r) $(teal)+8b Shadow range, -15% MP, -20% Warp CD, +10% Ambush, +35% heal.$(r) $(crimson)Drawback: +20% sun dmg, -15% Armor.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_artifice_gauntlets",
+      "title": "Forge Gauntlets",
+      "text": "$(b)Slot: Hands.$(r) $(teal)-25% Artifice MP, -30% CD, +40% XP.$(r) $(crimson)Drawback: -20% Atk Speed, +25% other skill MP.$(r)"
+    }
+  ]
+}

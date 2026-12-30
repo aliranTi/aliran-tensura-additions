@@ -1,0 +1,23 @@
+{
+  "name": "Construto de Magicule",
+  "icon": "tensura_ali_addon:raw_magicule_crystal",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Autômato Vivo",
+      "text": "$(b)Construto de Magicule$(r) é um tanque pesado de 4 estágios e mestre de Forja com um $(l:extra_mechanics/02_visuals_3d_animations)Núcleo 3D$(/l) nas costas.$(br2)Imune a fome, afogamento e veneno. Intrínseca: $(l:skills/01_intrinsic_skills)Sobrecarga de Núcleo$(/l) (escudo, resistência e reparo)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Contrapesos e Sinergia",
+      "text": "$(b)Contrapesos:$(r)$(li)Corpo Pesado: -10% Vel. e afunda mais rápido (reduz por estágio).$(li)Sem regen gratuita por comida.$(li)+25% dano de Raio/Corrosão até resistir.$(br2)$(b)Sinergia:$(r) -8% a -28% MP/CD em $(l:skills/06_artifice_line)Senhor da Forja$(/l)!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 1 a 4",
+      "text": "$(li)$(b)1. Autômato Magisteel:$(r) -8% dano físico.$(li)$(b)2. Golem Arcano:$(r) $(gold)40k EP$(r), 4 Resist. Ganha Strengthen Body.$(li)$(b)3. Construto Soberano:$(r) $(gold)250k EP$(r), 7 Resist. Supera fraqueza; ganha Phys Resist e Steel Strength.$(li)$(b)4. Autômato Divino:$(r) $(gold)1.5M EP$(r), Despertar, 10 Resist. Voo e sem lentidão."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Linha de Adaptação",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Resistência Adaptativa",
+      "text": "$(b)Unique — Resistência Adaptativa:$(r) Aprende automaticamente $(teal)Resistências$(r) e $(gold)Nulificações$(r) reais do Tensura ao suportar golpes repetidos de cada dano.$(br2)Desperta pelos $(b)4 gatilhos naturais$(r) (7 Resist., tipos distintos, quase-morte e debuffs simultâneos) ou $(l:races/01_the_adapter)Adaptador Est. 3$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Senhor da Adaptação",
+      "text": "$(b)Ultimate — Senhor da Adaptação:$(r)$(li)Exige: $(teal)Resistência Adaptativa$(r) 100% + $(l:skills/01_intrinsic_skills)Pulso Adaptativo$(/l) 100% + Despertar (True DL/Hero).$(li)Acelera fortemente a adaptação, promove Resistências a $(gold)Nulificações$(r) e mitiga danos.$(br2)Relíquia: $(l:relics_materials/02_basic_relics)Amuleto da Adaptação$(/l)."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Relíquias Intermed.",
+  "icon": "tensura_ali_addon:eclipse_reliquary",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Fusões 3-em-1",
+      "text": "As $(gold)2 Relíquias Intermediárias$(r) fundem 3 $(l:relics_materials/02_basic_relics)Relíquias Base$(/l) com um $(l:relics_materials/01_gateway_materials)Coração de Portal$(/l).$(br2)Mantêm $(teal)100% dos bônus$(r) e cortam $(gold)drawbacks pela metade$(r)!$(br2)$(crimson)Exclusividade:$(r) Não acumulam com Base nem com a $(l:relics_materials/04_crown_of_gateways)Coroa$(/l)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_eclipse_reliquary",
+      "title": "Relicário Eclipse",
+      "text": "$(b)Slot: Belt.$(r) Funde $(b)Selo Usurpador + Núcleo Magicule + Manto Umbral$(r) com 100% bônus e metade dos drawbacks (-25% HP, +10% sol, -7.5% armad.)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_sovereign_forge_reliquary",
+      "title": "Relicário da Forja",
+      "text": "$(b)Slot: Bracelet.$(r) Funde $(b)Amuleto Adaptação + Insígnia + Manoplas$(r) com 100% bônus e metade dos drawbacks (+50% dano, -17.5% melee, -10% vel. atk)."
+    }
+  ]
+}

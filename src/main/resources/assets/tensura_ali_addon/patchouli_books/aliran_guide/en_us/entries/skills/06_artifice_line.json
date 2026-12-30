@@ -1,0 +1,23 @@
+{
+  "name": "Forge & Artifice Line",
+  "icon": "tensura_ali_addon:artifice_gauntlets",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Lord of Artifice",
+      "text": "$(b)Ultimate — Lord of Artifice:$(r)$(li)Requires: Mastered $(b)Godly Craftsman$(r) (100%) + Awakening + $(gold)1.5M EP$(r). Migrates all Researcher/Craftsman books & items.$(li)$(b)100% Mastery$(r) is earned purely by unlocking valid enchantments in your Grimoire, halving Discovery CD & active MP costs!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "6 Active Modes (1/2)",
+      "text": "$(li)$(gold)1. Spatial Storage:$(r) 108 slots x 512 stack + built-in crafting & furnace.$(li)$(gold)2. Enchanting Table:$(r) Native +3 bonus level GUI (1% curse chance).$(li)$(gold)3. Discovery:$(r) 15k MP, 20m CD unlocks a new Lv.1 enchant (at 100%: 7.5k MP, upgrades +1 up to +3). $(b)Shift+Press$(r): free Grimoire Radar!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "6 Active Modes (2/2)",
+      "text": "$(li)$(gold)4. Arcane Repair / Overforge:$(r) Press repairs & resets anvil cost (2.5k MP). At 100% $(b)Shift+Press$(r): $(crimson)Supreme Overforge$(r) (+1 all enchants up to +4 & clears curses, 25k MP).$(li)$(gold)5. Analysis:$(r) Extracts enchants (Shift+Press batch-absorbs all books!).$(li)$(gold)6. Portable Forge:$(r) Smithing/Tensura bench."
+    }
+  ]
+}

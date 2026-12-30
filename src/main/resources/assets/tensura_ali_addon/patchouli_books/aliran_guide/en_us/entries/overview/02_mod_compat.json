@@ -1,0 +1,23 @@
+{
+  "name": "Mod Compatibility",
+  "icon": "minecraft:nether_star",
+  "category": "tensura_ali_addon:overview",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Required Mods",
+      "text": "$(b)Aliran Tensura Additions$(r) requires:$(li)$(gold)Tensura: Reincarnated$(r) 2.0.1+$(li)$(gold)ManasCore$(r) 4.0.0+$(li)$(gold)Curios API$(r) & $(gold)GeckoLib 4.7.5$(r)$(br2)All other integrations below are $(teal)100% optional$(r) with zero crashes if absent."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Optional Integrations",
+      "text": "$(li)$(b)Patchouli:$(r) Enables this Compendium.$(li)$(b)JEI / EMI:$(r) Info pages for materials, Relics, and Gateways.$(li)$(b)Tensura Skill Wiki:$(r) Adds all 15 skills & evolution trees.$(li)$(b)Better Combat:$(r) Katana & Claw presets for Chimera weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gateways & Modpacks",
+      "text": "$(li)$(b)Gateways to Eternity:$(r) Activates all 20 trial portals & lock system.$(li)$(b)Tensura NEB:$(r) Enables 3 Endgame Boss Gateways.$(li)$(b)Unique Monsters:$(r) Extra Gateway spawns.$(li)$(b)Apothic Attributes:$(r) Syncs XP gain safely."
+    }
+  ]
+}

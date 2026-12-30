@@ -1,6 +1,7 @@
 package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
+import com.ali.tensuraaliaddon.compat.PatchouliCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
 import com.ali.tensuraaliaddon.network.ChimeraDataSyncPayload;
@@ -18,10 +19,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -41,6 +45,7 @@ public class ChimeraGenomeScreen extends Screen {
 
     private static final int WIN_W = 316;
     private static final int WIN_H = 234;
+    private static final int GUIDE_BTN_SIZE = 24;
     private static final int TAB_W = 98;
     private static final int TAB_GAP = 5;
     private static final int TAB_H = 16;
@@ -123,6 +128,7 @@ public class ChimeraGenomeScreen extends Screen {
     private int mimicLibScrollRow = 0;
     private int leftPos;
     private int topPos;
+    private ItemStack cachedGuideBookStack = ItemStack.EMPTY;
 
     private static int getTotalGenomeRows() {
         return (GENOME_TRAITS.size() + 1) / 2;
@@ -149,6 +155,10 @@ public class ChimeraGenomeScreen extends Screen {
         super.init();
         this.leftPos = (this.width - WIN_W) / 2;
         this.topPos = (this.height - WIN_H) / 2;
+        if (this.cachedGuideBookStack.isEmpty() && PatchouliCompat.isPatchouliLoaded()) {
+            ItemStack book = PatchouliCompat.createGuideBookStack();
+            this.cachedGuideBookStack = book.isEmpty() ? new ItemStack(Items.BOOK) : book;
+        }
     }
 
     @Override
@@ -196,6 +206,24 @@ public class ChimeraGenomeScreen extends Screen {
         }
         if (tabTooltip != null && !tabTooltip.isEmpty()) {
             hoveredTooltip = tabTooltip;
+        }
+
+        if (PatchouliCompat.isPatchouliLoaded()) {
+            int gx = leftPos + WIN_W + 3;
+            int gy = topPos + 6;
+            boolean gHover = isInside(mouseX, mouseY, gx, gy, GUIDE_BTN_SIZE, GUIDE_BTN_SIZE);
+            g.fill(gx - 1, gy - 1, gx + GUIDE_BTN_SIZE + 1, gy + GUIDE_BTN_SIZE + 1, gHover ? COL_BORDER_ACTIVE : COL_BORDER_OUTER);
+            g.fill(gx, gy, gx + GUIDE_BTN_SIZE, gy + GUIDE_BTN_SIZE, gHover ? COL_CARD_HOVER : COL_BG);
+            drawBorder(g, gx + 1, gy + 1, GUIDE_BTN_SIZE - 2, GUIDE_BTN_SIZE - 2, gHover ? 0xFFFFE28A : COL_BORDER_INNER);
+            if (!this.cachedGuideBookStack.isEmpty()) {
+                g.renderItem(this.cachedGuideBookStack, gx + 4, gy + 4);
+            }
+            if (gHover) {
+                hoveredTooltip = List.of(
+                        Component.translatable("gui.tensura_ali_addon.open_guide").withStyle(ChatFormatting.GOLD),
+                        Component.translatable("gui.tensura_ali_addon.open_chimera_guide.hint").withStyle(ChatFormatting.GRAY)
+                );
+            }
         }
 
         if (hoveredTooltip != null && !hoveredTooltip.isEmpty()) {
@@ -878,6 +906,18 @@ public class ChimeraGenomeScreen extends Screen {
         }
         int mx = (int) mouseX;
         int my = (int) mouseY;
+
+        if (PatchouliCompat.isPatchouliLoaded() && isInside(mx, my, leftPos + WIN_W + 3, topPos + 6, GUIDE_BTN_SIZE, GUIDE_BTN_SIZE)) {
+            playClick();
+            if (!PatchouliCompat.openGuideBookCategoryClient(PatchouliCompat.CHIMERA_CATEGORY_ID, PatchouliCompat.CHIMERA_FIRST_ENTRY)) {
+                LocalPlayer p = Minecraft.getInstance().player;
+                if (p != null && p.connection != null) {
+                    this.onClose();
+                    p.connection.sendCommand("aliran guide");
+                }
+            }
+            return true;
+        }
 
         // Header 3D Visual toggle button
         int headerX = leftPos + 6;

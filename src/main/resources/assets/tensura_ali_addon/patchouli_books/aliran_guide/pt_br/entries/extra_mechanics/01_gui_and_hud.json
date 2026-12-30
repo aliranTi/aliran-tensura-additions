@@ -1,0 +1,18 @@
+{
+  "name": "GUI e HUD Dinâmico",
+  "icon": "minecraft:compass",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "GUI de Progresso (K)",
+      "text": "Pressione $(gold)K$(r), use $(teal)/aliran gui$(r) ou clique no botão do menu do Tensura para abrir a $(b)GUI de Progresso$(r) (com botão de 1 clique para este guia!).$(br2)Aba 1: $(l:races)Raças$(/l) e $(l:skills)Skills$(/l); Aba 2: $(l:gateways/01_lock_system)20 Gateways$(/l) e $(l:relics_materials/02_basic_relics)9 Relíquias$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "HUD Dinâmico",
+      "text": "Um overlay compacto acima da hotbar aparece $(b)apenas com estados ativos$(r):$(li)Timers de Domínio da Penumbra e Emboscada$(li)Estado solar/céu (Sombras / Astral)$(li)Progresso de Adaptação, Surto Quimérico e CD do R$(br2)Posição e indicadores configuráveis na Config."
+    }
+  ]
+}

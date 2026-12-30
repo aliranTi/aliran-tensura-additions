@@ -1,0 +1,23 @@
+{
+  "name": "O Adaptador",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Raça de Desafio",
+      "text": "$(b)O Adaptador$(r) é uma raça de desafio de 4 estágios na Reencarnação.$(br2)Nasce apenas com $(l:skills/01_intrinsic_skills)Pulso Adaptativo$(/l) e a $(l:extra_mechanics/02_visuals_3d_animations)Roleta 3D$(/l) acima da cabeça.$(br2)Regra Pura: bloqueia Unique/Ultimate fora de $(l:skills/02_adaptation_line)Adaptação$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 1 e 2",
+      "text": "$(b)1. O Adaptador:$(r) Nasce com $(l:skills/01_intrinsic_skills)Pulso Adaptativo$(/l) (purifica debuffs, dá Resistência e cura HP).$(br2)$(b)2. Adaptador Evoluído:$(r) Exige $(gold)50k EP$(r), $(b)5 Resistências reais$(r) e Pulso dominado. Concede -15% golpes e +5% mitigação."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Estágios 3 e 4",
+      "text": "$(b)3. Adaptador Verdadeiro:$(r) $(gold)300k EP$(r) + 4 gatilhos de sobrevivência. Desperta $(l:skills/02_adaptation_line)Resistência Adaptativa$(/l)! (-22% golpes, +8% mit.)$(br2)$(b)4. Adaptador Ápice:$(r) $(gold)1.5M EP$(r), Despertar, $(l:skills/02_adaptation_line)Senhor da Adaptação$(/l) e 6 Nulificações. (-30% golpes, voo)."
+    }
+  ]
+}

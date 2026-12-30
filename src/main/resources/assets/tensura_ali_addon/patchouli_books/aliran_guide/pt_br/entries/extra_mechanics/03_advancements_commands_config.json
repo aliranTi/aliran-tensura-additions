@@ -1,0 +1,23 @@
+{
+  "name": "Comandos e Config",
+  "icon": "minecraft:command_block",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Comandos do Jogador",
+      "text": "$(li)$(teal)/aliran progress [all|race|adaptation|possession|command|shadow|artifice|gateways|relics]$(r)$(li)$(teal)/aliran gui$(r) — Abre a GUI de Progresso$(li)$(teal)/aliran chimera$(r) — Abre a GUI de Genoma$(li)$(teal)/aliran guide [item]$(r) — Abre ou entrega este livro."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Conquistas e Config",
+      "text": "A aba própria de $(gold)Conquistas$(r) sincroniza automaticamente no login em saves antigos (recompensa apenas XP vanilla).$(br2)Quase todos os requisitos de EP, recargas, custos de MP, trava de Gateways e toggles 3D são ajustáveis na $(b)AliAddonConfig$(r) in-game!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Comandos Admin (OP)",
+      "text": "Administradores podem testar progressão com $(teal)/aliran admin$(r):$(li)Liberar requisitos de evolução de raças/skills$(li)Ajustar abates, traços, estágios e mimetismo da Quimera$(li)Concluir ou resetar Gateways com segurança."
+    }
+  ]
+}

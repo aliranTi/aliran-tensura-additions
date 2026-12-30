@@ -1,0 +1,18 @@
+{
+  "name": "7 Boss Gateways",
+  "icon": "tensura_ali_addon:artifice_core",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Faction & Forge (1-4)",
+      "text": "$(li)$(b)Slime Surge:$(r) Tamed Slime + A Rank (Essence/Crystal)$(li)$(b)Dwargon Retaliation:$(r) High Magisteel (Crest/Crystal/Artifice)$(li)$(b)Colossus Forge:$(r) Spirit Protector (Crystal/Artifice/Heart)$(li)$(b)Orc Disaster:$(r) Eat or Be Eaten + Orc Raiders (Usurper/Heart)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "High Bosses (5-7)",
+      "text": "$(li)$(b)Elemental Sanctum:$(r) Conqueror of Flames + Labyrinth (Essence/Crystal/Artifice/Heart)$(li)$(b)Otherworlder Gauntlet:$(r) Master Unique + S Rank + Orc Disaster + Dwargon (Usurper/Umbral)$(li)$(gold)Hinata's Judgment:$(r) Great Saint + Higher Form + S Rank + Otherworlder + Sanctum (Crest/Heart)"
+    }
+  ]
+}

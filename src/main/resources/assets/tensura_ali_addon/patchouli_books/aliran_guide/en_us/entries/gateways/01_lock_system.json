@@ -1,0 +1,18 @@
+{
+  "name": "Gateway Lock System",
+  "icon": "minecraft:ender_pearl",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "20 Scaled Gateways",
+      "text": "With $(b)Gateways to Eternity$(r), this mod adds $(gold)20 Tensura wave trials$(r): $(l:gateways/02_horde_gateways)10 Horde$(/l), $(l:gateways/03_boss_gateways)7 Boss/Faction$(/l), and $(l:gateways/04_endgame_gateways)3 Endgame NEB$(/l).$(br2)Hover any Gateway Pearl to see live $(teal)unlock requirements$(r) directly on its tooltip!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Advancement & Chain",
+      "text": "When $(b)gatewayAdvancementLockEnabled$(r) is $(teal)true$(r) (default in Config), opening a Gateway requires its thematic Tensura advancements and prerequisite Gateways.$(br2)Turn it $(crimson)false$(r) to open all 20 portals freely. Track status anytime with $(teal)/aliran progress gateways$(r)."
+    }
+  ]
+}

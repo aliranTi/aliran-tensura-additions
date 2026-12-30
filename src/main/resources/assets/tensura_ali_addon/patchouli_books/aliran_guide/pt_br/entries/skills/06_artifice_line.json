@@ -1,0 +1,23 @@
+{
+  "name": "Linha de Forja",
+  "icon": "tensura_ali_addon:artifice_gauntlets",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Senhor da Forja",
+      "text": "$(b)Ultimate — Senhor da Forja:$(r)$(li)Exige: $(b)Godly Craftsman$(r) 100% + Despertar + $(gold)1.5M EP$(r). Migra todos os encantamentos e itens salvos.$(li)$(b)Maestria 100%$(r) vem exclusivamente de preencher o Grimório de encantamentos, cortando custos e recarga pela metade!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "6 Modos Ativos (1/2)",
+      "text": "$(li)$(gold)1. Armazenamento:$(r) 108 slots x 512 com bancada e fornalha.$(li)$(gold)2. Encantamento:$(r) GUI nativa +3 nível (1% maldição).$(li)$(gold)3. Descoberta:$(r) 15k MP, 20m CD gera encantamento novo (em 100%: 7.5k MP, sobe +1 até +3). $(b)Shift+Pressionar$(r): Radar grátis!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "6 Modos Ativos (2/2)",
+      "text": "$(li)$(gold)4. Reparo / Sobreforja:$(r) Repara e zera custo de bigorna (2.5k MP). Em 100% $(b)Shift+Pressionar$(r): $(crimson)Sobreforja Suprema$(r) (+1 até +4 e limpa maldições, 25k MP).$(li)$(gold)5. Análise:$(r) Extrai encantamentos (Shift absorve livros em lote!).$(li)$(gold)6. Oficina Portátil:$(r) Bancada/Ferraria."
+    }
+  ]
+}

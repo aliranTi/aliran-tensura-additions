@@ -1,0 +1,18 @@
+{
+  "name": "10 Horde Gateways",
+  "icon": "tensura_ali_addon:sovereign_crest",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Early Hordes (1-5)",
+      "text": "$(li)$(b)Goblin Patrol:$(r) Empowerment (Crest)$(li)$(b)Forest Hunt:$(r) Better Leathers (Usurper Frag)$(li)$(b)Direwolf Pack:$(r) Hear Me Direwolves (Usurper/Umbral)$(li)$(b)Spider Swarm:$(r) Arachnophobic (Adaptive Essence)$(li)$(b)Orc Raiders:$(r) B Rank (Sovereign Crest)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Mid Hordes (6-10)",
+      "text": "$(li)$(b)Barghest Pack:$(r) Monster Tamer (Usurper/Umbral)$(li)$(b)Lizardman Warband:$(r) A Rank + Orc Raiders (Crest)$(li)$(b)Creature Horde:$(r) Vigilant (Essence + Marrow)$(li)$(b)Venomous Nest:$(r) Hiss-tory (Essence + Marrow)$(li)$(crimson)Chimera Trial:$(r) A Rank + Creature Horde (Marrow)"
+    }
+  ]
+}

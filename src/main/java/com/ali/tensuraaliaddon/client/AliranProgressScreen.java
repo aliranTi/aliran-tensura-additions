@@ -2,6 +2,7 @@ package com.ali.tensuraaliaddon.client;
 
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
+import com.ali.tensuraaliaddon.compat.PatchouliCompat;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
@@ -36,10 +37,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -59,6 +63,7 @@ public class AliranProgressScreen extends Screen {
 
     private static final int WIN_W = 244;
     private static final int WIN_H = 188;
+    private static final int GUIDE_BTN_SIZE = 24;
     private static final int TAB_W = 108;
     private static final int TAB_H = 18;
     private static final int VISIBLE_GATEWAY_ROWS = 9;
@@ -110,6 +115,7 @@ public class AliranProgressScreen extends Screen {
     private List<GatewayRowSnapshot> cachedGatewayRows = List.of();
     private int cachedCompletedGateways = 0;
     private ItemStack[] cachedRelicStacks;
+    private ItemStack cachedGuideBookStack = ItemStack.EMPTY;
 
     private record GatewayRowSnapshot(
             String id,
@@ -164,6 +170,10 @@ public class AliranProgressScreen extends Screen {
                     new ItemStack(ModItems.SOVEREIGN_FORGE_RELIQUARY.get()),
                     new ItemStack(ModItems.GATEWAY_SOVEREIGN_CROWN.get())
             };
+        }
+        if (this.cachedGuideBookStack.isEmpty() && PatchouliCompat.isPatchouliLoaded()) {
+            ItemStack book = PatchouliCompat.createGuideBookStack();
+            this.cachedGuideBookStack = book.isEmpty() ? new ItemStack(Items.BOOK) : book;
         }
         refreshSnapshot();
     }
@@ -251,6 +261,22 @@ public class AliranProgressScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
+            if (PatchouliCompat.isPatchouliLoaded()) {
+                int gx = leftPos + WIN_W + 3;
+                int gy = topPos + 6;
+                if (mouseX >= gx && mouseX <= gx + GUIDE_BTN_SIZE && mouseY >= gy && mouseY <= gy + GUIDE_BTN_SIZE) {
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    if (!PatchouliCompat.openGuideBookEntryClient(PatchouliCompat.OVERVIEW_WELCOME_ENTRY, 0)) {
+                        LocalPlayer p = Minecraft.getInstance().player;
+                        if (p != null && p.connection != null) {
+                            this.onClose();
+                            p.connection.sendCommand("aliran guide");
+                        }
+                    }
+                    return true;
+                }
+            }
+
             int tabY = topPos - TAB_H + 2;
             int tab0X = leftPos + 8;
             int tab1X = tab0X + TAB_W + 6;
@@ -393,6 +419,23 @@ public class AliranProgressScreen extends Screen {
                 }
             } else {
                 hoverTooltip = renderGatewaysAndRelicsTab(g, player, mouseX, mouseY);
+            }
+        }
+
+        // 5) Optional 1-click Patchouli Compendium bookmark button beside top-right frame
+        if (PatchouliCompat.isPatchouliLoaded()) {
+            int gx = leftPos + WIN_W + 3;
+            int gy = topPos + 6;
+            boolean gHover = mouseX >= gx && mouseX <= gx + GUIDE_BTN_SIZE && mouseY >= gy && mouseY <= gy + GUIDE_BTN_SIZE;
+            drawInnerCard(g, gx, gy, GUIDE_BTN_SIZE, GUIDE_BTN_SIZE, gHover ? 0xFFFFE28A : 0xFF1E5D75);
+            if (!this.cachedGuideBookStack.isEmpty()) {
+                g.renderItem(this.cachedGuideBookStack, gx + 4, gy + 4);
+            }
+            if (gHover) {
+                hoverTooltip = List.of(
+                        Component.translatable("gui.tensura_ali_addon.open_guide").withStyle(ChatFormatting.GOLD),
+                        Component.translatable("gui.tensura_ali_addon.open_guide.hint").withStyle(ChatFormatting.GRAY)
+                );
             }
         }
 

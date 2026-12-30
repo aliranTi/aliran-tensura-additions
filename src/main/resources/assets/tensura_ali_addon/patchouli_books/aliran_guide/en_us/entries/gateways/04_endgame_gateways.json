@@ -1,0 +1,18 @@
+{
+  "name": "3 Endgame Gateways",
+  "icon": "tensura_ali_addon:gateway_sovereign_crown",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "NEB Endgame Trials",
+      "text": "Automatically enabled when $(b)Tensura: Not Enough Bosses$(r) is installed. All 3 chain from $(gold)Hinata's Judgment$(r) and drop top-tier materials & Gateway Hearts:$(li)$(crimson)Carrion's Hunt:$(r) Higher Form + Ruler of the Skies + Hinata's Judgment."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Rimuru & Luminous",
+      "text": "$(li)$(teal)Rimuru's Challenge:$(r) Higher Form + SS Rank + Ruler of Monsters + Slime Surge + Hinata's Judgment.$(br2)$(crimson)Queen of Nightmares:$(r) Higher Form + SS Rank + Hell + Hinata's Judgment + Carrion's Hunt.$(br2)Clearing all active Gateways unlocks $(gold)Gateway Master$(r)!"
+    }
+  ]
+}

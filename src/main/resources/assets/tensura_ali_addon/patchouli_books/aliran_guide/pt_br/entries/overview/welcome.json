@@ -7,18 +7,18 @@
     {
       "type": "patchouli:text",
       "title": "Bem-vindo",
-      "text": "Bem-vindo ao $(b)Compêndio de Aliran$(r), o guia oficial do $(teal)Aliran Tensura Additions$(r).$(br2)Este livro usa categorias modulares. Ele estreia com o manual completo da $(crimson)Quimera Espiritual$(r); futuras atualizações expandirão outras raças, skills, Gateways e Relíquias."
+      "text": "Bem-vindo ao $(b)Compêndio de Aliran$(r), o guia completo de $(teal)Aliran Tensura Additions$(r).$(br2)Navegue pelos 6 capítulos: $(l:races)Raças$(/l), $(l:skills)Skills$(/l), $(l:relics_materials)Relíquias$(/l), $(l:gateways)Gateways$(/l), $(l:extra_mechanics)Mecânicas Extras$(/l) e $(l:overview/02_mod_compat)Compat.$(/l)."
     },
     {
       "type": "patchouli:text",
-      "title": "Controles e Comandos",
-      "text": "$(b)Atalhos:$(r)$(li)$(gold)K$(r) — GUI de Progresso$(li)$(gold)R$(r) — Ativa Racial da Quimera$(li)$(gold)Shift + R$(r) — GUI do Genoma$(br2)$(b)Comandos:$(r)$(li)$(teal)/aliran progress$(r) — Checklist$(li)$(teal)/aliran gui$(r) — Progresso$(li)$(teal)/aliran chimera$(r) — Genoma$(li)$(teal)/aliran guide$(r) — Este guia"
+      "title": "Atalhos e Comandos",
+      "text": "$(b)Teclas:$(r)$(li)$(gold)K$(r) — GUI de Progresso$(li)$(gold)R$(r) — Ativa da Quimera$(li)$(gold)Shift + R$(r) — GUI de Genoma$(br2)$(b)Comandos:$(r)$(li)$(teal)/aliran progress$(r) — Checklist$(li)$(teal)/aliran gui$(r) — Progresso$(li)$(teal)/aliran chimera$(r) — Genoma$(li)$(teal)/aliran guide$(r) — Este livro"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "tensura_ali_addon:aliran_guide_book",
-      "title": "Criando o Compêndio",
-      "text": "Craftável no Dia 1 com $(b)Livro + Osso$(r). Também abre com $(teal)/aliran guide$(r) ou entrega uma cópia via $(teal)/aliran guide item$(r)."
+      "title": "Receita do Livro",
+      "text": "Craftável no Dia 1 com $(b)Livro + Osso$(r). Use $(teal)/aliran guide$(r) ou $(teal)/aliran guide item$(r) para receber uma cópia."
     }
   ]
 }

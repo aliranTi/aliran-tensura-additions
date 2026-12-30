@@ -1,0 +1,23 @@
+{
+  "name": "Astral Kin",
+  "icon": "tensura_ali_addon:condensed_magicule_core",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Arcane Glass Cannon",
+      "text": "$(b)Astral Kin$(r) is a 4-stage arcane caster accompanied by a subtle $(b)3D Astral Halo$(r) behind the shoulders.$(br2)Starts with $(crimson)14 HP, 0 Armor, -25% melee dmg$(r), but gains +25% Max MP, +35% Chant Speed, -8% magic cost, Magic Sense & $(gold)Celestial Seal$(r)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sky & Underground",
+      "text": "$(b)Night Sky Bonus:$(r) Under an open night sky, gain extra +15% Chant Speed and +0.30 MP Regen.$(br2)$(b)Tradeoffs:$(r)$(li)Underground/cave penalty weakens magic output (halved at Stage 3, removed at Stage 4).$(li)+20% melee vulnerability until resisted."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 1 to 4",
+      "text": "$(li)$(b)1. Astral Kin:$(r) +25% MP, +35% Chant.$(li)$(b)2. Starborn:$(r) $(gold)45k EP$(r), Seal 100%, 3 Resists. Gains Thought Accel (+40% MP, +60% Chant).$(li)$(b)3. Astral Sage:$(r) $(gold)280k EP$(r), Thought Accel 100%, 6 Resists. Gains Magic Resist.$(li)$(b)4. Celestial Sovereign:$(r) $(gold)1.5M EP$(r), Awakening, 9 Resists. Flight, Chant Annul & Magic Null."
+    }
+  ]
+}

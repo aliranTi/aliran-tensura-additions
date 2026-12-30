@@ -10,6 +10,12 @@ import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -26,6 +32,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -44,6 +52,7 @@ public final class TensuraAliAddonClient {
         modEventBus.addListener(TensuraAliAddonClient::onAddLayers);
         modEventBus.addListener(AliranHudOverlay::register);
         modEventBus.addListener(TensuraAliAddonClient::onRegisterKeyMappings);
+        modEventBus.addListener(TensuraAliAddonClient::onRegisterClientExtensions);
 
         TensuraSkillWikiCompat.registerIfLoaded(NeoForge.EVENT_BUS);
         GatewayPearlTooltipHandler.register(NeoForge.EVENT_BUS);
@@ -89,6 +98,41 @@ public final class TensuraAliAddonClient {
                 "key.categories.tensura_ali_addon"
         );
         event.register(OPEN_PROGRESS_GUI_KEY);
+    }
+
+    private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                                                   ItemStack itemInHand, float partialTick, float equipProcess,
+                                                   float swingProcess) {
+                InteractionHand expectedHand = (arm == player.getMainArm())
+                        ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+                if (!player.isUsingItem()
+                        || player.getUseItemRemainingTicks() <= 0
+                        || player.getUsedItemHand() != expectedHand) {
+                    return false;
+                }
+
+                float useTicks = (itemInHand.getUseDuration(player) - player.getUseItemRemainingTicks()) + partialTick;
+                float t = Mth.clamp(useTicks / 3.5F, 0.0F, 1.0F);
+                float ease = 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t);
+
+                int sign = (arm == HumanoidArm.RIGHT) ? 1 : -1;
+                // Start from vanilla applyItemArmTransform, then raise a compact forearm guard in lower view
+                poseStack.translate(
+                        sign * (0.56F - 0.18F * ease),
+                        -0.52F + equipProcess * -0.6F + 0.07F * ease,
+                        -0.72F - 0.08F * ease
+                );
+                poseStack.mulPose(Axis.YP.rotationDegrees(sign * 48.0F * ease));
+                poseStack.mulPose(Axis.XP.rotationDegrees(18.0F * ease));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(sign * 15.0F * ease));
+                float blockScale = 1.0F - 0.18F * ease;
+                poseStack.scale(blockScale, blockScale, blockScale);
+                return true;
+            }
+        }, ModItems.CHIMERIC_CLAW.get());
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {

@@ -1,0 +1,18 @@
+{
+  "name": "Possession Line",
+  "icon": "tensura_ali_addon:usurper_seal",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Usurping Possession",
+      "text": "$(b)Unique — Usurping Possession:$(r)$(li)Requires: Mastered $(b)Possession$(r) + $(b)Absorb & Dissolve$(r) + Demon Lord Seed / Hero Egg + EP & extra skills (see $(teal)/aliran progress possession$(r)).$(li)Seizes weakened foes' bodies and plunders their skills & attributes.$(br2)Relic: $(l:relics_materials/02_basic_relics)Usurper's Seal$(/l) removes HP/SHP limit."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lord of Possession",
+      "text": "$(b)Ultimate — Lord of Possession:$(r)$(li)Requires: Mastered $(teal)Usurping Possession$(r) + $(b)Body Double$(r) + True DL/Hero Awakening + EP + $(gold)10 absorbed skills$(r).$(li)Unlocks supreme takeover range, enhanced plunder rates, and sovereign dominion over seized vessels."
+    }
+  ]
+}

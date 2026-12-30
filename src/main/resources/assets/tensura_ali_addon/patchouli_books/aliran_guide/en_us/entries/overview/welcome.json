@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Welcome",
-      "text": "Welcome to $(b)Aliran's Compendium$(r), the official guidebook for $(teal)Aliran Tensura Additions$(r).$(br2)This book uses modular categories. It launches with the complete $(crimson)Spiritual Chimera$(r) guide; future updates will expand other races, skills, Gateways, and Relics."
+      "text": "Welcome to $(b)Aliran's Compendium$(r), the complete guidebook for $(teal)Aliran Tensura Additions$(r).$(br2)Browse all 6 chapters: $(l:races)Races$(/l), $(l:skills)Skills$(/l), $(l:relics_materials)Relics & Materials$(/l), $(l:gateways)Gateways$(/l), $(l:extra_mechanics)Extra Mechanics$(/l), and $(l:overview/02_mod_compat)Compat$(/l)."
     },
     {
       "type": "patchouli:text",
@@ -18,7 +18,7 @@
       "type": "patchouli:crafting",
       "recipe": "tensura_ali_addon:aliran_guide_book",
       "title": "Crafting the Book",
-      "text": "Craftable on Day 1 with $(b)Book + Bone$(r). You can also run $(teal)/aliran guide$(r) anytime or get a copy with $(teal)/aliran guide item$(r)."
+      "text": "Craftable on Day 1 with $(b)Book + Bone$(r). Run $(teal)/aliran guide$(r) anytime or $(teal)/aliran guide item$(r) for a free copy."
     }
   ]
 }

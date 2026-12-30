@@ -1,0 +1,18 @@
+{
+  "name": "Sistema de Travas",
+  "icon": "minecraft:ender_pearl",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "20 Portais Escalonados",
+      "text": "Com $(b)Gateways to Eternity$(r), são $(gold)20 provações em ondas$(r): $(l:gateways/02_horde_gateways)10 Horda$(/l), $(l:gateways/03_boss_gateways)7 Chefes$(/l) e $(l:gateways/04_endgame_gateways)3 Endgame NEB$(/l).$(br2)Passe o mouse em qualquer Pérola de Portal para ver os $(teal)requisitos ao vivo$(r) na tooltip!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Trava e Cadeia",
+      "text": "Com $(b)gatewayAdvancementLockEnabled = true$(r) (padrão na Config), cada portal exige conquistas do Tensura e portais pré-requisitos.$(br2)Desative na Config para liberar os 20 portais. Acompanhe via $(teal)/aliran progress gateways$(r)."
+    }
+  ]
+}

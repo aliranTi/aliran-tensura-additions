@@ -1,0 +1,18 @@
+{
+  "name": "Progress GUI & HUD",
+  "icon": "minecraft:compass",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Progress GUI (Key K)",
+      "text": "Press $(gold)K$(r), run $(teal)/aliran gui$(r), or click the Tensura menu button to open $(b)Aliran's Progress Screen$(r) (with a 1-click Compendium button!).$(br2)Tab 1 tracks $(l:races)Races$(/l) & $(l:skills)Skills$(/l); Tab 2 tracks all $(l:gateways/01_lock_system)20 Gateways$(/l) & $(l:relics_materials/02_basic_relics)9 Relics$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dynamic HUD Overlay",
+      "text": "A compact HUD above your hotbar appears $(b)only when relevant states are active$(r):$(li)Umbral Domain & Shadow Ambush timers$(li)Racial climate/sky status (Shadowborn / Astral)$(li)Live Adaptation progress & Chimeric Surge / R cooldown$(br2)Position & toggles are configurable in Config."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "6 Relíquias Base",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_adaptation_charm",
+      "title": "Amuleto Adaptação",
+      "text": "$(b)Slot: Charm.$(r) $(teal)-10% golpes para adaptar$(r) Resistências e Nulificações. $(crimson)Drawback: +100% dano recebido.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_usurper_seal",
+      "title": "Selo do Usurpador",
+      "text": "$(b)Slot: Ring.$(r) $(teal)Remove trava de HP/SHP$(r) na Possessão e +4b alcance. $(crimson)Drawback: +50% custo MP.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_sovereign_insignia",
+      "title": "Insígnia Soberano",
+      "text": "$(b)Slot: Necklace.$(r) $(teal)+15b aura Comando, -25% CD Chamado, +15% Chant.$(r) $(crimson)Drawback: -35% dano físico, +35% MP.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_condensed_magicule_core",
+      "title": "Núcleo Magicule",
+      "text": "$(b)Slot: Charm.$(r) $(teal)+25% Max MP/Aura e +50% regen.$(r) $(crimson)Drawback: -50% Vida Máxima.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_umbral_cloak",
+      "title": "Manto Umbral",
+      "text": "$(b)Slot: Back.$(r) $(teal)+8b Sombra, -15% MP, -20% CD Warp, +10% Embosc., +35% cura.$(r) $(crimson)Drawback: +20% sol, -15% Armadura.$(r)"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_artifice_gauntlets",
+      "title": "Manoplas de Forja",
+      "text": "$(b)Slot: Hands.$(r) $(teal)-25% MP Forja, -30% CD, +40% XP.$(r) $(crimson)Drawback: -20% Vel. Atk, +25% MP outras skills.$(r)"
+    }
+  ]
+}

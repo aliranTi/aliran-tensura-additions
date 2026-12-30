@@ -1,0 +1,18 @@
+{
+  "name": "Espaço e Sombras",
+  "icon": "tensura_ali_addon:umbral_cloak",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Soberano das Sombras",
+      "text": "$(b)Unique — Soberano das Sombras:$(r)$(li)Exige: $(b)Shadow Motion$(r) 100% + $(b)Spatial Motion$(r) 100% + $(b)Black Flame$(r) + Seed/Egg + $(gold)350k EP$(r).$(li)Caminhar na sombra sem sufocar, teleporte atrás do alvo (18b), $(teal)Emboscada (+35%)$(r), Armazenamento (15b) e +4 Warps."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Senhor das Sombras",
+      "text": "$(b)Ultimate — Senhor das Sombras:$(r)$(li)Exige: $(teal)Soberano das Sombras$(r) 100% + $(b)Spatial Domination$(r) 100% + Despertar + $(gold)1.5M EP$(r).$(li)$(b)Exército das Sombras$(r) em 40b (Shift+Pressionar solta tudo), $(teal)cura 2,5% HP/SHP$(r) a cada 2s, $(crimson)Emboscada +60%$(r) e +8 Warps."
+    }
+  ]
+}

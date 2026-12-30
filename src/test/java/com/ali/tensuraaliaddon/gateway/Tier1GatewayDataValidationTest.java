@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.5", props.getProperty("mod_version"));
+        assertEquals("2.0.0", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("20"), "mod_description should reflect 20 gateways");
 
@@ -403,8 +403,19 @@ class Tier1GatewayDataValidationTest {
                     .map(p -> ptDir.relativize(p).toString().replace('\\', '/'))
                     .collect(Collectors.toSet());
         }
-        assertEquals(12, enFiles.size(), "Expected 2 categories + 10 entries in en_us");
+        assertEquals(39, enFiles.size(), "Expected 7 categories (6 top-level + Chimera subcategory) + 32 entries in en_us");
         assertEquals(enFiles, ptFiles, "en_us and pt_br Patchouli files must stay in strict 1:1 parity");
+
+        Set<String> validCategories = enFiles.stream()
+                .filter(f -> f.startsWith("categories/"))
+                .map(f -> "tensura_ali_addon:" + f.substring("categories/".length(), f.length() - ".json".length()))
+                .collect(Collectors.toSet());
+        Set<String> validLinkTargets = enFiles.stream()
+                .map(f -> f.startsWith("categories/")
+                        ? f.substring("categories/".length(), f.length() - ".json".length())
+                        : f.substring("entries/".length(), f.length() - ".json".length()))
+                .collect(Collectors.toSet());
+        Path recipesDir = Path.of("src/main/resources/data/tensura_ali_addon/recipe");
 
         for (String rel : enFiles) {
             for (Path base : List.of(enDir, ptDir)) {
@@ -418,6 +429,9 @@ class Tier1GatewayDataValidationTest {
                         () -> "Missing icon in " + file);
                 if (rel.startsWith("entries/")) {
                     assertTrue(obj.has("category"), () -> "Missing category in " + file);
+                    String cat = obj.get("category").getAsString();
+                    assertTrue(validCategories.contains(cat),
+                            () -> "Unknown category '" + cat + "' in " + file);
                     JsonArray pages = obj.getAsJsonArray("pages");
                     assertNotNull(pages, () -> "Missing pages array in " + file);
                     assertFalse(pages.isEmpty(), () -> "Empty pages array in " + file);
@@ -425,13 +439,30 @@ class Tier1GatewayDataValidationTest {
                         final int pageIdx = idx;
                         JsonObject page = pages.get(idx).getAsJsonObject();
                         String pageType = page.has("type") ? page.get("type").getAsString() : "patchouli:text";
+                        if ("patchouli:crafting".equals(pageType) && page.has("recipe")) {
+                            String rec = page.get("recipe").getAsString();
+                            if (rec.startsWith("tensura_ali_addon:")) {
+                                Path recFile = recipesDir.resolve(rec.substring("tensura_ali_addon:".length()) + ".json");
+                                assertTrue(Files.exists(recFile),
+                                        () -> "Missing crafting recipe '" + rec + "' referenced by " + file + " page " + pageIdx);
+                            }
+                        }
                         if (page.has("title")) {
                             String title = page.get("title").getAsString();
                             assertTrue(title.length() <= 22,
                                     () -> "Patchouli page title too wide (>22 chars) in " + file + " page " + pageIdx + ": '" + title + "'");
                         }
                         if (page.has("text")) {
-                            String visible = page.get("text").getAsString().replaceAll("\\$\\([^)]*\\)", "");
+                            String rawText = page.get("text").getAsString();
+                            java.util.regex.Matcher linkMatcher = java.util.regex.Pattern.compile("\\$\\(l:([^)#]+)(?:#[^)]+)?\\)").matcher(rawText);
+                            while (linkMatcher.find()) {
+                                String target = linkMatcher.group(1);
+                                if (!target.startsWith("http://") && !target.startsWith("https://")) {
+                                    assertTrue(validLinkTargets.contains(target),
+                                            () -> "Broken Patchouli internal link '$(l:" + target + ")' in " + file + " page " + pageIdx);
+                                }
+                            }
+                            String visible = rawText.replaceAll("\\$\\([^)]*\\)", "");
                             int limit = "patchouli:text".equals(pageType) ? 310 : 210;
                             assertTrue(visible.length() <= limit,
                                     () -> "Patchouli page text risks auto-shrink (" + visible.length() + " > " + limit
@@ -441,6 +472,11 @@ class Tier1GatewayDataValidationTest {
                 } else {
                     assertTrue(obj.has("description") && !obj.get("description").getAsString().isBlank(),
                             () -> "Missing description in " + file);
+                    if (obj.has("parent")) {
+                        String parent = obj.get("parent").getAsString();
+                        assertTrue(validCategories.contains(parent),
+                                () -> "Unknown parent category '" + parent + "' in " + file);
+                    }
                 }
             }
         }

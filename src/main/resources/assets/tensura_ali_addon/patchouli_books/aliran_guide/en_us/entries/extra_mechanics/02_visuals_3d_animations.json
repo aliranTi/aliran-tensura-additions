@@ -1,0 +1,18 @@
+{
+  "name": "3D Visuals & Combat",
+  "icon": "tensura_ali_addon:chimeric_claw",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "3D Racial Ornaments",
+      "text": "Powered by $(b)GeckoLib 4.7.5$(r) with full multiplayer sync & first-person safety:$(li)$(gold)Adapter:$(r) Spinning 3D Wheel$(li)$(teal)Construct:$(r) Floating Magisteel Core$(li)$(b)Astral Kin:$(r) Shoulder Constellation Halo$(li)$(crimson)Chimera:$(r) 3D Spine, 5-Rib Cage & Fan Wings (toggleable in Shift+R & Config)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3D Gear & Combat",
+      "text": "Chimera $(l:spiritual_chimera/03_shifting_flesh)Shifting Flesh$(/l) gear features custom 3D models & animations:$(li)$(crimson)Living Carapace:$(r) 3-phase equip growth (0.45s) & ghost retract (0.38s).$(li)$(crimson)Flesh Razor:$(r) 5-Tier organic evolution + 0.40s draw ($(b)katana$(r)).$(li)$(crimson)Chimeric Claw:$(r) 3D gauntlet + $(gold)Shield Block$(r) ($(b)claw$(r))."
+    }
+  ]
+}

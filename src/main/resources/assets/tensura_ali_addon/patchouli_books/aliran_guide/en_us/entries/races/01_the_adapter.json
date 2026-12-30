@@ -1,0 +1,23 @@
+{
+  "name": "The Adapter",
+  "icon": "tensura_ali_addon:adaptation_charm",
+  "category": "tensura_ali_addon:races",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Challenge Race",
+      "text": "$(b)The Adapter$(r) is a 4-stage challenge race selectable at Reincarnation.$(br2)You spawn with only $(l:skills/01_intrinsic_skills)Adaptive Pulse$(/l) and a spinning $(l:extra_mechanics/02_visuals_3d_animations)3D Wheel$(/l) above your head.$(br2)Pure Rule: blocks Unique & Ultimate skills outside $(l:skills/02_adaptation_line)Adaptation$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 1 & 2",
+      "text": "$(b)1. The Adapter:$(r) Spawns with $(l:skills/01_intrinsic_skills)Adaptive Pulse$(/l) (cleanses debuffs, grants Resistance & heals HP).$(br2)$(b)2. Evolved Adapter:$(r) Needs $(gold)50k EP$(r), $(b)5 real Tensura Resistances$(r) & mastered Adaptive Pulse. Grants -15% adaptation hits & +5% mitigation."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Stages 3 & 4",
+      "text": "$(b)3. True Adapter:$(r) Needs $(gold)300k EP$(r) + all 4 survival triggers (7 Resists, distinct damage types, near-death saves, multi-debuffs). Awakens $(l:skills/02_adaptation_line)Adaptive Resistance$(/l)! (-22% hits, +8% mit.)$(br2)$(b)4. Apex Adapter:$(r) $(gold)1.5M EP$(r), True DL/Hero, $(l:skills/02_adaptation_line)Lord of Adaptation$(/l), 6 Nulls. (-30% hits, flight)."
+    }
+  ]
+}

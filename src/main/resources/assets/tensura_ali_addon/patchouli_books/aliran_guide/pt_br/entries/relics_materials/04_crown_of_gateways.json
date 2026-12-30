@@ -1,0 +1,24 @@
+{
+  "name": "Coroa dos Portais",
+  "icon": "tensura_ali_addon:gateway_sovereign_crown",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_gateway_sovereign_crown",
+      "title": "Coroa dos Portais",
+      "text": "$(b)Slot: Head (Tier Avançado).$(r) Fusão final das 6 linhas + Coração de Portal. $(gold)ZERO drawbacks!$(r) Exclusiva em relação às Intermediárias."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Bônus Combinados (1/2)",
+      "text": "$(li)$(teal)Adaptação:$(r) -5% golpes$(li)$(crimson)Possessão:$(r) +2b alcance e +25% tolerância HP/SHP$(li)$(gold)Comando:$(r) +8b aura, -12% CD Chamado e +10% Chant$(li)$(b)Defesa e Energia:$(r) +12% Max MP/Aura, +25% regen, +4 Armad. e +3 Tenac."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Bônus Combinados (2/2)",
+      "text": "$(li)$(b)Sombras:$(r) +4b armazenamento, -8% MP, -10% CD Warp, +5% Emboscada e +18% cura$(li)$(b)Forja:$(r) -15% CD, -12% MP e +20% ganho de XP$(br2)Forjá-la também libera a conquista $(gold)Coroa dos Portais$(r)!"
+    }
+  ]
+}

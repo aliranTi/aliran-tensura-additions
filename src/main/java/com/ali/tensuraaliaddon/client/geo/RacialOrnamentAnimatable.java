@@ -33,6 +33,9 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
     private boolean showWings = false;
     private float wingSpreadRad = 0.0F;
     private float wingFlapRad = 0.0F;
+    private float wingTiltRad = 0.0F;
+    private float wingScaleX = 1.0F;
+    private float wingScaleY = 1.0F;
     private double tickTime = 0.0D;
 
     public RacialOrnamentAnimatable(String ornamentId) {
@@ -72,6 +75,9 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
         this.showWings = false;
         this.wingSpreadRad = 0.0F;
         this.wingFlapRad = 0.0F;
+        this.wingTiltRad = 0.0F;
+        this.wingScaleX = 1.0F;
+        this.wingScaleY = 1.0F;
         this.tickTime = tickTime;
     }
 
@@ -83,6 +89,9 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
             boolean showWings,
             float wingSpreadDeg,
             float wingFlapDeg,
+            float wingTiltDeg,
+            float wingScaleX,
+            float wingScaleY,
             double tickTime
     ) {
         this.stage = stage;
@@ -93,6 +102,9 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
         this.showWings = showWings;
         this.wingSpreadRad = (float) Math.toRadians(wingSpreadDeg);
         this.wingFlapRad = (float) Math.toRadians(wingFlapDeg);
+        this.wingTiltRad = (float) Math.toRadians(wingTiltDeg);
+        this.wingScaleX = wingScaleX;
+        this.wingScaleY = wingScaleY;
         this.tickTime = tickTime;
     }
 
@@ -106,6 +118,18 @@ public final class RacialOrnamentAnimatable implements GeoAnimatable {
 
     public float getWingFlapRad() {
         return wingFlapRad;
+    }
+
+    public float getWingTiltRad() {
+        return wingTiltRad;
+    }
+
+    public float getWingScaleX() {
+        return wingScaleX;
+    }
+
+    public float getWingScaleY() {
+        return wingScaleY;
     }
 
     public int getStage() {

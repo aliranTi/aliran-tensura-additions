@@ -1,0 +1,23 @@
+{
+  "name": "Compatibilidade",
+  "icon": "minecraft:nether_star",
+  "category": "tensura_ali_addon:overview",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Dependências Base",
+      "text": "$(b)Aliran Tensura Additions$(r) exige:$(li)$(gold)Tensura: Reincarnated$(r) 2.0.1+$(li)$(gold)ManasCore$(r) 4.0.0+$(li)$(gold)Curios API$(r) e $(gold)GeckoLib 4.7.5$(r)$(br2)Todas as integrações a seguir são $(teal)100% opcionais$(r) sem crashes se ausentes."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Integrações Opcionais",
+      "text": "$(li)$(b)Patchouli:$(r) Habilita este Compêndio.$(li)$(b)JEI / EMI:$(r) Páginas de info para materiais, Relíquias e Gateways.$(li)$(b)Tensura Skill Wiki:$(r) Adiciona 15 skills e rotas.$(li)$(b)Better Combat:$(r) Presets Katana e Claw."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gateways e Modpacks",
+      "text": "$(li)$(b)Gateways to Eternity:$(r) Ativa os 20 portais e travas.$(li)$(b)Tensura NEB:$(r) Habilita os 3 Gateways Endgame.$(li)$(b)Unique Monsters:$(r) Spawns extras nos portais.$(li)$(b)Apothic Attributes:$(r) Harmoniza bônus de XP."
+    }
+  ]
+}

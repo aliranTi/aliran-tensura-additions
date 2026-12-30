@@ -1,0 +1,18 @@
+{
+  "name": "7 Portais de Chefes",
+  "icon": "tensura_ali_addon:artifice_core",
+  "category": "tensura_ali_addon:gateways",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Facção e Forja (1-4)",
+      "text": "$(li)$(b)Surto de Slimes:$(r) Tamed Slime + Rank A (Essência/Cristal)$(li)$(b)Retaliação Dwargon:$(r) High Magisteel (Emblema/Cristal/Artífice)$(li)$(b)Forja do Colosso:$(r) Spirit Protector (Cristal/Artífice/Coração)$(li)$(b)Orc Disaster:$(r) Eat or Be Eaten + Orcs (Usurp./Coração)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Chefes Avançados (5-7)",
+      "text": "$(li)$(b)Santuário Elemental:$(r) Conqueror of Flames + Labyrinth (Essência/Artífice/Coração)$(li)$(b)Desafio Outromundo:$(r) Master Unique + Rank S + Orc Dis. + Dwargon$(li)$(gold)Julgamento Hinata:$(r) Great Saint + Higher Form + Rank S + Outromundo + Santuário"
+    }
+  ]
+}

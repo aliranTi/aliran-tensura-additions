@@ -1,0 +1,23 @@
+{
+  "name": "Commands & Config",
+  "icon": "minecraft:command_block",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Player Commands",
+      "text": "$(li)$(teal)/aliran progress [all|race|adaptation|possession|command|shadow|artifice|gateways|relics]$(r)$(li)$(teal)/aliran gui$(r) — Opens Progress GUI$(li)$(teal)/aliran chimera$(r) — Opens Chimera Genome GUI$(li)$(teal)/aliran guide [item]$(r) — Opens or grants this Compendium."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Advancements & Config",
+      "text": "A dedicated $(gold)Aliran Tensura Additions$(r) Advancement tab auto-syncs on login for existing saves (rewarding vanilla XP only).$(br2)Nearly every EP requirement, cooldown, MP cost, Gateway lock, and 3D visual toggle can be tuned via $(b)AliAddonConfig$(r) or the in-game Config Screen!"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Admin Commands (OP)",
+      "text": "Server admins can test & debug progression via $(teal)/aliran admin$(r):$(li)Unlock race/skill evolution requirements$(li)Manage Chimera kills, traits, stages & mimicry$(li)Grant or reset Gateway completions safely."
+    }
+  ]
+}

@@ -4,6 +4,12 @@
     "parent": "tensura_ali_addon:item/chimeric_claw_3d"
   },
   "perspectives": {
+    "thirdperson_lefthand": {
+      "parent": "tensura_ali_addon:item/chimeric_claw_3d_left"
+    },
+    "firstperson_lefthand": {
+      "parent": "tensura_ali_addon:item/chimeric_claw_3d_left"
+    },
     "gui": {
       "parent": "tensura_ali_addon:item/chimeric_claw_gui"
     },

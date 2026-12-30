@@ -1,0 +1,18 @@
+{
+  "name": "Command Line",
+  "icon": "tensura_ali_addon:sovereign_insignia",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Lord of Command",
+      "text": "$(b)Ultimate Skill — Lord of Command:$(r)$(li)Requires: Mastered $(b)Commander$(r) + unlocked $(b)Spearhead$(r) (check $(teal)/aliran progress command$(r)).$(li)Projects a massive tactical command aura empowering all nearby allies and subordinates."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sovereign Rally",
+      "text": "$(b)Sovereign Rally:$(r) Active command pulse buffing allies' offense, defense, and morale across your aura radius.$(br2)$(b)Relic Synergy:$(r) Equip $(l:relics_materials/02_basic_relics)Sovereign's Insignia$(/l) for +15 block aura radius, -25% Rally cooldown, and +15% Chant Speed (tradeoff: -35% personal melee damage)."
+    }
+  ]
+}

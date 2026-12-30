@@ -1,0 +1,23 @@
+{
+  "name": "Gateway Materials",
+  "icon": "tensura_ali_addon:gateway_heart",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "8 Exclusive Materials",
+      "text": "Completing the $(l:gateways/01_lock_system)20 Gateways$(/l) rewards $(b)8 exclusive materials$(r) to forge all $(l:relics_materials/02_basic_relics)9 Relics$(/l) and the $(l:spiritual_chimera/09_ritual_milestones)Chimera Core$(/l).$(br2)Relics equip into $(gold)Curios slots$(r) (or automatically work in your $(b)Offhand$(r))."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Material Drops (1/2)",
+      "text": "$(li)$(teal)Adaptive Essence:$(r) Venom Nest, Slime Surge, Spider Swarm, Creature Horde, Elemental Sanctum.$(li)$(crimson)Usurper Fragment:$(r) Forest Hunt, Barghest, Direwolf, Orc Disaster, Otherworlder.$(li)$(gold)Sovereign Crest:$(r) Goblin Patrol, Orc Raiders, Lizardman, Dwargon, Hinata."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Material Drops (2/2)",
+      "text": "$(li)$(b)Raw Magicule Crystal:$(r) Slime Surge, Dwargon, Elemental Sanctum, Colossus Forge.$(li)$(b)Umbral Shard:$(r) Barghest, Direwolf, Otherworlder, Nightmare.$(li)$(b)Artifice Core:$(r) Dwargon, Colossus Forge, Elemental Sanctum.$(li)$(crimson)Chimeric Marrow:$(r) Chimera Trial (bonus: Creature Horde, Venom Nest).$(li)$(gold)Gateway Heart:$(r) Mid/Late Boss Gateways."
+    }
+  ]
+}

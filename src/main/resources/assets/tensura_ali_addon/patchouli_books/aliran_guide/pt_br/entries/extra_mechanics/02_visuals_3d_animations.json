@@ -1,0 +1,18 @@
+{
+  "name": "Visuais 3D e Combate",
+  "icon": "tensura_ali_addon:chimeric_claw",
+  "category": "tensura_ali_addon:extra_mechanics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Ornamentos 3D Raciais",
+      "text": "Feitos em $(b)GeckoLib 4.7.5$(r) com sync multiplayer e guarda em 1ª pessoa:$(li)$(gold)Adaptador:$(r) Roleta 3D giratória$(li)$(teal)Construto:$(r) Núcleo Magisteel 3D$(li)$(b)Astral:$(r) Halo de Constelação$(li)$(crimson)Quimera:$(r) Coluna, 5 pares de costelas e asas em leque (toggle no Shift+R e Config)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gear 3D e Combate",
+      "text": "O armamento de $(l:spiritual_chimera/03_shifting_flesh)Carne Mutável$(/l) usa modelos 3D e animações:$(li)$(crimson)Carapaça Viva:$(r) crescimento ao equipar (0,45s) e retração (0,38s).$(li)$(crimson)Navalha de Carne:$(r) 5 Tiers visuais + saque (preset $(b)katana$(r)).$(li)$(crimson)Garra 3D:$(r) manopla + $(gold)Escudo$(r) (preset $(b)claw$(r))."
+    }
+  ]
+}

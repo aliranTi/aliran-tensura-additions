@@ -1,0 +1,25 @@
+{
+  "name": "Intermediate Relics",
+  "icon": "tensura_ali_addon:eclipse_reliquary",
+  "category": "tensura_ali_addon:relics_materials",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "3-in-1 Fused Relics",
+      "text": "The $(gold)2 Intermediate Reliquaries$(r) each fuse 3 $(l:relics_materials/02_basic_relics)Basic Relics$(/l) with a $(l:relics_materials/01_gateway_materials)Gateway Heart$(/l).$(br2)They keep $(teal)100% of every bonus$(r) while cutting $(gold)drawbacks in half (50%)$(r)!$(br2)$(crimson)Exclusivity:$(r) Cannot stack with Basic Relics or the $(l:relics_materials/04_crown_of_gateways)Crown$(/l)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_eclipse_reliquary",
+      "title": "Eclipse Reliquary",
+      "text": "$(b)Slot: Belt.$(r) Fuses $(b)Usurper's Seal + Magicule Core + Umbral Cloak$(r) with 100% bonuses and halved drawbacks (-25% HP, +10% sun, -7.5% armor, +25% Pos. MP)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tensura_ali_addon:relic_sovereign_forge_reliquary",
+      "title": "Sovereign Reliquary",
+      "text": "$(b)Slot: Bracelet.$(r) Fuses $(b)Adaptation Charm + Sovereign Insignia + Forge Gauntlets$(r) with 100% bonuses and halved drawbacks (+50% dmg taken, -17.5% melee, -10% atk spd)."
+    }
+  ]
+}

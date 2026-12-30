@@ -1,0 +1,23 @@
+{
+  "name": "Skills Intrínsecas",
+  "icon": "tensura_ali_addon:chimeric_marrow",
+  "category": "tensura_ali_addon:skills",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "6 Intrínsecas Raciais",
+      "text": "Cada raça inicial nasce com sua $(b)Skill Intrínseca$(r) equipável (com Maestria e recarga na HUD):$(li)$(gold)Pulso Adaptativo$(r) — Adaptador$(li)$(gold)Sobrecarga de Núcleo$(r) — Construto$(li)$(gold)Domínio da Penumbra$(r) — Sombras$(li)$(gold)Selo Celestial$(r) — Astral$(li)$(crimson)Síntese Quimérica e Carne Mutável$(r)"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pulso e Sobrecarga",
+      "text": "$(b)Pulso Adaptativo:$(r) Purifica debuffs, dá Resistência e cura HP. Dominar libera Adaptador Evoluído e Senhor da Adaptação (-20% MP/CD em 100%).$(br2)$(b)Sobrecarga de Núcleo:$(r) Escudo de absorção, resistência e reparo parcial de armadura."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Penumbra e Selo",
+      "text": "$(b)Domínio da Penumbra:$(r) Amplia furtividade, esquiva e emboscada; libera $(l:races/03_shadowborn)Espreitador Fantasma$(/l).$(br2)$(b)Selo Celestial:$(r) Pulsa o Halo 3D amplificando magia e encantamento; libera $(l:races/04_astral_kin)Nascido das Estrelas$(/l).$(br2)Quimera: $(l:spiritual_chimera)Quimera Espiritual$(/l)."
+    }
+  ]
+}
