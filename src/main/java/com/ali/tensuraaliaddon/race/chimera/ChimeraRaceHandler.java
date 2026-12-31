@@ -4,13 +4,14 @@ import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
-import com.ali.tensuraaliaddon.item.ChimericBladeItem;
+import com.ali.tensuraaliaddon.item.ChimericGreatswordItem;
 import com.ali.tensuraaliaddon.network.ChimeraActionPayload;
 import com.ali.tensuraaliaddon.network.ModNetwork;
 import com.ali.tensuraaliaddon.race.ReincarnationRaceInjector;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
 import com.ali.tensuraaliaddon.registry.ModRaces;
 import com.ali.tensuraaliaddon.registry.ModSkills;
+import com.ali.tensuraaliaddon.skill.intrinsic.ShiftingFleshSkill;
 import com.ali.tensuraaliaddon.util.AttributeModifierHelper;
 import io.github.manasmods.manascore.attribute.api.ManasCoreAttributes;
 import io.github.manasmods.manascore.race.api.ManasRace;
@@ -55,8 +56,11 @@ import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -99,8 +103,16 @@ public final class ChimeraRaceHandler {
     private static final ResourceLocation MOD_MILESTONE_AP = rl("chimera_milestone_ap");
     private static final ResourceLocation MOD_MILESTONE_KB = rl("chimera_milestone_kb");
 
+    private record PendingGreatswordSwing(long gameTime, UUID targetUuid, float attackStrength, boolean isCrit) {
+    }
+
     private static final Set<UUID> WINGED_FLIGHT_GRANTED = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> LAST_COMBAT_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingGreatswordSwing> PENDING_GREATSWORD_SWING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> RIB_AEGIS_RAISE_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> RIB_AEGIS_PARRY_CD_UNTIL = new ConcurrentHashMap<>();
+    private static final ThreadLocal<Boolean> IN_HEAVY_SWEEP = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> IN_SHIELD_SPIKES = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private ChimeraRaceHandler() {
     }
@@ -113,6 +125,10 @@ public final class ChimeraRaceHandler {
         forgeBus.addListener(ChimeraRaceHandler::onPlayerLoggedOut);
         forgeBus.addListener(ChimeraRaceHandler::onStartTracking);
         forgeBus.addListener(ChimeraRaceHandler::onPlayerTick);
+        forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onAttackEntity);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingUseItemStart);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingUseItemStop);
+        forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingShieldBlock);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingIncomingDamage);
         forgeBus.addListener(EventPriority.NORMAL, ChimeraRaceHandler::onLivingDamagePost);
         forgeBus.addListener(EventPriority.HIGH, ChimeraRaceHandler::onPlayerDeathPurgeSymbiotic);
@@ -189,7 +205,145 @@ public final class ChimeraRaceHandler {
             UUID id = event.getEntity().getUUID();
             WINGED_FLIGHT_GRANTED.remove(id);
             LAST_COMBAT_TICK.remove(id);
+            PENDING_GREATSWORD_SWING.remove(id);
+            RIB_AEGIS_RAISE_TICK.remove(id);
+            RIB_AEGIS_PARRY_CD_UNTIL.remove(id);
             ChimeraGenomeEffects.clearPlayerState(id);
+        }
+    }
+
+    private static void onAttackEntity(AttackEntityEvent event) {
+        Player player = event.getEntity();
+        if (player == null || player.level().isClientSide() || !(event.getTarget() instanceof LivingEntity target)) {
+            return;
+        }
+        if (!(player.getMainHandItem().getItem() instanceof ChimericGreatswordItem)) {
+            return;
+        }
+        float strength = player.getAttackStrengthScale(0.5F);
+        boolean isCrit = strength > 0.9F
+                && player.fallDistance > 0.0F
+                && !player.onGround()
+                && !player.onClimbable()
+                && !player.isInWater()
+                && !player.hasEffect(MobEffects.BLINDNESS)
+                && !player.isPassenger()
+                && !player.isSprinting();
+        PENDING_GREATSWORD_SWING.put(
+                player.getUUID(),
+                new PendingGreatswordSwing(player.level().getGameTime(), target.getUUID(), strength, isCrit)
+        );
+    }
+
+    private static void onLivingUseItemStart(LivingEntityUseItemEvent.Start event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && !player.level().isClientSide()
+                && ChimericArmamentHelper.isRibAegis(event.getItem())) {
+            RIB_AEGIS_RAISE_TICK.put(player.getUUID(), player.level().getGameTime());
+        }
+    }
+
+    private static void onLivingUseItemStop(LivingEntityUseItemEvent.Stop event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && !player.level().isClientSide()
+                && ChimericArmamentHelper.isRibAegis(event.getItem())) {
+            UUID uuid = player.getUUID();
+            Long raised = RIB_AEGIS_RAISE_TICK.remove(uuid);
+            if (raised != null && raised >= 0L) {
+                long now = player.level().getGameTime();
+                // Anti-spam cooldown (1.5s) whenever raising & lowering Rib Aegis without landing a Parry
+                long missCdUntil = now + 30L;
+                RIB_AEGIS_PARRY_CD_UNTIL.merge(uuid, missCdUntil, Math::max);
+            }
+        }
+    }
+
+    private static void onLivingShieldBlock(LivingShieldBlockEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer defender)
+                || defender.level().isClientSide()
+                || !event.getBlocked()
+                || Boolean.TRUE.equals(IN_SHIELD_SPIKES.get())) {
+            return;
+        }
+        ItemStack useItem = defender.getUseItem();
+        if (!ChimericArmamentHelper.isRibAegis(useItem)) {
+            return;
+        }
+        net.minecraft.world.InteractionHand otherHand = (defender.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND)
+                ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+        if (ChimericArmamentHelper.isTwoHandedLivingWeapon(defender.getItemInHand(otherHand))) {
+            event.setBlocked(false);
+            defender.stopUsingItem();
+            return;
+        }
+
+        UUID uuid = defender.getUUID();
+        long now = defender.level().getGameTime();
+        long raiseTick = RIB_AEGIS_RAISE_TICK.getOrDefault(uuid, -1000L);
+        long parryCdUntil = RIB_AEGIS_PARRY_CD_UNTIL.getOrDefault(uuid, 0L);
+        int parryWindow = AliAddonConfig.SPEC.isLoaded()
+                ? AliAddonConfig.CHIMERA_SHIELD_PARRY_WINDOW_TICKS.get() : 8;
+        boolean isParry = ChimericArmamentHelper.isWithinParryWindow(now, raiseTick, parryWindow, parryCdUntil);
+
+        float blockedDamage = event.getBlockedDamage();
+        int stage = Math.max(1, getChimeraStage(defender));
+        int tier = ChimericArmamentHelper.getStoredTier(useItem);
+        DamageSource source = event.getDamageSource();
+        LivingEntity meleeAttacker = (source != null && source.getDirectEntity() instanceof LivingEntity le && le != defender)
+                ? le : null;
+        ServerLevel level = defender.serverLevel();
+
+        if (isParry) {
+            event.setShieldDamage(0.0F);
+            int parryCdTicks = AliAddonConfig.SPEC.isLoaded()
+                    ? AliAddonConfig.CHIMERA_SHIELD_PARRY_COOLDOWN_TICKS.get() : 40;
+            RIB_AEGIS_RAISE_TICK.put(uuid, -1000L);
+            RIB_AEGIS_PARRY_CD_UNTIL.put(uuid, now + parryCdTicks);
+
+            // Recover 2% Max MP & 2% Max AP on Perfect Parry
+            double maxMp = defender.getAttributeValue(TensuraAttributes.MAX_MAGICULE);
+            double maxAp = defender.getAttributeValue(TensuraAttributes.MAX_AURA);
+            restoreMagicules(defender, maxMp * 0.02D);
+            restoreAura(defender, maxAp * 0.02D);
+
+            if (meleeAttacker != null && meleeAttacker.isAlive()) {
+                double parryCap = AliAddonConfig.SPEC.isLoaded()
+                        ? AliAddonConfig.CHIMERA_SHIELD_PARRY_SPIKE_CAP.get() : 65.0D;
+                float spikeDmg = ChimericArmamentHelper.computeParrySpikeDamage(blockedDamage, stage, tier, parryCap);
+                IN_SHIELD_SPIKES.set(Boolean.TRUE);
+                try {
+                    meleeAttacker.hurt(defender.damageSources().thorns(defender), spikeDmg);
+                } finally {
+                    IN_SHIELD_SPIKES.set(Boolean.FALSE);
+                }
+                Vec3 push = meleeAttacker.position().subtract(defender.position());
+                double hLen = Math.hypot(push.x, push.z);
+                if (hLen > 1.0e-4D) {
+                    meleeAttacker.push((push.x / hLen) * 0.85D, 0.34D, (push.z / hLen) * 0.85D);
+                    meleeAttacker.hurtMarked = true;
+                }
+                meleeAttacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3));
+                meleeAttacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 1));
+            }
+
+            ModNetwork.sendRibAegisParry(defender);
+            Vec3 look = defender.getLookAngle().normalize();
+            level.sendParticles(ParticleTypes.CRIT,
+                    defender.getX() + look.x * 0.9D, defender.getEyeY() - 0.3D, defender.getZ() + look.z * 0.9D,
+                    18, 0.45D, 0.45D, 0.45D, 0.16D);
+            level.sendParticles(ParticleTypes.CRIMSON_SPORE,
+                    defender.getX() + look.x * 0.8D, defender.getEyeY() - 0.3D, defender.getZ() + look.z * 0.8D,
+                    16, 0.35D, 0.40D, 0.35D, 0.08D);
+            level.playSound(null, defender.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.45F);
+            level.playSound(null, defender.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.72F);
+            defender.displayClientMessage(
+                    Component.translatable("message.tensura_ali_addon.rib_aegis_parry")
+                            .withStyle(ChatFormatting.GOLD),
+                    true
+            );
+            markInCombat(defender);
+        } else {
+            markInCombat(defender);
         }
     }
 
@@ -320,6 +474,10 @@ public final class ChimeraRaceHandler {
                 ModNetwork.syncChimeraData(player, false);
                 ModNetwork.syncChimeraVisual(player);
             }
+            case ChimeraActionPayload.ACTION_MORPH_WEAPON ->
+                    ShiftingFleshSkill.handleArsenalRadialSelect(player, payload.targetId());
+            case ChimeraActionPayload.ACTION_RETRACT_WEAPON ->
+                    ShiftingFleshSkill.handleArsenalRadialRetract(player);
             default -> {
             }
         }
@@ -689,6 +847,18 @@ public final class ChimeraRaceHandler {
                 }
                 float dmg = event.getAmount() * mult;
                 dmg = ChimeraGenomeEffects.modifyOutgoingDamage(attacker, victim, attackerStage, source, dmg);
+
+                // Bonebreaker Crush (+15% bonus impact damage on full-charged >= 0.95 or critical hits)
+                if (!Boolean.TRUE.equals(IN_HEAVY_SWEEP.get())
+                        && attacker.getMainHandItem().getItem() instanceof ChimericGreatswordItem) {
+                    PendingGreatswordSwing swing = PENDING_GREATSWORD_SWING.get(attacker.getUUID());
+                    if (swing != null
+                            && victim.getUUID().equals(swing.targetUuid())
+                            && (attacker.level().getGameTime() - swing.gameTime()) <= 2L
+                            && (swing.attackStrength() >= 0.95F || swing.isCrit())) {
+                        dmg += ChimericArmamentHelper.computeBonebreakerCrushBonus(dmg);
+                    }
+                }
                 event.setAmount(dmg);
             }
         }
@@ -729,7 +899,7 @@ public final class ChimeraRaceHandler {
         double baseMpPerDmg = AliAddonConfig.SPEC.isLoaded() ? AliAddonConfig.CHIMERA_SIPHON_MP_PER_DAMAGE.get() : 6.0D;
 
         ItemStack heldWeapon = attacker.getMainHandItem();
-        if (heldWeapon.getItem() instanceof ChimericBladeItem) {
+        if (ChimericArmamentHelper.isLivingOffensiveWeapon(heldWeapon)) {
             double siphonPerTier = AliAddonConfig.SPEC.isLoaded()
                     ? AliAddonConfig.CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER.get() : 0.03D;
             baseHpPct += ChimericArmamentHelper.computeBladeSiphonBonus(
@@ -752,6 +922,66 @@ public final class ChimeraRaceHandler {
         double mpGain = dmg * baseMpPerDmg * stageMult;
         restoreMagicules(attacker, mpGain);
         ChimeraGenomeEffects.onPostAttackHit(attacker, victim, stage, dmg);
+
+        // Bonebreaker Heavy Sweep (>= 0.90F charge: 3.2b, 130° frontal cleave at 65% dmg) + Crush debuffs (>= 0.95F or crit)
+        if (!Boolean.TRUE.equals(IN_HEAVY_SWEEP.get())
+                && heldWeapon.getItem() instanceof ChimericGreatswordItem) {
+            PendingGreatswordSwing swing = PENDING_GREATSWORD_SWING.remove(attacker.getUUID());
+            if (swing != null
+                    && victim.getUUID().equals(swing.targetUuid())
+                    && (attacker.level().getGameTime() - swing.gameTime()) <= 2L) {
+                if (swing.attackStrength() >= 0.95F || swing.isCrit()) {
+                    victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+                    victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
+                }
+                if (swing.attackStrength() >= 0.90F) {
+                    performBonebreakerHeavySweep(attacker, victim, dmg);
+                }
+            }
+        }
+    }
+
+    private static void performBonebreakerHeavySweep(ServerPlayer attacker, LivingEntity primaryVictim, float primaryDamage) {
+        ServerLevel level = attacker.serverLevel();
+        Vec3 forward = attacker.getLookAngle();
+        Vec3 flatForward = new Vec3(forward.x, 0.0D, forward.z);
+        if (flatForward.lengthSqr() < 1.0e-4D) {
+            flatForward = new Vec3(0.0D, 0.0D, 1.0D);
+        } else {
+            flatForward = flatForward.normalize();
+        }
+        double minDot = Math.cos(Math.toRadians(65.0D)); // 130° total frontal cone
+        float cleaveDmg = ChimericArmamentHelper.computeBonebreakerHeavySweepDamage(primaryDamage);
+        AABB box = attacker.getBoundingBox().inflate(3.4D, 1.4D, 3.4D);
+
+        IN_HEAVY_SWEEP.set(Boolean.TRUE);
+        try {
+            for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class, box,
+                    e -> e != attacker && e != primaryVictim && e.isAlive() && !e.isAlliedTo(attacker))) {
+                double distSq = nearby.distanceToSqr(attacker);
+                if (distSq > 3.2D * 3.2D) {
+                    continue;
+                }
+                Vec3 toTarget = nearby.position().subtract(attacker.position());
+                Vec3 flatDir = new Vec3(toTarget.x, 0.0D, toTarget.z);
+                if (flatDir.lengthSqr() > 1.0e-4D && flatDir.normalize().dot(flatForward) < minDot) {
+                    continue;
+                }
+                nearby.hurt(attacker.damageSources().playerAttack(attacker), cleaveDmg);
+                if (flatDir.lengthSqr() > 1.0e-4D) {
+                    Vec3 kb = flatDir.normalize().scale(0.45D);
+                    nearby.push(kb.x, 0.18D, kb.z);
+                    nearby.hurtMarked = true;
+                }
+            }
+        } finally {
+            IN_HEAVY_SWEEP.set(Boolean.FALSE);
+        }
+
+        Vec3 fxPos = attacker.position().add(flatForward.scale(1.8D));
+        level.sendParticles(ParticleTypes.SWEEP_ATTACK, fxPos.x, attacker.getY() + 1.1D, fxPos.z, 3, 0.55D, 0.15D, 0.55D, 0.0D);
+        level.sendParticles(ParticleTypes.CRIMSON_SPORE, fxPos.x, attacker.getY() + 1.0D, fxPos.z, 12, 0.70D, 0.30D, 0.70D, 0.05D);
+        level.playSound(null, attacker.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.95F, 0.72F);
     }
 
     private static void onLivingDrops(LivingDropsEvent event) {
@@ -793,8 +1023,8 @@ public final class ChimeraRaceHandler {
         if (killer.getHealth() < killer.getMaxHealth()) {
             killer.heal(healAmount);
         }
-        if (killer.getMainHandItem().getItem() instanceof ChimericBladeItem) {
-            // Living Blade kill: conservative progressive MP & AP recovery capped at 10% per kill
+        if (ChimericArmamentHelper.isLivingOffensiveWeapon(killer.getMainHandItem())) {
+            // Living Weapon kill: conservative progressive MP & AP recovery capped at 10% per kill
             int bladeTier = ChimeraData.computeEffectiveWeaponTier(stage,
                     killer.getData(ModAttachments.CHIMERA_DATA).getWeaponKills());
             restorePredatoryMpAndAp(killer, victim,
@@ -824,16 +1054,20 @@ public final class ChimeraRaceHandler {
         int newTier = ChimeraData.computeEffectiveWeaponTier(stage, data.getWeaponKills());
 
         if (newTier > oldTier) {
+            ItemStack main = player.getMainHandItem();
+            Component weaponLabel = ChimericArmamentHelper.isLivingOffensiveWeapon(main)
+                    ? main.getHoverName().copy().withStyle(ChatFormatting.GOLD)
+                    : Component.translatable("item.tensura_ali_addon.chimeric_blade").withStyle(ChatFormatting.GOLD);
             player.sendSystemMessage(Component.translatable(
                     "message.tensura_ali_addon.chimeric_blade_tier_up",
                     newTier,
-                    Component.translatable("item.tensura_ali_addon.chimeric_blade").withStyle(ChatFormatting.GOLD)
+                    weaponLabel
             ).withStyle(ChatFormatting.LIGHT_PURPLE));
             player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1.15F);
         }
 
         // Grant Shifting Flesh mastery when scoring kills while wielding or wearing symbiotic gear
-        if (player.getMainHandItem().getItem() instanceof ChimericBladeItem
+        if (ChimericArmamentHelper.isLivingOffensiveWeapon(player.getMainHandItem())
                 || ChimericArmamentHelper.isWearingAnyCarapace(player)) {
             SkillStorage storage = SkillAPI.getSkillsFrom(player);
             Optional<ManasSkillInstance> armOpt = storage.getSkill(ModSkills.SHIFTING_FLESH.get());

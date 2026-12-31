@@ -318,6 +318,12 @@ public final class AliAddonConfig {
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MAX_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_SIPHON_BONUS_PER_TIER;
     public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MP_COST_RATIO;
+    public static final ModConfigSpec.DoubleValue CHIMERA_WEAPON_MORPH_HP_COST_RATIO;
+    public static final ModConfigSpec.IntValue CHIMERA_WEAPON_MORPH_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_SHIELD_MP_COST_RATIO;
+    public static final ModConfigSpec.IntValue CHIMERA_SHIELD_PARRY_WINDOW_TICKS;
+    public static final ModConfigSpec.IntValue CHIMERA_SHIELD_PARRY_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue CHIMERA_SHIELD_PARRY_SPIKE_CAP;
     public static final ModConfigSpec.DoubleValue CHIMERA_CARAPACE_PIECE_MP_COST_RATIO;
     public static final ModConfigSpec.DoubleValue CHIMERA_RETRACT_MP_REFUND_RATIO;
     public static final ModConfigSpec.DoubleValue CHIMERA_SHIFTING_MASTERY_DISCOUNT;
@@ -1573,8 +1579,32 @@ public final class AliAddonConfig {
                 .defineInRange("weaponSiphonBonusPerTier", 0.03D, 0.0D, 0.25D);
 
         CHIMERA_WEAPON_MP_COST_RATIO = builder
-                .comment("Fraction of Max Magicule spent to manifest Living Blade or Excavator Claw (0.35 = 35% Max MP).")
+                .comment("Fraction of Max Magicule spent to manifest Living Weapon or Excavator Claw (0.35 = 35% Max MP).")
                 .defineInRange("weaponMpCostRatio", 0.35D, 0.0D, 1.0D);
+
+        CHIMERA_WEAPON_MORPH_HP_COST_RATIO = builder
+                .comment("Non-lethal fraction of current HP sacrificed when morphing between Living Weapons in-hand via the Radial Menu (0.05 = 5% current HP, always leaves >= 1 HP).")
+                .defineInRange("weaponMorphHpCostRatio", 0.05D, 0.0D, 0.50D);
+
+        CHIMERA_WEAPON_MORPH_COOLDOWN_TICKS = builder
+                .comment("Cooldown in ticks between Living Weapon radial morphs (40 ticks = 2.0 seconds).")
+                .defineInRange("weaponMorphCooldownTicks", 40, 0, 400);
+
+        CHIMERA_SHIELD_MP_COST_RATIO = builder
+                .comment("Fraction of Max Magicule spent to manifest Rib Aegis in Offhand via Shifting Flesh Mode 3 (0.25 = 25% Max MP).")
+                .defineInRange("shieldMpCostRatio", 0.25D, 0.0D, 1.0D);
+
+        CHIMERA_SHIELD_PARRY_WINDOW_TICKS = builder
+                .comment("Perfect Parry timing window in ticks after raising Rib Aegis (8 ticks = 0.40 seconds).")
+                .defineInRange("shieldParryWindowTicks", 8, 2, 25);
+
+        CHIMERA_SHIELD_PARRY_COOLDOWN_TICKS = builder
+                .comment("Cooldown in ticks after landing a Rib Aegis Perfect Parry before another Parry can trigger (40 ticks = 2.0 seconds).")
+                .defineInRange("shieldParryCooldownTicks", 40, 10, 400);
+
+        CHIMERA_SHIELD_PARRY_SPIKE_CAP = builder
+                .comment("Maximum bone spike burst damage reflected on a Rib Aegis Perfect Parry (0 = uncapped).")
+                .defineInRange("shieldParrySpikeCap", 65.0D, 0.0D, 1000.0D);
 
         CHIMERA_CARAPACE_PIECE_MP_COST_RATIO = builder
                 .comment("Fraction of Max Magicule spent per piece of Living Carapace manifested (0.15 = 15% per piece, 60% full set).")

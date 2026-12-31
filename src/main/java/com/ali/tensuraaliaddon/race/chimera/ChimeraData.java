@@ -63,9 +63,12 @@ public final class ChimeraData {
             int announcedKillMilestone,
             int announcedBossTier,
             int announcedTraitTier,
-            int announcedMimicTier
+            int announcedMimicTier,
+            String selectedWeaponFormId
     ) {
-        static final RitualAndVisualState DEFAULT = new RitualAndVisualState(false, 0.0D, false, true, 0, 0, 0, 0);
+        static final RitualAndVisualState DEFAULT = new RitualAndVisualState(
+                false, 0.0D, false, true, 0, 0, 0, 0, "flesh_razor"
+        );
 
         static final Codec<RitualAndVisualState> CODEC = RecordCodecBuilder.create(inst -> inst.group(
                 Codec.BOOL.optionalFieldOf("ritual_mutated", false).forGetter(RitualAndVisualState::ritualMutated),
@@ -75,7 +78,8 @@ public final class ChimeraData {
                 Codec.INT.optionalFieldOf("announced_kill_milestone", 0).forGetter(RitualAndVisualState::announcedKillMilestone),
                 Codec.INT.optionalFieldOf("announced_boss_tier", 0).forGetter(RitualAndVisualState::announcedBossTier),
                 Codec.INT.optionalFieldOf("announced_trait_tier", 0).forGetter(RitualAndVisualState::announcedTraitTier),
-                Codec.INT.optionalFieldOf("announced_mimic_tier", 0).forGetter(RitualAndVisualState::announcedMimicTier)
+                Codec.INT.optionalFieldOf("announced_mimic_tier", 0).forGetter(RitualAndVisualState::announcedMimicTier),
+                Codec.STRING.optionalFieldOf("selected_weapon_form", "flesh_razor").forGetter(RitualAndVisualState::selectedWeaponFormId)
         ).apply(inst, RitualAndVisualState::new));
     }
 
@@ -101,6 +105,8 @@ public final class ChimeraData {
     private int announcedBossTier;
     private int announcedTraitTier;
     private int announcedMimicTier;
+    private String selectedWeaponFormId = "flesh_razor";
+    private long weaponMorphCooldownUntilTick;
 
     public ChimeraData() {
     }
@@ -114,7 +120,8 @@ public final class ChimeraData {
                 announcedKillMilestone,
                 announcedBossTier,
                 announcedTraitTier,
-                announcedMimicTier
+                announcedMimicTier,
+                selectedWeaponFormId
         );
     }
 
@@ -200,6 +207,8 @@ public final class ChimeraData {
         data.announcedBossTier = Math.max(0, rs.announcedBossTier());
         data.announcedTraitTier = Math.max(0, rs.announcedTraitTier());
         data.announcedMimicTier = Math.max(0, rs.announcedMimicTier());
+        data.selectedWeaponFormId = (rs.selectedWeaponFormId() == null || rs.selectedWeaponFormId().isBlank())
+                ? "flesh_razor" : rs.selectedWeaponFormId();
         return data;
     }
 
@@ -794,6 +803,27 @@ public final class ChimeraData {
 
     public boolean isRacialActiveOnCooldown(long gameTime) {
         return gameTime < racialActiveCooldownUntilTick;
+    }
+
+    public String getSelectedWeaponFormId() {
+        return (selectedWeaponFormId == null || selectedWeaponFormId.isBlank()) ? "flesh_razor" : selectedWeaponFormId;
+    }
+
+    public void setSelectedWeaponFormId(String formId) {
+        this.selectedWeaponFormId = (formId == null || formId.isBlank()) ? "flesh_razor" : formId;
+    }
+
+    public long getWeaponMorphCooldownUntilTick() {
+        return weaponMorphCooldownUntilTick;
+    }
+
+    public void setWeaponMorphCooldownUntilTick(long tick) {
+        this.weaponMorphCooldownUntilTick = Math.max(0L, tick);
+    }
+
+    public int getRemainingWeaponMorphCooldownTicks(long gameTime) {
+        return weaponMorphCooldownUntilTick > gameTime
+                ? (int) Math.min(Integer.MAX_VALUE, weaponMorphCooldownUntilTick - gameTime) : 0;
     }
 
     // ==================== Continuous Zero-Jump HP Curve, Milestones & Ritual State ====================

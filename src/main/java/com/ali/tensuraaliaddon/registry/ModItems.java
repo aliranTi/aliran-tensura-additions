@@ -5,6 +5,8 @@ import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericBladeItem;
 import com.ali.tensuraaliaddon.item.ChimericCarapaceItem;
 import com.ali.tensuraaliaddon.item.ChimericClawItem;
+import com.ali.tensuraaliaddon.item.ChimericGreatswordItem;
+import com.ali.tensuraaliaddon.item.ChimericShieldItem;
 import com.ali.tensuraaliaddon.item.RelicItem;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
@@ -147,6 +149,16 @@ public final class ModItems {
     public static final DeferredItem<ChimericBladeItem> CHIMERIC_BLADE = ITEMS.register(
             "chimeric_blade",
             ChimericBladeItem::new
+    );
+
+    public static final DeferredItem<ChimericGreatswordItem> CHIMERIC_GREATSWORD = ITEMS.register(
+            "chimeric_greatsword",
+            ChimericGreatswordItem::new
+    );
+
+    public static final DeferredItem<ChimericShieldItem> CHIMERIC_SHIELD = ITEMS.register(
+            "chimeric_shield",
+            ChimericShieldItem::new
     );
 
     public static final DeferredItem<ChimericClawItem> CHIMERIC_CLAW = ITEMS.register(

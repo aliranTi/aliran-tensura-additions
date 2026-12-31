@@ -21,7 +21,7 @@ public final class ChimericKatanaItemModel extends GeoModel<ChimericBladeItem> {
             TensuraAliAddon.MOD_ID, "geo/item/chimeric_katana.geo.json"
     );
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            TensuraAliAddon.MOD_ID, "textures/item/chimeric_katana_geo.png"
+            TensuraAliAddon.MOD_ID, "textures/item/chimera_arsenal_geo.png"
     );
     private static final ResourceLocation ANIMATION = ResourceLocation.fromNamespaceAndPath(
             TensuraAliAddon.MOD_ID, "animations/item/chimeric_katana.animation.json"

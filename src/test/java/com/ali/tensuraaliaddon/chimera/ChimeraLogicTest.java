@@ -1,7 +1,9 @@
 package com.ali.tensuraaliaddon.chimera;
 
+import com.ali.tensuraaliaddon.client.LivingArsenalRadialScreen;
 import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
 import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
+import com.ali.tensuraaliaddon.item.ChimericWeaponForm;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraBranch;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraFusion;
@@ -713,5 +715,67 @@ class ChimeraLogicTest {
         assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SHADOW));
         assertTrue(ChimeraCoreItem.addDomain(charged, ChimeraCoreItem.CoreDomain.SPIRITUAL));
         assertEquals(5, charged.size());
+    }
+
+    @Test
+    void livingArsenalUnlockRulesRadialGeometryMorphSacrificeAndCombatFormulas() {
+        // 1) Unlock rules by Stage + absorbed traits (any Stage 3 branch can unlock all)
+        assertTrue(ChimericWeaponForm.FLESH_RAZOR.isUnlocked(1, Set.of()));
+        assertFalse(ChimericWeaponForm.BONEBREAKER.isUnlocked(1, Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
+        assertFalse(ChimericWeaponForm.BONEBREAKER.isUnlocked(2, Set.of()));
+        assertTrue(ChimericWeaponForm.BONEBREAKER.isUnlocked(2, Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
+
+        assertFalse(ChimericWeaponForm.isRibAegisUnlocked(1, Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
+        assertFalse(ChimericWeaponForm.isRibAegisUnlocked(2, Set.of()));
+        assertTrue(ChimericWeaponForm.isRibAegisUnlocked(2, Set.of(ChimeraTrait.TITAN_CARAPACE.getId())));
+        assertTrue(ChimericWeaponForm.isRibAegisUnlocked(2, Set.of(ChimeraTrait.SLIME_ELASTICITY.getId())));
+
+        // Delivery 1 implemented list contains exactly Flesh Razor & Bonebreaker
+        assertEquals(List.of(ChimericWeaponForm.FLESH_RAZOR, ChimericWeaponForm.BONEBREAKER),
+                ChimericWeaponForm.getImplementedForms());
+
+        // 2) Hybrid Radial Menu geometry (center = -2, outside = -1, slices 0..N-1)
+        assertEquals(-2, LivingArsenalRadialScreen.computeSliceIndex(0.0, 0.0, 38.0, 104.0, 2));
+        assertEquals(-2, LivingArsenalRadialScreen.computeSliceIndex(20.0, -15.0, 38.0, 104.0, 2));
+        assertEquals(-1, LivingArsenalRadialScreen.computeSliceIndex(300.0, 0.0, 38.0, 104.0, 2));
+        // 2-slice layout: Slice 0 = LEFT (-X), Slice 1 = RIGHT (+X)
+        assertEquals(0, LivingArsenalRadialScreen.computeSliceIndex(-70.0, 0.0, 38.0, 104.0, 2));
+        assertEquals(1, LivingArsenalRadialScreen.computeSliceIndex(70.0, 0.0, 38.0, 104.0, 2));
+        // 5-slice Delivery 2 layout: Slice 0 centered at TOP (-Y)
+        assertEquals(0, LivingArsenalRadialScreen.computeSliceIndex(0.0, -70.0, 38.0, 104.0, 5));
+
+        // 3) Non-lethal 5% HP Flesh Sacrifice & exact durability % preservation
+        assertEquals(5.0F, ChimericArmamentHelper.computeMorphHpSacrifice(100.0F, 0.05D), 1e-4F);
+        assertEquals(0.0F, ChimericArmamentHelper.computeMorphHpSacrifice(1.0F, 0.05D), 1e-4F);
+        assertTrue(1.05F - ChimericArmamentHelper.computeMorphHpSacrifice(1.05F, 0.05D) >= 1.0F - 1e-5F);
+        // Preserving 50% durability across differing max durabilities (e.g. 400 -> 600)
+        assertEquals(300, ChimericArmamentHelper.computePreservedDamageValue(200, 400, 600));
+        assertEquals(0, ChimericArmamentHelper.computePreservedDamageValue(0, 400, 600));
+
+        // 4) Bonebreaker (Greatsword) stats scale heavier than Flesh Razor
+        double katanaDmg = ChimericArmamentHelper.computeBladeAttackDamage(4, 600, 32.0D);
+        double gsDmg = ChimericArmamentHelper.computeGreatswordAttackDamage(4, 600, 32.0D);
+        assertTrue(gsDmg > katanaDmg * 1.30D && gsDmg < katanaDmg * 1.45D);
+        assertTrue(ChimericArmamentHelper.computeGreatswordAttackSpeed(3, 3)
+                < ChimericArmamentHelper.computeBladeAttackSpeed(3, 3));
+        assertEquals(0.45D, ChimericArmamentHelper.computeGreatswordEntityReach(2), 1e-5D);
+        assertEquals(1.50D, ChimericArmamentHelper.computeGreatswordEntityReach(5), 1e-5D);
+        assertEquals(2.0D, ChimericArmamentHelper.computeGreatswordPhysicalResistDegradation(5), 1e-5D);
+        assertEquals(13.0F, ChimericArmamentHelper.computeBonebreakerHeavySweepDamage(20.0F), 1e-4F);
+        assertEquals(3.0F, ChimericArmamentHelper.computeBonebreakerCrushBonus(20.0F), 1e-4F);
+
+        // 5) Rib Aegis Passive Block Spikes & Perfect Parry timing window + Spike Burst
+        assertEquals(4.0F, ChimericArmamentHelper.computePassiveSpikeDamage(20.0F, 1, 0.20D, 25.0D), 1e-4F);
+        assertEquals(25.0F, ChimericArmamentHelper.computePassiveSpikeDamage(500.0F, 5, 0.20D, 25.0D), 1e-4F);
+        assertEquals(0.65D, ChimericArmamentHelper.computeParrySpikeRatio(1, 1), 1e-5D);
+        assertEquals(1.15D, ChimericArmamentHelper.computeParrySpikeRatio(5, 5), 1e-5D);
+        assertEquals(23.0F, ChimericArmamentHelper.computeParrySpikeDamage(20.0F, 5, 5, 65.0D), 1e-4F);
+        assertEquals(65.0F, ChimericArmamentHelper.computeParrySpikeDamage(200.0F, 5, 5, 65.0D), 1e-4F);
+
+        assertTrue(ChimericArmamentHelper.isWithinParryWindow(108L, 100L, 8, 90L));
+        assertFalse(ChimericArmamentHelper.isWithinParryWindow(109L, 100L, 8, 90L));
+        assertFalse(ChimericArmamentHelper.isWithinParryWindow(104L, 100L, 8, 110L));
+        assertFalse(ChimericArmamentHelper.isShieldReflectionReady(119L, 120L));
+        assertTrue(ChimericArmamentHelper.isShieldReflectionReady(120L, 120L));
     }
 }

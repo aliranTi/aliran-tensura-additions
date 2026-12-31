@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.0.1", props.getProperty("mod_version"));
+        assertEquals("2.0.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("20"), "mod_description should reflect 20 gateways");
 
@@ -506,8 +506,13 @@ class Tier1GatewayDataValidationTest {
 
         // 2) Better Combat data-driven weapon attributes & weapon tags
         Path bcBlade = Path.of("src/main/resources/data/tensura_ali_addon/weapon_attributes/chimeric_blade.json");
+        Path bcGreatsword = Path.of("src/main/resources/data/tensura_ali_addon/weapon_attributes/chimeric_greatsword.json");
         Path bcClaw = Path.of("src/main/resources/data/tensura_ali_addon/weapon_attributes/chimeric_claw.json");
-        assertEquals("bettercombat:katana", JsonParser.parseString(Files.readString(bcBlade, StandardCharsets.UTF_8))
+        JsonObject bladeObj = JsonParser.parseString(Files.readString(bcBlade, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("bettercombat:katana", bladeObj.get("parent").getAsString());
+        assertFalse(bladeObj.getAsJsonObject("attributes").get("two_handed").getAsBoolean(),
+                "Flesh Razor must be one-handed in Better Combat so it works with Rib Aegis in offhand");
+        assertEquals("bettercombat:claymore", JsonParser.parseString(Files.readString(bcGreatsword, StandardCharsets.UTF_8))
                 .getAsJsonObject().get("parent").getAsString());
         assertEquals("bettercombat:claw", JsonParser.parseString(Files.readString(bcClaw, StandardCharsets.UTF_8))
                 .getAsJsonObject().get("parent").getAsString());

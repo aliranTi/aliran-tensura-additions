@@ -1,10 +1,11 @@
 package com.ali.tensuraaliaddon.client.geo;
 
-import com.ali.tensuraaliaddon.item.ChimericBladeItem;
+import com.ali.tensuraaliaddon.item.ChimericArmamentHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -25,7 +26,7 @@ public final class KatanaAnimClientState {
         public static final KatanaPose REST = new KatanaPose(1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private static boolean wasHoldingBlade = false;
+    private static Item lastHeldWeaponItem = null;
     private static int lastSelectedSlot = -1;
     private static double drawStartTick = -1000.0D;
 
@@ -37,10 +38,10 @@ public final class KatanaAnimClientState {
             return;
         }
         ItemStack main = player.getMainHandItem();
-        boolean holdingNow = !main.isEmpty() && main.getItem() instanceof ChimericBladeItem;
+        Item currentWeapon = ChimericArmamentHelper.isLivingOffensiveWeapon(main) ? main.getItem() : null;
         int currentSlot = player.getInventory().selected;
 
-        if (holdingNow && (!wasHoldingBlade || currentSlot != lastSelectedSlot)) {
+        if (currentWeapon != null && (currentWeapon != lastHeldWeaponItem || currentSlot != lastSelectedSlot)) {
             drawStartTick = player.level().getGameTime();
             player.level().playLocalSound(
                     player.getX(), player.getY() + 1.0D, player.getZ(),
@@ -49,7 +50,7 @@ public final class KatanaAnimClientState {
                     0.42F, 1.32F, false
             );
         }
-        wasHoldingBlade = holdingNow;
+        lastHeldWeaponItem = currentWeapon;
         lastSelectedSlot = currentSlot;
     }
 
@@ -115,7 +116,7 @@ public final class KatanaAnimClientState {
     }
 
     public static void clear() {
-        wasHoldingBlade = false;
+        lastHeldWeaponItem = null;
         lastSelectedSlot = -1;
         drawStartTick = -1000.0D;
     }

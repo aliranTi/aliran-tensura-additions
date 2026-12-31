@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "tensura_ali_addon:chimeric_blade"
+    "tensura_ali_addon:chimeric_blade",
+    "tensura_ali_addon:chimeric_greatsword"
   ]
 }

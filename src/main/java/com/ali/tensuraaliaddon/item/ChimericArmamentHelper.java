@@ -5,6 +5,7 @@ import com.ali.tensuraaliaddon.config.AliAddonConfig;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraData;
 import com.ali.tensuraaliaddon.race.chimera.ChimeraRaceHandler;
 import com.ali.tensuraaliaddon.registry.ModAttachments;
+import com.ali.tensuraaliaddon.registry.ModItems;
 import com.ali.tensuraaliaddon.registry.ModSkills;
 import io.github.manasmods.tensura.ability.SkillUtils;
 import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
@@ -42,6 +43,10 @@ public final class ChimericArmamentHelper {
     private static final ResourceLocation BLADE_REACH_ID = rl("chimeric_blade_reach");
     private static final ResourceLocation BLADE_DODGE_NEGATE_ID = rl("chimeric_blade_dodge_negate");
     private static final ResourceLocation BLADE_PHYS_DEG_ID = rl("chimeric_blade_phys_deg");
+    private static final ResourceLocation GREATSWORD_REACH_ID = rl("chimeric_greatsword_reach");
+    private static final ResourceLocation GREATSWORD_KNOCKBACK_ID = rl("chimeric_greatsword_knockback");
+    private static final ResourceLocation GREATSWORD_DODGE_NEGATE_ID = rl("chimeric_greatsword_dodge_negate");
+    private static final ResourceLocation GREATSWORD_PHYS_DEG_ID = rl("chimeric_greatsword_phys_deg");
     private static final ResourceLocation CLAW_BLOCK_REACH_ID = rl("chimeric_claw_block_reach");
 
     private ChimericArmamentHelper() {
@@ -53,8 +58,51 @@ public final class ChimericArmamentHelper {
         }
         Item item = stack.getItem();
         return item instanceof ChimericBladeItem
+                || item instanceof ChimericGreatswordItem
+                || item instanceof ChimericShieldItem
                 || item instanceof ChimericClawItem
                 || item instanceof ChimericCarapaceItem;
+    }
+
+    public static boolean isLivingOffensiveWeapon(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        return item instanceof ChimericBladeItem || item instanceof ChimericGreatswordItem;
+    }
+
+    public static Item getWeaponItem(ChimericWeaponForm form) {
+        if (form == null) {
+            return null;
+        }
+        return switch (form) {
+            case FLESH_RAZOR -> ModItems.CHIMERIC_BLADE.asItem();
+            case BONEBREAKER -> ModItems.CHIMERIC_GREATSWORD.asItem();
+            default -> null;
+        };
+    }
+
+    public static ChimericWeaponForm getWeaponForm(Item item) {
+        if (item instanceof ChimericBladeItem) {
+            return ChimericWeaponForm.FLESH_RAZOR;
+        }
+        if (item instanceof ChimericGreatswordItem) {
+            return ChimericWeaponForm.BONEBREAKER;
+        }
+        return null;
+    }
+
+    public static boolean isTwoHandedLivingWeapon(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        ChimericWeaponForm form = getWeaponForm(stack.getItem());
+        return form != null && form.isTwoHanded();
+    }
+
+    public static boolean isRibAegis(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getItem() instanceof ChimericShieldItem;
     }
 
     public static boolean isCarapaceItem(ItemStack stack) {
@@ -115,6 +163,148 @@ public final class ChimericArmamentHelper {
     public static double computeBladePhysicalResistDegradation(int effectiveTier) {
         int t = Math.max(1, Math.min(5, effectiveTier));
         return t >= 3 ? (t - 2) * 0.5D : 0.0D;
+    }
+
+    // ==================== Bonebreaker (Greatsword) & Rib Aegis (Shield) Pure Formulas ====================
+
+    /**
+     * Bonebreaker total attack damage bonus (1.38x Flesh Razor damage, preserving base DPS while hitting much harder).
+     */
+    public static double computeGreatswordAttackDamage(int stage, int kills, double maxBonusCap) {
+        return roundHalf(computeBladeAttackDamage(stage, kills, maxBonusCap) * 1.38D);
+    }
+
+    /**
+     * Bonebreaker heavy attack speed modifier (-3.15 -> -2.85, i.e. 0.85 -> 1.15 attacks/s across Tiers 1..5).
+     */
+    public static double computeGreatswordAttackSpeed(int stage, int tier) {
+        int clampedStage = Math.max(1, Math.min(5, stage));
+        int clampedTier = Math.max(1, Math.min(5, tier));
+        double bonus = Math.min(0.30D, (clampedTier - 1) * 0.065D + (clampedStage - 1) * 0.01D);
+        return Math.round((-3.15D + bonus) * 100.0D) / 100.0D;
+    }
+
+    /**
+     * Bonebreaker extended melee reach (Tiers 2..5: +0.45 / +0.80 / +1.15 / +1.50 blocks).
+     */
+    public static double computeGreatswordEntityReach(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return t >= 2 ? Math.round((0.45D + (t - 2) * 0.35D) * 100.0D) / 100.0D : 0.0D;
+    }
+
+    /**
+     * Bonebreaker extra knockback power (+0.40 .. +1.20 across Tiers 1..5).
+     */
+    public static double computeGreatswordKnockback(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return Math.round((0.40D + (t - 1) * 0.20D) * 100.0D) / 100.0D;
+    }
+
+    /**
+     * Bonebreaker amplified Physical Resistance Degradation (Tiers 2..5: +0.5 / +1.0 / +1.5 / +2.0).
+     */
+    public static double computeGreatswordPhysicalResistDegradation(int effectiveTier) {
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        return t >= 2 ? (t - 1) * 0.5D : 0.0D;
+    }
+
+    /**
+     * Bonebreaker Heavy Sweep cleave damage (65% of charged primary hit).
+     */
+    public static float computeBonebreakerHeavySweepDamage(float primaryDamage) {
+        return Math.max(1.0F, primaryDamage * 0.65F);
+    }
+
+    /**
+     * Bonebreaker Crush bonus damage (+15% on full-charged >= 0.95 or critical hits).
+     */
+    public static float computeBonebreakerCrushBonus(float baseDamage) {
+        return Math.max(0.0F, baseDamage * 0.15F);
+    }
+
+    /**
+     * Non-lethal Flesh Sacrifice HP cost when morphing between Living Weapons in-hand (default 5% current HP).
+     * Never reduces HP below 1.0F.
+     */
+    public static float computeMorphHpSacrifice(float currentHp, double hpRatio) {
+        if (currentHp <= 1.0F || hpRatio <= 0.0D) {
+            return 0.0F;
+        }
+        double clampedRatio = Math.max(0.0D, Math.min(0.50D, hpRatio));
+        float raw = (float) (currentHp * clampedRatio);
+        return Math.max(0.0F, Math.min(currentHp - 1.0F, raw));
+    }
+
+    /**
+     * Converts an existing weapon's damage value into the equivalent damage value for a new max durability,
+     * preserving the exact remaining durability percentage across in-hand weapon morphs.
+     */
+    public static int computePreservedDamageValue(int oldDamage, int oldMaxDamage, int newMaxDamage) {
+        if (newMaxDamage <= 1) {
+            return 0;
+        }
+        double remFrac = computeRemainingDurabilityFraction(oldDamage, oldMaxDamage);
+        int newDamage = (int) Math.round((1.0D - remFrac) * newMaxDamage);
+        return Math.max(0, Math.min(newMaxDamage - 1, newDamage));
+    }
+
+    /**
+     * Real durability for Rib Aegis (Offhand Flesh Shield), scaling from ~260 up to 4200 with stage, tier, and EP.
+     */
+    public static int computeShieldMaxDurability(int stage, int effectiveTier, double itemEp) {
+        int s = Math.max(1, Math.min(5, stage));
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        int base = 260 + (s - 1) * 320 + (t - 1) * 160;
+        int epBonus = (int) Math.min(1800L, Math.round(Math.sqrt(Math.max(0.0D, itemEp)) * 1.5D));
+        return Math.max(150, Math.min(4200, base + epBonus));
+    }
+
+    /**
+     * Rib Aegis passive thorns-like bone spike reflection on any melee block (default 20% blocked damage).
+     */
+    public static float computePassiveSpikeDamage(float blockedDamage, int stage, double ratio, double cap) {
+        int s = Math.max(1, Math.min(5, stage));
+        double minFloor = 2.0D + s;
+        double raw = Math.max(minFloor, Math.max(0.0F, blockedDamage) * Math.max(0.0D, ratio));
+        return (float) (cap > 0.0D ? Math.min(cap, raw) : raw);
+    }
+
+    /**
+     * Rib Aegis Perfect Parry spike reflection ratio (65% at Stage 1/Tier 1 up to 115% at Stage 5/Tier 5).
+     */
+    public static double computeParrySpikeRatio(int stage, int effectiveTier) {
+        double progress = computeCarapaceProgress(stage, effectiveTier);
+        return Math.round((0.65D + progress * 0.50D) * 100.0D) / 100.0D;
+    }
+
+    /**
+     * Rib Aegis Perfect Parry Spike Burst reflected damage.
+     */
+    public static float computeParrySpikeDamage(float blockedDamage, int stage, int effectiveTier, double cap) {
+        int s = Math.max(1, Math.min(5, stage));
+        int t = Math.max(1, Math.min(5, effectiveTier));
+        double minFloor = 4.0D + s * 2.0D + t;
+        double raw = Math.max(minFloor, Math.max(0.0F, blockedDamage) * computeParrySpikeRatio(s, t));
+        return (float) (cap > 0.0D ? Math.min(cap, raw) : raw);
+    }
+
+    /**
+     * Checks whether a Rib Aegis block occurred within the Perfect Parry timing window (default 8 ticks = 0.4s)
+     * and outside the anti-spam parry cooldown.
+     */
+    public static boolean isWithinParryWindow(long blockTick, long shieldRaiseTick, int windowTicks, long parryCooldownUntilTick) {
+        if (shieldRaiseTick < 0L || blockTick < parryCooldownUntilTick) {
+            return false;
+        }
+        long elapsed = blockTick - shieldRaiseTick;
+        return elapsed >= 0L && elapsed <= Math.max(1, windowTicks);
+    }
+
+    /**
+     * Checks whether a timed shield reflection cooldown has elapsed.
+     */
+    public static boolean isShieldReflectionReady(long nowTick, long cooldownUntilTick) {
+        return nowTick >= cooldownUntilTick;
     }
 
     /**
@@ -316,6 +506,26 @@ public final class ChimericArmamentHelper {
         return stack;
     }
 
+    /**
+     * Morphs an existing Living Offensive Weapon into another implemented ChimericWeaponForm,
+     * preserving exact paid MP / Tensura EP and remaining durability percentage.
+     */
+    public static ItemStack morphLivingWeaponStack(ItemStack oldWeapon, ChimericWeaponForm targetForm, Player owner) {
+        Item targetItem = getWeaponItem(targetForm);
+        if (targetItem == null || owner == null) {
+            return ItemStack.EMPTY;
+        }
+        double paidMp = getStoredPaidMp(oldWeapon);
+        int oldDamage = oldWeapon != null && !oldWeapon.isEmpty() ? oldWeapon.getDamageValue() : 0;
+        int oldMax = oldWeapon != null && !oldWeapon.isEmpty() ? oldWeapon.getMaxDamage() : 0;
+
+        ItemStack morphed = createBoundStack(targetItem, owner, paidMp);
+        if (oldMax > 0 && morphed.getMaxDamage() > 0) {
+            morphed.setDamageValue(computePreservedDamageValue(oldDamage, oldMax, morphed.getMaxDamage()));
+        }
+        return morphed;
+    }
+
     public static void syncStackFromOwner(ItemStack stack, Player owner) {
         if (!isSymbioticItem(stack) || owner == null) {
             return;
@@ -338,13 +548,16 @@ public final class ChimericArmamentHelper {
         double paidMp = Math.max(0.0D, tag.getDouble(TAG_PAID_MP));
         double itemEp = computeItemEpFromSpentMp(paidMp);
         boolean isArmor = stack.getItem() instanceof ChimericCarapaceItem;
-        int maxDurability = computeSymbioticMaxDurability(isArmor, clampedStage, tier, itemEp);
+        boolean isShield = stack.getItem() instanceof ChimericShieldItem;
+        int maxDurability = isShield
+                ? computeShieldMaxDurability(clampedStage, tier, itemEp)
+                : computeSymbioticMaxDurability(isArmor, clampedStage, tier, itemEp);
 
         boolean hasNativeEp = stack.has(TensuraDataComponents.MAX_EP.get())
                 && Math.abs(stack.getOrDefault(TensuraDataComponents.MAX_EP.get(), 0.0D) - itemEp) < 1.0D;
         boolean hasDurability = !stack.has(DataComponents.UNBREAKABLE)
                 && stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) == maxDurability;
-        boolean hasBaseWeaponIds = isArmor
+        boolean hasBaseWeaponIds = isArmor || isShield
                 || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                 .modifiers().stream()
                 .anyMatch(e -> Item.BASE_ATTACK_DAMAGE_ID.equals(e.modifier().id()));
@@ -425,6 +638,40 @@ public final class ChimericArmamentHelper {
                         EquipmentSlotGroup.MAINHAND);
             }
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+        } else if (item instanceof ChimericGreatswordItem) {
+            double dmg = computeGreatswordAttackDamage(clampedStage, clampedKills, maxBonusCap);
+            double spd = computeGreatswordAttackSpeed(clampedStage, tier);
+            double reach = computeGreatswordEntityReach(tier);
+            double kb = computeGreatswordKnockback(tier);
+            double dodgeNeg = computeBladeDodgeNegate(tier);
+            double physDeg = computeGreatswordPhysicalResistDegradation(tier);
+
+            ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder()
+                    .add(Attributes.ATTACK_DAMAGE,
+                            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .add(Attributes.ATTACK_SPEED,
+                            new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, spd, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .add(Attributes.ATTACK_KNOCKBACK,
+                            new AttributeModifier(GREATSWORD_KNOCKBACK_ID, kb, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .add(TensuraAttributes.DODGE_NEGATE_CHANCE,
+                            new AttributeModifier(GREATSWORD_DODGE_NEGATE_ID, dodgeNeg, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND);
+            if (reach > 0.0D) {
+                builder.add(Attributes.ENTITY_INTERACTION_RANGE,
+                        new AttributeModifier(GREATSWORD_REACH_ID, reach, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND);
+            }
+            if (physDeg > 0.0D) {
+                builder.add(TensuraAttributes.PHYSICAL_RESIST_DEGRADATION,
+                        new AttributeModifier(GREATSWORD_PHYS_DEG_ID, physDeg, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND);
+            }
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+        } else if (item instanceof ChimericShieldItem) {
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         } else if (item instanceof ChimericClawItem) {
             double dmg = computeClawAttackDamage(clampedStage, clampedKills, maxBonusCap);
             double blockReach = computeClawBlockReach(clampedStage, tier);

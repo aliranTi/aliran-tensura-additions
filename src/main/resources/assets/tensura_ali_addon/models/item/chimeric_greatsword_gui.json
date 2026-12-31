@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "tensura_ali_addon:item/chimeric_greatsword"
+  }
+}

@@ -1,5 +1,45 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.1 — Living Arsenal Multi-Form (Delivery 1: Hybrid Radial Menu, Bonebreaker & Rib Aegis) (English — for CurseForge)
+
+### Added
+
+- **Hybrid Living Arsenal Radial Menu (`LivingArsenalRadialScreen` — `Shifting Flesh` Mode 0):**
+  - Pressing `Shifting Flesh` Mode 0 (*Living Arsenal*) now opens a native `TRIANGLE_STRIP` circular radial menu (zero Mixins, zero extra dependencies) styled in Chimera oxblood and bone ivory.
+  - **Hybrid Controls:** Quick-tap the skill key to open and left-click a form (or center **Retract** button); hold the skill key (`>= 180ms`), aim at a slice, and release to morph instantly mid-combat.
+  - **Flesh-Sacrifice In-Hand Morphing:** Manifesting from an empty hand uses the standard `35%` Max MP cost; morphing directly between Living Weapons already in hand costs **`0 MP`** and **`5%` of current HP** (non-lethal, always leaves `>= 1` HP, `2s` cooldown) while preserving **exact remaining durability %, `paidMp`/Tensura EP, and shared `weaponKills`/Tier**.
+- **New 3D Living Greatsword — `Bonebreaker` (`chimeric_greatsword`):**
+  - Unlocked at **Stage 2 + `Titan Carapace`**. Colossal two-handed Darkin-inspired double-edged flesh-and-bone greatsword (146 Per-Face UV cubes, 5 evolutionary visual tiers, pulsing living heart/eye, `0.40s` draw/morph animation, **Better Combat `claymore`** preset, `isFoil = false`).
+  - Redistributes the Living Weapon DPS into heavy impact: **`1.38x`** Katana attack damage, heavy attack speed (`0.85 -> 1.15`), extended reach (`+0.45 -> +1.50` T2–T5), knockback (`+0.4 -> +1.2`), and stronger `Physical Resistance Degradation` (`+0.5 -> +2.0` T2–T5).
+  - **Heavy Sweep & Bonebreaker Crush:** Charged swings (`>= 90%`) cleave nearby foes in a `3.2`-block, `130°` frontal arc for `65%` damage; full-charged (`>= 95%`) or critical hits deal `+15%` bonus Crush damage and inflict *Slowness II* + *Weakness I* (`2s`).
+- **New 3D Living Offhand Shield — `Rib Aegis` (`chimeric_shield` — `Shifting Flesh` Mode 3):**
+  - Unlocked at **Stage 2 + (`Titan Carapace` OR `Slime Elasticity`)**. Manifests/retracts directly in **Offhand** (`25%` Max MP, up to `50%` durability-scaled refund, real durability & native EP) without unequipping your main-hand weapon; stays safely equipped in Offhand when morphing to two-handed weapons (`Bonebreaker`) while temporarily pausing blocking until switching back to a one-handed weapon.
+  - **Perfect Parry (`0.4s` window, `2s` cooldown):** Reflection triggers **exclusively on a Perfect Parry** — zero shield durability loss, **`0.35s` 3D articulated Bone Spike Burst** animation (`RibAegisParryPayload`), reflects **`65% -> 115%`** of blocked damage (scaling by Stage/Tier), knocks back and briefly stuns the attacker (*Slowness IV + Weakness II* for `1.5s`), and restores **`+2%` Max MP & AP** (with anti-spam parry cooldown).
+- **Unified `64×128` Living Arsenal Material Atlas (`chimera_arsenal_geo.png`):** Consolidated all 4 3D Chimera weapons & tools (`Flesh Razor`, `Bonebreaker`, `Rib Aegis`, and `Chimeric Claw`) onto a single shared `64×128` Per-Face UV atlas with `13` distinct organic materials (striated muscle, weathered & polished bone, scarred dark chitin, calcified obsidian-bone, blood-tipped talons, braided tendons, living eye iris, pale cartilage, and emissive crimson/gold veins), removing 4 redundant textures and ready for Delivery 2 weapons.
+- **Config, Compendium, Network & Tests:** Upgraded `ShiftingFleshSkill` to **4 Modes**, bumped network protocol to `"15"`, added 5 Living Arsenal / Rib Aegis config keys in `AliAddonConfig`, updated `Aliran's Compendium` (`03_shifting_flesh.json` EN & PT-BR), and added JUnit 5 unit tests covering unlock rules, radial geometry, non-lethal HP morph sacrifice, Bonebreaker scaling, and Rib Aegis parry math/animation.
+
+---
+
+## v2.0.1 — Arsenal Vivo Multi-Formato (Entrega 1: Menu Radial Híbrido, Quebra-Ossos e Égide de Costelas) (Português)
+
+### Adicionado
+
+- **Menu Radial Híbrido do Arsenal Vivo (`LivingArsenalRadialScreen` — `Carne Mutável` Modo 0):**
+  - Pressionar o Modo 0 (*Arsenal Vivo*) de `Carne Mutável` abre um menu radial circular nativo (sem Mixins nem dependências extras) na paleta sangue-seco e osso da Quimera.
+  - **Controles Híbridos:** toque rápido na tecla da skill abre o menu para clique esquerdo (ou **Recolher** no centro); segurar a tecla (`>= 180ms`), mirar na fatia e soltar morfa a arma na hora durante o combate.
+  - **Metamorfose por Sacrifício de Carne:** manifestar do zero mantém o custo de `35%` Max MP; morfar entre Armas Vivas já na mão custa **`0 MP`** e **`5%` da vida atual (HP)** (não-letal, preserva `>= 1` HP, recarga de `2s`), mantendo **exatamente a mesma % de durabilidade, EP e abates/Tiers compartilhados**.
+- **Nova Espada Grande Viva 3D — `Quebra-Ossos` (`Bonebreaker` / `chimeric_greatsword`):**
+  - Desbloqueada no **Estágio 2 + `Carapaça Titânica`**. Espada grande colossal de 2 mãos inspirada em estética Darkin de carne e osso (146 cubos 100% Per-Face UV, 5 Tiers visuais evolutivos, núcleo/olho pulsante, animação de saque/metamorfose `0.40s`, preset **Better Combat `claymore`**, sem glint).
+  - **`1.38x`** o dano da Katana, velocidade pesada (`0.85 -> 1.15`), alcance (`+0.45 -> +1.50` T2–T5), repulsão (`+0.4 -> +1.2`) e `Degradação de Resistência Física` ampliada (`+0.5 -> +2.0` T2–T5).
+  - **Sweep Pesado e Esmagamento:** golpes carregados (`>= 90%`) varrem inimigos num cone frontal de `3.2` blocos / `130°` causando `65%` do dano; golpes cheios (`>= 95%`) ou críticos causam `+15%` de dano bônus + *Lentidão II* e *Fraqueza I* (`2s`).
+- **Novo Escudo de Carne 3D — `Égide de Costelas` (`Rib Aegis` / `chimeric_shield` — `Carne Mutável` Modo 3):**
+  - Desbloqueada no **Estágio 2 + (`Carapaça Titânica` OU `Elasticidade de Slime`)**. Manifesta/recolhe direto na **Mão Secundária (Offhand)** (`25%` Max MP, reembolso de até `50%` por durabilidade, EP nativo) sem remover a arma principal; permanece equipada ao trocar para armas de 2 mãos (`Quebra-Ossos`), apenas pausando o bloqueio até voltar para arma de 1 mão.
+  - **Parry Perfeito (janela de `0.4s`, recarga de `2s`):** a reflexão de espinhos dispara **exclusivamente no Parry Perfeito** — zero gasto de durabilidade no escudo, animação 3D de **Explosão de Espinhos Ósseos** (`0.35s`), reflete **`65% -> 115%`** do dano bloqueado (por Estágio/Tier), repele e atordoa (*Lentidão IV + Fraqueza II* por `1.5s`) e restaura **`+2%` Max MP e AP** (com recarga anti-spam).
+- **Atlas Unificado `64×128` do Arsenal Vivo (`chimera_arsenal_geo.png`):** unificados os 4 modelos 3D da Quimera (`Navalha de Carne`, `Quebra-Ossos`, `Égide de Costelas` e `Garra Escavadora`) em um único atlas `64×128` 100% Per-Face UV com `13` materiais orgânicos distintos (músculo estriado, osso marfim/polido, quitina cicatrizada, osso negro calcificado, garras/espinhos ensanguentados, tendão trançado, olho/íris viva, cartilagem pálida e veias emissivas), eliminando 4 texturas redundantes e já pronto para a Entrega 2.
+- **Config, Compêndio, Rede e Testes:** `Carne Mutável` atualizada para **4 Modos**, protocolo de rede `"15"`, 5 novas opções em `AliAddonConfig`, entrada `03_shifting_flesh.json` atualizada no *Compêndio de Aliran* (EN/PT-BR) e novos testes JUnit 5 cobrindo desbloqueios, geometria do radial, sacrifício de HP, fórmulas da `Quebra-Ossos` e Parry da `Égide de Costelas`.
+
+---
+
 ## v2.0.0.1 — Sodium / Iris / GeckoLib 4.9.x 3D Model UV Hotfix (English — for CurseForge)
 
 ### Fixed

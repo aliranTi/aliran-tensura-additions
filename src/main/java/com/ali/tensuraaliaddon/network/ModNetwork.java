@@ -9,6 +9,7 @@ import com.ali.tensuraaliaddon.client.ChimeraVisualClientState;
 import com.ali.tensuraaliaddon.client.ConstructCoreClientState;
 import com.ali.tensuraaliaddon.client.GatewayProgressClientState;
 import com.ali.tensuraaliaddon.client.HudStatusClientState;
+import com.ali.tensuraaliaddon.client.geo.ShieldAnimClientState;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockHandler;
 import com.ali.tensuraaliaddon.gateway.GatewayAdvancementLockManager;
 import com.ali.tensuraaliaddon.gateway.GatewayCompletionTracker;
@@ -33,12 +34,14 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public final class ModNetwork {
     private static volatile IntConsumer clientOpenGuiCallback;
     private static volatile Runnable clientOpenChimeraGuiCallback;
     private static volatile Runnable clientCoreEffectCallback;
+    private static volatile Consumer<OpenArsenalRadialPayload> clientOpenArsenalRadialCallback;
 
     private ModNetwork() {
     }
@@ -55,12 +58,16 @@ public final class ModNetwork {
         clientCoreEffectCallback = callback;
     }
 
+    public static void setClientOpenArsenalRadialCallback(Consumer<OpenArsenalRadialPayload> callback) {
+        clientOpenArsenalRadialCallback = callback;
+    }
+
     public static void register(IEventBus modBus) {
         modBus.addListener(ModNetwork::onRegisterPayloads);
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("14");
+        PayloadRegistrar registrar = event.registrar(TensuraAliAddon.MOD_ID).versioned("15");
         registrar.playToClient(
                 AdapterWheelSpinPayload.TYPE,
                 AdapterWheelSpinPayload.STREAM_CODEC,
@@ -116,6 +123,29 @@ public final class ModNetwork {
                 ChimeraCoreEffectPayload.STREAM_CODEC,
                 ModNetwork::handleChimeraCoreEffect
         );
+        registrar.playToClient(
+                OpenArsenalRadialPayload.TYPE,
+                OpenArsenalRadialPayload.STREAM_CODEC,
+                ModNetwork::handleOpenArsenalRadial
+        );
+        registrar.playToClient(
+                RibAegisParryPayload.TYPE,
+                RibAegisParryPayload.STREAM_CODEC,
+                ModNetwork::handleRibAegisParry
+        );
+    }
+
+    private static void handleOpenArsenalRadial(OpenArsenalRadialPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Consumer<OpenArsenalRadialPayload> cb = clientOpenArsenalRadialCallback;
+            if (cb != null) {
+                cb.accept(payload);
+            }
+        });
+    }
+
+    private static void handleRibAegisParry(RibAegisParryPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ShieldAnimClientState.triggerParry(payload.entityId()));
     }
 
     private static void handleChimeraCoreEffect(ChimeraCoreEffectPayload payload, IPayloadContext context) {
@@ -385,6 +415,23 @@ public final class ModNetwork {
             return;
         }
         PacketDistributor.sendToPlayer(player, ChimeraCoreEffectPayload.INSTANCE);
+    }
+
+    public static void sendOpenArsenalRadial(ServerPlayer player, OpenArsenalRadialPayload payload) {
+        if (player == null || payload == null || player.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    public static void sendRibAegisParry(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                entity,
+                new RibAegisParryPayload(entity.getId())
+        );
     }
 
     public static void syncChimeraVisual(LivingEntity entity) {

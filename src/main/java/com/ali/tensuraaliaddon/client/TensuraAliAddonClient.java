@@ -3,6 +3,7 @@ package com.ali.tensuraaliaddon.client;
 import com.ali.tensuraaliaddon.TensuraAliAddon;
 import com.ali.tensuraaliaddon.client.geo.CarapaceAnimClientState;
 import com.ali.tensuraaliaddon.client.geo.KatanaAnimClientState;
+import com.ali.tensuraaliaddon.client.geo.ShieldAnimClientState;
 import com.ali.tensuraaliaddon.compat.CuriosCompat;
 import com.ali.tensuraaliaddon.compat.TensuraSkillWikiCompat;
 import com.ali.tensuraaliaddon.item.ChimeraCoreItem;
@@ -80,6 +81,12 @@ public final class TensuraAliAddonClient {
                 mc.gameRenderer.displayItemActivation(coreDisplay);
             }
         });
+        ModNetwork.setClientOpenArsenalRadialCallback(payload -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.setScreen(new LivingArsenalRadialScreen(payload));
+            }
+        });
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -133,6 +140,38 @@ public final class TensuraAliAddonClient {
                 return true;
             }
         }, ModItems.CHIMERIC_CLAW.get());
+
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm,
+                                                   ItemStack itemInHand, float partialTick, float equipProcess,
+                                                   float swingProcess) {
+                InteractionHand expectedHand = (arm == player.getMainArm())
+                        ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+                if (!player.isUsingItem()
+                        || player.getUseItemRemainingTicks() <= 0
+                        || player.getUsedItemHand() != expectedHand) {
+                    return false;
+                }
+
+                float useTicks = (itemInHand.getUseDuration(player) - player.getUseItemRemainingTicks()) + partialTick;
+                float t = Mth.clamp(useTicks / 3.0F, 0.0F, 1.0F);
+                float ease = 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t);
+
+                int sign = (arm == HumanoidArm.RIGHT) ? 1 : -1;
+                poseStack.translate(
+                        sign * (0.56F - 0.22F * ease),
+                        -0.52F + equipProcess * -0.60F + 0.08F * ease,
+                        -0.72F - 0.04F * ease
+                );
+                poseStack.mulPose(Axis.YP.rotationDegrees(sign * 24.0F * ease));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-6.0F * ease));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(sign * 8.0F * ease));
+                float shieldScale = 0.96F - 0.06F * ease;
+                poseStack.scale(shieldScale, shieldScale, shieldScale);
+                return true;
+            }
+        }, ModItems.CHIMERIC_SHIELD.get());
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -182,6 +221,7 @@ public final class TensuraAliAddonClient {
         AstralHaloClientState.remove(id);
         ChimeraVisualClientState.remove(id);
         CarapaceAnimClientState.remove(id);
+        ShieldAnimClientState.remove(id);
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -195,6 +235,7 @@ public final class TensuraAliAddonClient {
         ChimeraVisualClientState.clear();
         CarapaceAnimClientState.clear();
         KatanaAnimClientState.clear();
+        ShieldAnimClientState.clear();
         wasJumpingLastTick = false;
         wasOnGroundLastTick = true;
     }

@@ -6,24 +6,46 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Gear Vivo 3D (3 Modos)",
-      "text": "$(b)Carne Mutável$(r) molda carne e osso em $(b)gear 3D$(r) vinculado com durabilidade real e EP nativo:$(li)$(crimson)Modo 1:$(r) Navalha de Carne (Katana 3D)$(li)$(crimson)Modo 2:$(r) Carapaça Viva (Armadura 3D)$(li)$(crimson)Modo 3:$(r) Garra Escavadora (3D)$(br2)Some ao dropar ou morrer."
+      "title": "Gear Vivo 3D (4 Modos)",
+      "text": "$(b)Carne Mutável$(r) molda carne e osso em $(b)gear 3D$(r) vinculado com durabilidade real e EP nativo:$(li)$(crimson)Modo 1:$(r) Arsenal Vivo (Menu Radial)$(li)$(crimson)Modo 2:$(r) Carapaça Viva (Armadura 3D)$(li)$(crimson)Modo 3:$(r) Garra Escavadora (3D)$(li)$(crimson)Modo 4:$(r) Égide de Costelas (Escudo Offhand)$(br2)Some ao dropar ou morrer."
     },
     {
       "type": "patchouli:text",
-      "title": "MP, EP e Reembolso",
-      "text": "$(b)Custo (= EP do Item):$(r)$(li)Navalha / Garra: $(crimson)35% Max MP$(r)$(li)Carapaça: $(crimson)15% Max MP / peça$(r)$(li)Maestria 100%: $(teal)-25% custo$(r)$(br2)$(b)Recolher:$(r) devolve até $(teal)50% MP$(r) pela durabilidade. Trocar Navalha <-> Garra paga só a diferença."
+      "title": "Radial e Metamorfose",
+      "text": "O Modo 1 abre o $(gold)Menu Radial Híbrido$(r): $(b)toque rápido$(r) para clicar, ou $(b)segure (>=0.18s)$(r) e solte para morfar.$(br2)$(b)Custos (= EP):$(r)$(li)Arma / Garra: $(crimson)35% Max MP$(r)$(li)Égide: $(crimson)25% MP$(r) | Carapaça: $(crimson)15%/peça$(r)$(li)$(gold)Morfar na Mão:$(r) $(teal)0 MP$(r) + $(crimson)5% HP$(r) (não-letal, 2s CD), mantendo durabilidade e EP!"
     },
     {
       "type": "patchouli:spotlight",
       "item": "tensura_ali_addon:chimeric_blade",
       "title": "Navalha de Carne",
-      "text": "Katana 3D animada com $(gold)5 Tiers visuais$(r) em 0/50/200/500/1200 abates (trava pelo Estágio). Suporte Better Combat $(b)katana$(r)."
+      "text": "Liberada no $(b)Estágio 1$(r). Katana 3D ágil de 1 mão com $(gold)5 Tiers visuais$(r) em 0/50/200/500/1200 abates (trava pelo Estágio). Preset Better Combat $(b)katana$(r)."
     },
     {
       "type": "patchouli:text",
       "title": "Status da Navalha",
-      "text": "$(li)Dano: 4..10 base + até +32 abates$(li)Sifão Extra: +3% por Tier$(li)$(teal)Alcance:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Nega Esquiva:$(r) +5%..25%$(li)$(crimson)Degrad. Física:$(r) +0.5..1.5 (T3-5)$(br2)Durabilidade escala com Estágio, Tier e MP gasto."
+      "text": "$(li)Dano: 4..10 base + até +32 abates$(li)Sifão Extra: +3% por Tier$(li)$(teal)Alcance:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Nega Esquiva:$(r) +5%..25%$(li)$(crimson)Degrad. Física:$(r) +0.5..1.5 (T3-5)$(br2)Abates e Tiers são compartilhados por todo o Arsenal Vivo."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_greatsword",
+      "title": "Quebra-Ossos",
+      "text": "Liberada no $(b)Estágio 2$(r) + $(l:spiritual_chimera/05_genome_traits)Carapaça Titânica$(/l). Espada Grande colossal 3D de 2 mãos com preset Better Combat $(b)claymore$(r) e 5 Tiers."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Status Quebra-Ossos",
+      "text": "$(li)$(crimson)1.38x$(r) dano da Katana, golpe pesado, +0.45..1.50 alcance e +0.5..2.0 Degrad. Física.$(li)$(gold)Sweep Pesado (>=90%):$(r) arco 130° (3.2b) com 65% dano.$(li)$(gold)Esmagamento (>=95% / Crítico):$(r) +15% dano + Lentidão II e Fraqueza I (2s).$(br2)A Égide permanece na offhand ao segurar armas de 2 mãos."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_shield",
+      "title": "Égide de Costelas",
+      "text": "Liberada no $(b)Estágio 2$(r) + $(l:spiritual_chimera/05_genome_traits)Carapaça Titânica$(/l) ou $(l:spiritual_chimera/05_genome_traits)Elasticidade de Slime$(/l). Manifesta direto na $(teal)Offhand$(r) (Modo 4) em 5 Tiers."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Parry Perfeito",
+      "text": "O bloqueio normal defende com firmeza sem refletir dano.$(br2)$(gold)Parry Perfeito (janela 0.4s, CD 2s):$(r)$(li)0 gasto de durabilidade no escudo$(li)Explosão de Espinhos 3D: $(crimson)65%..115%$(r) dano refletido + recuo$(li)Lentidão IV e Fraqueza II (1.5s) + $(teal)+2% Max MP e AP$(r)!"
     },
     {
       "type": "patchouli:spotlight",

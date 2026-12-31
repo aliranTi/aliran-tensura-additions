@@ -6,24 +6,46 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Living Gear (3 Modes)",
-      "text": "$(b)Shifting Flesh$(r) shapes your flesh & bone into soulbound $(b)3D gear$(r) with real durability & native Tensura EP:$(li)$(crimson)Mode 1:$(r) Flesh Razor (3D Katana)$(li)$(crimson)Mode 2:$(r) Living Carapace (3D Armor)$(li)$(crimson)Mode 3:$(r) Excavator Claw (3D Gauntlet)$(br2)Items vanish if dropped or on death."
+      "title": "Living Gear (4 Modes)",
+      "text": "$(b)Shifting Flesh$(r) shapes your flesh & bone into soulbound $(b)3D gear$(r) with real durability & native Tensura EP:$(li)$(crimson)Mode 1:$(r) Living Arsenal (Radial Menu)$(li)$(crimson)Mode 2:$(r) Living Carapace (3D Armor)$(li)$(crimson)Mode 3:$(r) Excavator Claw (3D Gauntlet)$(li)$(crimson)Mode 4:$(r) Rib Aegis (3D Offhand Shield)$(br2)Items vanish if dropped or on death."
     },
     {
       "type": "patchouli:text",
-      "title": "MP Cost, EP & Refund",
-      "text": "$(b)Manifest Cost (= Item EP):$(r)$(li)Razor / Claw: $(crimson)35% Max MP$(r)$(li)Carapace: $(crimson)15% Max MP / piece$(r)$(li)Mastery 100%: $(teal)-25% cost$(r)$(br2)$(b)Manual Retract:$(r) refunds up to $(teal)50% MP$(r) scaled by durability. Morphing Razor <-> Claw pays only the difference."
+      "title": "Radial Menu & Morphing",
+      "text": "Mode 1 opens the $(gold)Hybrid Radial Menu$(r): $(b)tap$(r) to click a weapon, or $(b)hold (>=0.18s)$(r) & release to morph fast.$(br2)$(b)Costs (= Item EP):$(r)$(li)Weapon / Claw: $(crimson)35% Max MP$(r)$(li)Rib Aegis: $(crimson)25% Max MP$(r) | Carapace: $(crimson)15%/pc$(r)$(li)$(gold)In-Hand Morph:$(r) $(teal)0 MP$(r) + $(crimson)5% current HP$(r) (non-lethal, 2s CD), keeping durability % & EP!"
     },
     {
       "type": "patchouli:spotlight",
       "item": "tensura_ali_addon:chimeric_blade",
       "title": "Flesh Razor",
-      "text": "Animated 3D Katana evolving across $(gold)5 visual Tiers$(r) at 0/50/200/500/1200 kills (capped by Stage). Better Combat $(b)katana$(r) preset."
+      "text": "Unlocked at $(b)Stage 1$(r). Fast 1H 3D Katana evolving across $(gold)5 visual Tiers$(r) at 0/50/200/500/1200 kills (capped by Stage). Better Combat $(b)katana$(r) preset."
     },
     {
       "type": "patchouli:text",
       "title": "Flesh Razor Stats",
-      "text": "$(li)Damage: 4..10 base + up to +32 kills$(li)Extra HP Siphon: +3% per Tier$(li)$(teal)Entity Reach:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Dodge Negate:$(r) +5%..25%$(li)$(crimson)Phys. Resist Degrad.:$(r) +0.5..1.5 (T3-5)$(br2)Durability scales with Stage, Tier, and invested MP."
+      "text": "$(li)Damage: 4..10 base + up to +32 kills$(li)Extra HP Siphon: +3% per Tier$(li)$(teal)Entity Reach:$(r) +0.3..1.2 (T2-5)$(li)$(teal)Dodge Negate:$(r) +5%..25%$(li)$(crimson)Phys. Resist Degrad.:$(r) +0.5..1.5 (T3-5)$(br2)Kills & Tiers are shared across all Living Arsenal weapons."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_greatsword",
+      "title": "Bonebreaker",
+      "text": "Unlocked at $(b)Stage 2$(r) + $(l:spiritual_chimera/05_genome_traits)Titan Carapace$(/l). Colossal 2H Darkin-style 3D Greatsword with Better Combat $(b)claymore$(r) preset and 5 Tiers."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Bonebreaker Mechanics",
+      "text": "$(li)$(crimson)1.38x$(r) Katana damage, heavy swing speed, +0.45..1.50 reach & +0.5..2.0 Phys. Degradation.$(li)$(gold)Heavy Sweep (>=90%):$(r) 3.2b, 130° cleave for 65% dmg.$(li)$(gold)Crush (>=95% / Crit):$(r) +15% dmg + Slowness II & Weakness I (2s).$(br2)Rib Aegis stays safely equipped in offhand while holding 2H weapons."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "tensura_ali_addon:chimeric_shield",
+      "title": "Rib Aegis",
+      "text": "Unlocked at $(b)Stage 2$(r) + $(l:spiritual_chimera/05_genome_traits)Titan Carapace$(/l) or $(l:spiritual_chimera/05_genome_traits)Slime Elasticity$(/l). Manifests directly in $(teal)Offhand$(r) (Mode 4) across 5 Tiers."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Perfect Parry Burst",
+      "text": "Normal blocking defends cleanly while preserving durability.$(br2)$(gold)Perfect Parry (0.4s window, 2s CD):$(r)$(li)0 shield durability loss$(li)3D Bone Spike Burst: $(crimson)65%..115%$(r) reflected dmg + knockback$(li)Slowness IV & Weakness II (1.5s) + $(teal)+2% Max MP & AP$(r)!"
     },
     {
       "type": "patchouli:spotlight",
