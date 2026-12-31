@@ -39,7 +39,7 @@ class Tier1GatewayDataValidationTest {
         try (var reader = Files.newBufferedReader(GRADLE_PROPERTIES, StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        assertEquals("2.0.0", props.getProperty("mod_version"));
+        assertEquals("2.0.0.1", props.getProperty("mod_version"));
         String desc = props.getProperty("mod_description", "");
         assertTrue(desc.contains("20"), "mod_description should reflect 20 gateways");
 
@@ -529,6 +529,64 @@ class Tier1GatewayDataValidationTest {
             assertTrue(Files.exists(advPath), () -> "Missing advancement: " + adv);
             JsonObject advObj = JsonParser.parseString(Files.readString(advPath, StandardCharsets.UTF_8)).getAsJsonObject();
             assertNotNull(advObj.getAsJsonObject("display"));
+        }
+    }
+
+    @Test
+    void geckoLibModelsAvoidSubPixelBoxUvAndZeroAreaFaces() throws IOException {
+        Path geoRoot = Path.of("src/main/resources/assets/tensura_ali_addon/geo");
+        List<Path> geoFiles;
+        try (Stream<Path> stream = Files.walk(geoRoot)) {
+            geoFiles = stream.filter(p -> p.getFileName().toString().endsWith(".geo.json")).toList();
+        }
+        assertFalse(geoFiles.isEmpty(), "Expected GeckoLib .geo.json models");
+
+        for (Path geoPath : geoFiles) {
+            JsonObject root = JsonParser.parseString(Files.readString(geoPath, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject geom = root.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+            JsonObject desc = geom.getAsJsonObject("description");
+            int texW = desc.get("texture_width").getAsInt();
+            int texH = desc.get("texture_height").getAsInt();
+
+            for (JsonElement boneEl : geom.getAsJsonArray("bones")) {
+                JsonObject bone = boneEl.getAsJsonObject();
+                if (!bone.has("cubes")) {
+                    continue;
+                }
+                for (JsonElement cubeEl : bone.getAsJsonArray("cubes")) {
+                    JsonObject cube = cubeEl.getAsJsonObject();
+                    JsonArray size = cube.getAsJsonArray("size");
+                    boolean subPixel = size.get(0).getAsDouble() < 1.0
+                            || size.get(1).getAsDouble() < 1.0
+                            || size.get(2).getAsDouble() < 1.0;
+                    JsonElement uv = cube.get("uv");
+                    assertNotNull(uv, () -> "Missing uv in " + geoPath.getFileName());
+                    if (subPixel) {
+                        assertTrue(uv.isJsonObject(), () ->
+                                "Sub-1px cube in " + geoPath.getFileName() + " (" + bone.get("name").getAsString()
+                                        + ") must use Per-Face UV to avoid Sodium/Iris seam static");
+                    }
+                    if (uv.isJsonObject()) {
+                        JsonObject faces = uv.getAsJsonObject();
+                        for (String faceName : List.of("north", "south", "east", "west", "up", "down")) {
+                            assertTrue(faces.has(faceName), () ->
+                                    "Missing face '" + faceName + "' in " + geoPath.getFileName());
+                            JsonObject face = faces.getAsJsonObject(faceName);
+                            JsonArray fUv = face.getAsJsonArray("uv");
+                            JsonArray fSize = face.getAsJsonArray("uv_size");
+                            double u = fUv.get(0).getAsDouble();
+                            double v = fUv.get(1).getAsDouble();
+                            double w = fSize.get(0).getAsDouble();
+                            double h = fSize.get(1).getAsDouble();
+                            assertTrue(w != 0.0 && h != 0.0, () ->
+                                    "Zero-area UV face '" + faceName + "' in " + geoPath.getFileName());
+                            assertTrue(u >= 0 && u <= texW && (u + w) >= 0 && (u + w) <= texW
+                                            && v >= 0 && v <= texH && (v + h) >= 0 && (v + h) <= texH,
+                                    () -> "Out-of-bounds UV on '" + faceName + "' in " + geoPath.getFileName());
+                        }
+                    }
+                }
+            }
         }
     }
 

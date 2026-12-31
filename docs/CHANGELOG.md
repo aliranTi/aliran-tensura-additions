@@ -1,5 +1,23 @@
 # Changelog — Aliran Tensura Additions
 
+## v2.0.0.1 — Sodium / Iris / GeckoLib 4.9.x 3D Model UV Hotfix (English — for CurseForge)
+
+### Fixed
+
+- **3D Living Arsenal & Ornament UV Speckle/Static under Sodium + Iris + ImmediatelyFast + GeckoLib 4.9.x:** Converted all `435` sub-pixel and standard cubes across all `7` GeckoLib `.geo.json` models (`Flesh Razor`, `Living Carapace`, `Chimera Bone Exoskeleton`, `Adapter Wheel`, `Astral-Adapter Wheel`, `Astral Halo`, and `Construct Core`) from integer-truncated Bedrock Box-UV to inset **Per-Face UV** (`+2..4` texels away from atlas swatch boundaries with guaranteed non-zero `uv_size`), completely eliminating red-and-white static noise on thin blade edges, chestplate V-ribs, sternum, and shin bevels.
+- **Automated Regression Guard:** Added `geckoLibModelsAvoidSubPixelBoxUvAndZeroAreaFaces` JUnit 5 validation to prevent sub-1px Box-UV seam artifacts in future 3D models.
+
+---
+
+## v2.0.0.1 — Hotfix de UV 3D para Sodium / Iris / GeckoLib 4.9.x (Português)
+
+### Corrigido
+
+- **Ruído/Chiado de Textura em Modelos 3D com Sodium + Iris + ImmediatelyFast + GeckoLib 4.9.x:** convertidos todos os `435` cubos dos `7` modelos GeckoLib `.geo.json` (`Navalha de Carne`, `Carapaça Viva`, `Exoesqueleto Ósseo da Quimera`, `Roleta do Adaptador`, `Roleta Astral-Adaptativa`, `Halo Astral` e `Núcleo do Construto`) de Box-UV para **Per-Face UV** com margem interna segura (`+2..4` pixels longe das divisas de cor do atlas e `uv_size` sempre não-nulo), eliminando o pontilhado vermelho-e-branco no fio da lâmina, costelas em V, esterno e laterais das caneleiras.
+- **Trava Automatizada de Regressão:** adicionado o teste `geckoLibModelsAvoidSubPixelBoxUvAndZeroAreaFaces` no JUnit 5 para barrar Box-UV sub-pixel em futuros modelos 3D.
+
+---
+
 ## v2.0.0 — The Spiritual Chimera, 3D Living Arsenal, Chimeric Predator & Complete Aliran's Compendium (English — for CurseForge)
 
 Major release introducing the **Spiritual Chimera** starter/ritual race line, **3D GeckoLib Living Arsenal & Bone Exoskeleton**, **Chimeric Predation & Mimicry**, the **20th Gateway**, and the complete **6-category bilingual Patchouli Compendium**.
